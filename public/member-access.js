@@ -15,7 +15,7 @@ else {
    const response=await fetch(bountyConnection.endpoint+'?handoff=exchange',{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey},body:JSON.stringify({ticket:event.data.ticket}),signal:AbortSignal.timeout(20000)});
    const data=await response.json();if(!response.ok||!/^lm_[a-f0-9]{64}$/.test(data.token||''))throw Error('handoff');
    sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:data.token,playerName:data.user.playerName,username:data.user.username,playerRef:data.user.playerRef||'',expiresAt:data.expiresAt,signedInAt:Date.now()}));
-   window.opener=null;location.replace('./index.html#home');
+   window.opener=null;location.replace('./intake.html');
   }catch{fail();}finally{clearTimeout(timeout);}
  });
  source.postMessage({type:'nova-member-ready',nonce},portal);

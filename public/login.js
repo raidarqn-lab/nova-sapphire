@@ -1,6 +1,7 @@
 import {loginMember} from './member-session.js?v=manual-20261023';
-const form=document.getElementById('account-form'),status=document.getElementById('status');
-const intro=document.querySelector('.intro');intro.textContent='Use the username and password assigned by the owner. If you need a login or a reset, contact the owner.';
-document.querySelector('nav[aria-label="Account action"]').hidden=true;document.getElementById('code-label').remove();document.getElementById('codes').remove();
-status.textContent='Enter your username and password.';
-form.onsubmit=async event=>{event.preventDefault();const submit=document.getElementById('submit');submit.disabled=true;status.textContent='Signing in…';try{await loginMember(form.elements.username.value.trim().toLowerCase(),form.elements.password.value);let target=new URL('./index.html',location.href);try{const next=new URL(new URLSearchParams(location.search).get('returnTo')||'./index.html',location.href);if(next.origin===location.origin&&/\/(index|events|shop|desert-storm|hall-of-fame|announcements|bounties|members)\.html$/.test(next.pathname))target=next;}catch{}location.replace(target.href);}catch(error){status.textContent=error.name==='TimeoutError'?'Sign-in took too long. Please try again.':error.message;}finally{form.elements.password.value='';submit.disabled=false;}};
+import {t,locale,mountLanguage,errorText} from './intake-i18n.js?v=passport-2';
+const form=document.getElementById('account-form'),status=document.getElementById('status');let messageKey=new URLSearchParams(location.search).has('passwordChanged')?'passwordChanged':'loginPrompt';
+mountLanguage(()=>status.textContent=t(messageKey));status.textContent=t(messageKey);
+form.onsubmit=async event=>{event.preventDefault();const submit=document.getElementById('submit');submit.disabled=true;messageKey='loggingIn';status.textContent=t(messageKey);try{await loginMember(form.elements.username.value.trim().toLowerCase(),form.elements.password.value);const target=new URL('./intake.html',location.href);target.searchParams.set('lang',locale());location.replace(target.href);}catch(error){messageKey='error';status.textContent=errorText(error);}finally{form.elements.password.value='';submit.disabled=false;}};
+
+form.addEventListener('input',e=>e.target.setCustomValidity?.(''));form.addEventListener('invalid',e=>e.target.setCustomValidity(t('invalidDetails')),true);

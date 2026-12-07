@@ -14,3 +14,7 @@ await writeFile(appPath,app);
 await writeFile(new URL('.nojekyll',out),'');
 console.log('GitHub Pages site prepared at '+fileURLToPath(out));
 
+
+// Temporary intake mode. Preserve the unfinished member site in source for its later launch.
+await cp(new URL('intake.html',out),new URL('index.html',out));
+for(const file of ['events.html','shop.html','desert-storm.html','hall-of-fame.html','announcements.html','bounties.html','members.html'])await writeFile(new URL(file,out),'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>NvSP · Member Details</title><meta http-equiv="refresh" content="0;url=./intake.html"><a href="./intake.html">Open My Details</a>');
