@@ -1,5 +1,5 @@
 import {loginMember} from './member-session.js?v=manual-20261023';
-import {t,locale,mountLanguage,errorText} from './intake-i18n.js?v=passport-3';
+import {t,locale,mountLanguage,errorText} from './intake-i18n.js?v=passport-4';
 const form=document.getElementById('account-form'),status=document.getElementById('status');let messageKey=new URLSearchParams(location.search).has('passwordChanged')?'passwordChanged':'loginPrompt';
 mountLanguage(()=>status.textContent=t(messageKey));status.textContent=t(messageKey);
 form.onsubmit=async event=>{event.preventDefault();const submit=document.getElementById('submit');submit.disabled=true;messageKey='loggingIn';status.textContent=t(messageKey);try{await loginMember(form.elements.username.value.trim().toLowerCase(),form.elements.password.value);const target=new URL('./intake.html',location.href);target.searchParams.set('lang',locale());location.replace(target.href);}catch(error){messageKey='error';status.textContent=errorText(error);}finally{form.elements.password.value='';submit.disabled=false;}};
