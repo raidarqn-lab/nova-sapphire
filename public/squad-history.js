@@ -1,10 +1,11 @@
-import {t,locale} from './intake-i18n.js?v=passport-2';
+import {t,locale,languages} from './intake-i18n.js?v=passport-3';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const fmt=n=>Number(n/1e6).toLocaleString(locale(),{maximumFractionDigits:3})+'M';
 const date=t=>new Date(t).toLocaleDateString(locale(),{month:'short',day:'numeric',year:'numeric'});
 export function squadSeries(history,slot){return history.map(h=>({at:h.savedAt,revision:h.revision,squad:h.data?.squads?.[slot]||null}));}
 export function renderSquadHistory(root,record){root.replaceChildren();root.classList.add('squad-history');const heading=el('h2',t('journal'));root.append(heading);const current=record.current;if(!current){root.append(el('p',t('noHistory')));return;}
  root.append(el('p',`${t(current.profession)} · ${t('thp')}: ${fmt(current.totalHeroPower||0)} · ${t('coupons')}: ${Number(current.coupons).toLocaleString(locale())} · ${t('updated',{date:date(current.updatedAt)})}`));
+ if(current.preferredLanguage||record.preferredLanguage)root.append(el('p',t('preferredLanguage')+': '+languages[current.preferredLanguage||record.preferredLanguage]));
  const cards=el('div');cards.className='squad-current';(current.squads||[]).forEach((s,i)=>{const card=el('div',t('squad',{n:i+1}));card.append(el('strong',s?`${t(s.type)} · ${fmt(s.power)}`:t('notUsed')));cards.append(card);});root.append(cards);
  const tabs=el('nav');tabs.className='growth-tabs';tabs.setAttribute('aria-label',t('journal'));const chart=el('section');chart.setAttribute('aria-live','polite');root.append(el('h3',t('powerOverTime')),tabs,chart);
  const draw=slot=>{chart.replaceChildren();tabs.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===slot));b.classList.toggle('primary',i===slot);});const points=squadSeries(record.history||[],slot),observed=points.filter(p=>p.squad);if(!observed.length){chart.append(el('p',t('noPower')));return;}
@@ -19,6 +20,6 @@ export function renderSquadHistory(root,record){root.replaceChildren();root.clas
   node('text',{x:65,y:247,fill:'#625c4f','font-size':12},date(observed[0].at));node('text',{x:690,y:247,'text-anchor':'end',fill:'#625c4f','font-size':12},date(last.at));chart.append(svg,el('p',t('chartHelp')));
  };
  for(let i=0;i<4;i++){const b=el('button',t('squad',{n:i+1}));b.type='button';b.onclick=()=>draw(i);tabs.append(b);}draw(0);
- const details=el('details'),scroll=el('div'),table=el('table'),head=el('tr');scroll.className='history-scroll';details.append(el('summary',t('allUpdates')));for(const text of [t('savedAt'),t('profession'),t('thp'),...Array.from({length:4},(_,i)=>t('squad',{n:i+1})),t('coupons')])head.append(el('th',text));table.append(head);
- for(const h of [...(record.history||[])].reverse()){const tr=el('tr');tr.append(el('td',new Date(h.savedAt).toLocaleString(locale())),el('td',t(h.data.profession)),el('td',h.data.totalHeroPower?fmt(h.data.totalHeroPower):t('notRecorded')));for(let i=0;i<4;i++){const s=h.data.squads?.[i];tr.append(el('td',s?`${t(s.type)} · ${fmt(s.power)}`:t('notUsed')));}tr.append(el('td',Number(h.data.coupons).toLocaleString(locale())));table.append(tr);}scroll.append(table);details.append(scroll);root.append(details);
+ const details=el('details'),scroll=el('div'),table=el('table'),head=el('tr');scroll.className='history-scroll';details.append(el('summary',t('allUpdates')));for(const text of [t('savedAt'),t('profession'),t('preferredLanguage'),t('thp'),...Array.from({length:4},(_,i)=>t('squad',{n:i+1})),t('coupons')])head.append(el('th',text));table.append(head);
+ for(const h of [...(record.history||[])].reverse()){const tr=el('tr');tr.append(el('td',new Date(h.savedAt).toLocaleString(locale())),el('td',t(h.data.profession)),el('td',languages[h.data.preferredLanguage]||t('notRecorded')),el('td',h.data.totalHeroPower?fmt(h.data.totalHeroPower):t('notRecorded')));for(let i=0;i<4;i++){const s=h.data.squads?.[i];tr.append(el('td',s?`${t(s.type)} · ${fmt(s.power)}`:t('notUsed')));}tr.append(el('td',Number(h.data.coupons).toLocaleString(locale())));table.append(tr);}scroll.append(table);details.append(scroll);root.append(details);
 }
