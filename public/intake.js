@@ -2,7 +2,7 @@ import {mountMemberAbsences} from './member-absences.js?v=blocks-1';
 import {mountPlanning} from './member-planning.js?v=blocks-1';
 import {getMemberSession,memberAuth,logoutMember} from './member-session.js?v=manual-20261023';
 import {renderSquadHistory} from './squad-history.js?v=passport-4';
-import {t,locale,mountLanguage,translate,errorText,languages} from './intake-i18n.js?v=blocks-1';
+import {t,locale,mountLanguage,translate,errorText,languages} from './intake-i18n.js?v=password-minimum-10';
 const $=id=>document.getElementById(id),form=$('details-form'),status=$('status');let record=null,pair=null,pairFailed=false,dirty=false,busy=false,statusKey='checking',statusError=false;
 const planning=mountPlanning(form);
 for(const [code,name] of Object.entries(languages)){const option=document.createElement('option');option.value=code;option.textContent=name;option.lang=code;$('preferred-language').append(option);}
