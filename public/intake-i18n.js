@@ -1,3 +1,4 @@
+import {planningTranslations} from './planning-i18n.js?v=planning-1';
 export const languages={en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어',vi:'Tiếng Việt'};
 const keys=`language|passport|tagline|home|details|growth|password|signout|squads|squadHelp|powerSupplies|powerSummary|profession|professionSummary|journal|journalSummary|buddyTitle|waiting|engineerDuty|leaderDuty|unlockHelp|waitingHelp|save|anytime|thp|thpHelp|coupons|couponHelp|type|power|chooseType|Tank|Aircraft|Missile|Mixed|Engineer|War Leader|chooseProfession|skill|chooseSkill|unlocked|locked|fourth|squad|updated|firstUpdate|connecting|checking|unsaved|saved|saving|current|saveSuccess|leave|tempPassword|passwordTitle|passwordHelp|handoffHelp|currentPassword|newPassword|confirmPassword|passwordRules|changePassword|mismatch|noHistory|notUsed|powerOverTime|latest|change|baseline|noPower|firstReading|chartHelp|allUpdates|savedAt|notRecorded|error|recordChanged|invalidSession|notMember|invalidDetails|wrongPassword|username|login|loginHelp|loginPrompt|loggingIn|passwordChanged|loginTagline|footer|loadingBuddy`.split('|');
 const rows={
@@ -23,6 +24,7 @@ pt:['Conta','Alterar usuário','Novo usuário','Use de 3 a 32 letras latinas, n�
 ko:['계정','사용자 이름 변경','새 사용자 이름','영문, 숫자, 밑줄을 사용하여 3~32자로 입력하세요. 플레이어 이름과 기록은 유지됩니다. 변경하면 로그아웃됩니다.','사용자 이름이 변경되었습니다. 새 이름과 기존 비밀번호로 로그인하세요.','이미 사용 중인 사용자 이름입니다.','영문, 숫자, 밑줄을 사용하여 3~32자로 입력하세요.'],
 vi:['Tài khoản','Đổi tên đăng nhập','Tên đăng nhập mới','Dùng 3–32 chữ cái Latin, số hoặc dấu gạch dưới. Tên người chơi và lịch sử được giữ nguyên. Bạn sẽ được đăng xuất.','Đã đổi tên đăng nhập. Đăng nhập bằng tên mới và mật khẩu hiện tại.','Tên đăng nhập này đã được sử dụng.','Dùng 3–32 chữ cái Latin, số hoặc dấu gạch dưới.']};
 for(const [lang,values] of Object.entries(accountLabels))['account','changeUsername','newUsername','usernameHelp','usernameChanged','usernameTaken','invalidUsername'].forEach((key,i)=>translations[lang][key]=values[i]);
+for(const [lang,copy] of Object.entries(planningTranslations))Object.assign(translations[lang],copy);
 let language='en';
 try{const candidate=new URLSearchParams(location.search).get('lang')||localStorage.getItem('nvsp-language')||navigator.language.split('-')[0];if(languages[candidate])language=candidate;}catch{}
 export const locale=()=>language;
