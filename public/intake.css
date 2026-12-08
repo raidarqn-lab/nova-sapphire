@@ -8,3 +8,11 @@
 .cover-art{height:285px;object-fit:cover;object-position:center 63%;padding:0;border-radius:70px 70px 12px 12px;background:#07565b;border:1px solid #e9a62b50;box-shadow:0 12px 28px #00383d40;margin:22px 0}
 .access-shell .cover-art{height:360px;object-position:center 60%}
 @media(max-width:580px){.cover-art{width:95px;height:130px;margin:0;padding:0;border-radius:45px 45px 8px 8px;object-position:center 65%}.access-shell .cover-art{height:130px}}
+
+/* Partner status is the first item in My Details. */
+.buddy{position:relative;align-items:center;margin:0 0 20px;padding:22px 24px;background:#07565b;border:1px solid #05464a;border-inline-start:5px solid #e9a62b;box-shadow:0 7px 20px #07565b14;gap:20px}
+.buddy img{width:82px;height:82px;border-radius:18px;background:#fff5df;padding:7px;border:1px solid #f2ce7b}
+.buddy .eyebrow{color:#ffe0a1;font-size:11px;letter-spacing:1.6px;font-weight:700;margin-bottom:8px}
+.buddy h3{color:#fff8e8;font-size:23px;line-height:1.3;margin:0 0 8px;overflow-wrap:anywhere}
+.buddy p:last-child{color:#e0eee5;font-size:13px;line-height:1.65;margin:0;max-width:580px}
+@media(max-width:580px){.buddy{padding:18px 16px;gap:13px;align-items:flex-start;margin-bottom:16px}.buddy img{width:58px;height:58px;border-radius:13px;padding:4px}.buddy h3{font-size:20px}.buddy .eyebrow{font-size:10px;letter-spacing:1px}.buddy p:last-child{font-size:12px;line-height:1.6}}
