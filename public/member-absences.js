@@ -1,4 +1,4 @@
-import {t,translate,locale,errorText} from './intake-i18n.js?v=blocks-1';
+import {t,translate,locale,errorText} from './intake-i18n.js?v=shared-language-1';
 const el=(tag,key,cls)=>{const n=document.createElement(tag);if(key){n.dataset.i18n=key;n.textContent=t(key);}if(cls)n.className=cls;return n;};
 export function mountMemberAbsences(root,call){let records=[],selected=null,dirty=false,busy=false,loaded=false;
  const card=el('div',null,'password-card absence-card'),heading=el('h2','absences'),intro=el('p','absenceIntro'),form=el('form'),grid=el('div',null,'field-grid');const input=(key,type)=>{const label=el('label'),n=document.createElement(type==='select'?'select':type==='textarea'?'textarea':'input');if(type!=='select'&&type!=='textarea')n.type=type;label.append(el('span',key),n);return {label,n};};
@@ -11,3 +11,4 @@ export function mountMemberAbsences(root,call){let records=[],selected=null,dirt
  form.onsubmit=async event=>{event.preventDefault();if(busy||!loaded)return;busy=true;save.disabled=true;feedback.textContent=t('saving');try{await call('member-absence-save',{id:selected?.id||null,revision:selected?.revision||0,start:start.n.value,end:end.n.value,reason:reason.n.value,notes:notes.n.value.trim()});reset();await load();feedback.textContent=t('absenceSaved');}catch(e){feedback.textContent=errorText(e);}finally{busy=false;save.disabled=!loaded;}};
  return {load,paint(){draw();},get dirty(){return dirty;}};
 }
+

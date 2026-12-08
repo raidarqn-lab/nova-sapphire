@@ -1,4 +1,4 @@
-import {t,translate,locale} from './intake-i18n.js?v=blocks-1';
+import {t,translate,locale} from './intake-i18n.js?v=shared-language-1';
 export const blankBlocks=()=>Array.from({length:7},(_,i)=>({day:i+1,status:'unknown',slots:Array(12).fill(0)}));
 export function expandBlocks(p={}){if(p.blocks)return p.blocks.map(d=>({...d,slots:[...d.slots]}));const days=blankBlocks();for(let i=0;i<7;i++){const windows=p.week?.find(d=>d.day===i+1)?.windows||(p.hours||[]).filter(w=>w.days==='daily'||w.days==='weekdays'&&i<5||w.days==='weekends'&&i>=5).map(w=>[w.start,w.end]);for(const [a,b] of windows){const n=v=>Number(v.slice(0,2))*60+Number(v.slice(3));let end=n(b);if(end<=n(a))end+=1440;for(let h=0;h<24;h+=2){if(Math.max(h*60,n(a))<Math.min(h*60+120,end)){days[i].slots[h/2]=1;days[i].status='blocks';}if(end>1440&&h*60<end-1440){days[(i+1)%7].slots[h/2]=1;days[(i+1)%7].status='blocks';}}}const status=p.week?.find(d=>d.day===i+1)?.status;if(['variable','unavailable'].includes(status)&&!windows.length)days[i].status=status;}return days;}
 const el=(tag,key,cls)=>{const n=document.createElement(tag);if(key){n.dataset.i18n=key;n.textContent=t(key);}if(cls)n.className=cls;return n;};
@@ -8,3 +8,4 @@ export function mountWeeklyAvailability(root,onChange){let days=blankBlocks();co
  copy.onclick=()=>{if(days.slice(1,5).some(d=>d.status!=='unknown')&&!confirm(t('replaceDays')))return;for(let i=1;i<5;i++)days[i]={...days[i],status:days[0].status,slots:[...days[0].slots]};draw();feedback.textContent=t('daysCopied');onChange();};
  draw();return {fill(p={}){days=expandBlocks(p);migrated.hidden=!!p.blocks||!((p.hours?.length)||p.week);draw();},read(){return days.map(d=>({...d,slots:d.status==='blocks'?[...d.slots]:Array(12).fill(0)}));},paint:draw};
 }
+

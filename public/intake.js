@@ -1,10 +1,10 @@
-import {mountBaseCollection} from './base-collection.js?v=bases-open-2';
+import {mountBaseCollection} from './base-collection.js?v=shared-language-1';
 import {mountTotalHeroPower} from './thp-field.js?v=full-thp-1';
-import {mountMemberAbsences} from './member-absences.js?v=blocks-1';
-import {mountPlanning} from './member-planning.js?v=blocks-1';
+import {mountMemberAbsences} from './member-absences.js?v=shared-language-1';
+import {mountPlanning} from './member-planning.js?v=shared-language-1';
 import {getMemberSession,memberAuth,logoutMember} from './member-session.js?v=manual-20261023';
-import {renderSquadHistory} from './squad-history.js?v=passport-4';
-import {t,locale,mountLanguage,translate,errorText,languages} from './intake-i18n.js?v=password-minimum-10';
+import {renderSquadHistory} from './squad-history.js?v=shared-language-1';
+import {t,locale,mountLanguage,translate,errorText,languages} from './intake-i18n.js?v=shared-language-1';
 const $=id=>document.getElementById(id),form=$('details-form'),status=$('status');let record=null,pair=null,pairFailed=false,dirty=false,busy=false,statusKey='checking',statusError=false;
 const thpField=mountTotalHeroPower(form.elements.totalHeroPower,{locale,labels:document.querySelectorAll('[data-thp-label]'),help:$('thp-format-help'),ranking:$('thp-help'),preview:$('thp-value'),warning:$('thp-warning')});
 const planning=mountPlanning(form);
@@ -41,5 +41,6 @@ form.onsubmit=async e=>{e.preventDefault();if(busy||!record)return;const totalHe
 $('password-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');if(f.elements.next.value!==f.elements.confirm.value){message('mismatch',true);return;}b.disabled=true;try{await call('member-password-change',{currentPassword:f.elements.current.value,newPassword:f.elements.next.value});dirty=false;logoutMember();location.replace('./login.html?passwordChanged=1&lang='+locale());}catch(error){showError(error);}finally{f.reset();b.disabled=false;}};
 $('username-form').onsubmit=async e=>{e.preventDefault();if((dirty||absences.dirty)&&!confirm(t('leave')))return;const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;try{const result=await call('member-username-change',{username:f.elements.username.value,currentPassword:f.elements.currentPassword.value});if(result.unchanged){message('current');return;}dirty=false;logoutMember();location.replace('./login.html?usernameChanged=1&lang='+locale());}catch(error){showError(error);}finally{f.elements.currentPassword.value='';b.disabled=false;}};
 if(!session)login();else load().catch(error=>{showError(error);$('workspace').hidden=true;});
+
 
 

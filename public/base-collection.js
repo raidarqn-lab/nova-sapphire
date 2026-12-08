@@ -1,4 +1,4 @@
-import {locale} from './intake-i18n.js?v=password-minimum-10';
+import {locale} from './intake-i18n.js?v=shared-language-1';
 import {BASE_SKINS,TURKEY_ID} from './base-catalog.js?v=bases-1';
 import {baseText} from './base-collection-i18n.js?v=bases-1';
 export function mountBaseCollection(form){
@@ -33,3 +33,4 @@ export function mountBaseCollection(form){
  function paint(){section.lang=locale();section.dir=locale()==='ar'?'rtl':'ltr';section.querySelectorAll('[data-base-text]').forEach(n=>n.textContent=text(n.dataset.baseText));search.placeholder=text('search');search.setAttribute('aria-label',text('search'));fields.setAttribute('aria-label',text('title'));meta.textContent=updatedAt?text('saved',{date:new Date(updatedAt).toLocaleDateString(locale())}):text('notReported');sync();}
  return {fill(value,available){supported=available===true;fields.disabled=!supported;unavailable.hidden=supported;updatedAt=value?.updatedAt||null;touched=!!value;unknownIds=(value?.owned||[]).filter(id=>!BASE_SKINS.some(s=>s.id===id));for(const r of radios)r.checked=value?.turkey===r.value;for(const b of boxes)b.input.checked=value?.owned?.includes(b.skin.id)||false;other.value=value?.other||'';none.checked=value?.otherReported===true&&!value?.owned?.length&&!value?.other;paint();},read(){if(!supported||!touched)return undefined;const owned=[...unknownIds,...boxes.filter(b=>b.input.checked).map(b=>b.skin.id)].sort();return {turkey:radios.find(r=>r.checked)?.value||'unknown',owned,other:other.value.trim(),otherReported:none.checked||owned.length>0||!!other.value.trim()};},paint};
 }
+

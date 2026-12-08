@@ -1,5 +1,5 @@
-import {mountWeeklyAvailability} from './weekly-availability.js?v=blocks-1';
-import {t,translate} from './intake-i18n.js?v=blocks-1';
+import {mountWeeklyAvailability} from './weekly-availability.js?v=shared-language-1';
+import {t,translate} from './intake-i18n.js?v=shared-language-1';
 const node=(tag,key,cls)=>{const n=document.createElement(tag);if(key){n.dataset.i18n=key;n.textContent=t(key);}if(cls)n.className=cls;return n;};
 export function mountPlanning(form){
  let matches=[];
@@ -14,3 +14,4 @@ export function mountPlanning(form){
  const gifts=folio('07','giftsTitle','giftsHelp'),hasGifts=field('hasGifts','select',[['unknown','unknown'],['yes','yes'],['no','no']]);gifts.append(hasGifts.label);const giftArea=node('div'),willing=field('willing','checkbox');willing.label.className='optional';willing.label.prepend(willing.input);const count=field('giftCount','number');count.input.min='0';count.input.max='999999';count.input.step='1';count.input.inputMode='numeric';giftArea.append(willing.label,count.label);gifts.append(giftArea,node('p','planningHelp','help'));function giftsState(){giftArea.hidden=hasGifts.input.value!=='yes';willing.input.disabled=giftArea.hidden;count.label.hidden=giftArea.hidden||!willing.input.checked;count.input.disabled=count.label.hidden;count.input.required=!count.label.hidden;}hasGifts.input.onchange=willing.input.onchange=giftsState;
  return {fill(planning,altMatches=[]){const p=planning||{};matches=altMatches;mainAccount.input.value=typeof p.isMainAccount==='boolean'?(p.isMainAccount?'yes':'no'):'';hasAlts.input.value=typeof p.hasAlts==='boolean'?(p.hasAlts?'yes':'no'):'';altList.replaceChildren();for(const value of p.alts||[])addAltRow(value);toggleAlts();addZone(p.timezone||detected);zone.input.value=p.timezone||detected;weekly.fill(p);hasGifts.input.value=p.hasGifts||'unknown';willing.input.checked=p.willing===true;count.input.value=p.willing?p.giftCount:'';giftsState();this.paint();},read(){return {isMainAccount:mainAccount.input.value==='yes',hasAlts:hasAlts.input.value==='yes',alts:hasAlts.input.value==='yes'?[...altList.children].map(n=>n.read()):[],timezone:zone.input.value,hours:[],blocks:weekly.read(),hasGifts:hasGifts.input.value,willing:willing.input.checked?'yes':'no',giftCount:count.input.disabled?0:Number(count.input.value)};},paint(){translate(form);weekly.paint();detectedLine.textContent=t('deviceTimezone',{zone:detected.replaceAll('_',' ')});[...altList.children].forEach(n=>n.paint());}};
 }
+
