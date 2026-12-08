@@ -7,7 +7,7 @@ const session=getMemberSession(),call=(action,body={})=>memberAuth(action,body,s
 function message(key,error=false){statusKey=key;statusError=error;status.textContent=key?t(key):'';status.classList.toggle('error',error);}
 function showError(error){statusKey=null;statusError=true;status.textContent=errorText(error);status.classList.add('error');}
 const login=()=>location.replace('./login.html?lang='+locale());
-function view(name){for(const key of ['details','password'])$(key).hidden=key!==name;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));}
+function view(name){for(const key of ['details','journal','password'])$(key).hidden=key!==name;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
 $('signout').onclick=()=>{if(dirty&&!confirm(t('leave')))return;logoutMember();login();};
 for(let i=1;i<=4;i++){const row=document.createElement('div');row.className='squad-row';row.id='squad-'+i;row.innerHTML=`<div class="squad-number" data-squad-label="${i}"></div><label><span data-i18n="type"></span><select name="type${i}" required><option value="" data-i18n="chooseType"></option>${['Tank','Aircraft','Missile','Mixed'].map(v=>`<option value="${v}" data-i18n="${v}"></option>`).join('')}</select></label><label><span data-i18n="power"></span><input name="power${i}" type="number" inputmode="decimal" min="0.000001" max="999999.999999" step="0.000001" required></label>`;$('squads').append(row);}
