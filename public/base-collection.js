@@ -6,7 +6,7 @@ export function mountBaseCollection(form){
  const text=(key,vars)=>baseText(locale(),key,vars);
  const el=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.textContent=content;return n;};
  const copy=(tag,key,cls)=>{const n=el(tag,cls);n.dataset.baseText=key;return n;};
- const section=el('details','folio base-collection');section.id='base-collection';
+ const section=el('details','folio base-collection');section.id='base-collection';section.open=true;
  const summary=el('summary'),number=el('b',null,'04'),summaryText=el('span');summaryText.append(copy('strong','title'),copy('small','help'));summary.append(number,summaryText,el('span','chevron','⌄'));summary.lastChild.setAttribute('aria-hidden','true');
  const body=el('div','folio-body'),fields=el('fieldset','base-fields');fields.setAttribute('aria-label',text('title'));
  const unavailable=copy('p','unavailable','base-help');unavailable.hidden=true;
@@ -16,7 +16,7 @@ export function mountBaseCollection(form){
  const turkeyChoices=el('fieldset','base-choices');turkeyChoices.append(copy('legend','question'));const radios=[];
  for(const [value,key] of [['yes','yes'],['no','no'],['unknown','unknown']]){const label=el('label'),input=el('input');input.type='radio';input.name='turkeyBase';input.value=value;radios.push(input);label.append(input,copy('span',key));turkeyChoices.append(label);}
  featureCopy.append(turkeyChoices);feature.append(illustration(turkey,true),featureCopy);fields.append(feature);
- const more=el('details','base-more'),moreSummary=el('summary');moreSummary.append(copy('strong','browse'));const count=el('span','base-count');moreSummary.append(count,el('span',null,'⌄'));more.append(moreSummary);
+ const more=el('section','base-more'),moreSummary=el('div','base-more-heading');moreSummary.append(copy('strong','browse'));const count=el('span','base-count');moreSummary.append(count);more.append(moreSummary);
  const search=el('input','base-search');search.type='search';search.autocomplete='off';search.spellcheck=false;more.append(search);
  const grid=el('div','base-grid'),boxes=[];
  for(const skin of BASE_SKINS.filter(x=>x.id!==TURKEY_ID)){const label=el('label','base-card'),input=el('input');input.type='checkbox';input.value=skin.id;input.name='baseSkin';label.append(input,illustration(skin),el('span','base-name',skin.name));grid.append(label);boxes.push({input,label,skin});}

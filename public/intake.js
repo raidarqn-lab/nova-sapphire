@@ -1,4 +1,4 @@
-import {mountBaseCollection} from './base-collection.js?v=bases-1';
+import {mountBaseCollection} from './base-collection.js?v=bases-open-2';
 import {mountTotalHeroPower} from './thp-field.js?v=full-thp-1';
 import {mountMemberAbsences} from './member-absences.js?v=blocks-1';
 import {mountPlanning} from './member-planning.js?v=blocks-1';
