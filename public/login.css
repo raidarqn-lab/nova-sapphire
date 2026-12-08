@@ -1,0 +1,30 @@
+/* Sign-in: one illustrated composition with a quiet, compact form. */
+.login-page{min-height:100svh;background:#f5eedf;background-image:radial-gradient(ellipse at 10% 10%,#fff9eb 0,transparent 55%);display:flex;flex-direction:column}
+.login-page .top{width:min(1180px,100%);max-width:none;padding:24px 38px;border:0;gap:16px}
+.login-page .brand{font:700 14px/1.4 'Source Sans 3',sans-serif;letter-spacing:2.3px}
+.login-page .brand small{font-size:9px;letter-spacing:2px;color:#78684f;margin-top:5px}
+.login-page .language{display:flex;align-items:center;gap:10px;color:#6b5843;font-size:12px}
+.login-page .language select{width:142px;min-height:36px;padding:6px 30px 6px 10px;background-color:transparent;border-color:#d9cdb6;font-size:12px}
+.login-page .access-shell{width:100%;max-width:1180px;margin:auto;display:block;padding:18px 38px 26px}
+.access-composition{display:grid;grid-template-columns:1.08fr 1fr;min-height:570px;border:1px solid #ddcfb5;border-radius:24px;overflow:hidden;background:#fffbf2;box-shadow:0 18px 65px #4a392310}
+.login-page .passport-cover{position:relative;top:auto;border-radius:0!important;padding:40px;min-height:570px;display:flex;align-items:flex-end;isolation:isolate;box-shadow:none;overflow:hidden;background:#07565b}
+.login-page .passport-cover::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#063e4310 35%,#04383cbd 80%,#04383cf2 100%)}
+.login-page .passport-cover>div{max-width:360px}
+.login-page .passport-cover .eyebrow{color:#ffe4ad;letter-spacing:2.5px;font-size:10px;margin:0 0 14px}
+.login-page .passport-cover h2{font-size:34px;line-height:1.25;margin:0;text-wrap:balance;color:#fff7e7}
+.login-page .cover-art{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 53%;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
+.login-page .access-body{border:0;border-radius:0;background:transparent;padding:58px 48px;display:flex;flex-direction:column;justify-content:center}
+.login-page .access-body>.eyebrow{font-size:10px;letter-spacing:1.8px;margin-bottom:12px;color:#85704d}
+.login-page .access-body h1{font-size:30px;margin:0 0 14px}
+.login-page .access-body .intro{font-size:14px;line-height:1.65;margin:0 0 26px;color:#75664f;max-width:340px}
+.login-page .access-body form{gap:18px}
+.login-page .access-body label{display:grid;gap:7px;font-size:12px;font-weight:600;color:#425650}
+.login-page .access-body input{min-height:46px;border-radius:9px;background:#fffdf7;border-color:#cfc3ac;padding:10px 13px;font-size:15px;font-weight:400}
+.login-page .access-body .primary{margin-top:7px;min-height:46px;border-radius:9px;font-size:14px;box-shadow:0 5px 12px #07565b12}
+.login-page #status:empty{display:none}
+.login-page #status{font-size:12px;line-height:1.5;margin:0 0 18px;padding:10px 12px}
+.login-page .site-foot{padding:0 24px 22px;font-size:10px;color:#8b7b63;letter-spacing:.2px}
+@media(min-width:1400px){.access-composition{min-height:640px}.login-page .passport-cover{min-height:640px}}
+@media(max-width:800px){.login-page .top{padding:20px 24px}.login-page .access-shell{padding:12px 24px 24px}.access-composition{grid-template-columns:1fr 1fr;min-height:530px}.login-page .passport-cover{min-height:530px;padding:28px}.login-page .passport-cover h2{font-size:27px}.login-page .access-body{padding:35px 28px}}
+@media(max-width:580px){.login-page .top{padding:18px 18px;flex-wrap:nowrap}.login-page .brand{font-size:11px;letter-spacing:1.4px}.login-page .language>span{display:none}.login-page .language select{width:120px;font-size:12px}.login-page .access-shell{padding:0 16px 20px}.access-composition{grid-template-columns:1fr;border-radius:18px;min-height:0}.login-page .passport-cover{min-height:205px;padding:24px;display:flex}.login-page .passport-cover>div{max-width:260px}.login-page .passport-cover .eyebrow{font-size:9px;margin-bottom:8px}.login-page .passport-cover h2{font-size:24px}.login-page .cover-art{height:100%;width:100%;object-position:center 59%}.login-page .access-body{padding:28px 24px 30px}.login-page .access-body h1{font-size:25px}.login-page .access-body .intro{font-size:13px;margin-bottom:20px}.login-page .access-body input{font-size:16px}.login-page .site-foot{font-size:9px;padding-bottom:16px}}
+@media(prefers-reduced-motion:no-preference){.access-composition{animation:arrival .5s ease-out both}@keyframes arrival{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
