@@ -43,3 +43,27 @@
 .absence-card textarea{font:inherit;resize:vertical;min-height:90px;width:100%;border:1px solid #b7a78a;border-radius:9px;padding:10px 12px;background:#fffcf4;color:#392c23}.absence-card input,.absence-card select{height:44px}.absence-card .field-grid{align-items:start}.absence-actions{display:flex;gap:9px;flex-wrap:wrap}.absence-feedback:empty{display:none}.absence-feedback{font-size:13px;color:#07565b}.member-absence-list{display:grid;gap:12px;margin-top:18px}.member-absence-item{padding:14px;border:1px solid #dcc9a5;border-radius:12px;background:#fffaf0}.member-absence-item>strong{display:block;color:#07565b;font-size:14px}.member-absence-item>p{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.member-absence-item>small{display:block}.absence-status{display:inline-block;font-size:12px;background:#e1ece3;color:#07565b;border-radius:6px;padding:3px 7px;margin:7px 0}.member-absence-item .absence-actions{margin-top:10px}.member-absence-item button{font-size:12px;min-height:34px;padding:5px 10px}
 
 .thp-notice{font-size:15px;font-weight:700;line-height:1.55;color:#07565b;background:#e1ece3;border-inline-start:4px solid #07565b;padding:14px 16px;border-radius:10px;margin:0 0 18px}
+
+/* Phone-sized controls keep the compact Passport comfortable to read and tap. */
+@media(max-width:580px){
+  button,.planning-row>button,.member-absence-item button{min-height:44px;font-size:14px;touch-action:manipulation}
+  input:not([type=checkbox]),select,.absence-card textarea{font-size:16px;min-height:44px;max-width:100%}
+  .view-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .view-tabs button{width:100%;padding:9px 8px;line-height:1.35}
+  label,.squad-number,.availability-block-day>strong{font-size:14px}
+  #details-form label:not(.optional)>span:first-child,#password-form label>span:first-child{font-size:14px;min-height:20px}
+  .help,.folio>summary small,.buddy p:last-child,.block-legend,#details-form label>small{font-size:13px}
+  #details-form .optional,.optional{min-height:44px;cursor:pointer}
+  .availability-block{font-size:13px;padding:8px 2px;min-height:44px}
+  .availability-block-day{grid-template-columns:minmax(0,1fr) minmax(0,160px);gap:10px}
+  .absence-actions>button{flex:1 1 120px}
+  .absence-card label,.buddy>div,.passport-cover>div,.header-actions{min-width:0}
+  .header-actions{flex-wrap:wrap}
+  .absence-card textarea{min-height:112px}
+  .squad-history summary{min-height:44px;display:flex;align-items:center}
+}
+@media(max-width:359px){
+  .availability-block-day{grid-template-columns:minmax(0,1fr)}
+  .availability-block-day>select{width:100%}
+  .buddy{flex-wrap:wrap}
+}
