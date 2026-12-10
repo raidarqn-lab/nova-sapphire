@@ -1,4 +1,4 @@
-import {t,locale,languages} from './intake-i18n.js?v=shared-language-1';
+import {t,locale,languages} from './intake-i18n.js?v=shared-stats-1';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const fmt=n=>Number(n/1e6).toLocaleString(locale(),{maximumFractionDigits:3})+'M';
 const date=t=>new Date(t).toLocaleDateString(locale(),{month:'short',day:'numeric',year:'numeric'});
@@ -20,7 +20,7 @@ export function renderSquadHistory(root,record){root.replaceChildren();root.clas
   node('text',{x:65,y:247,fill:'#625c4f','font-size':12},date(observed[0].at));node('text',{x:690,y:247,'text-anchor':'end',fill:'#625c4f','font-size':12},date(last.at));chart.append(svg,el('p',t('chartHelp')));
  };
  for(let i=0;i<4;i++){const b=el('button',t('squad',{n:i+1}));b.type='button';b.onclick=()=>draw(i);tabs.append(b);}draw(0);
- const details=el('details'),scroll=el('div'),table=el('table'),head=el('tr');scroll.className='history-scroll';details.append(el('summary',t('allUpdates')));for(const text of [t('savedAt'),t('profession'),t('preferredLanguage'),t('thp'),...Array.from({length:4},(_,i)=>t('squad',{n:i+1})),t('coupons')])head.append(el('th',text));table.append(head);
- for(const h of [...(record.history||[])].reverse()){const tr=el('tr');tr.append(el('td',new Date(h.savedAt).toLocaleString(locale())),el('td',t(h.data.profession)),el('td',languages[h.data.preferredLanguage]||t('notRecorded')),el('td',h.data.totalHeroPower?fmt(h.data.totalHeroPower):t('notRecorded')));for(let i=0;i<4;i++){const s=h.data.squads?.[i];tr.append(el('td',s?`${t(s.type)} · ${fmt(s.power)}`:t('notUsed')));}tr.append(el('td',Number(h.data.coupons).toLocaleString(locale())));table.append(tr);}scroll.append(table);details.append(scroll);root.append(details);
+ const details=el('details'),scroll=el('div'),table=el('table'),head=el('tr');scroll.className='history-scroll';details.append(el('summary',t('allUpdates')));for(const text of [t('savedAt'),t('profession'),t('preferredLanguage'),t('thp'),t('professionLevel'),t('kills'),t('hqLevel'),...Array.from({length:4},(_,i)=>t('squad',{n:i+1})),t('coupons')])head.append(el('th',text));table.append(head);
+ for(const h of [...(record.history||[])].reverse()){const tr=el('tr');tr.append(el('td',new Date(h.savedAt).toLocaleString(locale())),el('td',t(h.data.profession)),el('td',languages[h.data.preferredLanguage]||t('notRecorded')),el('td',h.data.totalHeroPower?fmt(h.data.totalHeroPower):t('notRecorded')));for(const key of ['professionLevel','kills','hqLevel'])tr.append(el('td',h.data[key]==null?t('notRecorded'):Number(h.data[key]).toLocaleString(locale())));for(let i=0;i<4;i++){const s=h.data.squads?.[i];tr.append(el('td',s?`${t(s.type)} · ${fmt(s.power)}`:t('notUsed')));}tr.append(el('td',Number(h.data.coupons).toLocaleString(locale())));table.append(tr);}scroll.append(table);details.append(scroll);root.append(details);
 }
 
