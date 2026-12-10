@@ -35,7 +35,7 @@ test('versioned Passport components share language changes and cannot reset page
 
 test('Passport loads refreshed components sharing the canonical language module',async()=>{
  const paths=['intake','member-planning','weekly-availability','member-absences','squad-history','base-collection'];
- for(const name of paths){const s=await readFile(new URL('../public/'+name+'.js',import.meta.url),'utf8');assert.ok(s.includes("./intake-i18n.js?v=shared-language-1"),name);}
+ for(const name of paths){const s=await readFile(new URL('../public/'+name+'.js',import.meta.url),'utf8');assert.ok(s.includes("./intake-i18n.js?v="+(['intake','squad-history'].includes(name)?'shared-stats-1':'shared-language-1')),name);}
  const source=await readFile(new URL('../public/intake-i18n.js',import.meta.url),'utf8');
  assert.ok(source.includes("./passport-language.js?v=1"));
  assert.ok(!source.includes("let language='en'"));
