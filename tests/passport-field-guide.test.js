@@ -24,7 +24,7 @@ test('search finds translated rule text and ranks title matches first',()=>{
  assert.deepEqual(searchEntries([{title:'Train',text:'Rules'}],'train missing'),[]);
 });
 test('policy essentials remain explicit in the revised English guide',()=>{
- for(const text of ['14 days','one Awards conductor assignment per week','7.2M on each of all six VS days','VIP','does not restart'])assert.ok(guides.en.train.includes(text),text);
+ for(const text of ['14 days','one Awards conductor assignment per week','7.2M on each of all six VS days','VIP','does not restart','Golden Hammer Award','Tuesday–Sunday','even in the same week','never start or block'])assert.ok(guides.en.train.includes(text),text);
  for(const text of ['Seated','30 places: 20 starters and 10 substitutes','first-squad power','last 4 weeks','60 days','14-day ban','not a guaranteed place'])assert.ok(guides.en.pvp.includes(text),text);
  assert.ok(!guides.en.pvp.includes('Seeded'));
 });

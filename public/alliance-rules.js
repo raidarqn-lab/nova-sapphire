@@ -1,4 +1,4 @@
-import {guideUI,guides} from './alliance-guide-copy.js?v=field-guide-1';
+import {guideUI,guides} from './alliance-guide-copy.js?v=golden-hammer-1';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export const topics=['general','train','pvp'];
 export function ruleRoute(hash){const m=String(hash).match(/^#rules-(general|train|pvp)(?:-(\d+))?$/);return m?{topic:m[1],section:m[2]?Number(m[2]):null}:null;}
