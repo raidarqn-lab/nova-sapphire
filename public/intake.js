@@ -1,5 +1,5 @@
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=field-guide-1';
-import {mountAllianceRules} from './alliance-rules.js?v=field-guide-1';
+import {mountAllianceRules} from './alliance-rules.js?v=editorial-1';
 import {mountPairChoice} from './member-pair-choice.js?v=rules-1';
 import {helpText} from './passport-help-copy.js?v=rules-1';
 import {mountBaseCollection} from './base-collection.js?v=shared-language-1';
@@ -34,7 +34,7 @@ $('rules').addEventListener('rules-ready',()=>search.refresh());
 function message(key,error=false){statusKey=key;statusError=error;status.textContent=key?t(key):'';status.classList.toggle('error',error);}
 function showError(error){statusKey=null;statusError=true;status.textContent=errorText(error);status.classList.add('error');}
 const login=()=>location.replace('./login.html?lang='+locale());
-function view(name){$('workspace').dataset.view=name;for(const key of ['details','journal','rules','absences','password'])$(key).hidden=key!==name;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));}
+function view(name){document.body.dataset.passportView=name;$('workspace').dataset.view=name;for(const key of ['details','journal','rules','absences','password'])$(key).hidden=key!==name;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='rules')rules.open();else{view(b.dataset.view);if(location.hash.startsWith('#rules-'))history.replaceState(null,'',location.pathname+location.search);}});
 $('signout').onclick=()=>{if((dirty||absences.dirty)&&!confirm(t('leave')))return;logoutMember();login();};
 for(let i=1;i<=4;i++){const row=document.createElement('div');row.className='squad-row';row.id='squad-'+i;row.innerHTML=`<div class="squad-number" data-squad-label="${i}"></div><label><span data-i18n="type"></span><select name="type${i}" required><option value="" data-i18n="chooseType"></option>${['Tank','Aircraft','Missile','Mixed'].map(v=>`<option value="${v}" data-i18n="${v}"></option>`).join('')}</select></label><label><span data-i18n="power"></span><input name="power${i}" type="number" inputmode="decimal" min="0.000001" max="999999.999999" step="0.000001" required></label>`;$('squads').append(row);}
