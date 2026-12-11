@@ -1,4 +1,5 @@
-import {mountAllianceRules} from './alliance-rules.js?v=rules-1';
+import {mountPassportSearch,searchCopy} from './passport-search.js?v=field-guide-1';
+import {mountAllianceRules} from './alliance-rules.js?v=field-guide-1';
 import {mountPairChoice} from './member-pair-choice.js?v=rules-1';
 import {helpText} from './passport-help-copy.js?v=rules-1';
 import {mountBaseCollection} from './base-collection.js?v=shared-language-1';
@@ -12,16 +13,29 @@ const $=id=>document.getElementById(id),form=$('details-form'),status=$('status'
 const thpField=mountTotalHeroPower(form.elements.totalHeroPower,{locale,labels:document.querySelectorAll('[data-thp-label]'),help:$('thp-format-help'),ranking:$('thp-help'),preview:$('thp-value'),warning:$('thp-warning')});
 const planning=mountPlanning(form);
 const baseCollection=mountBaseCollection(form);
+// Keep everyday fields together; the full base catalogue opens on demand.
+form.insertBefore(form.elements.profession.closest('details'),$('base-collection'));$('base-collection').open=false;for(const name of ['totalHeroPower','coupons','profession'])form.elements[name].closest('details').open=true;
+document.querySelectorAll('#details-form>.folio').forEach((section,i)=>{section.querySelector('summary>b').textContent=String(i+1).padStart(2,'0');});
 for(const [code,name] of Object.entries(languages)){const option=document.createElement('option');option.value=code;option.textContent=name;option.lang=code;$('preferred-language').append(option);}
 const session=getMemberSession(),call=(action,body={})=>memberAuth(action,body,session?.token||'');
-const rules=mountAllianceRules($('rules'),locale);
+const rules=mountAllianceRules($('rules'),locale,{onNavigate:()=>view('rules')});
 const pairChoice=mountPairChoice($('pair-choice'),{call,locale,isDirty:()=>dirty,onSaved:result=>{pair=result.pair;pairFailed=false;paint();}});
 const absences=mountMemberAbsences($('absences'),call);
+const search=mountPassportSearch($('passport-search-root'),{locale,entries:()=>{
+ const c=searchCopy[locale()]||searchCopy.en,items=[...rules.searchEntries()];
+ document.querySelectorAll('#details-form>.folio').forEach((section,i)=>{section.id=section.id||'passport-section-'+(i+1);const summary=section.querySelector('summary'),heading=summary.querySelector('strong');items.push({title:heading.textContent,text:[summary.querySelector('small')?.textContent,...Array.from(section.querySelectorAll('label>span:first-child'),n=>n.textContent)].filter(Boolean).join(' · '),context:c[6],kind:'field',target:section.id});});
+ for(const [target,key] of [['buddy','buddyTitle'],['journal','journal'],['absences','absences'],['password','account']])items.push({title:t(key),text:target==='buddy'?t('professionSummary')+' Win Win '+t('waitingHelp'):target==='password'?t('password')+' '+t('username'):'',context:c[6],kind:'view',target});return items;
+},onSelect:result=>{
+ if(result.kind==='rule'){view('rules');if(location.hash===result.target)rules.restore();else location.hash=result.target;return;}
+ view(result.kind==='field'||result.target==='buddy'?'details':result.target);if(location.hash.startsWith('#rules-'))history.replaceState(null,'',location.pathname+location.search);const target=$(result.target);if(target.tagName==='DETAILS')target.open=true;target.tabIndex=-1;target.classList.add('search-destination');target.scrollIntoView({block:'start',behavior:'auto'});target.focus({preventScroll:true});setTimeout(()=>target.classList.remove('search-destination'),2200);
+}});
+$('rules').addEventListener('rules-ready',()=>search.refresh());
+
 function message(key,error=false){statusKey=key;statusError=error;status.textContent=key?t(key):'';status.classList.toggle('error',error);}
 function showError(error){statusKey=null;statusError=true;status.textContent=errorText(error);status.classList.add('error');}
 const login=()=>location.replace('./login.html?lang='+locale());
-function view(name){for(const key of ['details','journal','rules','absences','password'])$(key).hidden=key!==name;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
+function view(name){$('workspace').dataset.view=name;for(const key of ['details','journal','rules','absences','password'])$(key).hidden=key!==name;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='rules')rules.open();else{view(b.dataset.view);if(location.hash.startsWith('#rules-'))history.replaceState(null,'',location.pathname+location.search);}});
 $('signout').onclick=()=>{if((dirty||absences.dirty)&&!confirm(t('leave')))return;logoutMember();login();};
 for(let i=1;i<=4;i++){const row=document.createElement('div');row.className='squad-row';row.id='squad-'+i;row.innerHTML=`<div class="squad-number" data-squad-label="${i}"></div><label><span data-i18n="type"></span><select name="type${i}" required><option value="" data-i18n="chooseType"></option>${['Tank','Aircraft','Missile','Mixed'].map(v=>`<option value="${v}" data-i18n="${v}"></option>`).join('')}</select></label><label><span data-i18n="power"></span><input name="power${i}" type="number" inputmode="decimal" min="0.000001" max="999999.999999" step="0.000001" required></label>`;$('squads').append(row);}
 function fourth(){const active=$('fourth').checked;$('squad-4').hidden=!active;for(const key of ['type4','power4']){form.elements[key].disabled=!active;form.elements[key].required=active;}}
@@ -32,9 +46,9 @@ function fill(current){$('shared-player-stats').hidden=!record?.sharedStatsSuppo
 const date=value=>new Date(value).toLocaleString(locale(),{dateStyle:'medium',timeStyle:'short'});
 function paint(){translate();rules.paint();pairChoice.paint();document.querySelectorAll('[data-help-copy]').forEach(n=>n.textContent=helpText(locale(),Number(n.dataset.helpCopy)));baseCollection.paint();thpField.paint();planning.paint();absences.paint();document.querySelectorAll('[data-squad-label]').forEach(n=>n.textContent=t('squad',{n:n.dataset.squadLabel}));for(let i=1;i<=4;i++){form.elements['type'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('type'));form.elements['power'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('power'));}
  if(record){$('player').textContent=record.playerName;$('cover-profession').textContent=record.current?t(record.current.profession):'';$('cover-thp').textContent=record.current?Number(record.current.totalHeroPower).toLocaleString(locale(),{maximumFractionDigits:0}):'—';$('cover-coupons').textContent=record.current?.coupons!=null||record.prefill?.coupons!=null?Number(record.current?.coupons??record.prefill?.coupons).toLocaleString(locale()):'—';$('saved').textContent=record.current?t('updated',{date:date(record.current.updatedAt)}):t('firstUpdate');renderSquadHistory($('growth'),record);$('password-hint').textContent=t(record.canChangePassword?'passwordHelp':'handoffHelp');}
- $('buddy-name').textContent=pairFailed?t('loadingBuddy'):pair?.buddyName||t('waiting');$('buddy-duty').textContent=t(pairFailed?'loadingBuddy':pair?(pair.role==='Engineer'?'engineerDuty':'leaderDuty'):(record?.current?.profession==='Engineer'&&!record.current.winWinUnlocked?'unlockHelp':'waitingHelp'));if(!pair&&!pairFailed&&record?.current?.profession==='Engineer'&&!record.current.winWinUnlocked)$('buddy-duty').textContent+=' '+t('waitingHelp');$('dirty').textContent=t(dirty?'unsaved':'anytime');if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');}
+ $('buddy-name').textContent=pairFailed?t('loadingBuddy'):pair?.buddyName||t('waiting');$('buddy-duty').textContent=t(pairFailed?'loadingBuddy':pair?(pair.role==='Engineer'?'engineerDuty':'leaderDuty'):(record?.current?.profession==='Engineer'&&!record.current.winWinUnlocked?'unlockHelp':'waitingHelp'));if(!pair&&!pairFailed&&record?.current?.profession==='Engineer'&&!record.current.winWinUnlocked)$('buddy-duty').textContent+=' '+t('waitingHelp');$('dirty').textContent=t(dirty?'unsaved':'anytime');if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');search.paint();}
 mountLanguage(paint);paint();
-async function load(){record=await call('member-intake-get');fill(record.current);$('workspace').hidden=false;$('password-form').hidden=!record.canChangePassword;$('username-form').hidden=!record.canChangePassword;$('username-form').elements.username.value=record.username||'';message(record.temporaryPassword?'tempPassword':'');paint();absences.load();try{pair=(await call('member-win-win-get')).pair;pairFailed=false;}catch{pairFailed=true;}paint();}
+async function load(){record=await call('member-intake-get');fill(record.current);$('workspace').hidden=false;rules.restore();$('password-form').hidden=!record.canChangePassword;$('username-form').hidden=!record.canChangePassword;$('username-form').elements.username.value=record.username||'';message(record.temporaryPassword?'tempPassword':'');paint();absences.load();try{pair=(await call('member-win-win-get')).pair;pairFailed=false;}catch{pairFailed=true;}paint();}
 form.addEventListener('input',()=>{dirty=true;$('dirty').textContent=t('unsaved');});form.addEventListener('change',()=>{dirty=true;$('dirty').textContent=t('unsaved');});
 // Open the containing folio before native validation focuses a required field.
 form.addEventListener('invalid',e=>{const section=e.target.closest('details');if(section)section.open=true;if(e.target!==form.elements.totalHeroPower)e.target.setCustomValidity(t('invalidDetails'));},true);
