@@ -1,6 +1,6 @@
 import {mountPassportAvatar,couponActionCopy} from './passport-summary.js?v=player-photo-1';
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=field-guide-1';
-import {mountAllianceRules} from './alliance-rules.js?v=sleek-1';
+import {mountAllianceRules} from './alliance-rules.js?v=golden-hammer-1';
 import {mountPairChoice} from './member-pair-choice.js?v=rules-1';
 import {helpText} from './passport-help-copy.js?v=coupon-guide-2';
 import {mountBaseCollection} from './base-collection.js?v=shared-language-1';

@@ -12,7 +12,7 @@ ar:['دليل التحالف','توقعات واضحة. فريق أقوى.','ا�
 export const guides={
 en:{train:`## Two trains, two purposes
 - **Awards Train:** rewards performance and contribution. R4 conductor turns take place here.
-- **Alliance Rotation Train:** a continuous conductor queue for current non-R4 members.
+- **Alliance Rotation Train:** Monday is the Golden Hammer Award; Tuesday–Sunday follow the regular queue for current non-R4 members.
 - Each train has a separate VIP seat. Purchased trains are arranged separately and do not use a Rotation turn.
 ## Weekly Awards plan
 | Monday | Top VS score from the previous week; Win Week and Save Week use different criteria below. |
@@ -30,12 +30,16 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 ## Awards eligibility
 - Leave **14 days between Awards conductor turns** under the default setting. Leadership can change this interval.
 - A member receives at most **one Awards conductor assignment per week**. Ineligible members are skipped for the next eligible member.
-- Rotation turns and VIP seats do not start the Awards cooldown.
+- Rotation turns, including Monday’s Golden Hammer Award, never start or block the Awards cooldown. VIP seats do not start it either.
 ## How the Rotation queue works
-- Current non-R4 members take turns. R4s join the queue when they leave R4; departed members leave the queue.
+- **Monday · Golden Hammer Award:** leadership chooses the recipient manually. Automatic rotation filling never selects this seat.
+- **Keep your regular turn:** receiving the Golden Hammer Award never moves you to the back of the queue. Your normal rotation turn remains available, even in the same week.
+- **Tuesday–Sunday · regular rotation:** current non-R4 members take turns. R4s are excluded from conducting this train, including Monday. Members leaving R4 join the queue; departed members leave it.
 - The queue continues across months; it does not restart each month. Name changes preserve your history.
+- Only regular Tuesday–Sunday turns move this queue. Awards Train assignments, Golden Hammer Awards, VIP seats and purchased trains do not.
 - Scheduled turns reserve your place and move you to the back. Completed and imported recorded turns count; excused absences and no-shows do not count as completed turns.
 - After a week ends, scheduled turns without an attendance correction are assumed completed. Tell leadership if the record needs correcting.
+- Leadership fills empty Tuesday–Sunday slots in queue order, preserving existing assignments. Monday is always a manual selection.
 ## VIP seats and your assignment
 - VIP and conductor are separate roles. A VIP seat never consumes a Rotation turn or starts an Awards cooldown.
 - Leadership chooses the VIP on each train. Use the published schedule for the current conductor, VIP and departure arrangements.
@@ -74,7 +78,7 @@ During the season, only Desert Storm takes place. The rules apply to the events 
 - Leadership can adjust the warning period and ban length, or use an event-based ban such as the next 2 PvP events. Communicate conflicts as early as possible.`},
 fr:{train:`## Deux trains, deux objectifs
 - **Train de récompense :** récompense les performances et la contribution. Les tours des conducteurs R4 ont lieu ici.
-- **Train de rotation de l’alliance :** file continue de conducteurs pour les membres actuels qui ne sont pas R4.
+- **Train de rotation de l’alliance :** le lundi est réservé au prix du Marteau d’or ; du mardi au dimanche, les membres non-R4 suivent la file habituelle.
 - Chaque train possède une place VIP distincte. Les trains achetés sont organisés séparément et ne consomment pas de tour de rotation.
 ## Programme hebdomadaire des récompenses
 | Lundi | Meilleur score VS de la semaine précédente ; critères différents en semaine de victoire ou d’économie, ci-dessous. |
@@ -92,12 +96,16 @@ La direction peut adapter le programme d’une semaine. Consultez le planning pu
 ## Éligibilité aux récompenses
 - Par défaut, **14 jours séparent deux tours de conducteur récompensé**. La direction peut modifier cet intervalle.
 - Au maximum **un tour de conducteur récompensé par membre et par semaine**. Un membre non éligible laisse la place au suivant éligible.
-- Les tours de rotation et places VIP ne déclenchent pas ce délai.
+- Les tours de rotation, y compris le Marteau d’or du lundi, ne déclenchent ni ne bloquent le délai des récompenses. Les places VIP ne le déclenchent pas non plus.
 ## Fonctionnement de la rotation
-- Les membres non-R4 passent à tour de rôle. Un membre quittant le rang R4 rejoint la file ; un membre quittant l’alliance en sort.
+- **Lundi · prix du Marteau d’or :** la direction choisit le bénéficiaire manuellement. Le remplissage automatique de la rotation ne choisit jamais cette place.
+- **Votre tour habituel est conservé :** recevoir le Marteau d’or ne vous envoie jamais en fin de file. Vous pouvez toujours effectuer votre tour normal, même la même semaine.
+- **Mardi–dimanche · rotation habituelle :** les membres non-R4 passent à tour de rôle. Les R4 ne conduisent pas ce train, même le lundi. Quitter le rang R4 permet de rejoindre la file ; quitter l’alliance en retire.
 - La file continue d’un mois à l’autre sans redémarrer. Un changement de nom conserve votre historique.
+- Seuls les tours habituels du mardi au dimanche font avancer cette file. Le train de récompense, le Marteau d’or, les places VIP et les trains achetés ne la modifient pas.
 - Un tour planifié réserve votre place et vous envoie en fin de file. Les tours effectués et historiques importés comptent ; les absences excusées ou non signalées ne comptent pas comme tours effectués.
 - À la fin de la semaine, un tour planifié sans correction de présence est considéré comme effectué. Signalez toute erreur à la direction.
+- La direction remplit les places libres du mardi au dimanche dans l’ordre de la file, en conservant les affectations existantes. Le lundi reste un choix manuel.
 ## Places VIP et votre affectation
 - VIP et conducteur sont deux rôles distincts. Une place VIP ne consomme jamais de tour de rotation et ne déclenche pas le délai des récompenses.
 - La direction choisit le VIP de chaque train. Le planning publié indique le conducteur, le VIP et les modalités de départ.
@@ -136,7 +144,7 @@ Pendant la saison, seul Desert Storm a lieu. Les règles s’appliquent aux év�
 - La direction peut modifier les durées ou suspendre pour un nombre d’événements, par exemple les 2 prochains PvP. Signalez les conflits d’horaire au plus tôt.`},
 de:{train:`## Zwei Züge, zwei Aufgaben
 - **Auszeichnungszug:** belohnt Leistung und Einsatz. Hier finden die Zugführer-Turns der R4 statt.
-- **Allianz-Rotationszug:** eine fortlaufende Zugführer-Warteschlange für aktuelle Mitglieder ohne R4-Rang.
+- **Allianz-Rotationszug:** montags wird der Goldene Hammer vergeben; dienstags bis sonntags gilt die reguläre Warteschlange für aktuelle Nicht-R4-Mitglieder.
 - Jeder Zug hat einen eigenen VIP-Platz. Gekaufte Züge werden separat organisiert und verbrauchen keinen Rotationsturn.
 ## Wöchentlicher Auszeichnungsplan
 | Montag | Bester VS-Wert der Vorwoche; Sieg- und Sparwochen haben unterschiedliche Kriterien, siehe unten. |
@@ -154,12 +162,16 @@ Die Führung kann den Wochenplan anpassen. Deine Zuteilung steht im veröffentli
 ## Berechtigung für Auszeichnungen
 - Standardmäßig liegen **14 Tage zwischen Auszeichnungsturns als Zugführer**. Die Führung kann den Abstand ändern.
 - Höchstens **eine Auszeichnungs-Zugführerzuteilung je Mitglied und Woche**. Nicht berechtigte Mitglieder werden zugunsten des nächsten berechtigten Mitglieds übersprungen.
-- Rotationsturns und VIP-Plätze starten diese Wartezeit nicht.
+- Rotationsturns einschließlich des Goldenen Hammers am Montag starten oder blockieren die Auszeichnungs-Wartezeit niemals. VIP-Plätze starten sie ebenfalls nicht.
 ## So funktioniert die Rotation
-- Aktuelle Nicht-R4-Mitglieder kommen der Reihe nach dran. Wer R4 verlässt, wird berechtigt; ausgeschiedene Mitglieder verlassen die Warteschlange.
+- **Montag · Goldener Hammer:** die Führung wählt den Empfänger manuell. Die automatische Rotationsplanung besetzt diesen Platz niemals.
+- **Dein regulärer Turn bleibt erhalten:** der Goldene Hammer stellt dich niemals hinten an. Dein normaler Rotationsturn bleibt möglich, auch in derselben Woche.
+- **Dienstag–Sonntag · reguläre Rotation:** aktuelle Nicht-R4-Mitglieder kommen der Reihe nach dran. R4 führen diesen Zug nicht, auch nicht montags. Wer R4 verlässt, tritt der Warteschlange bei; wer die Allianz verlässt, scheidet aus.
 - Die Warteschlange läuft über Monatsgrenzen weiter. Namensänderungen erhalten den bisherigen Verlauf.
+- Nur reguläre Turns von Dienstag bis Sonntag bewegen diese Warteschlange. Auszeichnungszug, Goldener Hammer, VIP-Plätze und gekaufte Züge verändern sie nicht.
 - Geplante Turns reservieren den Platz und stellen dich hinten an. Abgeschlossene und importierte erfasste Turns zählen; entschuldigte Abwesenheiten und Nichterscheinen gelten nicht als abgeschlossene Turns.
 - Nach Wochenende gelten geplante Turns ohne Anwesenheitskorrektur als abgeschlossen. Bitte die Führung um eine Korrektur, falls nötig.
+- Die Führung füllt freie Plätze von Dienstag bis Sonntag in Warteschlangenreihenfolge und behält bestehende Zuteilungen bei. Montag wird immer manuell ausgewählt.
 ## VIP-Plätze und deine Zuteilung
 - VIP und Zugführer sind getrennte Rollen. Ein VIP-Platz verbraucht keinen Rotationsturn und startet keine Auszeichnungs-Wartezeit.
 - Die Führung wählt den VIP pro Zug. Der veröffentlichte Plan nennt Zugführer, VIP und Abfahrtsregelung.
@@ -198,7 +210,7 @@ Während der Saison findet nur Desert Storm statt. Es zählen die tatsächlich s
 - Die Führung kann Verwarnungs- und Sperrdauer ändern oder in Ereignissen festlegen, etwa den nächsten 2 PvP-Ereignissen. Melde Terminkonflikte so früh wie möglich.`},
 es:{train:`## Dos trenes, dos objetivos
 - **Tren de premios:** reconoce rendimiento y contribución. Aquí se asignan los turnos de conductor de los R4.
-- **Tren de rotación de la alianza:** cola continua de conductores para miembros actuales que no sean R4.
+- **Tren de rotación de la alianza:** el lunes se entrega el Martillo de Oro; de martes a domingo se sigue la cola habitual de miembros actuales que no sean R4.
 - Cada tren tiene una plaza VIP independiente. Los trenes comprados se organizan aparte y no consumen un turno de rotación.
 ## Plan semanal de premios
 | Lunes | Mejor puntuación VS de la semana anterior; los criterios de victoria y ahorro se explican abajo. |
@@ -216,12 +228,16 @@ Los líderes pueden ajustar el plan semanal. Consulta tu asignación en el calen
 ## Requisitos para los premios
 - Por defecto deben pasar **14 días entre turnos como conductor de premios**. Los líderes pueden modificar el intervalo.
 - Máximo **una asignación de conductor de premios por miembro y semana**. Si alguien no cumple los requisitos, se pasa al siguiente elegible.
-- Los turnos de rotación y plazas VIP no inician este periodo de espera.
+- Los turnos de rotación, incluido el Martillo de Oro del lunes, nunca inician ni bloquean el periodo de espera de premios. Las plazas VIP tampoco lo inician.
 ## Cómo funciona la rotación
-- Los miembros actuales que no sean R4 se turnan. Al dejar R4 se entra en la cola; al salir de la alianza se abandona.
+- **Lunes · Martillo de Oro:** los líderes eligen manualmente a la persona premiada. El llenado automático de la rotación nunca asigna esta plaza.
+- **Conservas tu turno habitual:** recibir el Martillo de Oro nunca te mueve al final de la cola. Puedes recibir tu turno normal, incluso en la misma semana.
+- **Martes–domingo · rotación habitual:** se turnan los miembros actuales que no sean R4. Los R4 no conducen este tren, tampoco el lunes. Al dejar R4 se entra en la cola; al salir de la alianza se abandona.
 - La cola continúa entre meses, sin reiniciarse. Cambiar de nombre conserva el historial.
+- Solo los turnos habituales de martes a domingo mueven esta cola. El tren de premios, el Martillo de Oro, las plazas VIP y los trenes comprados no la modifican.
 - Un turno programado reserva tu plaza y te mueve al final. Cuentan los turnos completados y los registros importados; las ausencias justificadas y sin aviso no cuentan como turnos completados.
 - Al terminar la semana, los turnos programados sin corrección de asistencia se consideran completados. Avisa a los líderes si hay un error.
+- Los líderes llenan las plazas vacías de martes a domingo por orden de cola y conservan las asignaciones existentes. El lunes siempre se elige manualmente.
 ## Plazas VIP y tu asignación
 - VIP y conductor son funciones distintas. Una plaza VIP nunca consume un turno de rotación ni inicia la espera de premios.
 - Los líderes eligen el VIP de cada tren. El calendario publicado indica conductor, VIP y condiciones de salida.
@@ -260,7 +276,7 @@ Durante la temporada solo se juega Desert Storm. Las reglas se aplican a los eve
 - Los líderes pueden ajustar los plazos o suspender por eventos, por ejemplo los 2 próximos PvP. Comunica los conflictos de horario cuanto antes.`},
 pt:{train:`## Dois trens, dois objetivos
 - **Trem de prêmios:** reconhece desempenho e contribuição. Os turnos dos condutores R4 acontecem aqui.
-- **Trem de rotação da aliança:** fila contínua de condutores para membros atuais que não sejam R4.
+- **Trem de rotação da aliança:** segunda-feira é o prêmio Martelo de Ouro; de terça a domingo, segue-se a fila regular dos membros atuais que não sejam R4.
 - Cada trem tem uma vaga VIP separada. Trens comprados são organizados à parte e não consomem um turno de rotação.
 ## Plano semanal de prêmios
 | Segunda | Melhor pontuação VS da semana anterior; os critérios de vitória e economia estão abaixo. |
@@ -278,12 +294,16 @@ A liderança pode ajustar o plano da semana. Consulte sua designação no calend
 ## Requisitos para os prêmios
 - Por padrão, devem passar **14 dias entre turnos como condutor de prêmio**. A liderança pode alterar esse intervalo.
 - No máximo **uma designação de condutor de prêmio por membro por semana**. Quem não estiver elegível é pulado para o próximo elegível.
-- Turnos de rotação e vagas VIP não iniciam esse intervalo.
+- Os turnos de rotação, incluindo o Martelo de Ouro de segunda-feira, nunca iniciam nem bloqueiam o intervalo dos prêmios. As vagas VIP também não o iniciam.
 ## Como a rotação funciona
-- Membros atuais que não sejam R4 se revezam. Ao sair de R4, entram na fila; ao sair da aliança, deixam a fila.
+- **Segunda · Martelo de Ouro:** a liderança escolhe a pessoa premiada manualmente. O preenchimento automático da rotação nunca seleciona esta vaga.
+- **Seu turno regular é mantido:** receber o Martelo de Ouro nunca move você para o fim da fila. Seu turno normal continua disponível, mesmo na mesma semana.
+- **Terça–domingo · rotação regular:** membros atuais que não sejam R4 se revezam. R4 não conduzem este trem, nem na segunda. Ao sair de R4, entram na fila; ao sair da aliança, deixam a fila.
 - A fila continua entre os meses, sem reiniciar. Mudanças de nome preservam o histórico.
+- Somente os turnos regulares de terça a domingo movem esta fila. O trem de prêmios, o Martelo de Ouro, vagas VIP e trens comprados não a alteram.
 - Turnos agendados reservam sua vaga e movem você para o fim. Contam os turnos concluídos e os registros importados; ausências justificadas e faltas sem aviso não contam como turnos concluídos.
 - Após a semana, turnos agendados sem correção de presença são considerados concluídos. Avise a liderança se houver erro.
+- A liderança preenche as vagas vazias de terça a domingo na ordem da fila, preservando as designações existentes. A segunda-feira é sempre uma escolha manual.
 ## Vagas VIP e sua designação
 - VIP e condutor são papéis diferentes. Uma vaga VIP nunca consome um turno de rotação nem inicia o intervalo de prêmios.
 - A liderança escolhe o VIP de cada trem. O calendário publicado informa condutor, VIP e condições de partida.
@@ -322,7 +342,7 @@ Durante a temporada, só acontece Desert Storm. As regras valem para os eventos 
 - A liderança pode ajustar os prazos ou suspender por eventos, como os próximos 2 PvP. Avise sobre conflitos de horário o quanto antes.`},
 vi:{train:`## Hai tàu, hai mục đích
 - **Tàu thưởng:** ghi nhận thành tích và đóng góp. Lượt lái tàu của R4 thuộc loại này.
-- **Tàu luân phiên liên minh:** hàng chờ liên tục cho thành viên hiện tại không phải R4.
+- **Tàu luân phiên liên minh:** thứ Hai dành cho giải Búa Vàng; từ thứ Ba đến Chủ Nhật theo hàng chờ thường lệ của thành viên hiện tại không phải R4.
 - Mỗi tàu có ghế VIP riêng. Tàu mua được sắp xếp riêng và không dùng lượt luân phiên.
 ## Lịch thưởng hằng tuần
 | Thứ Hai | Điểm VS tuần trước cao nhất; tuần thắng và tuần tiết kiệm dùng tiêu chí khác nhau bên dưới. |
@@ -340,12 +360,16 @@ Lãnh đạo có thể điều chỉnh kế hoạch từng tuần. Xem lịch đ
 ## Điều kiện nhận thưởng
 - Mặc định phải cách **14 ngày giữa các lượt lái tàu thưởng**. Lãnh đạo có thể đổi khoảng cách này.
 - Tối đa **một lượt lái tàu thưởng mỗi thành viên mỗi tuần**. Người chưa đủ điều kiện được bỏ qua để chọn người đủ điều kiện kế tiếp.
-- Lượt luân phiên và ghế VIP không bắt đầu thời gian chờ thưởng.
+- Lượt luân phiên, kể cả giải Búa Vàng thứ Hai, không bắt đầu hoặc ngăn việc nhận thưởng theo thời gian chờ của tàu thưởng. Ghế VIP cũng không bắt đầu thời gian chờ này.
 ## Cách hàng chờ luân phiên hoạt động
-- Thành viên hiện tại không phải R4 lần lượt tham gia. Khi thôi làm R4 thì vào hàng; rời liên minh thì ra khỏi hàng.
+- **Thứ Hai · giải Búa Vàng:** lãnh đạo chọn người nhận thủ công. Tự động điền lịch luân phiên không bao giờ chọn ghế này.
+- **Giữ nguyên lượt thường lệ:** nhận Búa Vàng không đưa bạn về cuối hàng. Bạn vẫn được nhận lượt luân phiên bình thường, kể cả trong cùng tuần.
+- **Thứ Ba–Chủ Nhật · luân phiên thường lệ:** thành viên hiện tại không phải R4 lần lượt tham gia. R4 không lái tàu này, kể cả thứ Hai. Khi thôi làm R4 thì vào hàng; rời liên minh thì ra khỏi hàng.
 - Hàng chờ tiếp tục qua các tháng, không đặt lại đầu tháng. Đổi tên vẫn giữ lịch sử.
+- Chỉ lượt thường lệ từ thứ Ba đến Chủ Nhật mới thay đổi hàng chờ này. Tàu thưởng, Búa Vàng, ghế VIP và tàu mua không thay đổi hàng chờ.
 - Lượt đã lên lịch giữ chỗ và đưa bạn về cuối hàng. Lượt hoàn thành và lịch sử đã nhập được tính; vắng có phép hoặc không báo không được tính là lượt hoàn thành.
 - Sau khi tuần kết thúc, lượt đã lên lịch không có sửa điểm danh được coi là hoàn thành. Báo lãnh đạo nếu cần sửa.
+- Lãnh đạo điền các ghế trống từ thứ Ba đến Chủ Nhật theo thứ tự hàng chờ, giữ nguyên các phân công đã có. Thứ Hai luôn được chọn thủ công.
 ## Ghế VIP và lượt của bạn
 - VIP và người lái là hai vai trò riêng. Ghế VIP không dùng lượt luân phiên và không bắt đầu thời gian chờ thưởng.
 - Lãnh đạo chọn VIP cho từng tàu. Lịch công bố ghi người lái, VIP và việc khởi hành.
@@ -384,7 +408,7 @@ Trong mùa chỉ có Desert Storm. Quy tắc áp dụng cho những sự kiện 
 - Lãnh đạo có thể đổi thời hạn cảnh báo, thời hạn cấm hoặc cấm theo sự kiện, ví dụ 2 sự kiện PvP tiếp theo. Báo xung đột lịch sớm nhất có thể.`},
 ko:{train:`## 두 열차의 목적
 - **보상 열차:** 성과와 기여를 인정합니다. R4 차장 순번은 이 열차에서 진행됩니다.
-- **연맹 순환 열차:** 현재 R4가 아닌 멤버를 위한 연속 차장 대기열입니다.
+- **연맹 순환 열차:** 월요일은 황금 망치상이며, 화요일부터 일요일까지는 현재 R4가 아닌 멤버의 정규 대기열을 따릅니다.
 - 각 열차에는 별도 VIP 좌석이 있습니다. 구매 열차는 따로 운영하며 순환 순번을 사용하지 않습니다.
 ## 주간 보상 계획
 | 월요일 | 지난주 최고 VS 점수. 승리 주간과 절약 주간의 기준은 아래를 확인하세요. |
@@ -402,12 +426,16 @@ ko:{train:`## 두 열차의 목적
 ## 보상 자격
 - 기본적으로 **보상 열차 차장 순번 사이에 14일**이 필요합니다. 지도부가 간격을 변경할 수 있습니다.
 - 멤버당 **주 1회까지만 보상 열차 차장**에 배정됩니다. 자격 미달자는 건너뛰고 다음 자격자를 선택합니다.
-- 순환 열차와 VIP 좌석은 보상 대기 기간을 시작하지 않습니다.
+- 월요일 황금 망치상을 포함한 순환 열차 순번은 보상 대기 기간을 시작하거나 보상 배정을 막지 않습니다. VIP 좌석도 대기 기간을 시작하지 않습니다.
 ## 순환 대기열 운영
-- 현재 R4가 아닌 멤버가 차례로 맡습니다. R4에서 내려오면 대기열에 합류하고, 연맹을 떠나면 제외됩니다.
+- **월요일 · 황금 망치상:** 지도부가 수상자를 직접 선택합니다. 순환 자동 배정은 이 자리를 선택하지 않습니다.
+- **정규 순번 유지:** 황금 망치상을 받아도 대기열 끝으로 이동하지 않습니다. 같은 주에도 정규 순환 순번을 받을 수 있습니다.
+- **화요일–일요일 · 정규 순환:** 현재 R4가 아닌 멤버가 차례로 맡습니다. R4는 월요일을 포함해 이 열차의 차장을 맡지 않습니다. R4에서 내려오면 대기열에 합류하고, 연맹을 떠나면 제외됩니다.
 - 대기열은 다음 달에도 이어지며 매달 초기화되지 않습니다. 이름을 바꿔도 기록은 유지됩니다.
+- 화요일부터 일요일까지의 정규 순번만 이 대기열을 이동시킵니다. 보상 열차, 황금 망치상, VIP 좌석 및 구매 열차는 대기열을 바꾸지 않습니다.
 - 예정된 순번은 자리를 예약하고 대기열 끝으로 이동시킵니다. 완료된 순번과 가져온 기록은 인정되지만, 사유가 있는 결석과 무단 불참은 완료로 계산하지 않습니다.
 - 주간 종료 후 출석 수정이 없는 예정 순번은 완료로 간주됩니다. 정정이 필요하면 지도부에 알리세요.
+- 지도부는 기존 배정을 유지하면서 화요일부터 일요일까지의 빈자리를 대기열 순서로 채웁니다. 월요일은 항상 직접 선택합니다.
 ## VIP 좌석과 배정 확인
 - VIP와 차장은 별도 역할입니다. VIP 좌석은 순환 순번을 소모하거나 보상 대기 기간을 시작하지 않습니다.
 - 지도부가 각 열차의 VIP를 선택합니다. 공개 일정에서 차장, VIP 및 출발 안내를 확인하세요.
@@ -446,7 +474,7 @@ pvp:`## 신청과 출석
 - 지도부는 경고 및 정지 기간을 조정하거나 다음 PvP 2회처럼 이벤트 횟수로 정할 수 있습니다. 일정 충돌은 가능한 한 빨리 알리세요.`},
 ar:{train:`## قطاران، غرضان مختلفان
 - **قطار الجوائز:** يكافئ الأداء والمساهمة. أدوار قيادة أعضاء R4 تكون هنا.
-- **قطار تناوب التحالف:** طابور مستمر لقيادة القطار للأعضاء الحاليين من غير R4.
+- **قطار تناوب التحالف:** الاثنين مخصص لجائزة المطرقة الذهبية؛ ومن الثلاثاء إلى الأحد يُتبع الطابور المعتاد للأعضاء الحاليين من غير R4.
 - لكل قطار مقعد VIP منفصل. القطارات المشتراة تُنظَّم بشكل مستقل ولا تستهلك دورًا في التناوب.
 ## خطة الجوائز الأسبوعية
 | الاثنين | أعلى نتيجة VS للأسبوع السابق؛ تختلف معايير أسبوع الفوز والادخار كما هو موضح أدناه. |
@@ -464,12 +492,16 @@ ar:{train:`## قطاران، غرضان مختلفان
 ## أهلية الجوائز
 - الإعداد الافتراضي يفرض **14 يومًا بين أدوار قيادة قطار الجوائز**. تستطيع القيادة تغيير هذه المدة.
 - بحد أقصى **تكليف واحد بقيادة قطار الجوائز لكل عضو في الأسبوع**. يُتجاوز غير المؤهل لاختيار المؤهل التالي.
-- أدوار التناوب ومقاعد VIP لا تبدأ فترة انتظار الجوائز.
+- أدوار التناوب، بما فيها المطرقة الذهبية يوم الاثنين، لا تبدأ فترة انتظار الجوائز ولا تمنع التكليف بقطار الجوائز بسببها. مقاعد VIP لا تبدأ هذه الفترة أيضًا.
 ## كيفية عمل طابور التناوب
-- يتناوب الأعضاء الحاليون من غير R4. ينضم العضو عند ترك رتبة R4، ويخرج من الطابور عند مغادرة التحالف.
+- **الاثنين · جائزة المطرقة الذهبية:** تختار القيادة الفائز يدويًا. لا يختار الملء التلقائي للتناوب هذا المقعد أبدًا.
+- **احتفظ بدورك المعتاد:** الفوز بالمطرقة الذهبية لا ينقلك إلى آخر الطابور. يظل دورك المعتاد متاحًا، حتى في الأسبوع نفسه.
+- **الثلاثاء–الأحد · التناوب المعتاد:** يتناوب الأعضاء الحاليون من غير R4. لا يقود R4 هذا القطار، حتى يوم الاثنين. ينضم العضو عند ترك رتبة R4، ويخرج من الطابور عند مغادرة التحالف.
 - يستمر الطابور بين الأشهر ولا يبدأ من جديد كل شهر. تغيير الاسم يحفظ سجل الأدوار.
+- أدوار الثلاثاء إلى الأحد المعتادة وحدها تحرك هذا الطابور. قطار الجوائز والمطرقة الذهبية ومقاعد VIP والقطارات المشتراة لا تغيره.
 - الدور المجدول يحجز مكانك وينقلك إلى آخر الطابور. تُحتسب الأدوار المكتملة والسجلات المستوردة؛ الغياب بعذر أو دون إشعار لا يُحتسب دورًا مكتملًا.
 - بعد انتهاء الأسبوع، تُعتبر الأدوار المجدولة بلا تصحيح للحضور مكتملة. أخبر القيادة إذا احتاج السجل إلى تصحيح.
+- تملأ القيادة المقاعد الشاغرة من الثلاثاء إلى الأحد حسب ترتيب الطابور مع الحفاظ على التكليفات الموجودة. يظل الاثنين اختيارًا يدويًا دائمًا.
 ## مقاعد VIP وتكليفك
 - VIP وقائد القطار دوران منفصلان. مقعد VIP لا يستهلك دور تناوب ولا يبدأ فترة انتظار الجوائز.
 - تختار القيادة VIP لكل قطار. الجدول المنشور يوضح القائد وVIP وترتيبات الانطلاق.
