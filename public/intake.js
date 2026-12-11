@@ -1,5 +1,5 @@
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=field-guide-1';
-import {mountAllianceRules} from './alliance-rules.js?v=editorial-1';
+import {mountAllianceRules} from './alliance-rules.js?v=sleek-1';
 import {mountPairChoice} from './member-pair-choice.js?v=rules-1';
 import {helpText} from './passport-help-copy.js?v=rules-1';
 import {mountBaseCollection} from './base-collection.js?v=shared-language-1';
@@ -27,7 +27,7 @@ const search=mountPassportSearch($('passport-search-root'),{locale,entries:()=>{
  for(const [target,key] of [['buddy','buddyTitle'],['journal','journal'],['absences','absences'],['password','account']])items.push({title:t(key),text:target==='buddy'?t('professionSummary')+' Win Win '+t('waitingHelp'):target==='password'?t('password')+' '+t('username'):'',context:c[6],kind:'view',target});return items;
 },onSelect:result=>{
  if(result.kind==='rule'){view('rules');if(location.hash===result.target)rules.restore();else location.hash=result.target;return;}
- view(result.kind==='field'||result.target==='buddy'?'details':result.target);if(location.hash.startsWith('#rules-'))history.replaceState(null,'',location.pathname+location.search);const target=$(result.target);if(target.tagName==='DETAILS')target.open=true;target.tabIndex=-1;target.classList.add('search-destination');target.scrollIntoView({block:'start',behavior:'auto'});target.focus({preventScroll:true});setTimeout(()=>target.classList.remove('search-destination'),2200);
+ view(result.kind==='field'||result.target==='buddy'?'details':result.target);if(location.hash.startsWith('#rules-'))history.replaceState(null,'',location.pathname+location.search);const target=$(result.target);if(target.tagName==='DETAILS')target.open=true;target.tabIndex=-1;target.classList.add('search-destination');window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-document.querySelector('.top').getBoundingClientRect().height-20),behavior:'auto'});target.focus({preventScroll:true});setTimeout(()=>target.classList.remove('search-destination'),2200);
 }});
 $('rules').addEventListener('rules-ready',()=>search.refresh());
 
