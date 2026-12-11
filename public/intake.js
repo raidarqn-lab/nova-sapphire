@@ -1,3 +1,6 @@
+import {mountAllianceRules} from './alliance-rules.js?v=rules-1';
+import {mountPairChoice} from './member-pair-choice.js?v=rules-1';
+import {helpText} from './passport-help-copy.js?v=rules-1';
 import {mountBaseCollection} from './base-collection.js?v=shared-language-1';
 import {mountTotalHeroPower} from './thp-field.js?v=full-thp-1';
 import {mountMemberAbsences} from './member-absences.js?v=shared-language-1';
@@ -11,11 +14,13 @@ const planning=mountPlanning(form);
 const baseCollection=mountBaseCollection(form);
 for(const [code,name] of Object.entries(languages)){const option=document.createElement('option');option.value=code;option.textContent=name;option.lang=code;$('preferred-language').append(option);}
 const session=getMemberSession(),call=(action,body={})=>memberAuth(action,body,session?.token||'');
+const rules=mountAllianceRules($('rules'),locale);
+const pairChoice=mountPairChoice($('pair-choice'),{call,locale,isDirty:()=>dirty,onSaved:result=>{pair=result.pair;pairFailed=false;paint();}});
 const absences=mountMemberAbsences($('absences'),call);
 function message(key,error=false){statusKey=key;statusError=error;status.textContent=key?t(key):'';status.classList.toggle('error',error);}
 function showError(error){statusKey=null;statusError=true;status.textContent=errorText(error);status.classList.add('error');}
 const login=()=>location.replace('./login.html?lang='+locale());
-function view(name){for(const key of ['details','journal','absences','password'])$(key).hidden=key!==name;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));}
+function view(name){for(const key of ['details','journal','rules','absences','password'])$(key).hidden=key!==name;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
 $('signout').onclick=()=>{if((dirty||absences.dirty)&&!confirm(t('leave')))return;logoutMember();login();};
 for(let i=1;i<=4;i++){const row=document.createElement('div');row.className='squad-row';row.id='squad-'+i;row.innerHTML=`<div class="squad-number" data-squad-label="${i}"></div><label><span data-i18n="type"></span><select name="type${i}" required><option value="" data-i18n="chooseType"></option>${['Tank','Aircraft','Missile','Mixed'].map(v=>`<option value="${v}" data-i18n="${v}"></option>`).join('')}</select></label><label><span data-i18n="power"></span><input name="power${i}" type="number" inputmode="decimal" min="0.000001" max="999999.999999" step="0.000001" required></label>`;$('squads').append(row);}
@@ -25,7 +30,7 @@ function profession(){const engineer=form.elements.profession.value==='Engineer'
 form.elements.profession.onchange=profession;
 function fill(current){$('shared-player-stats').hidden=!record?.sharedStatsSupported;for(const key of ['professionLevel','kills','hqLevel']){form.elements[key].value=current?.[key]??record?.prefill?.[key]??'';form.elements[key].disabled=!record?.sharedStatsSupported;}baseCollection.fill(current?.baseCollection,record?.baseCollectionSupported);planning.fill(current?.planning,record?.altMatches);for(let i=1;i<=4;i++){const s=current?.squads?.[i-1];form.elements['type'+i].value=s?.type||'';form.elements['power'+i].value=s?s.power/1e6:'';}form.elements.profession.value=current?.profession||'';form.elements.preferredLanguage.value=current?.preferredLanguage||record?.preferredLanguage||locale();thpField.fill(current?.totalHeroPower??record?.prefill?.totalHeroPower);form.elements.winWinUnlocked.value=current?String(!!current.winWinUnlocked):'';profession();form.elements.coupons.value=current?.coupons??record?.prefill?.coupons??'';$('fourth').checked=!!current?.squads?.[3];fourth();}
 const date=value=>new Date(value).toLocaleString(locale(),{dateStyle:'medium',timeStyle:'short'});
-function paint(){translate();baseCollection.paint();thpField.paint();planning.paint();absences.paint();document.querySelectorAll('[data-squad-label]').forEach(n=>n.textContent=t('squad',{n:n.dataset.squadLabel}));for(let i=1;i<=4;i++){form.elements['type'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('type'));form.elements['power'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('power'));}
+function paint(){translate();rules.paint();pairChoice.paint();document.querySelectorAll('[data-help-copy]').forEach(n=>n.textContent=helpText(locale(),Number(n.dataset.helpCopy)));baseCollection.paint();thpField.paint();planning.paint();absences.paint();document.querySelectorAll('[data-squad-label]').forEach(n=>n.textContent=t('squad',{n:n.dataset.squadLabel}));for(let i=1;i<=4;i++){form.elements['type'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('type'));form.elements['power'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('power'));}
  if(record){$('player').textContent=record.playerName;$('cover-profession').textContent=record.current?t(record.current.profession):'';$('cover-thp').textContent=record.current?Number(record.current.totalHeroPower).toLocaleString(locale(),{maximumFractionDigits:0}):'—';$('cover-coupons').textContent=record.current?.coupons!=null||record.prefill?.coupons!=null?Number(record.current?.coupons??record.prefill?.coupons).toLocaleString(locale()):'—';$('saved').textContent=record.current?t('updated',{date:date(record.current.updatedAt)}):t('firstUpdate');renderSquadHistory($('growth'),record);$('password-hint').textContent=t(record.canChangePassword?'passwordHelp':'handoffHelp');}
  $('buddy-name').textContent=pairFailed?t('loadingBuddy'):pair?.buddyName||t('waiting');$('buddy-duty').textContent=t(pairFailed?'loadingBuddy':pair?(pair.role==='Engineer'?'engineerDuty':'leaderDuty'):(record?.current?.profession==='Engineer'&&!record.current.winWinUnlocked?'unlockHelp':'waitingHelp'));if(!pair&&!pairFailed&&record?.current?.profession==='Engineer'&&!record.current.winWinUnlocked)$('buddy-duty').textContent+=' '+t('waitingHelp');$('dirty').textContent=t(dirty?'unsaved':'anytime');if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');}
 mountLanguage(paint);paint();
@@ -42,6 +47,7 @@ form.onsubmit=async e=>{e.preventDefault();if(busy||!record)return;const totalHe
 $('password-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');if(f.elements.next.value!==f.elements.confirm.value){message('mismatch',true);return;}b.disabled=true;try{await call('member-password-change',{currentPassword:f.elements.current.value,newPassword:f.elements.next.value});dirty=false;logoutMember();location.replace('./login.html?passwordChanged=1&lang='+locale());}catch(error){showError(error);}finally{f.reset();b.disabled=false;}};
 $('username-form').onsubmit=async e=>{e.preventDefault();if((dirty||absences.dirty)&&!confirm(t('leave')))return;const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;try{const result=await call('member-username-change',{username:f.elements.username.value,currentPassword:f.elements.currentPassword.value});if(result.unchanged){message('current');return;}dirty=false;logoutMember();location.replace('./login.html?usernameChanged=1&lang='+locale());}catch(error){showError(error);}finally{f.elements.currentPassword.value='';b.disabled=false;}};
 if(!session)login();else load().catch(error=>{showError(error);$('workspace').hidden=true;});
+
 
 
 
