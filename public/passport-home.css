@@ -1,0 +1,147 @@
+/* Season 5 artwork 133 and the original S5bg fonts, served locally. */
+@font-face{font-family:Frontier;src:url(assets/frontier/bevan-Bevan-Regular.ttf);font-display:swap}
+@font-face{font-family:FrontierText;src:url(assets/frontier/SourceSans3-Regular.ttf);font-display:swap}
+@font-face{font-family:FrontierText;src:url(assets/frontier/SourceSans3-Semibold.ttf);font-weight:600 900;font-display:swap}
+.passport-page{--paper:#fff5df;--ivory:#fff8e8;--brass:#d6ae65;--line:#d6ae6580;--brown:#6b5843;--head:Frontier,'Noto Sans Arabic','Noto Sans KR',serif;font-family:FrontierText,'Noto Sans Arabic','Noto Sans KR',sans-serif}
+.passport-page .brand{font-family:var(--head)}
+.passport-page .top{background:var(--ivory)}
+.passport-page main:has(#workspace:not([hidden])) .welcome{display:none}
+.passport-page .view-tabs{grid-template-columns:repeat(6,minmax(0,1fr));border-color:var(--line);background:var(--ivory);margin-bottom:18px}
+.passport-page .view-tabs button{grid-column:auto;gap:7px;font-size:16px;min-height:44px;line-height:1.18;color:var(--teal);padding:7px}
+.passport-page .view-tabs button[aria-pressed=true]{color:var(--ivory)}
+#home-edit,#greeting{display:none}
+[data-passport-view=home] .passport-cover{padding:0;background:transparent;border:0;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+[data-passport-view=home] .cover-stats{display:none}
+[data-passport-view=home] #home-edit{display:block;background:var(--ivory);color:var(--teal);border-color:var(--brass);font-size:16px;font-weight:600;padding-inline:16px}
+[data-passport-view=home] #home-edit:hover{background:var(--gold);color:var(--ink)}
+[data-passport-view=home] #greeting{display:block;color:var(--brown);font-size:15px}
+[data-passport-view=home] .passport-cover #player{font:400 clamp(21px,2vw,29px)/1.25 var(--head);margin:1px 0 4px}
+#home{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+#home *{min-width:0}
+#home button{font-weight:600;line-height:1.2;min-height:42px}
+#home h2,#home h3,#home p{margin:0}
+.home-trains,.score-board{overflow:hidden;border-radius:14px;border:1px solid var(--brass);background:var(--ivory)}
+.home-trains{background:var(--teal);border-color:var(--teal);color:var(--ivory)}
+.departure{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 28px;background:var(--ivory);color:var(--ink);border-block-end:3px solid var(--gold)}
+.departure-copy{padding:14px 0}
+.engraving{width:min(32%,316px);aspect-ratio:2;object-fit:contain}
+.home-kicker,.home-range{font-size:16px;font-weight:600;color:var(--brown)}
+#home h2{font:400 clamp(21px,2.2vw,29px)/1.3 var(--head);color:var(--teal);letter-spacing:0}
+#home .departure h2{margin-block:5px 13px;text-wrap:balance}
+.game-day{display:block;font:600 19px/1.25 FrontierText,sans-serif;color:var(--brown)}
+@media(min-width:761px){.game-day{display:inline-block;padding-inline-start:13px;margin-inline-start:13px;border-inline-start:2px solid var(--brass)}}
+.train-actions,.home-row,.seat-time,.score-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.train-actions button,.expand-event{color:var(--teal);background:transparent;border-color:var(--brass)}
+.train-actions .week-toggle,.expand-event:hover{color:var(--ivory);background:var(--teal);border-color:var(--teal)}
+.train-actions button:hover{background:var(--gold);color:var(--ink)}
+.rail-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding:12px 20px}
+.rail-days button{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px 2px;background:#fff8e811;border-color:#fff8e840;color:var(--ivory)}
+.rail-days button:hover,.rail-days button[aria-current=date]{border-color:var(--gold)}
+.rail-days button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.rail-days button:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
+.rail-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #fff8e84d}
+.whole-week .rail-pair{grid-template-columns:minmax(150px,.7fr) 1fr 1fr;align-items:center}
+#home .rail-pair h3{color:var(--ivory);font-size:18px;line-height:1.28;padding:12px 20px}
+.rail-seat{padding:14px 24px 18px}
+.rail-seat+.rail-seat{border-inline-start:1px solid #fff8e84d}
+.seat-time{font-weight:600;line-height:1.25}
+.seat-time bdi{background:var(--gold);padding:2px 8px;border-radius:5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.rail-seat+.rail-seat .seat-time bdi{background:var(--ivory);color:var(--teal)}
+.seat-name{display:block;font-size:23px;font-weight:600;line-height:1.2;margin-block:7px 2px}
+.seat-reason{font-size:16px}
+.home-row{margin:26px 0 12px;justify-content:space-between}
+.home-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.score-heading{padding:12px 16px;font-size:20px;line-height:1.15;color:var(--teal)}
+.score-heading img{width:32px;height:32px}
+.score-heading small,.round{font-size:14px;font-weight:400;color:var(--brown)}
+.scores{list-style:none;margin:0;padding:0}
+.scores li{display:grid;grid-template-columns:40px 1fr auto;align-items:center;column-gap:6px;border-top:1px solid var(--line);padding:11px 16px;font-weight:600}
+.scores li:first-child{background:#e9a62b38}
+.place,.score-value{font-variant-numeric:tabular-nums;color:var(--teal);direction:ltr}
+.place{color:var(--brown);font-size:15px}
+.round{grid-column:2/-1}
+.expand-event,.home-retry{margin:10px 16px}
+.home-notice{padding:20px}
+@media(max-width:1040px){
+ .passport-page .view-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .passport-page .view-tabs button:nth-child(n){grid-column:auto}
+ .home-boards{gap:10px}
+}
+@media(max-width:760px){
+ .passport-page .top{position:static}
+ .passport-page .view-tabs button{font-size:15px}
+ .passport-page .top .brand{white-space:normal;overflow-wrap:anywhere}
+ .departure{padding:12px 16px;gap:8px}
+ .engraving{width:34%}
+ .rail-days{gap:4px;padding:10px}
+ .rail-days button{flex-direction:column;gap:2px;font-size:14px}
+ .rail-seat{padding:12px}
+ .whole-week .rail-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ #home .rail-pair h3{grid-column:1/-1;background:var(--ivory);color:var(--teal);padding:9px 12px;font-size:16px}
+ .seat-name{font-size:19px}
+ .seat-time,.seat-reason{font-size:15px}
+ .seat-time{align-items:start;flex-direction:column;gap:5px}
+}
+@media(max-width:560px){
+ .passport-page .top{grid-template-columns:minmax(0,1fr) auto}
+ .passport-page .top .brand{font-size:13px;letter-spacing:.3px}
+ .passport-page main{padding:12px}
+ .passport-page .view-tabs{padding:4px;gap:2px;margin-bottom:12px}
+ .passport-page .view-tabs button{flex-direction:column;gap:4px;text-align:center;line-height:1.1;padding:7px 3px;font-size:14px}
+ [data-passport-view=home] #home-edit{font-size:14px;max-width:100px;padding:7px;overflow-wrap:anywhere}
+ [data-passport-view=home] .passport-cover .player-identity{gap:8px}
+ .departure{display:grid;grid-template-columns:1fr 42%;padding:14px}
+ .departure-copy{display:contents}
+ .home-kicker,.train-actions{grid-column:1/-1}
+ .train-actions{grid-row:3}
+ #home .departure h2{margin:0;font-size:20px}
+ .engraving{width:100%;grid-area:2/2/3/3}
+ .rail-days{padding:8px 5px;gap:3px}
+ .rail-days button{font-size:13px}
+ .home-row{margin-top:20px;gap:2px}
+ .home-boards{grid-template-columns:1fr}
+ .seat-time span{min-height:2.5em}
+}
+@media(max-width:380px){
+ .passport-page .top{padding-inline:10px;gap:6px}
+ .passport-page .top .brand{font-size:12px}
+ .passport-page .top .language select{width:100px}
+ [data-passport-view=home] .passport-cover{gap:6px}
+ [data-passport-view=home] #home-edit{max-width:78px}
+ .rail-seat{padding:10px 8px}
+}
+
+/* Train field guide. Keep the description in flow, clear of adjacent cells. */
+.train-overview{scroll-margin-top:100px;margin-block:0 32px;overflow-wrap:anywhere}
+.train-overview h3{font:400 24px/1.3 var(--head);color:var(--teal);margin:0}
+.train-overview>p{font-size:16px;margin:4px 0 14px;color:var(--brown)}
+.overview-body{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:18px;align-items:start}
+.train-overview table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:16px;background:var(--ivory);border:1px solid var(--brass);border-radius:12px;overflow:hidden}
+.train-overview th{width:37%;line-height:1.18;text-align:center;padding:10px 6px}
+.train-overview th:first-child{width:26%;text-align:start;padding-inline-start:14px}
+.train-overview thead{color:var(--ivory);background:var(--teal)}
+.train-overview thead small{display:block;font-size:16px;color:#ffe0a2;margin-top:4px}
+.train-overview tbody th,.train-overview td{border-top:1px solid var(--line);color:var(--teal)}
+.train-overview td{border-inline-start:1px solid var(--line);padding:3px}
+.train-overview button{width:100%;border-radius:6px;font-weight:600;line-height:1.2;min-height:44px;padding:6px;border:0;background:none;color:var(--ink)}
+.train-overview button:hover,.train-overview button:focus-visible,.train-overview button[aria-pressed=true]{color:var(--ivory);background:var(--teal);outline-offset:0}
+.train-overview .golden-hammer{background:#f9e1ac}
+.train-overview .golden-hammer[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#rail-note{background:var(--ivory);border:1px solid var(--brass);border-block-start:4px solid var(--gold);border-radius:12px;padding:18px;font-size:16px;color:var(--ink);line-height:1.35}
+#rail-note small{font-weight:600;color:var(--brown);font-size:15px}
+#rail-note h4{color:var(--teal);font:400 21px/1.3 var(--head);margin:5px 0 12px}
+#rail-note ul{padding-inline-start:18px;margin:0}
+#rail-note li+li{margin-top:9px}
+#rail-note li::marker{color:var(--teal)}
+.overview-jump{background:var(--teal);color:var(--ivory)}
+@media(max-width:840px){
+ .overview-body{grid-template-columns:1fr;gap:10px}
+ .train-overview th:first-child{padding-inline-start:6px}
+ .train-overview table,.train-overview thead small{font-size:14px}
+ .train-overview button{padding:5px 2px}
+}
+.passport-page .guide-hero img[src$="train.webp"]{width:min(28%,214px);height:auto;object-fit:contain}
+@media(prefers-reduced-motion:no-preference){
+ #home:not([hidden]),.train-lanes,#rail-note ul{animation:passport-arrive .18s ease-out}
+ @keyframes passport-arrive{from{opacity:.65;transform:translateY(-4px)}to{opacity:1;transform:none}}
+}
