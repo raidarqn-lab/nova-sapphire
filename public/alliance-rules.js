@@ -1,9 +1,9 @@
 import {discordLink} from './passport-discord.js?v=1';
 import {posterLabels} from './night-express.mjs?v=1';
 import {overviewPlan,showOverview} from './train-overview.js?v=standouts-1';
-import {mountPassportTrains} from './passport-trains.js?v=1';
+import {shareTrainRules} from './train-share.js?v=1';
 import {guideUI} from './alliance-guide-copy.js?v=zh-1';
-import {loadPublishedRules,guideCopy} from './member-rule-source.js?v=zh-1';
+import {loadPublishedRules,guideCopy} from './member-rule-source.js?v=share-1';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export const topics=['general','train','pvp'];
 export function ruleRoute(hash){const m=String(hash).match(/^#rules-(general|train|pvp)(?:-(\d+))?$/);return m?{topic:m[1],section:m[2]?Number(m[2]):null}:null;}
@@ -161,14 +161,16 @@ function chapter(section,topic,i,ui){
  return {card,link,content,reveal};
 }
 
-export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=locale}={}){
- let general=null,guides=null,error=false,lastLoad=0,active=ruleRoute(location.hash)?.topic||'general',request=null;
+export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=locale,mountPassportTrains,publicTrainOnly=false}={}){
+ let general=null,guides=null,error=false,lastLoad=0,active=publicTrainOnly?'train':ruleRoute(location.hash)?.topic||'general',request=null;
  const tabs=el('nav',undefined,'guide-tabs'),body=el('div',undefined,'guide-body');
  const trains=el('section',undefined,'passport-trains');
  trains.id='guide-schedule';trains.tabIndex=-1;trains.hidden=true;
- const showTrains=mountPassportTrains(trains);
+ const showTrains=publicTrainOnly?null:mountPassportTrains(trains);
  const chapters=new Map();
- root.replaceChildren(tabs,body,trains);root.classList.add('alliance-guide');
+ if(publicTrainOnly)root.replaceChildren(body);
+ else root.replaceChildren(tabs,body,trains);
+ root.classList.add('alliance-guide');
 
  function scrollToRoute(){
   const route=ruleRoute(location.hash);
@@ -188,10 +190,10 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
 
  function paint(){
   const lang=guideUI[locale()]?locale():'en',ui=guideUI[lang];
-  showTrains(active==='train',trainLanguage());
+  showTrains?.(active==='train',trainLanguage());
   root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';
   tabs.id='rules-'+active;tabs.setAttribute('aria-label',ui[0]);tabs.replaceChildren();
-  topics.forEach((topic,i)=>{
+  if(!publicTrainOnly)topics.forEach((topic,i)=>{
    const a=el('a',undefined,'guide-tab'),image=el('img'),copy=el('span');
    a.href='#rules-'+topic;a.setAttribute('aria-current',topic===active?'page':'false');
    image.src='./assets/frontier/'+art[i];image.alt='';
@@ -231,12 +233,15 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
     const anchor=el('section'),overview=el('section',undefined,'train-overview');
     anchor.id=sectionId('train',featured);anchor.tabIndex=-1;
     overview.id='train-overview';showOverview(overview,plan,ui[13]);
-    const jump=el('button',posterLabels(lang)[6]+' ↓','guide-schedule-jump');
-    jump.type='button';jump.onclick=()=>{trains.scrollIntoView({block:'start'});trains.focus({preventScroll:true});};
-    anchor.append(jump,overview);
+    if(!publicTrainOnly){
+     const jump=el('button',posterLabels(lang)[6]+' ↓','guide-schedule-jump');
+     jump.type='button';jump.onclick=()=>{trains.scrollIntoView({block:'start'});trains.focus({preventScroll:true});};
+     anchor.append(jump);
+    }
+    anchor.append(overview,shareTrainRules(lang,ui[6],publicTrainOnly));
     blocks(anchor,sections[featured].lines.filter(l=>!l.startsWith('|')),ui,active);
     body.append(anchor);
-   }
+   }else body.append(shareTrainRules(lang,ui[6],publicTrainOnly));
   }
   const route=ruleRoute(location.hash);
   const items=[];
@@ -263,13 +268,14 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
  async function load(force=true){
   if(request)return request;if(!force&&Date.now()-lastLoad<30000)return;
   const previous=JSON.stringify({general,guides,error});
-  request=loadPublishedRules().then(data=>{general=data.general;guides=guideCopy(data.guides,data.settings);error=!general||!data.guides||!data.settings;}).finally(()=>{
+  request=loadPublishedRules(fetch,{trainOnly:publicTrainOnly}).then(data=>{general=data.general;guides=guideCopy(data.guides,data.settings);error=(!publicTrainOnly&&!general)||!data.guides||!data.settings;}).finally(()=>{
    request=null;lastLoad=Date.now();
    if(previous!==JSON.stringify({general,guides,error})){paint();root.dispatchEvent(new Event('rules-ready'));}
   });return request;
  }
  function restore(){
-  const route=ruleRoute(location.hash);if(!route)return;
+  const route=ruleRoute(location.hash);
+  if(!route||(publicTrainOnly&&route.topic!=='train'))return;
   active=route.topic;onNavigate();paint();load(false);requestAnimationFrame(scrollToRoute);
  }
  root.addEventListener('click',event=>{
