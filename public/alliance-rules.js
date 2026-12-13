@@ -1,3 +1,4 @@
+import {posterLabels} from './night-express.mjs?v=1';
 import {overviewPlan,showOverview} from './train-overview.js?v=standouts-1';
 import {mountPassportTrains} from './passport-trains.js?v=1';
 import {guideUI} from './alliance-guide-copy.js?v=zh-1';
@@ -21,32 +22,188 @@ function blocks(root,lines,ui,topic){let list=null,table=null;
 }
 export function renderRuleText(root,markdown){root.replaceChildren();for(const section of splitRuleSections(markdown)){root.append(el('h3',section.title));blocks(root,section.lines,guideUI.en,'general');}}
 export function ruleSearchEntries(general,lang,guides=null){const ui=guideUI[lang]||guideUI.en,copy=guides?.[lang]||guides?.en;const data=general?.translations?.[lang]||general;return topics.flatMap((topic,i)=>{const markdown=topic==='general'?(data?data.introduction+'\n'+data.guidelines:''):(copy?.[topic]||'');return splitRuleSections(markdown,ui[5+i]).map((s,j)=>({title:s.title.replace(/^\d+\.\s*/,''),text:s.lines.map(line=>line.replace(/^[-|] /,'')).join(' ').replace(/\*\*|\|/g,''),context:ui[5+i],target:'#rules-'+topic+'-'+(j+1),kind:'rule'}));});}
-const art={general:'https://join1616.com/S5bg/assets/139.webp',train:'./assets/frontier/train.webp',pvp:'https://join1616.com/S5bg/assets/flat-teal/svg/game-7ee543a8ded4a378--line.svg'};
-export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=locale}={}){
- let general=null,guides=null,error=false,lastLoad=0,active=ruleRoute(location.hash)?.topic||'general',request=null,tocOpen=false,scrollPending=false;
- const hero=el('header',undefined,'guide-hero'),heroCopy=el('div'),eyebrow=el('p',undefined,'eyebrow'),title=el('h2'),intro=el('p'),artwork=el('img');artwork.alt='';artwork.width=180;artwork.height=180;heroCopy.append(eyebrow,title,intro);hero.append(heroCopy,artwork);
- const tabs=el('nav',undefined,'guide-tabs'),layout=el('div',undefined,'guide-layout'),outline=el('nav',undefined,'guide-outline'),body=el('article',undefined,'rules-body');layout.append(outline,body);root.replaceChildren(hero,tabs,layout);root.classList.add('alliance-guide');
- const trains=el('section',undefined,'passport-trains');trains.hidden=true;tabs.after(trains);
- const showTrains=mountPassportTrains(trains);
- const overview=el('section',undefined,'train-overview');overview.id='train-overview';overview.hidden=true;tabs.after(overview);
- const scrollToRoute=()=>{const r=ruleRoute(location.hash);if(!r||root.hidden)return;const target=document.getElementById('rules-'+r.topic+(r.section?'-'+r.section:''));if(target){if(r.section){const header=document.querySelector('.top'),offset=header?.getBoundingClientRect().height||0;window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-offset-20),behavior:'auto'});}else window.scrollTo({top:0,behavior:'auto'});target.focus({preventScroll:true});}};
- function paint(){showTrains(active==='train',trainLanguage());const lang=guideUI[locale()]?locale():'en',ui=guideUI[lang];root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';hero.id='rules-'+active;hero.tabIndex=-1;eyebrow.textContent=ui[0];title.textContent=ui[5+topics.indexOf(active)];intro.textContent=ui[8+topics.indexOf(active)];artwork.src=art[active];tabs.setAttribute('aria-label',ui[0]);tabs.replaceChildren();
-  topics.forEach((topic,i)=>{const a=el('a',undefined,'guide-tab');a.href='#rules-'+topic;a.setAttribute('aria-current',topic===active?'page':'false');const number=el('span',String(i+1).padStart(2,'0'),'guide-tab-number');number.setAttribute('aria-hidden','true');const copy=el('span');copy.append(el('strong',ui[5+i]));a.append(number,copy);tabs.append(a);});
-  const toggle=el('button',ui[3],'guide-contents-toggle');toggle.type='button';toggle.setAttribute('aria-label',ui[3]);toggle.setAttribute('aria-expanded',String(tocOpen));toggle.setAttribute('aria-controls','guide-contents-list');toggle.onclick=()=>{tocOpen=!tocOpen;outline.dataset.expanded=String(tocOpen);toggle.setAttribute('aria-expanded',String(tocOpen));};outline.dataset.expanded=String(tocOpen);outline.replaceChildren(el('h3',ui[3]),toggle);outline.setAttribute('aria-label',ui[3]);body.replaceChildren();overview.hidden=true;
-  if(active==='general'?!general:!guides?.[lang]?.[active]){outline.hidden=true;const p=el('p',error?ui[11]:'…');p.setAttribute('role','status');body.append(p);if(error){const retry=el('button',ui[12]);retry.type='button';retry.onclick=()=>load();body.append(retry);}return;}
-  outline.hidden=false;const data=general?.translations?.[lang]||general,markdown=active==='general'?data.introduction+'\n'+data.guidelines:guides[lang][active];const list=el('ol');list.id='guide-contents-list';
-  const sections=splitRuleSections(markdown,ui[5+topics.indexOf(active)]);
-  const plan=active==='train'?overviewPlan(sections,lang):null;
-  showOverview(overview,plan,ui[13]);
-  sections.forEach((section,i)=>{const id='rules-'+active+'-'+(i+1),link=el('a',section.title.replace(/^\d+\.\s*/,''));link.href='#'+id;link.onclick=()=>{tocOpen=false;outline.dataset.expanded='false';toggle.setAttribute('aria-expanded','false');};const li=el('li');li.append(link);list.append(li);const card=el('section',undefined,'rule-section');card.id=id;card.tabIndex=-1;const h=el('h3'),headingLink=el('a',section.title.replace(/^\d+\.\s*/,''));headingLink.href='#'+id;h.append(el('span',String(i+1).padStart(2,'0'),'rule-number'),headingLink);card.append(h);
-   if(plan&&i===1){
-    const jump=el('button',plan.c[0],'overview-jump');jump.type='button';
-    jump.onclick=()=>{overview.scrollIntoView({block:'start'});overview.querySelector('[aria-pressed=true]').focus({preventScroll:true});};
-    card.append(jump);blocks(card,section.lines.filter(l=>!l.startsWith('|')),ui,active);
-   }else blocks(card,section.lines,ui,active);body.append(card);});outline.append(list);const back=el('a',ui[4],'rule-back');back.href='#rules-'+active;body.append(back);requestAnimationFrame(markCurrentSection);
+const art=['024-sheriff-star.svg','train.webp','canyon.webp'];
+const heading=text=>text.replace(/^\d+\.\s*/,'');
+const sectionId=(topic,i)=>'rules-'+topic+'-'+(i+1);
+
+// Preserve the source indices used by published links and Passport search.
+// A changed format falls back to the full original section.
+export function quickPlan(sections,english){
+ const index=english.findIndex(s=>/^quick reference$/i.test(s.title));
+ if(index<0||sections.length!==english.length)return null;
+ const source=sections[index].lines;
+ if(!source.length||source.length!==english[index].lines.length)return null;
+ const subjects=[
+  [/\bVS\b/i,/Alliance Duel/i],[/donation/i,/Alliance Donations/i],
+  [/kills/i,/Seasonal Kill/i],[/inactive/i,/Activity Requirements/i]
+ ];
+ const cards=source.map((line,i)=>{
+  const match=line.match(/^- \*\*(.+?)\*\*(.*)$/);
+  if(!match||!english[index].lines[i].startsWith('- **'))return null;
+  const label=english[index].lines[i].split('**')[1];
+  const topic=subjects.find(([pattern])=>pattern.test(label));
+  const target=topic?english.findIndex(s=>topic[1].test(s.title)):-1;
+  return {label:match[1],note:match[2].replace(/^\s*[—，,]?\s*/,''),target};
+ });
+ return cards.every(Boolean)?{index,cards}:null;
+}
+
+export function stormPlan(sections){
+ const index=sections.findIndex(s=>s.lines.some(line=>line.startsWith('|')));
+ if(index<0)return null;
+ const lines=sections[index].lines;
+ const rows=lines.filter(l=>l.startsWith('|'));
+ if(rows.some(l=>!l.trimEnd().endsWith('|')))return null;
+ const days=rows.map(l=>l.split('|').slice(1,-1).map(v=>v.trim()));
+ if(days.length!==3||days.some(row=>row.length!==2||row.some(cell=>!cell)))return null;
+ return {index,days,notes:lines.filter(l=>!l.startsWith('|'))};
+}
+
+function quickGrid(plan,sections){
+ const box=el('section',undefined,'guide-quick');
+ box.id=sectionId('general',plan.index);box.tabIndex=-1;
+ const grid=el('div',undefined,'guide-metrics');
+ for(const {label,note,target} of plan.cards){
+  const card=el(target<0?'div':'a');
+  if(target>=0)card.href='#'+sectionId('general',target);
+  const text=el('span');inline(text,note);
+  card.append(el('strong',label),text);grid.append(card);
  }
- function markCurrentSection(){scrollPending=false;if(root.hidden)return;const sections=[...body.querySelectorAll('.rule-section')];if(!sections.length)return;const top=document.querySelector('.top'),threshold=(getComputedStyle(top).position==='sticky'?top.getBoundingClientRect().bottom:0)+36;let current=sections[0];for(const section of sections){if(section.getBoundingClientRect().top<=threshold)current=section;else break;}outline.querySelectorAll('a').forEach(a=>{if(a.hash==='#'+current.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}
- window.addEventListener('scroll',()=>{if(!scrollPending){scrollPending=true;requestAnimationFrame(markCurrentSection);}},{passive:true});
+ box.append(el('h2',sections[plan.index].title),grid);
+ return box;
+}
+
+function stormGrid(plan,sections,ui){
+ const box=el('section',undefined,'guide-week');
+ box.id=sectionId('pvp',plan.index);box.tabIndex=-1;
+ const grid=el('dl');
+ for(const [day,event] of plan.days){
+  const row=el('div'),description=el('dd');
+  inline(description,event);row.append(el('dt',day),description);grid.append(row);
+ }
+ box.append(el('h2',sections[plan.index].title),grid);
+ blocks(box,plan.notes,ui,'pvp');
+ return box;
+}
+
+function chapter(section,topic,i,ui){
+ const card=el('section',undefined,'rule-section'),title=el('h3');
+ const link=el('a'),content=el('div',undefined,'rule-copy');
+ card.id=sectionId(topic,i);
+ content.id=card.id+'-text';
+ link.href='#'+card.id;
+ link.setAttribute('aria-controls',content.id);
+ link.append(el('span',heading(section.title)));
+ title.append(link);blocks(content,section.lines,ui,topic);
+ card.append(title,content);
+ function reveal(open){
+  content.hidden=!open;
+  link.setAttribute('aria-expanded',String(open));
+ }
+ reveal(false);
+ link.onclick=event=>{
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  const open=content.hidden;
+  reveal(open);
+  history.replaceState(history.state,'',open?link.hash:'#rules-'+topic);
+ };
+ link.onkeydown=e=>{if(e.key===' '){e.preventDefault();link.click();}};
+ return {card,link,reveal};
+}
+
+export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=locale}={}){
+ let general=null,guides=null,error=false,lastLoad=0,active=ruleRoute(location.hash)?.topic||'general',request=null;
+ const tabs=el('nav',undefined,'guide-tabs'),body=el('div',undefined,'guide-body');
+ const trains=el('section',undefined,'passport-trains');
+ trains.id='guide-schedule';trains.tabIndex=-1;trains.hidden=true;
+ const showTrains=mountPassportTrains(trains);
+ const chapters=new Map();
+ root.replaceChildren(tabs,body,trains);root.classList.add('alliance-guide');
+
+ function scrollToRoute(){
+  const route=ruleRoute(location.hash);
+  if(!route||root.hidden||route.topic!==active)return;
+  if(!route.section){
+   window.scrollTo({top:0,behavior:'auto'});
+   tabs.querySelector('[aria-current=page]')?.focus({preventScroll:true});
+   return;
+  }
+  const id=sectionId(active,route.section-1),entry=chapters.get(id);
+  const target=document.getElementById(id);
+  if(!target)return;
+  entry?.reveal(true);
+  target.scrollIntoView({block:'start'});
+  (entry?.link||target).focus({preventScroll:true});
+ }
+
+ function paint(){
+  const lang=guideUI[locale()]?locale():'en',ui=guideUI[lang];
+  showTrains(active==='train',trainLanguage());
+  root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';
+  tabs.id='rules-'+active;tabs.setAttribute('aria-label',ui[0]);tabs.replaceChildren();
+  topics.forEach((topic,i)=>{
+   const a=el('a',undefined,'guide-tab'),image=el('img'),copy=el('span');
+   a.href='#rules-'+topic;a.setAttribute('aria-current',topic===active?'page':'false');
+   image.src='./assets/frontier/'+art[i];image.alt='';
+   copy.append(el('strong',ui[5+i]),el('small',ui[8+i]));
+   a.append(image,copy);tabs.append(a);
+  });
+  body.replaceChildren();
+  const expanded=new Set();
+  for(const [id,entry] of chapters)if(entry.link.getAttribute('aria-expanded')==='true')expanded.add(id);
+  chapters.clear();
+  if(active==='general'?!general:!guides?.[lang]?.[active]){
+   const p=el('p',error?ui[11]:'…');p.setAttribute('role','status');body.append(p);
+   if(error){const retry=el('button',ui[12]);retry.type='button';retry.onclick=()=>load();body.append(retry);}
+   return;
+  }
+  const data=general?.translations?.[lang]||general;
+  const markdown=active==='general'?data.introduction+'\n'+data.guidelines:guides[lang][active];
+  const sections=splitRuleSections(markdown,ui[5+topics.indexOf(active)]);
+  const layout=el('div',undefined,'guide-layout');
+  let featured=-1;
+  if(active==='general'){
+   const en=general.translations.en;
+   const quick=quickPlan(sections,splitRuleSections(en.introduction+'\n'+en.guidelines));
+   if(quick){featured=quick.index;body.append(quickGrid(quick,sections));}
+  }else if(active==='pvp'){
+   const week=stormPlan(sections);
+   if(week){featured=week.index;layout.classList.add('with-week');layout.append(stormGrid(week,sections,ui));}
+  }else{
+   const plan=overviewPlan(sections,lang);
+   if(plan){
+    featured=1;
+    const anchor=el('section'),overview=el('section',undefined,'train-overview');
+    anchor.id=sectionId('train',featured);anchor.tabIndex=-1;
+    overview.id='train-overview';showOverview(overview,plan,ui[13]);
+    const jump=el('button',posterLabels(lang)[6]+' ↓','guide-schedule-jump');
+    jump.type='button';jump.onclick=()=>{trains.scrollIntoView({block:'start'});trains.focus({preventScroll:true});};
+    anchor.append(jump,overview);
+    blocks(anchor,sections[featured].lines.filter(l=>!l.startsWith('|')),ui,active);
+    body.append(anchor);
+   }
+  }
+  const route=ruleRoute(location.hash);
+  const items=[];
+  sections.forEach((section,i)=>{
+   if(i===featured)return;
+   const entry=chapter(section,active,i,ui);
+   chapters.set(entry.card.id,entry);
+   if(expanded.has(entry.card.id)||entry.card.id===location.hash.slice(1)||
+      (active==='pvp'&&!route?.section&&i===0))entry.reveal(true);
+   items.push(entry.card);
+  });
+  const columns=layout.classList.contains('with-week')?1:2;
+  const size=Math.ceil(items.length/columns);
+  for(let i=0;i<items.length;i+=size){
+   const column=el('div',undefined,'guide-column');
+   column.append(...items.slice(i,i+size));layout.append(column);
+  }
+  body.append(layout);
+  const back=el('a','↑ '+ui[4],'rule-back');back.href='#rules-'+active;
+  body.append(back);
+ }
  async function load(force=true){
   if(request)return request;if(!force&&Date.now()-lastLoad<30000)return;
   const previous=JSON.stringify({general,guides,error});
@@ -55,9 +212,16 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
    if(previous!==JSON.stringify({general,guides,error})){paint();root.dispatchEvent(new Event('rules-ready'));}
   });return request;
  }
- function restore(){const route=ruleRoute(location.hash);if(!route)return;active=route.topic;onNavigate();paint();load(false);requestAnimationFrame(scrollToRoute);}
- // Clicking an existing hash must still open a guide hidden by another Passport view.
- root.addEventListener('click',e=>{const a=e.target.closest('a[href^="#rules-"]');if(a&&a.hash===location.hash){onNavigate();requestAnimationFrame(scrollToRoute);}});
+ function restore(){
+  const route=ruleRoute(location.hash);if(!route)return;
+  active=route.topic;onNavigate();paint();load(false);requestAnimationFrame(scrollToRoute);
+ }
+ root.addEventListener('click',event=>{
+  const a=event.target.closest('a[href^="#rules-"]');
+  if(!event.defaultPrevented&&a&&a.hash===location.hash){
+   event.preventDefault();scrollToRoute();
+  }
+ });
  window.addEventListener('hashchange',restore);
  window.addEventListener('focus',()=>{if(!document.hidden)load(false);});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(false);});
