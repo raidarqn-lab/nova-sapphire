@@ -59,3 +59,13 @@ test('Storm reference preserves all three days and seasonal exceptions in every 
   assert.equal(stormPlan(sections),null);
  }
 });
+
+test('both level cards follow the shared minimums section in every language',()=>{
+ const english=splitRuleSections('## Quick reference\n- **HQ level 35+**\n- **Profession level 100+**\n### Other\nBody\n### HQ and profession levels\nRequirements');
+ const translated=splitRuleSections('## 规则速览\n- **总部至少 35 级**\n- **职业至少 100 级**\n### 其他\n内容\n### 总部和职业等级\n要求');
+ assert.deepEqual(quickPlan(translated,english).cards,[
+  {label:'总部至少 35 级',note:'',target:2},
+  {label:'职业至少 100 级',note:'',target:2}
+ ]);
+ assert.ok(quickPlan(english.slice(0,2),english.slice(0,2)).cards.every(c=>c.target===-1));
+});
