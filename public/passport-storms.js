@@ -1,4 +1,4 @@
-// The member feed contains display names and signup choices only.
+// Role badges use only the seat recorded for this particular team.
 const copy={
  en:'Storm signups|Canyon Storm|Desert Storm|Team|Server time|Registered|Completed|Next event pending|Time pending|Either team|Search registrations|No matches|No signups yet|Signups show availability. Leadership confirms the final lineup.',
  fr:'Inscriptions aux tempêtes|Tempête du canyon|Tempête du désert|Équipe|Heure du serveur|Inscrits|Terminé|Prochain événement à confirmer|Heure à confirmer|Les deux équipes|Rechercher un inscrit|Aucun résultat|Aucune inscription|Les inscriptions indiquent les disponibilités. La direction confirme la composition finale.',
@@ -19,20 +19,44 @@ const node=(tag,cls,text)=>{
  if(text)n.textContent=text;
  return n;
 };
+const seats={
+ en:'All|Starter|Sub|Signup only|Provisional',
+ fr:'Tous|Titulaire|Remplaçant|Inscription seule|Provisoire',
+ es:'Todos|Titular|Suplente|Solo inscripción|Provisional',
+ pt:'Todos|Titular|Reserva|Só inscrição|Provisório',
+ de:'Alle|Stammspieler|Ersatz|Nur angemeldet|Vorläufig',
+ id:'Semua|Inti|Cadangan|Baru mendaftar|Sementara',
+ vi:'Tất cả|Chính thức|Dự bị|Chỉ đăng ký|Tạm thời',
+ ko:'전체|선발|교체|신청만 완료|임시 명단',
+ ar:'الكل|أساسي|بديل|مسجّل فقط|تشكيلة مبدئية',
+ 'zh-CN':'全部|首发|替补|仅报名|暂定',
+ 'zh-TW':'全部|先發|替補|僅報名|暫定'
+};
+export const seatLabels=lang=>(seats[lang]||seats.en).split('|');
+const roles=['all','starter','sub','registered'];
+const roleOf=player=>['starter','sub'].includes(player.seat)?player.seat:'registered';
 const key=text=>text.normalize('NFKC').toLowerCase().replace(/\s+/gu,'');
-export function searchSignups(rows,filter){
+export function searchSignups(rows,filter,role='all'){
  const term=key(filter);
- return rows.filter(row=>key(row.name).includes(term));
+ return rows.filter(row=>(role==='all'||roleOf(row)===role)&&key(row.name).includes(term));
 }
 
 export function stormSection(slots,lang){
- const c=stormLabels(lang);
+ const c=stormLabels(lang),labels=seatLabels(lang);
+ let selected='all';
  const root=node('section','home-storms'),header=node('div','home-row'),grid=node('div','storm-pair');
  const heading=node('div'),search=node('input','storm-search'),groups=[];
  heading.append(node('h2',null,c[0]),node('p',null,c[13]));
  search.type='search';search.placeholder=c[10];search.setAttribute('aria-label',c[10]);
  search.hidden=!slots.some(s=>s.signups.length);
- header.append(heading,search);root.append(header,grid);
+ const tools=node('div','storm-tools'),choices=node('div','storm-choices');
+ tools.hidden=search.hidden;
+ for(const [index,role] of roles.entries()){
+  const b=node('button','',labels[index]);b.type='button';b.dataset.role=role;
+  b.onclick=()=>{selected=role;filter();};
+  choices.append(b);
+ }
+ tools.append(choices,search);header.append(heading);root.append(header,tools,grid);
  const df=new Intl.DateTimeFormat(lang,{timeZone:'UTC',weekday:'long',day:'numeric',month:'short'});
  for(const [mode,name] of [['canyon',c[1]],['desert',c[2]]]){
   const teams=slots.filter(t=>t.mode===mode);
@@ -52,21 +76,26 @@ export function stormSection(slots,lang){
    list.tabIndex=0;
    list.setAttribute('aria-label',[name,title,slot.time||c[8],c[5]].join(' · '));
    top.append(node('h4',null,title),node('bdi','storm-time',slot.time||c[8]));
+   if(slot.provisional)top.append(node('span','storm-provisional',labels[4]));
    count.setAttribute('aria-live','polite');
    section.append(top,count,list);group.append(section);
    groups.push({list,count,players:slot.signups});
   }
  }
  function filter(){
+  for(const b of choices.children)b.setAttribute('aria-pressed',String(selected===b.dataset.role));
   for(const {list,count,players} of groups){
-   const shown=searchSignups(players,search.value);
+   const shown=searchSignups(players,search.value,selected);
    const fmt=n=>n.toLocaleString(lang);
-   count.textContent=c[5]+' · '+(search.value.trim()?fmt(shown.length)+' / ':'')+fmt(players.length);
+   count.textContent=c[5]+' · '+(search.value.trim()||selected!=='all'?fmt(shown.length)+' / ':'')+fmt(players.length);
    list.replaceChildren();
    if(!shown.length)list.append(node('li','signup-empty',players.length?c[11]:c[12]));
    for(const player of shown){
     const li=node('li');li.append(node('bdi',null,player.name));
-    if(player.flexible)li.append(node('small',null,c[9]));
+    const role=roleOf(player);
+    const badge=node('span','storm-badge',labels[roles.indexOf(role)]);
+    badge.dataset.seat=role;li.append(badge);
+    if(player.flexible)li.append(node('small','storm-flex',c[9]));
     list.append(li);
    }
    list.scrollTop=0;
