@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {loadPublishedRules,guideCopy,guideURL,validateGeneral,validateGuides,validateSettings} from '../public/member-rule-source.js';
+import {shareLabels,trainRulesURL} from '../public/train-share.js';
+import {ruleLanguages,loadPublishedRules,guideCopy,guideURL,validateGeneral,validateGuides,validateSettings} from '../public/member-rule-source.js';
 import {ruleSearchEntries,splitRuleSections} from '../public/alliance-rules.js';
 const bundle=JSON.parse(await readFile(new URL('member-guides.fixture.json',import.meta.url),'utf8'));
 const general=JSON.parse(await readFile(new URL('../public/alliance-general.json',import.meta.url),'utf8'));
@@ -40,4 +41,32 @@ test('incomplete translations, drafts and invalid settings are rejected',()=>{
 
 test('newly published plain paragraphs remain visible with a translated section label',()=>{
  assert.deepEqual(splitRuleSections('First rule.\nSecond rule.','Général'),[{title:'Général',lines:['First rule.','Second rule.']}]);
+});
+
+test('sharing sends a clean public URL, without Passport state or a forced language',()=>{
+ assert.equal(trainRulesURL('https://nova.join1616.com/intake.html?lang=de&session=private#rules-train-2'),
+  'https://nova.join1616.com/train-rules.html');
+ for(const lang of ruleLanguages){
+  assert.equal(shareLabels[lang].length,4);
+  assert.ok(shareLabels[lang].every(Boolean));
+ }
+});
+test('the public chart uses only published guides and settings and picks up changes',async()=>{
+ const requests=[];
+ async function read(cooldown,guides){
+  const fetcher=server({cooldown,guides});
+  const data=await loadPublishedRules((url,options)=>{
+   requests.push(url);
+   assert.ok(url===guideURL||url.endsWith('/rpc/published_member_rule_settings'));
+   assert.ok(!options.headers?.['X-Nova-Session']);
+   return fetcher(url,options);
+  },{trainOnly:true});
+  assert.equal(data.general,null);
+  return guideCopy(data.guides,data.settings).en.train;
+ }
+ assert.match(await read(9,bundle),/9 days/);
+ const changed=structuredClone(bundle);
+ changed.translations.en.train+='\n- Newly published train rule.';
+ assert.match(await read(5,changed),/5 days[\s\S]*Newly published train rule/);
+ assert.equal(requests.length,4);
 });

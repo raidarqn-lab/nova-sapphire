@@ -24,9 +24,9 @@ export function guideCopy(guides,settings){
  if(!guides)return null;
  return Object.fromEntries(ruleLanguages.map(lang=>[lang,{pvp:guides[lang].pvp,train:settings?guides[lang].train.replaceAll('{cooldownDays}',String(settings.cooldownDays)):''}]));
 }
-export async function loadPublishedRules(fetcher=fetch){
+export async function loadPublishedRules(fetcher=fetch,{trainOnly=false}={}){
  const results=await Promise.allSettled([
-  rpc(fetcher,'published_alliance_rules',{alliance_tag:'NvSP'}).then(validateGeneral),
+  trainOnly?null:rpc(fetcher,'published_alliance_rules',{alliance_tag:'NvSP'}).then(validateGeneral),
   json(fetcher,guideURL).then(validateGuides),
   rpc(fetcher,'published_member_rule_settings',{}).then(validateSettings)
  ]);

@@ -469,3 +469,25 @@
  .home-community .passport-discord>span:not(.discord-arrow){display:none}
  .home-community .passport-discord,.rule-copy .passport-discord{width:100%;padding-inline:12px;gap:10px}
 }
+
+/* Public train guide and Passport sharing controls */
+.train-share{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;margin:14px 0;font-size:16px}
+.train-share button{display:inline-flex;gap:9px;align-items:center;justify-content:center;padding:10px 16px;min-height:44px;border-radius:9px;background:var(--teal);color:var(--ivory);font-weight:600;border:0}
+.train-share button::before{content:'';width:18px;height:18px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='5' cy='12' r='3'/%3E%3Ccircle cx='19' cy='5' r='3'/%3E%3Ccircle cx='19' cy='19' r='3'/%3E%3Cpath d='M8 11L16 6M8 13L16 18'/%3E%3C/svg%3E") center/contain no-repeat}
+.train-share button:hover{background:#084448}
+.train-share a,.train-share span{color:var(--teal);font-weight:600;text-underline-offset:3px;min-width:0}
+.train-share a{padding-block:10px}
+.train-share input{width:340px;max-width:100%}
+.rail-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-radius:14px;border:1px solid var(--brass);border-bottom:3px solid var(--gold);background:var(--ivory);margin-bottom:22px}
+.rail-heading strong{font-size:15px;letter-spacing:.09em;text-transform:uppercase;color:var(--brown)}
+.rail-heading h1{font:400 clamp(24px,3vw,36px)/1.2 var(--head);color:var(--teal);margin:4px 0 0;overflow-wrap:anywhere}
+.rail-heading img{object-fit:contain;max-width:32%;height:auto}
+.rail-heading select{width:auto;min-height:44px;color:var(--teal);font-weight:600;font-size:16px;appearance:auto;background-image:none;padding-inline:10px}
+@media(max-width:660px){
+ .rail-heading{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:10px;padding:14px;margin-bottom:16px}
+ .rail-heading img{max-width:100%}
+ .rail-heading strong{font-size:13px}
+ .rail-heading select{grid-column:1/-1;width:100%}
+ .train-share{justify-content:center;text-align:center}
+ .train-share button{width:100%}
+}

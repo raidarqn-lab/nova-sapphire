@@ -2,7 +2,8 @@ import {mountClocks} from './passport-clocks.js?v=1';
 import {mountHome} from './passport-home.js?v=discord-1';
 import {mountPassportAvatar,couponActionCopy} from './passport-summary.js?v=zh-1';
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=zh-1';
-import {mountAllianceRules} from './alliance-rules.js?v=discord-1';
+import {mountAllianceRules} from './alliance-rules.js?v=share-1';
+import {mountPassportTrains} from './passport-trains.js?v=1';
 import {mountPairChoice} from './member-pair-choice.js?v=zh-1';
 import {helpText} from './passport-help-copy.js?v=zh-1';
 import {mountBaseCollection} from './base-collection.js?v=zh-1';
@@ -28,7 +29,7 @@ const paintHome=mountHome($('home'),{locale,edit:()=>{
  view('details');document.querySelector('.view-tabs [data-view="details"]').focus({preventScroll:true});
  document.querySelector('.view-tabs').scrollIntoView({block:'start'});
 }});
-const rules=mountAllianceRules($('rules'),locale,{onNavigate:()=>view('rules'),
+const rules=mountAllianceRules($('rules'),locale,{mountPassportTrains,onNavigate:()=>view('rules'),
  trainLanguage:()=>posterFollowsUI?locale():record?.current?.preferredLanguage||record?.preferredLanguage||locale()});
 const pairChoice=mountPairChoice($('pair-choice'),{call,locale,isDirty:()=>dirty,onSaved:result=>{pair=result.pair;pairFailed=false;paint();}});
 const absences=mountMemberAbsences($('absences'),call);
