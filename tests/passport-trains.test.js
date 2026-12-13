@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {serverMonday,chooseWeek,publishedWeeks} from '../public/passport-trains.js';
+import {posterLanguages,memberPoster,posterText} from '../public/night-express.mjs';
+import {languages} from '../public/passport-language.js';
+test('rolls to Monday at 19:00 Pacific and prefers the current published week',()=>{
+ assert.equal(serverMonday(new Date('2026-12-14T02:59Z')),'2026-12-07');
+ assert.equal(serverMonday(new Date('2026-12-14T03:00Z')),'2026-12-14');
+ assert.equal(serverMonday(new Date('2026-07-06T02:00Z')),'2026-07-06');
+ const weeks=publishedWeeks([{week:'2026-12-07',rows:[]},{week:'2026-12-14',rows:[]},{week:'2026-12-21',draft:{rows:[]}}]);
+ assert.equal(chooseWeek(weeks,'2026-12-07').week,'2026-12-07');
+ assert.equal(chooseWeek(weeks,'2026-12-07','2026-12-14').week,'2026-12-14');
+ assert.equal(chooseWeek(weeks,'2026-12-01').week,'2026-12-07');
+ assert.equal(chooseWeek([], '2026-12-14'),undefined);
+});
+test('all member languages retain conductor names and exclude private and unassigned fields',()=>{
+ const rows=[{day:2,slot:1,playerKey:'key',name:'旧名',currentName:'김 Nova',award:'Alliance Standout',reason:'Meteorite · #6 · Round 2 · 2026-12-12',backupName:'private',vipName:'private'},
+  {day:2,slot:2,playerKey:'paid',name:'private',trainType:'purchased'},{day:0,name:'private'}];
+ for(const lang of Object.keys(languages)){
+  assert.ok(posterLanguages[lang]);
+  const data=posterText(memberPoster('2026-12-14',rows,lang));
+  assert.equal(data.lang,lang);assert.equal(data.rows[2][0][0],'김 Nova');assert.match(data.rows[2][0][1],/#6/);
+  assert.doesNotMatch(JSON.stringify(data),/private|旧名/);
+ }
+});

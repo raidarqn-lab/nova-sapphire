@@ -1,6 +1,6 @@
 import {mountPassportAvatar,couponActionCopy} from './passport-summary.js?v=zh-1';
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=zh-1';
-import {mountAllianceRules} from './alliance-rules.js?v=zh-1';
+import {mountAllianceRules} from './alliance-rules.js?v=night-1';
 import {mountPairChoice} from './member-pair-choice.js?v=zh-1';
 import {helpText} from './passport-help-copy.js?v=zh-1';
 import {mountBaseCollection} from './base-collection.js?v=zh-1';
@@ -20,7 +20,9 @@ form.insertBefore(form.elements.profession.closest('details'),$('base-collection
 document.querySelectorAll('#details-form>.folio').forEach((section,i)=>{section.querySelector('summary>b').textContent=String(i+1).padStart(2,'0');});
 for(const [code,name] of Object.entries(languages)){const option=document.createElement('option');option.value=code;option.textContent=name;option.lang=code;$('preferred-language').append(option);}
 const session=getMemberSession(),call=(action,body={})=>memberAuth(action,body,session?.token||'');
-const rules=mountAllianceRules($('rules'),locale,{onNavigate:()=>view('rules')});
+let posterFollowsUI=false;
+const rules=mountAllianceRules($('rules'),locale,{onNavigate:()=>view('rules'),
+ trainLanguage:()=>posterFollowsUI?locale():record?.current?.preferredLanguage||record?.preferredLanguage||locale()});
 const pairChoice=mountPairChoice($('pair-choice'),{call,locale,isDirty:()=>dirty,onSaved:result=>{pair=result.pair;pairFailed=false;paint();}});
 const absences=mountMemberAbsences($('absences'),call);
 const search=mountPassportSearch($('passport-search-root'),{locale,entries:()=>{
@@ -55,7 +57,7 @@ const date=value=>new Date(value).toLocaleString(locale(),{dateStyle:'medium',ti
 function paint(){translate();$('coupon-example').textContent=Number(1234).toLocaleString(locale());$('cover-coupon-action').textContent=couponActionCopy[locale()]||couponActionCopy.en;rules.paint();pairChoice.paint();document.querySelectorAll('[data-help-copy]').forEach(n=>n.textContent=helpText(locale(),Number(n.dataset.helpCopy)));baseCollection.paint();thpField.paint();planning.paint();absences.paint();document.querySelectorAll('[data-squad-label]').forEach(n=>n.textContent=t('squad',{n:n.dataset.squadLabel}));for(let i=1;i<=4;i++){form.elements['type'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('type'));form.elements['power'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('power'));}
  if(record){$('player').textContent=record.playerName;playerAvatar.paint(record.playerName,record.avatarUrl);$('cover-profession').textContent=record.current?t(record.current.profession):'';$('cover-thp').textContent=record.current?Number(record.current.totalHeroPower).toLocaleString(locale(),{maximumFractionDigits:0}):'—';$('cover-coupons').textContent=record.current?.coupons!=null||record.prefill?.coupons!=null?Number(record.current?.coupons??record.prefill?.coupons).toLocaleString(locale()):'—';$('saved').textContent=record.current?t('updated',{date:date(record.current.updatedAt)}):t('firstUpdate');renderSquadHistory($('growth'),record);$('password-hint').textContent=t(record.canChangePassword?'passwordHelp':'handoffHelp');}
  $('buddy-name').textContent=pairFailed?t('loadingBuddy'):pair?.buddyName||t('waiting');$('buddy-duty').textContent=t(pairFailed?'loadingBuddy':pair?(pair.role==='Engineer'?'engineerDuty':'leaderDuty'):(record?.current?.profession==='Engineer'&&!record.current.winWinUnlocked?'unlockHelp':'waitingHelp'));if(!pair&&!pairFailed&&record?.current?.profession==='Engineer'&&!record.current.winWinUnlocked)$('buddy-duty').textContent+=' '+t('waitingHelp');$('dirty').textContent=t(dirty?'unsaved':'anytime');if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');search.paint();}
-mountLanguage(paint);paint();
+mountLanguage(()=>{posterFollowsUI=true;paint();});paint();
 async function load(){record=await call('member-intake-get');fill(record.current);$('workspace').hidden=false;rules.restore();$('password-form').hidden=!record.canChangePassword;$('username-form').hidden=!record.canChangePassword;$('username-form').elements.username.value=record.username||'';message(record.temporaryPassword?'tempPassword':'');paint();absences.load();try{pair=(await call('member-win-win-get')).pair;pairFailed=false;}catch{pairFailed=true;}paint();}
 form.addEventListener('input',()=>{dirty=true;$('dirty').textContent=t('unsaved');});form.addEventListener('change',()=>{dirty=true;$('dirty').textContent=t('unsaved');});
 // Open the containing folio before native validation focuses a required field.

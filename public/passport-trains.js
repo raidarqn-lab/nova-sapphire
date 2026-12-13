@@ -1,0 +1,97 @@
+import {getMemberToken} from './member-session.js?v=manual-20261023';
+import {bountyConnection} from './nova-bounty-config.js';
+import {languages} from './passport-language.js?v=zh-1';
+
+// Same Pacific reset used by the server and the hub clock.
+export function serverMonday(now=new Date()){
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value]));
+ const day=new Date(Date.UTC(+parts.year,parts.month-1,+parts.day,+parts.hour+5));
+ day.setUTCDate(day.getUTCDate()-(day.getUTCDay()+6)%7);
+ return day.toISOString().slice(0,10);
+}
+export function publishedWeeks(records){
+ if(!Array.isArray(records))throw Error();
+ return records.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r?.week)&&Array.isArray(r.rows)&&new Date(r.week+'T00:00Z').getUTCDay()===1).sort((a,b)=>b.week.localeCompare(a.week));
+}
+export function chooseWeek(weeks,current,selected){
+ return weeks.find(w=>w.week===selected)||weeks.find(w=>w.week===current)||weeks.filter(w=>w.week>current).at(-1)||weeks[0];
+}
+const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
+// On a phone the full print image is too small to read. Use the same rows as
+// reflowable text and keep the full resolution poster for the download.
+function phoneSchedule({head,rows}){
+ const table=el('div');table.className='train-mobile';table.dir='ltr';
+ const line=(tag,left,right)=>{
+  const pair=el('div');
+  for(const [name,note] of [left,right]){
+   const lane=el('div'),title=el(tag,name),reason=el('span',note);
+   title.dir=reason.dir='auto';lane.append(title,reason);pair.append(lane);
+  }
+  table.append(pair);
+ };
+ table.append(el('strong',head[1]));
+ line('b',['00:00',head[0]+' · '+head[3]],['06:00',head[2]]);
+ for(const [a,day,r] of rows){
+  const label=el('strong',day[0]+' · '+day[1]);label.dir='auto';
+  table.append(label);line('bdi',a,r);
+ }
+ return table;
+}
+
+export function mountPassportTrains(host){
+ let loaded=0,loading=false,records=null,selected='',lang='en',renderer,failed=false,previous='',lastWeek='';
+ const visible=()=>!document.hidden&&!host.closest('[hidden]');
+ const today=()=>serverMonday();
+ async function refresh(force=false){
+  if(!visible()||loading)return;
+  const token=getMemberToken();
+  if(!token){host.replaceChildren();previous='';records=null;loaded=0;return;}
+  if(!force&&Date.now()-loaded<45000&&lastWeek===today()){paint();return;}
+  loading=true;
+  try{
+   renderer=await import('./night-express.mjs?v=1');
+   if(!records)host.textContent='…';
+   const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify({action:'member-trains'}),signal:AbortSignal.timeout(18000),cache:'no-store'});
+   if(!response.ok)throw Error();
+   const result=publishedWeeks(await response.json());
+   if(token!==getMemberToken())throw Error();
+   records=result;failed=false;loaded=Date.now();
+   if(lastWeek!==today())selected='';
+   lastWeek=today();
+  }catch{records=null;failed=true;loaded=0;}
+  finally{loading=false;paint();}
+ }
+ function paint(){
+  if(!visible())return;
+  const labels=renderer?.posterLabels(lang);
+  if(failed){
+   const retry=el('button',labels?.[9]||'↻');retry.type='button';retry.onclick=()=>refresh(true);
+   host.replaceChildren(retry);previous='';return;
+  }
+  if(!records||!renderer)return;
+  const week=chooseWeek(records,today(),selected);
+  if(!week){host.textContent=labels[8];previous='';return;}
+  const key=JSON.stringify([lang,records.map(w=>w.week),week]);
+  if(key===previous)return;
+  const toolbar=el('div'),title=el('h3',labels[6]),pick=el('select'),download=el('a',labels[7]);
+  pick.setAttribute('aria-label',labels[6]);
+  for(const w of records){
+   const option=el('option',renderer.posterRange(w.week,lang));option.value=w.week;pick.append(option);
+  }
+  pick.value=week.week;pick.onchange=()=>{selected=pick.value;paint();host.querySelector('select')?.focus({preventScroll:true});};
+  const promo=renderer.memberPoster(week.week,week.rows,lang);
+  const canvas=renderer.renderNightExpress(promo);
+  download.download='NvSP-Trains-'+week.week+'-'+lang+'.png';
+  download.href=canvas.toDataURL('image/png');
+  toolbar.append(title,pick,download);
+  host.lang=lang;host.dir=lang==='ar'?'rtl':'ltr';host.replaceChildren(toolbar,canvas,phoneSchedule(renderer.posterText(promo)));previous=key;
+ }
+ const check=()=>{if(visible())refresh();};
+ window.addEventListener('focus',check);document.addEventListener('visibilitychange',check);
+ setInterval(check,60000);
+ return (active,language)=>{
+  host.hidden=!active;
+  lang=Object.hasOwn(languages,language)?language:'en';
+  if(active)check();
+ };
+}
