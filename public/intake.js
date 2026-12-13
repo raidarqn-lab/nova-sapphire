@@ -1,3 +1,4 @@
+import {mountMatches} from './passport-win-win.js?v=1';
 import {mountClocks} from './passport-clocks.js?v=1';
 import {mountHome} from './passport-home.js?v=leadership-1';
 import {mountPassportAvatar,couponActionCopy} from './passport-summary.js?v=zh-1';
@@ -13,7 +14,7 @@ import {mountPlanning} from './member-planning.js?v=zh-1';
 import {getMemberSession,memberAuth,logoutMember} from './member-session.js?v=manual-20261023';
 import {renderSquadHistory} from './squad-history.js?v=id-1';
 import {t,locale,mountLanguage,translate,errorText,languages} from './intake-i18n.js?v=zh-1';
-const $=id=>document.getElementById(id),form=$('details-form'),status=$('status');let record=null,pair=null,pairFailed=false,dirty=false,busy=false,statusKey='checking',statusError=false;
+const $=id=>document.getElementById(id),form=$('details-form'),status=$('status');let record=null,pairData=null,pairFailed=false,dirty=false,busy=false,statusKey='checking',statusError=false;
 const paintClocks=mountClocks($('passport-clocks'),locale);
 const playerAvatar=mountPassportAvatar($('player-avatar'));
 const thpField=mountTotalHeroPower(form.elements.totalHeroPower,{locale,labels:document.querySelectorAll('[data-thp-label]'),help:$('thp-format-help'),ranking:$('thp-help'),preview:$('thp-value'),warning:$('thp-warning')});
@@ -31,16 +32,42 @@ const paintHome=mountHome($('home'),{locale,edit:()=>{
 }});
 const rules=mountAllianceRules($('rules'),locale,{mountPassportTrains,onNavigate:()=>view('rules'),
  trainLanguage:()=>posterFollowsUI?locale():record?.current?.preferredLanguage||record?.preferredLanguage||locale()});
-const pairChoice=mountPairChoice($('pair-choice'),{call,locale,isDirty:()=>dirty,onSaved:result=>{pair=result.pair;pairFailed=false;paint();}});
+let pairRequest=0;
+const paintMatches=mountMatches($('home'),{openDetails:()=>showDestination({target:'buddy'}),retry:refreshPair});
+function paintPair(){
+ const pair=pairData?.pair,profile=record?.current;
+ paintMatches(pairData,profile?.profession,pairFailed);
+ $('buddy-name').textContent=pairFailed?t('loadingBuddy'):!pairData?helpText(locale(),21):pair?.buddyName||t('waiting');
+ const locked=profile?.profession==='Engineer'&&!profile.winWinUnlocked;
+ $('buddy-duty').textContent=!pairData?'':pair?t(pair.role==='Engineer'?'engineerDuty':'leaderDuty'):
+  (locked?t('unlockHelp')+' ':'')+t('waitingHelp');
+}
+async function refreshPair(){
+ const request=++pairRequest;
+ pairData=null;pairFailed=false;paintPair();
+ try{
+  const data=await call('member-win-win-get');
+  if(request!==pairRequest)return;
+  pairData=data;
+ }catch{
+  if(request!==pairRequest)return;
+  pairFailed=true;
+ }
+ paintPair();
+}
+const pairChoice=mountPairChoice($('pair-choice'),{call,locale,isDirty:()=>dirty,onSaved:result=>{
+ ++pairRequest;pairData=result;pairFailed=false;paintPair();
+}});
 const absences=mountMemberAbsences($('absences'),call);
 const search=mountPassportSearch($('passport-search-root'),{locale,entries:()=>{
  const c=searchCopy[locale()]||searchCopy.en,items=[...rules.searchEntries()];
  document.querySelectorAll('#details-form>.folio').forEach((section,i)=>{section.id=section.id||'passport-section-'+(i+1);const summary=section.querySelector('summary'),heading=summary.querySelector('strong');items.push({title:heading.textContent,text:[summary.querySelector('small')?.textContent,...Array.from(section.querySelectorAll('label>span:first-child'),n=>n.textContent)].filter(Boolean).join(' · '),context:c[6],kind:'field',target:section.id});});
  for(const [target,key] of [['buddy','buddyTitle'],['journal','journal'],['absences','absences'],['password','account']])items.push({title:t(key),text:target==='buddy'?t('professionSummary')+' Win Win '+t('waitingHelp'):target==='password'?t('password')+' '+t('username'):'',context:c[6],kind:'view',target});return items;
-},onSelect:result=>{
+},onSelect:showDestination});
+function showDestination(result){
  if(result.kind==='rule'){view('rules');if(location.hash===result.target)rules.restore();else location.hash=result.target;return;}
  view(result.kind==='field'||result.target==='buddy'?'details':result.target);const target=$(result.target);if(target.tagName==='DETAILS')target.open=true;target.tabIndex=-1;target.classList.add('search-destination');window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-document.querySelector('.top').getBoundingClientRect().height-20),behavior:'auto'});target.focus({preventScroll:true});setTimeout(()=>target.classList.remove('search-destination'),2200);
-}});
+}
 $('rules').addEventListener('rules-ready',()=>search.refresh());
 $('edit-coupons').onclick=()=>{
  view('details');
@@ -83,9 +110,9 @@ function fill(current){$('shared-player-stats').hidden=!record?.sharedStatsSuppo
 const date=value=>new Date(value).toLocaleString(locale(),{dateStyle:'medium',timeStyle:'short'});
 function paint(){translate();paintClocks();paintHome();$('coupon-example').textContent=Number(1234).toLocaleString(locale());$('cover-coupon-action').textContent=couponActionCopy[locale()]||couponActionCopy.en;rules.paint();pairChoice.paint();document.querySelectorAll('[data-help-copy]').forEach(n=>n.textContent=helpText(locale(),Number(n.dataset.helpCopy)));baseCollection.paint();thpField.paint();planning.paint();absences.paint();document.querySelectorAll('[data-squad-label]').forEach(n=>n.textContent=t('squad',{n:n.dataset.squadLabel}));for(let i=1;i<=4;i++){form.elements['type'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('type'));form.elements['power'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('power'));}
  if(record){$('home-edit').hidden=false;$('player').textContent=record.playerName;playerAvatar.paint(record.playerName,record.avatarUrl);$('cover-profession').textContent=record.current?t(record.current.profession):'';$('cover-thp').textContent=record.current?Number(record.current.totalHeroPower).toLocaleString(locale(),{maximumFractionDigits:0}):'—';$('cover-coupons').textContent=record.current?.coupons!=null||record.prefill?.coupons!=null?Number(record.current?.coupons??record.prefill?.coupons).toLocaleString(locale()):'—';$('saved').textContent=record.current?t('updated',{date:date(record.current.updatedAt)}):t('firstUpdate');renderSquadHistory($('growth'),record);$('password-hint').textContent=t(record.canChangePassword?'passwordHelp':'handoffHelp');}
- $('buddy-name').textContent=pairFailed?t('loadingBuddy'):pair?.buddyName||t('waiting');$('buddy-duty').textContent=t(pairFailed?'loadingBuddy':pair?(pair.role==='Engineer'?'engineerDuty':'leaderDuty'):(record?.current?.profession==='Engineer'&&!record.current.winWinUnlocked?'unlockHelp':'waitingHelp'));if(!pair&&!pairFailed&&record?.current?.profession==='Engineer'&&!record.current.winWinUnlocked)$('buddy-duty').textContent+=' '+t('waitingHelp');$('dirty').textContent=t(dirty?'unsaved':'anytime');if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');search.paint();}
+ paintPair();$('dirty').textContent=t(dirty?'unsaved':'anytime');if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');search.paint();}
 mountLanguage(()=>{posterFollowsUI=true;paint();});paint();
-async function load(){record=await call('member-intake-get');fill(record.current);$('workspace').hidden=false;rules.restore();restoreAbsences();if(!$('workspace').dataset.view)view('home');$('password-form').hidden=!record.canChangePassword;$('username-form').hidden=!record.canChangePassword;$('username-form').elements.username.value=record.username||'';message(record.temporaryPassword?'tempPassword':'');paint();absences.load();try{pair=(await call('member-win-win-get')).pair;pairFailed=false;}catch{pairFailed=true;}paint();}
+async function load(){record=await call('member-intake-get');fill(record.current);$('workspace').hidden=false;rules.restore();restoreAbsences();if(!$('workspace').dataset.view)view('home');$('password-form').hidden=!record.canChangePassword;$('username-form').hidden=!record.canChangePassword;$('username-form').elements.username.value=record.username||'';message(record.temporaryPassword?'tempPassword':'');paint();absences.load();await refreshPair();}
 form.addEventListener('input',()=>{dirty=true;$('dirty').textContent=t('unsaved');});form.addEventListener('change',()=>{dirty=true;$('dirty').textContent=t('unsaved');});
 // Open the containing folio before native validation focuses a required field.
 form.addEventListener('invalid',e=>{const section=e.target.closest('details');if(section)section.open=true;if(e.target!==form.elements.totalHeroPower)e.target.setCustomValidity(t('invalidDetails'));},true);
