@@ -14,6 +14,19 @@ const copy={
  'zh-CN':'列车长分配方式|将鼠标悬停在单元格上，轻触或用键盘选中即可查看详情。|奖励列车|联盟轮值列车|VS 表现|捐献第一名|掷骰子|金锤奖|成员排队轮值|表彰提出实用建议或鼓舞联盟士气的成员。|服务器时间',
  'zh-TW':'列車長分配方式|將滑鼠移到儲存格上、輕觸或用鍵盤選取即可查看詳情。|獎勵列車|聯盟輪值列車|VS 表現|捐獻第一名|擲骰子|金錘獎|成員排隊輪值|表揚提出實用建議或鼓舞聯盟士氣的成員。|伺服器時間'
 };
+const examples={
+ en:'Examples include a top 100 Meteorite finish, a strong Desert or Canyon Storm performance, exceptional donations, or meeting every Save Week VS target while conserving resources. None guarantees a train.',
+ fr:'Exemples possibles : finir dans le top 100 de Météorite, briller en Tempête du désert ou du canyon, faire des dons exceptionnels ou atteindre chaque objectif VS en économisant les ressources pendant la semaine d’économie. Aucun résultat ne garantit le train.',
+ es:'Por ejemplo, quedar entre los 100 primeros de Meteorito, destacar en Tormenta del Desierto o del Cañón, hacer donaciones excepcionales o cumplir cada objetivo VS ahorrando recursos en la semana de ahorro. Nada de esto garantiza el tren.',
+ pt:'Exemplos incluem ficar entre os 100 melhores no Meteorito, se destacar na Tempestade do Deserto ou do Cânion, fazer doações excepcionais ou cumprir todas as metas VS poupando recursos na semana de economia. Nada disso garante o trem.',
+ de:'Beispiele sind ein Platz unter den besten 100 beim Meteoriten, starke Leistungen im Wüsten- oder Canyonsturm, außergewöhnliche Spenden oder alle VS-Ziele mit sparsamem Ressourceneinsatz in der Sparwoche. Das garantiert keinen Zug.',
+ id:'Contohnya masuk 100 besar Meteorit, tampil menonjol di Badai Gurun atau Badai Ngarai, memberi donasi luar biasa, atau memenuhi semua target VS sambil menghemat sumber daya pada pekan hemat. Tidak ada yang otomatis mendapat kereta.',
+ vi:'Ví dụ như lọt vào top 100 Thiên thạch, thi đấu tốt ở Bão Sa Mạc hoặc Bão Hẻm Núi, quyên góp vượt trội hoặc đạt mọi mục tiêu VS mà vẫn tiết kiệm tài nguyên trong tuần tích trữ. Không có thành tích nào bảo đảm được lái tàu.',
+ ko:'운석 이벤트 100위 이내 달성, 사막 또는 협곡 폭풍에서의 활약, 뛰어난 기부 실적, 절약 주간에 자원을 아끼며 모든 VS 목표를 달성한 경우 등이 해당됩니다. 자동으로 열차를 받는 것은 아닙니다.',
+ ar:'من الأمثلة دخول قائمة أفضل 100 في فعالية النيزك، أو التميز في عاصفة الصحراء أو الوادي، أو تقديم تبرعات استثنائية، أو تحقيق كل أهداف VS مع توفير الموارد في أسبوع الادخار. لا تضمن هذه الإنجازات الحصول على القطار.',
+ 'zh-CN':'例如陨石活动进入前 100 名、在沙漠风暴或峡谷风暴中表现出色、捐献突出，或在储备周节省资源并每天达成 VS 目标。这些表现并不保证获得列车。',
+ 'zh-TW':'例如隕石活動進入前 100 名、在沙漠風暴或峽谷風暴中表現出色、捐獻突出，或在儲備週節省資源並每天達成 VS 目標。這些表現並不保證獲得列車。'
+};
 const clean=line=>line.replace(/^- /,'').replaceAll('**','').trim();
 export function overviewPlan(sections,lang){
  const c=(copy[lang]||copy.en).split('|'),standout=posterLabels(lang)[5];
@@ -25,7 +38,7 @@ export function overviewPlan(sections,lang){
  const awards=[c[4],c[5],standout,c[6],standout,'R4 / R3+','R4 / R3+'];
  return {c,rows:days.map(([day,rule],i)=>({
   day,awards:awards[i],rotation:i?c[8]:c[7],
-  awardRules:[...(i===0?vs:[i===6?days[5][1]:rule]),...eligibility.slice(0,2)],
+  awardRules:[...(i===0?vs:[i===6?days[5][1]:rule]),...([2,4].includes(i)?[examples[lang]||examples.en]:[]),...eligibility.slice(0,2)],
   rotationRules:i?[queue[2],queue[4],eligibility[2]]:[c[9],queue[0],queue[1],queue[2],eligibility[2]]
  }))};
 }
