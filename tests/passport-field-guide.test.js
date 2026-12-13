@@ -1,8 +1,9 @@
+import {discordCopy,discordInvite} from '../public/passport-discord.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {guideUI} from '../public/alliance-guide-copy.js';
-import {splitRuleSections,ruleRoute,ruleSearchEntries,quickPlan,stormPlan,activitySection} from '../public/alliance-rules.js';
+import {splitRuleSections,ruleRoute,ruleSearchEntries,quickPlan,stormPlan,activitySection,discordSection} from '../public/alliance-rules.js';
 import {searchCopy,searchEntries} from '../public/passport-search.js';
 const guides=JSON.parse(await readFile(new URL('member-guides.fixture.json',import.meta.url),'utf8')).translations;
 const langs=['ar','de','en','es','fr','id','ko','pt','vi','zh-CN','zh-TW'];
@@ -93,4 +94,17 @@ test('the absence shortcut follows the activity rule and never an unrelated sect
   assert.equal(quickPlan(source,source).cards.find(c=>/inactive/i.test(c.label)).target,activity);
   assert.equal(activitySection(source.filter((_,i)=>i!==activity)),-1);
  }
+});
+
+test('the dashboard and the named Discord rule share one localized invitation',()=>{
+ assert.equal(discordInvite,'https://discord.gg/xausNMeWU');
+ assert.equal(new Set(langs.map(lang=>discordCopy(lang)[0])).size,langs.length);
+ for(const lang of langs)assert.ok(discordCopy(lang).every(Boolean));
+ const en=splitRuleSections(general.translations.en.introduction+'\n'+general.translations.en.guidelines);
+ const index=discordSection(en);
+ assert.ok(index>=0);
+ assert.match(en[index].title,/Discord/);
+ const intro={title:'Introduction',lines:['Join Discord']};
+ assert.equal(discordSection([intro,...en]),index+1);
+ assert.equal(discordSection([intro]),-1);
 });

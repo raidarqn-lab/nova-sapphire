@@ -1,3 +1,4 @@
+import {discordLink} from './passport-discord.js?v=1';
 import {posterLabels} from './night-express.mjs?v=1';
 import {overviewPlan,showOverview} from './train-overview.js?v=standouts-1';
 import {mountPassportTrains} from './passport-trains.js?v=1';
@@ -94,6 +95,10 @@ function absenceLink(lang){
 
 export function activitySection(english){
  return english.findIndex(s=>/^Activity Requirements$/i.test(heading(s.title)));
+}
+
+export function discordSection(english){
+ return english.findIndex(s=>/\bDiscord\b/i.test(s.title));
 }
 
 function quickGrid(plan,activity,lang,sections){
@@ -206,11 +211,14 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
   const markdown=active==='general'?data.introduction+'\n'+data.guidelines:guides[lang][active];
   const sections=splitRuleSections(markdown,ui[5+topics.indexOf(active)]);
   const layout=el('div',undefined,'guide-layout');
-  let featured=-1,activity=-1;
+  let featured=-1,activity=-1,discord=-1;
   if(active==='general'){
    const en=general.translations.en;
    const english=splitRuleSections(en.introduction+'\n'+en.guidelines);
-   if(english.length===sections.length)activity=activitySection(english);
+   if(english.length===sections.length){
+    activity=activitySection(english);
+    discord=discordSection(english);
+   }
    const quick=quickPlan(sections,english,lang);
    if(quick){featured=quick.index;body.append(quickGrid(quick,activity,lang,sections));}
   }else if(active==='pvp'){
@@ -236,6 +244,7 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
    if(i===featured)return;
    const entry=chapter(section,active,i,ui);
    if(i===activity)entry.content.append(absenceLink(lang));
+   if(i===discord)entry.content.prepend(discordLink(lang));
    chapters.set(entry.card.id,entry);
    if(expanded.has(entry.card.id)||entry.card.id===location.hash.slice(1)||
       (active==='pvp'&&!route?.section&&i===0))entry.reveal(true);

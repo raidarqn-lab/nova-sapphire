@@ -409,3 +409,19 @@
  .guide-metrics>* >strong{padding-block:7px}
  .guide-metrics>* >span{padding-block:7px}
 }
+
+/* Shared invite on Home and in the Discord rule. */
+.passport-discord{display:flex;align-items:center;gap:12px;min-height:46px;max-width:100%;padding:10px 16px;border-radius:10px;background:#4752c4;color:white;text-decoration:none;line-height:1.25;overflow-wrap:anywhere}
+.passport-discord:is(:hover,:focus-visible){background:#3741a7}
+.passport-discord img,.passport-discord .discord-arrow{flex:none}
+.passport-discord strong{color:inherit;font-weight:600;font-size:17px}
+.passport-discord .discord-arrow{margin-inline-start:auto;font:600 20px/1 sans-serif}
+.home-community{margin-bottom:14px}
+.home-community .passport-discord{padding-inline:20px}
+.home-community .passport-discord>span:not(.discord-arrow){border-inline-start:1px solid #fff8;padding-inline-start:12px;font-size:16px}
+.rule-copy .passport-discord{width:fit-content;margin-bottom:14px}
+@media(max-width:760px){
+ .home-community{margin-bottom:10px}
+ .home-community .passport-discord>span:not(.discord-arrow){display:none}
+ .home-community .passport-discord,.rule-copy .passport-discord{width:100%;padding-inline:12px;gap:10px}
+}

@@ -1,3 +1,4 @@
+import {discordLink} from './passport-discord.js?v=1';
 import {stormSection} from './passport-storms.js?v=lineups-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
@@ -41,7 +42,8 @@ function scoreRow(entry,lang,showDate=false){
 
 export function mountHome(host,{locale,edit}){
  const trains=el('section','home-trains'),leaders=el('section','home-leaders');
- host.append(trains,leaders);
+ const community=el('div','home-community');
+ host.append(community,trains,leaders);
  const token=getMemberToken();
  let lang=locale(),stamp='',week='',day=0,selected='',full=false,round=0;
  let schedules=null,board=null,last=0,pending=false;
@@ -217,6 +219,9 @@ export function mountHome(host,{locale,edit}){
   for(const [i,key] of ['home','details','journal','rules'].entries())document.querySelector('.view-tabs [data-view="'+key+'"] span').textContent=c[i];
   const editButton=document.getElementById('home-edit');
   editButton.title=c[5];editButton.setAttribute('aria-label',c[5]);
+  if(community.lang!==lang){
+   community.lang=lang;community.replaceChildren(discordLink(lang,{dashboard:true}));
+  }
   if(!active())return;
   refreshClock();drawTrains();drawScores();refresh();
  };
