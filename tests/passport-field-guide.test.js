@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {guideUI} from '../public/alliance-guide-copy.js';
-import {splitRuleSections,ruleRoute,ruleSearchEntries} from '../public/alliance-rules.js';
+import {splitRuleSections,ruleRoute,ruleSearchEntries,quickPlan,stormPlan} from '../public/alliance-rules.js';
 import {searchCopy,searchEntries} from '../public/passport-search.js';
 const guides=JSON.parse(await readFile(new URL('member-guides.fixture.json',import.meta.url),'utf8')).translations;
 const langs=['ar','de','en','es','fr','id','ko','pt','vi','zh-CN','zh-TW'];
 const general=JSON.parse(await readFile(new URL('../public/alliance-general.json',import.meta.url),'utf8'));
 Object.assign(general.translations,JSON.parse(await readFile(new URL('general-zh.fixture.json',import.meta.url),'utf8')));
 general.translations.id=JSON.parse(await readFile(new URL('general-id.fixture.json',import.meta.url),'utf8'));
-test('all guide sections and navigation are available in all nine languages',()=>{
+test('all guide sections and navigation are available in all Passport languages',()=>{
  assert.deepEqual(Object.keys(guides).sort(),langs);
  for(const lang of langs){assert.equal(guideUI[lang].length,16,lang);assert.equal(searchCopy[lang].length,8,lang);for(const topic of ['train','pvp']){const sections=splitRuleSections(guides[lang][topic]);assert.equal(sections.length,6,lang+topic);assert.ok(sections.every(s=>s.title&&s.lines.length));if(lang!=='en')assert.notEqual(guides[lang][topic],guides.en[topic]);}assert.equal((guides[lang].train.match(/^\|/gm)||[]).length,7);assert.equal((guides[lang].pvp.match(/^\|/gm)||[]).length,3);}
 });
@@ -30,4 +30,32 @@ test('policy essentials remain explicit in the revised English guide',()=>{
  for(const text of ['{cooldownDays} days','one Awards conductor assignment per week','7.2M on each of all six VS days','VIP','does not restart','Golden Hammer Award','Tuesday–Sunday','even in the same week','never start or block'])assert.ok(guides.en.train.includes(text),text);
  for(const text of ['Seated','30 places: 20 starters and 10 substitutes','first-squad power','last 4 weeks','60 days','14-day ban','not a guaranteed place'])assert.ok(guides.en.pvp.includes(text),text);
  assert.ok(!guides.en.pvp.includes('Seeded'));
+});
+
+test('quick reference uses published labels and keeps rule destinations when sections move',()=>{
+ const en=splitRuleSections(general.translations.en.introduction+'\n'+general.translations.en.guidelines);
+ const original=quickPlan(en,en);
+ assert.deepEqual(original.cards.map(c=>c.target),[2,3,10,9]);
+ const moved=[{title:'New guideline',lines:['Text']},...en];
+ const translated=structuredClone(moved);
+ translated[2].lines[1]='- **35 000 points par semaine** — une règle publiée.';
+ const updated=quickPlan(translated,moved);
+ assert.equal(updated.index,2);
+ assert.deepEqual(updated.cards[1],{label:'35 000 points par semaine',note:'une règle publiée.',target:4});
+ translated[2].lines.push('Extra published condition');
+ assert.equal(quickPlan(translated,moved),null);
+ assert.equal(quickPlan([],[]),null);
+});
+
+test('Storm reference preserves all three days and seasonal exceptions in every language',()=>{
+ for(const lang of langs){
+  const sections=splitRuleSections(guides[lang].pvp);
+  const plan=stormPlan(sections);
+  assert.equal(plan.index,4);
+  assert.equal(plan.days.length,3);
+  assert.deepEqual(plan.notes,sections[4].lines.filter(l=>!l.startsWith('|')));
+  assert.ok(plan.notes.length>0);
+  sections[4].lines[0]='| Invalid |';
+  assert.equal(stormPlan(sections),null);
+ }
 });
