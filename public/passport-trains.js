@@ -49,7 +49,7 @@ export function mountPassportTrains(host){
   if(!force&&Date.now()-loaded<45000&&lastWeek===today()){paint();return;}
   loading=true;
   try{
-   renderer=await import('./night-express.mjs?v=1');
+   renderer=await import('./night-express.mjs?v=leadership-1');
    if(!records)host.textContent='…';
    const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify({action:'member-trains'}),signal:AbortSignal.timeout(18000),cache:'no-store'});
    if(!response.ok)throw Error();

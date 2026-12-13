@@ -2,8 +2,8 @@ import {discordLink} from './passport-discord.js?v=1';
 import {stormSection} from './passport-storms.js?v=lineups-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
-import {serverMonday,publishedWeeks} from './passport-trains.js?v=night-1';
-import {memberPoster,posterText,posterRange,posterLabels} from './night-express.mjs?v=1';
+import {serverMonday,publishedWeeks} from './passport-trains.js?v=leadership-1';
+import {memberPoster,posterText,posterRange,posterLabels} from './night-express.mjs?v=leadership-1';
 import {homeCopy} from './passport-home-copy.js?v=1';
 
 const shift=(date,n)=>new Date(Date.parse(date+'T00:00Z')+86400000*n).toISOString().slice(0,10);
