@@ -35,7 +35,8 @@ export function quickPlan(sections,english){
  if(!source.length||source.length!==english[index].lines.length)return null;
  const subjects=[
   [/\bVS\b/i,/Alliance Duel/i],[/donation/i,/Alliance Donations/i],
-  [/kills/i,/Seasonal Kill/i],[/inactive/i,/Activity Requirements/i]
+  [/kills/i,/Seasonal Kill/i],[/inactive/i,/Activity Requirements/i],
+  [/^(HQ|Profession) level/i,/^HQ and profession levels$/i]
  ];
  const cards=source.map((line,i)=>{
   const match=line.match(/^- \*\*(.+?)\*\*(.*)$/);
@@ -66,8 +67,11 @@ function quickGrid(plan,sections){
  for(const {label,note,target} of plan.cards){
   const card=el(target<0?'div':'a');
   if(target>=0)card.href='#'+sectionId('general',target);
-  const text=el('span');inline(text,note);
-  card.append(el('strong',label),text);grid.append(card);
+  card.append(el('strong',label));
+  if(note){
+   const text=el('span');inline(text,note);card.append(text);
+  }else card.className='metric-compact';
+  grid.append(card);
  }
  box.append(el('h2',sections[plan.index].title),grid);
  return box;
