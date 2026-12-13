@@ -49,3 +49,10 @@ test('Indonesian regional links work on first load',async()=>{
   assert.equal(locale(),'id');
  }finally{globalThis.location=previous;}
 });
+
+test('sign-in has one labelled language selector before credential entry',async()=>{
+ const html=await readFile(new URL('../public/login.html',import.meta.url),'utf8');
+ assert.equal(html.match(/id="language"/g)?.length,1);
+ const panel=html.split('<section class="access-body">')[1];
+ assert.match(panel,/<label class="language" for="language">[\s\S]*data-i18n="language"[\s\S]*<select id="language"[\s\S]*<input name="username"/);
+});
