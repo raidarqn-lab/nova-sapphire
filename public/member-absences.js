@@ -1,5 +1,19 @@
 import {t,translate,locale,errorText} from './intake-i18n.js?v=zh-1';
 
+const breakLabels={
+ en:'Even heroes need a break.',fr:'Même les héros ont besoin de repos.',
+ de:'Auch Helden brauchen eine Pause.',es:'Hasta los héroes necesitan descansar.',
+ pt:'Até os heróis precisam descansar.',vi:'Anh hùng cũng cần nghỉ ngơi.',
+ ko:'영웅도 휴식이 필요해요.',ar:'حتى الأبطال يحتاجون إلى استراحة.',
+ id:'Pahlawan juga butuh istirahat.','zh-CN':'英雄也需要休息。','zh-TW':'英雄也需要休息。'
+};
+export const absenceGreeting=language=>breakLabels[language]||breakLabels.en;
+
+const animationLabels={
+ en:'Beach animation',fr:'Animation de plage',de:'Strandanimation',es:'Animación de playa',
+ pt:'Animação da praia',vi:'Hiệu ứng bãi biển',ko:'해변 애니메이션',ar:'حركة مشهد الشاطئ',
+ id:'Animasi pantai','zh-CN':'海滩动画','zh-TW':'海灘動畫'
+};
 const historyLabels={
  en:'My absences',fr:'Mes absences',de:'Meine Abwesenheiten',es:'Mis ausencias',
  pt:'Minhas ausências',ar:'غياباتي',id:'Riwayat izin saya',ko:'내 부재 기록',
@@ -35,7 +49,9 @@ function action(key,cls){
 export function mountMemberAbsences(root,call){
  let records=[],selected=null,dirty=false,busy=false,loaded=false;
  const card=el('div',null,'absence-card'),editor=el('section'),history=el('section');
- const heading=el('h2','newAbsence'),intro=el('p','absenceIntro'),form=el('form');
+ const heading=el('h2','newAbsence'),form=el('form');
+ const greeting=root.querySelector('.holiday-copy strong'),motion=root.querySelector('.holiday-toggle');
+ motion.onclick=()=>motion.setAttribute('aria-pressed',String(motion.getAttribute('aria-pressed')!=='true'));
  const start=input('absenceStart','date'),end=input('absenceEnd','date');
  const reason=input('absenceReason','select'),notes=input('absenceComments','textarea');
  start.n.required=end.n.required=true;
@@ -55,7 +71,7 @@ export function mountMemberAbsences(root,call){
  actions.append(save,fresh);
  const feedback=el('p',null,'absence-feedback');feedback.setAttribute('role','status');
  form.append(dates,reason.label,notes.label,meta,actions);
- editor.append(heading,intro,form,feedback);
+ editor.append(heading,form,feedback);
 
  const bar=el('div',null,'absence-list-heading'),title=el('h2'),retry=action('reloadAbsences');
  const list=el('div',null,'member-absence-list');
@@ -95,6 +111,9 @@ export function mountMemberAbsences(root,call){
  fresh.onclick=()=>edit(null);
 
  function draw(){
+  greeting.textContent=absenceGreeting(locale());
+  motion.title=animationLabels[locale()]||animationLabels.en;
+  motion.setAttribute('aria-label',motion.title);
   title.textContent=historyLabels[locale()]||historyLabels.en;
   list.replaceChildren();
   if(!records.length&&loaded)list.append(el('p','noAbsences','absence-empty'));

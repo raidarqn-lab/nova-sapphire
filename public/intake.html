@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>NvSP · Player Passport</title><link rel="stylesheet" href="./intake.css?v=partner-readable-1"><script type="module" src="./intake.js?v=discord-1"></script><link rel="stylesheet" href="./base-collection.css?v=names-1"><link rel="stylesheet" href="./passport-help.css?v=coupon-guide-2"><link rel="stylesheet" href="./passport-field-guide.css?v=guides-1"><link rel="stylesheet" href="./passport-home.css?v=discord-1"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>NvSP · Player Passport</title><link rel="stylesheet" href="./intake.css?v=partner-readable-1"><script type="module" src="./intake.js?v=holiday-1"></script><link rel="stylesheet" href="./base-collection.css?v=names-1"><link rel="stylesheet" href="./passport-help.css?v=coupon-guide-2"><link rel="stylesheet" href="./passport-field-guide.css?v=guides-1"><link rel="stylesheet" href="./passport-home.css?v=holiday-1"></head>
 <body class="passport-page" data-passport-view="home"><header class="top">
  <div class="player-identity">
   <button id="home-edit" type="button" hidden><span id="player-avatar" class="player-avatar" aria-hidden="true"></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 12-12 4 4-12 12-5 1zM13 7l4 4"/></svg></button>
@@ -22,7 +22,38 @@
 
 </section>
 <section id="journal" hidden><div class="password-card"><h2 data-i18n="journal">The Growth Journal</h2><p data-i18n="journalSummary">Your saved updates, over time</p><div id="growth"></div></div></section>
-<section id="rules" hidden></section><section id="absences" hidden></section>
+<section id="rules" hidden></section><section id="absences" hidden>
+ <div class="absence-postcard">
+  <div class="holiday-copy"><strong></strong><p data-i18n="absenceIntro"></p></div>
+  <div class="holiday-scene">
+   <img src="assets/frontier/hero-holiday.webp" alt="" loading="lazy" decoding="async" width="1200" height="400">
+   <svg aria-hidden="true" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" fill="#fffbe3">
+    <defs>
+     <path id="sea-glint" d="M0-17 Q2-2 19 0 Q2 2 0 17 Q-2 2-19 0 Q-2-2 0-17"/>
+     <path id="gull" d="M-24-10 Q-10-13 0-4 Q9-14 24-11 Q8-8 0 2 Q-9-8-24-10Z"/>
+    </defs>
+    <circle class="sunlight" cx="754" cy="35" r="32" fill="#fff9bd"/>
+    <g fill="#074f52" stroke="#fff4ce" stroke-width="1.1">
+     <g transform="translate(95 109)"><g class="gull-flight"><use class="gull-wings" href="#gull"/></g></g>
+     <g transform="translate(1003 119) scale(.82)"><g class="gull-flight distant"><use class="gull-wings" href="#gull"/></g></g>
+    </g>
+    <g class="surf">
+     <path d="M-12 211 Q12 201 36 208 T91 207 Q57 219 32 212 T-12 218Z"/>
+     <path d="M1083 275 Q1103 264 1137 267 T1217 259 L1217 268 Q1170 278 1134 273 T1083 275Z"/>
+    </g>
+    <g class="surf">
+     <path d="M1084 222 Q1100 214 1134 220 T1216 216 L1216 221 Q1170 232 1132 225 T1084 222Z"/>
+     <path d="M-9 235 Q9 228 44 233 T82 232 Q67 241 39 237 T-9 241Z"/>
+    </g>
+    <g transform="translate(55 196)"><use class="sea-spark west" href="#sea-glint"/></g>
+    <g transform="translate(1143 193)"><use class="sea-spark east" href="#sea-glint"/></g>
+    <g transform="translate(1108 244) scale(.78)"><use class="sea-spark shore" href="#sea-glint"/></g>
+    <g transform="translate(670 174) scale(.64)"><use class="sea-spark" href="#sea-glint"/></g>
+   </svg>
+   <button type="button" class="holiday-toggle" aria-pressed="true"></button>
+  </div>
+ </div>
+</section>
 <section id="password" hidden><div class="password-card" style="margin-bottom:16px"><h2 data-i18n="changeUsername">Change Username</h2><p data-i18n="usernameHelp"></p><form id="username-form"><label><span data-i18n="newUsername"></span><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_]{3,32}" minlength="3" maxlength="32" required></label><label><span data-i18n="currentPassword"></span><input name="currentPassword" type="password" autocomplete="current-password" required maxlength="128"></label><button class="primary" type="submit" data-i18n="changeUsername">Change Username</button></form></div><div class="password-card"><h2 data-i18n="passwordTitle">Make this login yours.</h2><p id="password-hint"></p><form id="password-form"><label><span data-i18n="currentPassword">Current Password</span><input name="current" type="password" autocomplete="current-password" required maxlength="128"></label><label><span data-i18n="newPassword">New Password</span><input name="next" type="password" autocomplete="new-password" required minlength="10" maxlength="128"></label><label><span data-i18n="confirmPassword">Confirm New Password</span><input name="confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="128"></label><small data-i18n="passwordRules"></small><button class="primary" type="submit" data-i18n="changePassword">Change Password</button></form></div></section></div></section></main><footer class="site-foot" data-i18n="footer"></footer></body></html>
 
 
