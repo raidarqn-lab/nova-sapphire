@@ -1,6 +1,6 @@
-import {locale} from './intake-i18n.js?v=shared-language-1';
+import {locale} from './intake-i18n.js?v=id-1';
 import {BASE_SKINS,TURKEY_ID} from './base-catalog.js?v=bases-1';
-import {baseText} from './base-collection-i18n.js?v=bases-1';
+import {baseText} from './base-collection-i18n.js?v=id-1';
 export function mountBaseCollection(form){
  let touched=false,supported=false,updatedAt=null,unknownIds=[];
  const text=(key,vars)=>baseText(locale(),key,vars);

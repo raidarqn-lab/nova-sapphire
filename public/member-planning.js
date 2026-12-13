@@ -1,5 +1,5 @@
-import {mountWeeklyAvailability} from './weekly-availability.js?v=shared-language-1';
-import {t,translate} from './intake-i18n.js?v=shared-language-1';
+import {mountWeeklyAvailability} from './weekly-availability.js?v=id-1';
+import {t,translate} from './intake-i18n.js?v=id-1';
 const node=(tag,key,cls)=>{const n=document.createElement(tag);if(key){n.dataset.i18n=key;n.textContent=t(key);}if(cls)n.className=cls;return n;};
 export function mountPlanning(form){
  let matches=[];

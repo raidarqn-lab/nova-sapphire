@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {languages,translations} from '../public/intake-i18n.js';
-test('matches the eight Join1616 languages and translates every member key',()=>{
- assert.deepEqual(Object.keys(languages).sort(),['ar','de','en','es','fr','ko','pt','vi']);
+test('matches the nine Passport languages and translates every member key',()=>{
+ assert.deepEqual(Object.keys(languages).sort(),['ar','de','en','es','fr','id','ko','pt','vi']);
  const keys=Object.keys(translations.en).sort();
  for(const [lang,copy] of Object.entries(translations)){
   assert.deepEqual(Object.keys(copy).sort(),keys,lang);
@@ -17,4 +17,32 @@ test('member pages use translated keys with stable backend option values',async(
  for(const profession of ['Engineer','War Leader'])assert.ok(intake.includes(`value="${profession}"`));
  assert.ok(intake.includes('id="language"'));
  assert.ok(login.includes('id="language"'));
+});
+
+test('Indonesian covers the separate controls, interpolation, and saved values',async()=>{
+ const {copy,helpText}=await import('../public/passport-help-copy.js');
+ const {baseLanguages,baseText}=await import('../public/base-collection-i18n.js');
+ const {couponActionCopy}=await import('../public/passport-summary.js');
+ const {setLocale}=await import('../public/passport-language.js?v=id-1');
+ const {t,errorText}=await import('../public/intake-i18n.js');
+ assert.equal(languages.id,'Bahasa Indonesia');
+ assert.equal(setLocale('id'),true);
+ try{
+  assert.equal(t('preferredLanguage'),'Bahasa pilihan');
+  assert.equal(t('squad',{n:4}),'Skuad 4');
+  assert.equal(t('War Leader'),'Pemimpin Perang');
+  assert.equal(t('Missile'),'Rudal');
+  assert.equal(t('Sick'),'Sakit');
+  assert.match(errorText({code:'invalid_details'}),/kolom wajib/);
+  assert.equal(copy.id.length,copy.en.length);
+  for(const [index,line] of copy.id.entries()){
+   assert.ok(line.trim());
+   assert.deepEqual(line.match(/\{\w+\}/g),copy.en[index].match(/\{\w+\}/g));
+  }
+  assert.equal(helpText('id',9),'Pilih pasangan saya');
+  assert.equal(couponActionCopy.id,'Perbarui saldo');
+  assert.ok(baseLanguages.includes('id'));
+  assert.equal(baseText('id','selected',{n:3}),'3 dipilih');
+  assert.equal(baseText('id','question'),'Apakah kamu punya markas Turkey?');
+ }finally{setLocale('en');}
 });
