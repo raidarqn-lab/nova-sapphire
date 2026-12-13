@@ -1,5 +1,5 @@
 import {loginMember} from './member-session.js?v=manual-20261023';
-import {t,locale,mountLanguage,errorText} from './intake-i18n.js?v=id-1';
+import {t,locale,mountLanguage,errorText} from './intake-i18n.js?v=zh-1';
 
 const form=document.getElementById('account-form');
 const status=document.getElementById('status');

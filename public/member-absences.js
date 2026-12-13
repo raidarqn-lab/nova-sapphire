@@ -1,4 +1,4 @@
-import {t,translate,locale,errorText} from './intake-i18n.js?v=id-1';
+import {t,translate,locale,errorText} from './intake-i18n.js?v=zh-1';
 const el=(tag,key,cls)=>{const n=document.createElement(tag);if(key){n.dataset.i18n=key;n.textContent=t(key);}if(cls)n.className=cls;return n;};
 export function mountMemberAbsences(root,call){let records=[],selected=null,dirty=false,busy=false,loaded=false;
  const card=el('div',null,'password-card absence-card'),heading=el('h2','absences'),intro=el('p','absenceIntro'),form=el('form'),grid=el('div',null,'field-grid');const input=(key,type)=>{const label=el('label'),n=document.createElement(type==='select'?'select':type==='textarea'?'textarea':'input');if(type!=='select'&&type!=='textarea')n.type=type;label.append(el('span',key),n);return {label,n};};

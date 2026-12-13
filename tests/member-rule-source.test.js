@@ -5,6 +5,7 @@ import {loadPublishedRules,guideCopy,guideURL,validateGeneral,validateGuides,val
 import {ruleSearchEntries,splitRuleSections} from '../public/alliance-rules.js';
 const bundle=JSON.parse(await readFile(new URL('member-guides.fixture.json',import.meta.url),'utf8'));
 const general=JSON.parse(await readFile(new URL('../public/alliance-general.json',import.meta.url),'utf8'));
+Object.assign(general.translations,JSON.parse(await readFile(new URL('general-zh.fixture.json',import.meta.url),'utf8')));
 general.translations.id=JSON.parse(await readFile(new URL('general-id.fixture.json',import.meta.url),'utf8'));
 const publication={alliance:'NvSP',published:general,draft:{translations:{en:{guidelines:'PRIVATE_DRAFT'}}}};
 function server({cooldown=14,rules=publication,guides=bundle,failed=[]}={}){return async(url,options)=>{

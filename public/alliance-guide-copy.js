@@ -1,5 +1,42 @@
 // All member-facing guide copy shares the Passport language selector.
 export const guideUI={
+"zh-CN":[
+  "联盟野外指南",
+  "明确的期望。更强大的团队。",
+  "选择指南，然后直接跳转到您需要的规则。",
+  "本页",
+  "返回顶部",
+  "一般的",
+  "列车规则",
+  "DS / CS",
+  "我们共同的标准、参与和责任。",
+  "指挥轮换、每周奖励和贵宾席位。",
+  "报名、团队选择、优先权和出勤情况。",
+  "指南加载失败，请稍后再试。",
+  "再试一次",
+  "天",
+  "颁奖典礼主持人",
+  "事件"
+],
+"zh-TW":[
+  "聯盟野外指南",
+  "明確的期望。更強大的團隊。",
+  "選擇指南，然後直接跳轉到您需要的規則。",
+  "本頁",
+  "返回頂部",
+  "一般的",
+  "列車規則",
+  "DS / CS",
+  "我們共同的標準、參與和責任。",
+  "指揮輪換、每週獎勵和貴賓席位。",
+  "報名、團隊選擇、優先權和出勤情況。",
+  "指南載入失敗，請稍後再試。",
+  "再試一次",
+  "天",
+  "頒獎典禮主持人",
+  "事件"
+],
+
 id:["Panduan aliansi", "Aturan jelas, tim makin kuat.", "Pilih panduan, lalu buka aturan yang kamu perlukan.", "Di halaman ini", "Kembali ke atas", "Umum", "Aturan kereta", "DS / CS", "Standar bersama, partisipasi, dan tanggung jawab.", "Giliran masinis, penghargaan mingguan, dan kursi VIP.", "Pendaftaran, pemilihan tim, prioritas, dan kehadiran.", "Panduan gagal dimuat. Silakan coba lagi.", "Coba lagi", "Hari", "Masinis Penghargaan", "Acara"],
 en:['Alliance field guide','Clear expectations. A stronger team.','Choose a guide, then jump straight to the rule you need.','On this page','Back to top','General','Train rules','DS / CS','Our shared standards, participation and responsibilities.','Conductor turns, weekly awards and VIP seats.','Sign-ups, team selection, priority and attendance.','The guide could not load. Please try again.','Try again','Day','Awards conductor','Event'],
 fr:['Guide de l’alliance','Des attentes claires. Une équipe plus forte.','Choisissez un guide, puis accédez directement à la règle recherchée.','Sur cette page','Retour en haut','Général','Règles des trains','DS / CS','Nos engagements, notre participation et nos responsabilités.','Tours de conduite, récompenses hebdomadaires et places VIP.','Inscriptions, sélection, priorité et présence.','Le guide n’a pas pu être chargé. Réessayez.','Réessayer','Jour','Conducteur récompensé','Événement'],
