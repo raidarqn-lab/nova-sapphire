@@ -65,3 +65,19 @@ test('both Standout slots have examples in all Passport languages',()=>{
  }
  assert.equal(examples.size,ruleLanguages.length);
 });
+
+import {seatLabels} from '../public/passport-storms.js';
+test('role filters combine with player search and never infer a seat from a signup',()=>{
+ const players=[{name:'Emi',seat:'starter'},{name:'EMI Two',seat:'sub',flexible:true},
+  {name:'Sam',seat:'sub'},{name:'Emi Three',flexible:true},{name:'Kai',seat:'registered'}];
+ assert.deepEqual(searchSignups(players,'emi','starter'),players.slice(0,1));
+ assert.deepEqual(searchSignups(players,'emi','sub'),players.slice(1,2));
+ assert.deepEqual(searchSignups(players,'','registered'),players.slice(3));
+ assert.deepEqual(searchSignups(players,'','all'),players);
+ for(const lang of ruleLanguages){
+  const labels=seatLabels(lang);
+  assert.equal(new Set(labels).size,5);
+  assert.ok(labels.every(Boolean));
+  if(lang!=='en')assert.notDeepEqual(labels,seatLabels('en'));
+ }
+});

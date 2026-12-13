@@ -1,4 +1,4 @@
-import {stormSection} from './passport-storms.js?v=1';
+import {stormSection} from './passport-storms.js?v=seats-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
 import {serverMonday,publishedWeeks} from './passport-trains.js?v=night-1';
@@ -215,8 +215,8 @@ export function mountHome(host,{locale,edit}){
   lang=locale();
   const c=homeCopy(lang);
   for(const [i,key] of ['home','details','journal','rules'].entries())document.querySelector('.view-tabs [data-view="'+key+'"] span').textContent=c[i];
-  document.getElementById('home-edit').textContent=c[5];
-  document.getElementById('greeting').textContent=c[4];
+  const editButton=document.getElementById('home-edit');
+  editButton.title=c[5];editButton.setAttribute('aria-label',c[5]);
   if(!active())return;
   refreshClock();drawTrains();drawScores();refresh();
  };
