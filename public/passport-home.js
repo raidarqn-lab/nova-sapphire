@@ -1,0 +1,183 @@
+import {getMemberToken} from './member-session.js?v=manual-20261023';
+import {bountyConnection} from './nova-bounty-config.js';
+import {serverMonday,publishedWeeks} from './passport-trains.js?v=night-1';
+import {memberPoster,posterText,posterRange,posterLabels} from './night-express.mjs?v=1';
+import {homeCopy} from './passport-home-copy.js?v=1';
+
+const shift=(date,n)=>new Date(Date.parse(date+'T00:00Z')+86400000*n).toISOString().slice(0,10);
+export function serverDate(now=new Date()){
+ const local=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'numeric',hourCycle:'h23'});
+ const d=Object.fromEntries(local.formatToParts(now).map(part=>[part.type,part.value]));
+ return shift(d.year+'-'+d.month+'-'+d.day,+d.hour>=19?1:0);
+}
+export function homeWeeks(rows,week){
+ return publishedWeeks(rows).filter(w=>w.week===week||w.week===shift(week,7)).reverse();
+}
+const el=(tag,cls,text)=>{
+ const n=document.createElement(tag);
+ if(cls)n.className=cls;
+ if(text!=null)n.textContent=text;
+ return n;
+};
+const button=(cls,text,action)=>{
+ const b=el('button',cls,text);b.type='button';b.onclick=action;return b;
+};
+const art=(src,cls)=>{
+ const img=el('img',cls);img.alt='';img.src='./assets/frontier/'+src;return img;
+};
+const localized=(date,lang,options)=>new Intl.DateTimeFormat(lang,{...options,timeZone:'UTC'}).format(new Date(date+'T00:00Z'));
+
+export function mountHome(host,{locale,edit}){
+ const trains=el('section','home-trains'),leaders=el('section','home-leaders');
+ host.append(trains,leaders);
+ const token=getMemberToken();
+ let lang=locale(),stamp='',week='',day=0,selected='',full=false,expanded=false;
+ let schedules=null,board=null,last=0,pending=false;
+ const active=()=>!host.hidden&&!host.closest('[hidden]');
+ const refreshClock=()=>{
+  const now=new Date(),date=serverDate(now);
+  if(date===stamp)return;
+  stamp=date;week=serverMonday(now);selected='';full=false;expanded=false;last=0;
+  schedules=board=null;
+ };
+ function drawTrains(){
+  const c=homeCopy(lang),labels=posterLabels(lang);
+  trains.replaceChildren();
+  if(!schedules?.length){
+   trains.append(schedules===false?retry():el('p','home-notice',schedules?labels[8]:'…'));
+   return;
+  }
+  const item=schedules.find(w=>w.week===selected)||schedules[0];
+  if(item.week!==selected){
+   selected=item.week;
+   day=Math.max(0,Array.from({length:7},(_,i)=>shift(selected,i)).indexOf(stamp));
+  }
+  const {head,rows,range}=posterText(memberPoster(selected,item.rows,lang));
+  const dayHeading=i=>localized(shift(item.week,i),lang,{weekday:'long',month:'short',day:'numeric'})+' · '+rows[i][1][1];
+  const headBox=el('div','departure'),copy=el('div','departure-copy');
+  const controls=el('div','train-actions');
+  const kicker=el('div','home-kicker',head[1]+'  ·  '+range);
+  const title=el('h2',null,full?labels[6]:localized(shift(item.week,day),lang,{weekday:'long',month:'short',day:'numeric'}));
+  if(!full)title.append(el('span','game-day',rows[day][1][1]));
+  copy.append(kicker,title);
+  if(schedules.length>1||item.week!==week){
+   const next=button('change-week',item.week===week?c[14]:c[15],()=>{
+    selected=schedules.find(w=>w.week!==item.week).week;day=selected===week?Math.round((Date.parse(stamp)-Date.parse(week))/86400000):0;full=false;drawTrains();trains.querySelector('.change-week')?.focus({preventScroll:true});
+   });
+   if(schedules.length===1)controls.append(el('strong',null,c[14]));
+   else controls.append(next);
+  }
+  const toggle=button('week-toggle',full?c[7]:c[6],()=>{
+   full=!full;drawTrains();trains.querySelector('.week-toggle').focus({preventScroll:true});
+  });
+  toggle.setAttribute('aria-expanded',String(full));
+  controls.append(toggle);copy.append(controls);
+  headBox.append(copy,art('train.webp','engraving'));trains.append(headBox);
+  if(!full){
+   const rail=el('div','rail-days');
+   for(let i=0;i<7;i++){
+    const date=shift(item.week,i);
+    const b=button('',null,()=>{
+     day=i;drawTrains();trains.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    });
+    b.append(el('span',null,localized(date,lang,{weekday:'short'})),el('bdi',null,localized(date,lang,{day:'numeric'})));
+    b.setAttribute('aria-pressed',String(day===i));b.setAttribute('aria-label',dayHeading(i));
+    if(date===stamp)b.setAttribute('aria-current','date');
+    rail.append(b);
+   }
+   trains.append(rail);
+  }
+  const lanes=el('div','train-lanes'+(full?' whole-week':''));
+  for(const [index,[awards,,rotation]] of rows.entries()){
+   if(!full&&index!==day)continue;
+   const line=el('div','rail-pair');
+   if(full)line.append(el('h3',null,dayHeading(index)));
+   for(const [slot,[name,reason]] of [awards,rotation].entries()){
+    const side=el('div','rail-seat'),title=el('div','seat-time');
+    title.append(el('bdi',null,slot?'06:00':'00:00'),el('span',null,head[slot?2:0]));
+    side.append(title,el('bdi','seat-name',name));
+    if(reason){const note=el('div','seat-reason',reason);note.dir='auto';side.append(note);}
+    line.append(side);
+   }
+   lanes.append(line);
+  }
+  trains.append(lanes);
+ }
+ function retry(){return button('home-retry',posterLabels(lang)[9],()=>{last=0;refresh();});}
+ function drawScores(){
+  const c=homeCopy(lang),labels=posterLabels(lang);
+  leaders.replaceChildren();
+  const row=el('div','home-row');
+  row.append(el('h2',null,c[8]));
+  if(board)row.append(el('span','home-range',posterRange(board.week,lang)));
+  leaders.append(row);
+  if(!board){leaders.append(board===false?retry():el('p','home-notice','…'));return;}
+  const grid=el('div','home-boards');
+  for(const [metric,title,icon] of [['vs',c[9],'024-sheriff-star'],['donations',labels[3],'004-bank'],['meteorite',labels[0],'046-desert-sun']]){
+   const event=metric==='meteorite',entries=board[metric];
+   if(event&&!entries.length)continue;
+   const card=el('section','score-board'),heading=el('h3','score-heading');
+   heading.append(art(icon+'.svg',''),el('span',null,title));
+   if(event)heading.append(el('small',null,c[13]));
+   card.append(heading);
+   if(!entries.length)card.append(el('p','home-notice',c[10]));
+   const list=el('ol','scores');
+   for(const entry of entries.slice(0,event&&!expanded?5:entries.length)){
+    const line=el('li'),score=el('bdi','score-value',event?entry.score:entry.score.toLocaleString(lang));
+    line.append(el('bdi','place','#'+entry.rank.toLocaleString(lang)),el('bdi','score-name',entry.name),score);
+    if(event)line.append(el('small','round',localized(entry.date,lang,{day:'numeric',month:'short'})+' · '+labels[1]+' '+entry.round.toLocaleString(lang)));
+    list.append(line);
+   }
+   card.append(list);
+   if(event&&entries.length>5){
+    const more=button('expand-event',expanded?c[12]:c[11]+' ('+entries.length.toLocaleString(lang)+')',()=>{
+     expanded=!expanded;drawScores();const control=leaders.querySelector('.expand-event');control.focus({preventScroll:true});
+     if(!expanded)control.scrollIntoView({block:'nearest'});
+    });
+    more.setAttribute('aria-expanded',String(expanded));card.append(more);
+   }
+   grid.append(card);
+  }
+  leaders.append(grid);
+ }
+ async function read(action){
+  const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify(action==='member-trains'?{action}:{action,view:'passport-home'}),cache:'no-store',signal:AbortSignal.timeout(18000)});
+  if(!response.ok)throw Error();
+  return response.json();
+ }
+ async function refresh(){
+  if(!active()||document.hidden||pending)return;
+  if(!token||token!==getMemberToken()){trains.replaceChildren();leaders.replaceChildren();return;}
+  refreshClock();
+  if(Date.now()-last<90000)return;
+  pending=true;
+  const requestDay=stamp;
+  const valid=()=>token===getMemberToken()&&requestDay===stamp;
+  try{await Promise.all([
+   read('member-trains').then(data=>homeWeeks(data,week)).catch(()=>false).then(data=>{
+    if(!valid())return;
+    if(JSON.stringify(data)!==JSON.stringify(schedules)){schedules=data;drawTrains();}
+   }),
+   read('member-leaderboards').then(({home})=>{
+    if(!home||![week,shift(week,-7)].includes(home.week)||![home.vs,home.donations,home.meteorite].every(Array.isArray))throw Error();
+    return home;
+   }).catch(()=>false).then(data=>{
+    if(!valid())return;
+    if(JSON.stringify(data)!==JSON.stringify(board)){board=data;drawScores();}
+   })
+  ]);}
+  finally{last=Date.now();pending=false;}
+ }
+ window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
+ setInterval(refresh,60000);
+ document.getElementById('home-edit').onclick=edit;
+ return ()=>{
+  lang=locale();
+  const c=homeCopy(lang);
+  for(const [i,key] of ['home','details','journal','rules'].entries())document.querySelector('.view-tabs [data-view="'+key+'"] span').textContent=c[i];
+  document.getElementById('home-edit').textContent=c[5];
+  document.getElementById('greeting').textContent=c[4];
+  if(!active())return;
+  refreshClock();drawTrains();drawScores();refresh();
+ };
+}
