@@ -1,3 +1,4 @@
+import {meteoriteSection} from './passport-meteorite.js?v=1';
 import {discordLink} from './passport-discord.js?v=1';
 import {stormSection} from './passport-storms.js?v=lineups-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
@@ -44,7 +45,7 @@ export function mountHome(host,{locale,edit}){
  const trains=el('section','home-trains'),leaders=el('section','home-leaders');
  const community=el('div','home-community');
  host.append(community,trains,leaders);
- const token=getMemberToken();
+ const token=getMemberToken(),meteorState={};
  let lang=locale(),stamp='',week='',day=0,selected='',full=false,round=0;
  let schedules=null,board=null,last=0,pending=false;
  const active=()=>!host.hidden&&!host.closest('[hidden]');
@@ -129,7 +130,7 @@ export function mountHome(host,{locale,edit}){
   const grid=el('div','home-boards');
   for(const [metric,title,icon] of [['vs',c[9],'024-sheriff-star'],['donations',labels[3],'004-bank'],['meteorite',labels[0],'046-desert-sun']]){
    const event=metric==='meteorite',entries=board[metric];
-   if(event&&!entries.length)continue;
+   if(event&&(!entries.length||Array.isArray(board.meteoriteStandings)))continue;
    const card=el('section','score-board'),heading=el('h3','score-heading');
    heading.append(art(icon+'.svg',''),el('span',null,title));
    if(event)heading.append(el('small',null,c[13]));
@@ -143,7 +144,9 @@ export function mountHome(host,{locale,edit}){
    }
    grid.append(card);
   }
-  leaders.append(grid,stormSection(board.storms||[],lang));
+  leaders.append(grid);
+  if(board.meteoriteStandings?.length)leaders.append(meteoriteSection(board.meteoriteStandings,lang,meteorState));
+  leaders.append(stormSection(board.storms||[],lang));
  }
  function mountRounds(card,labels,c){
   const tabs=el('div','round-tabs');
