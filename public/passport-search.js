@@ -1,4 +1,5 @@
 export const searchCopy={
+id:["Cari di paspor", "Cari kupon, kereta, prioritas…", "Hasil pencarian", "Tidak ditemukan. Coba kata lain.", "{n} hasil", "Tutup pencarian", "Paspor", "Aturan aliansi"],
 en:['Search your Passport','Try coupons, train or priority…','Search results','No matches. Try another word.','{n} results','Close search','Passport','Alliance rules'],
 fr:['Rechercher dans votre passeport','Coupons, train ou priorité…','Résultats de recherche','Aucun résultat. Essayez un autre mot.','{n} résultats','Fermer la recherche','Passeport','Règles de l’alliance'],
 de:['Pass durchsuchen','Coupons, Zug oder Priorität…','Suchergebnisse','Keine Treffer. Versuche ein anderes Wort.','{n} Ergebnisse','Suche schließen','Pass','Allianzregeln'],

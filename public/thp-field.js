@@ -1,5 +1,6 @@
 import {parseTotalHeroPower,formatTotalHeroPower} from './thp-number.js?v=full-thp-1';
 export const thpCopy={
+ id:{label:'Total Kekuatan Hero (THP)',help:'Masukkan angka lengkap. Kamu bisa memakai titik, koma, atau spasi, misalnya 179.254.151.',preview:'Akan disimpan sebagai {value} THP',invalid:'Masukkan THP lengkap, misalnya 179254151 atau 179.254.151.',ranking:'Di dalam gim, buka avatar → server/zona perang → Peringkat → Total Kekuatan Hero.'},
  en:{label:'Total Hero Power (THP)',help:'Enter the full number. Commas, periods and spaces are accepted: 179,254,151 or 179.254.151.',preview:'Will save: {value} THP',invalid:'Enter the full THP number, for example 179254151 or 179,254,151.',ranking:'In game: avatar → server/Warzone button → Rankings → Total Hero Power. Use Total Hero Power, not Individual Power or squad power.'},
  fr:{label:'Puissance totale des héros (THP)',help:'Saisissez le nombre complet. Virgules, points et espaces sont acceptés : 179 254 151 ou 179.254.151.',preview:'Valeur à enregistrer : {value} THP',invalid:'Saisissez le nombre THP complet, par exemple 179254151 ou 179 254 151.',ranking:'En jeu : avatar → bouton serveur/zone de guerre → Classement → Puissance totale des héros. Utilisez la puissance totale des héros, pas la puissance individuelle ni celle d’une escouade.'},
  de:{label:'Gesamte Heldenstärke (THP)',help:'Gib die vollständige Zahl ein. Kommas, Punkte und Leerzeichen sind erlaubt: 179.254.151 oder 179,254,151.',preview:'Wird gespeichert: {value} THP',invalid:'Gib die vollständige THP-Zahl ein, zum Beispiel 179254151 oder 179.254.151.',ranking:'Im Spiel: Avatar → Server-/Kriegszonen-Schaltfläche → Rangliste → Gesamte Heldenstärke. Verwende die gesamte Heldenstärke, nicht die individuelle Stärke oder Truppstärke.'},
@@ -10,6 +11,7 @@ export const thpCopy={
  ar:{label:'إجمالي قوة الأبطال (THP)',help:'أدخل الرقم كاملًا. تُقبل الفواصل والنقاط والمسافات: 179,254,151 أو 179.254.151.',preview:'سيُحفظ: {value} THP',invalid:'أدخل رقم THP كاملًا، مثل 179254151 أو 179,254,151.',ranking:'داخل اللعبة: الصورة الشخصية ← زر الخادم/منطقة الحرب ← التصنيف ← إجمالي قوة الأبطال. استخدم إجمالي قوة الأبطال، وليس القوة الفردية أو قوة الفريق.'}
 };
 const warnings={
+ id:'Gunakan Total Kekuatan Hero (THP), bukan kekuatan individu atau skuad. Salin angka dari peringkat Total Kekuatan Hero.',
  "en": "Use Total Hero Power (THP), NOT Individual Power or squad power. Copy the value from the Total Hero Power ranking.",
  "fr": "Utilisez la puissance totale des héros (THP), PAS la puissance individuelle ni celle d’une escouade. Copiez la valeur du classement de puissance totale des héros.",
  "de": "Gesamte Heldenstärke (THP), NICHT individuelle Stärke oder Truppstärke. Übernimm den Wert aus der Rangliste für gesamte Heldenstärke.",
@@ -24,7 +26,7 @@ export function mountTotalHeroPower(input,{locale,labels,help,ranking,preview,wa
  const copy=()=>thpCopy[locale()]||thpCopy.en;
  function paint(){
   const text=copy(),power=parseTotalHeroPower(input.value),hasValue=!!input.value.trim();
-  labels.forEach(label=>label.textContent=text.label);help.textContent=text.help;ranking.textContent=text.ranking;warning.textContent=text.warning;
+  input.placeholder=formatTotalHeroPower(179254151,locale());labels.forEach(label=>label.textContent=text.label);help.textContent=text.help;ranking.textContent=text.ranking;warning.textContent=text.warning;
   input.setCustomValidity(hasValue&&power===null?text.invalid:'');
   if(hasValue&&power===null)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
   preview.hidden=power===null;preview.textContent=power===null?'':text.preview.replace('{value}',formatTotalHeroPower(power,locale()));

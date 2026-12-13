@@ -1,5 +1,5 @@
 import {manualAuth} from './manual-auth-config.js';
-export const ruleLanguages=['en','fr','de','es','pt','vi','ko','ar'];
+export const ruleLanguages=['en','fr','de','es','pt','vi','ko','ar','id'];
 const api=new URL('/rest/v1/rpc/',manualAuth.endpoint).href;
 export const guideURL='https://portal.join1616.com/member-guides.json';
 async function json(fetcher,url,options={}){

@@ -1,4 +1,4 @@
-import {t,locale,languages} from './intake-i18n.js?v=shared-stats-1';
+import {t,locale,languages} from './intake-i18n.js?v=id-1';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const fmt=n=>Number(n/1e6).toLocaleString(locale(),{maximumFractionDigits:3})+'M';
 const date=t=>new Date(t).toLocaleDateString(locale(),{month:'short',day:'numeric',year:'numeric'});

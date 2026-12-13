@@ -16,12 +16,12 @@ test('invalid, fractional and abbreviated values cannot become corrupted THP',()
  assert.equal(parseTotalHeroPower('999999999999'),999999999999);
 });
 test('saved full values round trip in every supported language without multiplying twice',()=>{
- for(const locale of ['en','ar','fr','de','es','pt','ko','vi'])for(const value of [1,179,179254,1000000,179254151,999999999999])assert.equal(parseTotalHeroPower(formatTotalHeroPower(value,locale)),value,locale+':'+value);
+ for(const locale of ['en','ar','fr','de','es','pt','ko','id','vi'])for(const value of [1,179,179254,1000000,179254151,999999999999])assert.equal(parseTotalHeroPower(formatTotalHeroPower(value,locale)),value,locale+':'+value);
  const previousInput=179.254151,stored=Math.round(previousInput*1e6);
  assert.equal(stored,179254151);
  assert.equal(parseTotalHeroPower(formatTotalHeroPower(stored,'vi')),stored);
 });
-test('THP guidance covers all eight supported languages',()=>{
- assert.deepEqual(Object.keys(thpCopy).sort(),['ar','de','en','es','fr','ko','pt','vi']);
+test('THP guidance covers all nine supported languages',()=>{
+ assert.deepEqual(Object.keys(thpCopy).sort(),['ar','de','en','es','fr','id','ko','pt','vi']);
  for(const [lang,copy] of Object.entries(thpCopy)){for(const key of ['label','help','preview','invalid','ranking'])assert.ok(copy[key]?.trim(),lang+':'+key);assert.equal((copy.preview.match(/\{value\}/g)||[]).length,1);}
 });

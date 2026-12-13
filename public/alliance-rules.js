@@ -1,5 +1,5 @@
-import {guideUI} from './alliance-guide-copy.js?v=shared-rules-1';
-import {loadPublishedRules,guideCopy} from './member-rule-source.js?v=1';
+import {guideUI} from './alliance-guide-copy.js?v=id-1';
+import {loadPublishedRules,guideCopy} from './member-rule-source.js?v=id-1';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 export const topics=['general','train','pvp'];
 export function ruleRoute(hash){const m=String(hash).match(/^#rules-(general|train|pvp)(?:-(\d+))?$/);return m?{topic:m[1],section:m[2]?Number(m[2]):null}:null;}
