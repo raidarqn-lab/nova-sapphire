@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {languages,translations} from '../public/intake-i18n.js';
 test('matches the nine Passport languages and translates every member key',()=>{
- assert.deepEqual(Object.keys(languages).sort(),['ar','de','en','es','fr','id','ko','pt','vi']);
+ assert.deepEqual(Object.keys(languages).sort(),['ar','de','en','es','fr','id','ko','pt','vi','zh-CN','zh-TW']);
  const keys=Object.keys(translations.en).sort();
  for(const [lang,copy] of Object.entries(translations)){
   assert.deepEqual(Object.keys(copy).sort(),keys,lang);
@@ -23,7 +23,7 @@ test('Indonesian covers the separate controls, interpolation, and saved values',
  const {copy,helpText}=await import('../public/passport-help-copy.js');
  const {baseLanguages,baseText}=await import('../public/base-collection-i18n.js');
  const {couponActionCopy}=await import('../public/passport-summary.js');
- const {setLocale}=await import('../public/passport-language.js?v=id-1');
+ const {setLocale}=await import('../public/passport-language.js?v=zh-1');
  const {t,errorText}=await import('../public/intake-i18n.js');
  assert.equal(languages.id,'Bahasa Indonesia');
  assert.equal(setLocale('id'),true);

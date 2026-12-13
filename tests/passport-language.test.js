@@ -29,15 +29,15 @@ test('versioned Passport components share language changes and cannot reset page
   assert.equal(journal.t('journal'),main.translations[lang].journal);
   assert.equal(planning.errorText({code:'invalid_details'}),main.translations[lang].invalidDetails);
  }
- const {setLocale}=await import('../public/passport-language.js?v=id-1');
+ const {setLocale}=await import('../public/passport-language.js?v=zh-1');
  assert.equal(setLocale('unsupported'),false);assert.equal(main.locale(),'vi');
 });
 
 test('Passport loads refreshed components sharing the canonical language module',async()=>{
  const paths=['intake','member-planning','weekly-availability','member-absences','squad-history','base-collection'];
- for(const name of paths){const s=await readFile(new URL('../public/'+name+'.js',import.meta.url),'utf8');assert.ok(s.includes("./intake-i18n.js?v=id-1"),name);}
+ for(const name of paths){const s=await readFile(new URL('../public/'+name+'.js',import.meta.url),'utf8');assert.ok(s.includes("./intake-i18n.js?v=zh-1"),name);}
  const source=await readFile(new URL('../public/intake-i18n.js',import.meta.url),'utf8');
- assert.ok(source.includes("./passport-language.js?v=id-1"));
+ assert.ok(source.includes("./passport-language.js?v=zh-1"));
  assert.ok(!source.includes("let language='en'"));
 });
 
@@ -55,4 +55,10 @@ test('sign-in has one labelled language selector before credential entry',async(
  assert.equal(html.match(/id="language"/g)?.length,1);
  const panel=html.split('<section class="access-body">')[1];
  assert.match(panel,/<label class="language" for="language">[\s\S]*data-i18n="language"[\s\S]*<select id="language"[\s\S]*<input name="username"/);
+});
+
+test('Chinese locales retain the selected writing system',async()=>{
+ const {languageCode}=await import('../public/passport-language.js');
+ for(const tag of ['zh','zh_CN','zh-SG','zh-Hans-CN'])assert.equal(languageCode(tag),'zh-CN');
+ for(const tag of ['zh-TW','zh_HK','zh-Hant','zh-Hant-MO'])assert.equal(languageCode(tag),'zh-TW');
 });

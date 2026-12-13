@@ -1,5 +1,5 @@
-import {errorText} from './intake-i18n.js?v=id-1';
-import {helpText} from './passport-help-copy.js?v=id-1';
+import {errorText} from './intake-i18n.js?v=zh-1';
+import {helpText} from './passport-help-copy.js?v=zh-1';
 const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text??''});
 export function mountPairChoice(root,{call,locale,onSaved,isDirty}){let data=null,saving=false,loading=false,loadId=0;
  const button=el('button'),notice=el('p'),dialog=el('dialog'),form=el('form'),title=el('h2'),label=el('label'),select=el('select'),impact=el('p'),hint=el('p'),status=el('p'),save=el('button'),cancel=el('button'),actions=el('div');

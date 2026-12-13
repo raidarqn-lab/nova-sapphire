@@ -1,6 +1,6 @@
 import {indonesian} from './passport-id.js?v=id-1';
 import {planningTranslations} from './planning-i18n.js?v=blocks-1';
-import {languages,locale,setLocale} from './passport-language.js?v=id-1';
+import {languages,locale,setLocale} from './passport-language.js?v=zh-1';
 export {languages,locale};
 const keys=`language|passport|tagline|home|details|growth|password|signout|squads|squadHelp|powerSupplies|powerSummary|profession|professionSummary|journal|journalSummary|buddyTitle|waiting|engineerDuty|leaderDuty|unlockHelp|waitingHelp|save|anytime|thp|thpHelp|coupons|couponHelp|type|power|chooseType|Tank|Aircraft|Missile|Mixed|Engineer|War Leader|chooseProfession|skill|chooseSkill|unlocked|locked|fourth|squad|updated|firstUpdate|connecting|checking|unsaved|saved|saving|current|saveSuccess|leave|tempPassword|passwordTitle|passwordHelp|handoffHelp|currentPassword|newPassword|confirmPassword|passwordRules|changePassword|mismatch|noHistory|notUsed|powerOverTime|latest|change|baseline|noPower|firstReading|chartHelp|allUpdates|savedAt|notRecorded|error|recordChanged|invalidSession|notMember|invalidDetails|wrongPassword|username|login|loginHelp|loginPrompt|loggingIn|passwordChanged|loginTagline|footer|loadingBuddy`.split('|');
 const rows={
@@ -29,7 +29,10 @@ for(const [lang,values] of Object.entries(accountLabels))['account','changeUsern
 for(const [lang,copy] of Object.entries(planningTranslations))Object.assign(translations[lang],copy);
 const seasonLabels={en:'1616 · SEASON 5',ar:'1616 · الموسم 5',fr:'1616 · SAISON 5',de:'1616 · SAISON 5',es:'1616 · TEMPORADA 5',pt:'1616 · TEMPORADA 5',ko:'1616 · 시즌 5',vi:'1616 · MÙA 5'};
 for(const [lang,label] of Object.entries(seasonLabels))translations[lang].seasonLabel=label;
+import {simplified,traditional} from './passport-zh.js';
 translations.id=indonesian;
+translations['zh-CN']=simplified;
+translations['zh-TW']=traditional;
 export function t(key,params={}){const language=locale();return (translations[language][key]??translations.en[key]??key).replace(/\{(\w+)\}/g,(_,k)=>String(params[k]??''));}
 export function translate(root=document){root.querySelectorAll('[data-i18n]').forEach(n=>n.textContent=t(n.dataset.i18n));const language=locale();document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.title='NvSP · '+t('passport');}
 export function mountLanguage(onChange=()=>{}){const select=document.getElementById('language');select.replaceChildren(...Object.entries(languages).map(([code,name])=>{const option=document.createElement('option');option.value=code;option.textContent=name;option.lang=code;return option;}));select.value=locale();translate();select.onchange=()=>{setLocale(select.value);translate();onChange();};}

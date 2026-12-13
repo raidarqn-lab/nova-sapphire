@@ -1,4 +1,25 @@
 export const searchCopy={
+"zh-CN":[
+  "搜索您的护照",
+  "试试兑换券、列车票或优先票……",
+  "搜索结果",
+  "没有匹配项。请尝试其他词语。",
+  "{n} 结果",
+  "关闭搜索",
+  "护照",
+  "联盟规则"
+],
+"zh-TW":[
+  "搜尋您的護照",
+  "試試兌換券、列車票或優先票……",
+  "搜尋結果",
+  "沒有匹配項。請嘗試其他詞語。",
+  "{n} 結果",
+  "關閉搜尋",
+  "護照",
+  "聯盟規則"
+],
+
 id:["Cari di paspor", "Cari kupon, kereta, prioritas…", "Hasil pencarian", "Tidak ditemukan. Coba kata lain.", "{n} hasil", "Tutup pencarian", "Paspor", "Aturan aliansi"],
 en:['Search your Passport','Try coupons, train or priority…','Search results','No matches. Try another word.','{n} results','Close search','Passport','Alliance rules'],
 fr:['Rechercher dans votre passeport','Coupons, train ou priorité…','Résultats de recherche','Aucun résultat. Essayez un autre mot.','{n} résultats','Fermer la recherche','Passeport','Règles de l’alliance'],
