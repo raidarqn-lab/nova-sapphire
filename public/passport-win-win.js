@@ -19,16 +19,12 @@ const copy={
 export const matchLabels=lang=>(copy[lang]||copy.en).split('|');
 const key=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/gu,'');
 
-// Each candidate has the opposite profession. Only use the pairings already
-// visible to this member, and never infer a match from a display name.
-export function matchRows(data,profession){
- const role=data?.pair?.role??profession;
- if(!data?.canChoose||!Array.isArray(data.candidates)||!['Engineer','War Leader'].includes(role))return null;
- return data.candidates.filter(p=>p.name&&p.partnerName).map(p=>({
-  engineer:role==='Engineer'?p.partnerName:p.name,
-  leader:role==='Engineer'?p.name:p.partnerName,
-  mine:!!data.pair?.buddyKey&&data.pair.buddyKey===p.key
- })).sort((a,b)=>Number(b.mine)-Number(a.mine)||a.engineer.localeCompare(b.engineer));
+// The server identifies the member's row even when names are duplicated.
+// Old responses still show the personal match while the migration rolls out.
+export function matchRows(data){
+ if(!Array.isArray(data?.matches))return null;
+ return data.matches.filter(row=>row?.engineer&&row.leader)
+  .sort((a,b)=>Number(b.mine)-Number(a.mine)||a.engineer.localeCompare(b.engineer));
 }
 export function filterMatches(rows,term){
  const query=key(term);
@@ -72,17 +68,17 @@ export function mountMatches(host,{openDetails,retry}){
  }
  input.oninput=draw;
  details.ontoggle=()=>{if(details.open)draw();else input.value='';};
- return (data,profession,failed)=>{
+ return (data,failed)=>{
   const lang=locale(),[heading,search]=matchLabels(lang);
   const pair=data?.pair;
   find('.home-kicker').textContent=t('buddyTitle')+(pair?' · '+t(pair.role==='Engineer'?'War Leader':'Engineer'):'');
   find('bdi').textContent=failed?t('loadingBuddy'):!data?helpText(lang,21):pair?.buddyName||t('waiting');
   button.textContent=failed?posterLabels(lang)[9]:t('details');
   button.onclick=failed?retry:openDetails;
-  rows=matchRows(data,profession);
+  rows=matchRows(data);
   details.hidden=!rows;
   if(!rows){details.open=false;input.value='';}
-  find('summary').textContent=heading+' ('+(rows?.length||0).toLocaleString(lang)+')';
+  find('summary').textContent='NvSP · '+heading+' ('+(rows?.length||0).toLocaleString(lang)+')';
   input.placeholder=search;input.setAttribute('aria-label',search);
   find('th').textContent=t('Engineer');
   find('th:last-child').textContent=t('War Leader');

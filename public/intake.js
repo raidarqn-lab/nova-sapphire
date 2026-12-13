@@ -36,7 +36,7 @@ let pairRequest=0;
 const paintMatches=mountMatches($('home'),{openDetails:()=>showDestination({target:'buddy'}),retry:refreshPair});
 function paintPair(){
  const pair=pairData?.pair,profile=record?.current;
- paintMatches(pairData,profile?.profession,pairFailed);
+ paintMatches(pairData,pairFailed);
  $('buddy-name').textContent=pairFailed?t('loadingBuddy'):!pairData?helpText(locale(),21):pair?.buddyName||t('waiting');
  const locked=profile?.profession==='Engineer'&&!profile.winWinUnlocked;
  $('buddy-duty').textContent=!pairData?'':pair?t(pair.role==='Engineer'?'engineerDuty':'leaderDuty'):

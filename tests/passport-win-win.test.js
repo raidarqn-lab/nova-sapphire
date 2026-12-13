@@ -3,28 +3,24 @@ import assert from 'node:assert/strict';
 import {matchRows,filterMatches,matchLabels} from '../public/passport-win-win.js';
 import {languages} from '../public/passport-language.js';
 
-const data={canChoose:true,pair:{buddyKey:'w2',role:'Engineer'},candidates:[
- {key:'w1',name:'Mira',partnerName:'Ana'},
- {key:'w2',name:'Mira',partnerName:'Zed'},
- {key:'w3',name:'Free',partnerName:null}
+const data={matches:[
+ {engineer:'Ana',leader:'Mira',mine:false},
+ {engineer:'Zed',leader:'Mira',mine:true}
 ]};
-test('Engineer sees assigned pairs only, with their own first by key, even with duplicate names',()=>{
- assert.deepEqual(matchRows(data,'War Leader'),[
-  {engineer:'Zed',leader:'Mira',mine:true},
-  {engineer:'Ana',leader:'Mira',mine:false}
- ]);
+test('own match comes first even with duplicate names, without changing the response',()=>{
+ assert.deepEqual(matchRows(data),[data.matches[1],data.matches[0]]);
 });
-test('unpaired War Leader can browse assigned pairs in Engineer / War Leader order',()=>{
- const rows=matchRows({...data,pair:null},'War Leader');
- assert.deepEqual(rows[0],{engineer:'Mira',leader:'Ana',mine:false});
- assert.equal(rows.length,2);
- assert.deepEqual(matchRows({canChoose:true,candidates:[]},'Engineer'),[]);
+test('members without partner selection privileges can browse current pairs',()=>{
+ const rows=matchRows({pair:null,canChoose:false,candidates:[],matches:[
+  {engineer:'B',leader:'C',mine:false},{engineer:'A',leader:'D',mine:false}
+ ]});
+ assert.deepEqual(rows.map(row=>row.engineer),['A','B']);
+ assert.deepEqual(matchRows({matches:[]}),[]);
 });
-test('no list for missing or ineligible member responses',()=>{
- for(const response of [null,{pair:null},{...data,canChoose:false},{canChoose:true}]){
-  assert.equal(matchRows(response,'Engineer'),null);
+test('legacy and missing responses never substitute the partner picker for the match list',()=>{
+ for(const response of [null,{pair:null},{canChoose:true,candidates:[{name:'A',partnerName:'B'}]}]){
+  assert.equal(matchRows(response),null);
  }
- assert.equal(matchRows({...data,pair:null},null),null);
 });
 test('filter accepts either name, mixed case, spacing and full-width input',()=>{
  const rows=matchRows(data);
