@@ -328,14 +328,11 @@
 .guide-tab[aria-current=page] small{color:#e3f2e6}
 .guide-tab:hover,.guide-metrics a:hover{border-color:var(--teal);box-shadow:inset 0 -4px 0 var(--gold)}
 .guide-body h2{font:400 23px/1.3 var(--head);color:var(--teal);margin:0 0 12px}
-.guide-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px}
+.guide-metrics{margin-bottom:20px}
 .guide-metrics>*{border:1px solid var(--brass);background:var(--ivory);border-radius:12px;overflow:hidden;text-decoration:none}
 @supports(grid-template-rows:subgrid){
  .guide-metrics>*{display:grid;grid-template-rows:subgrid;grid-row:span 2;row-gap:0}
 }
-.guide-metrics>.metric-compact{grid-row:span 1;display:grid;grid-template-rows:auto}
-.guide-metrics>.metric-compact>strong{color:var(--teal);background:#e0ece4;min-height:48px}
-@media(min-width:1025px){.guide-metrics>.metric-compact{grid-column:span 2}}
 .guide-metrics>* >span::first-letter{text-transform:uppercase}
 .guide-metrics>* >strong{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 14px;background:#f8e3b9;color:#5e4015;font-size:18px;line-height:1.22}
 .guide-metrics a>strong::after,.rule-section h3 a::after{content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);flex:none;margin:0 3px 4px}
@@ -402,7 +399,6 @@
  .guide-metrics>* >strong{gap:4px}
 }
 @media(max-width:365px){
- .guide-metrics{grid-template-columns:minmax(0,1fr)}
  .guide-metrics>* >strong{padding-block:7px}
  .guide-metrics>* >span{padding-block:7px}
 }

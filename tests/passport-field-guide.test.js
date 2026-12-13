@@ -63,9 +63,24 @@ test('Storm reference preserves all three days and seasonal exceptions in every 
 test('both level cards follow the shared minimums section in every language',()=>{
  const english=splitRuleSections('## Quick reference\n- **HQ level 35+**\n- **Profession level 100+**\n### Other\nBody\n### HQ and profession levels\nRequirements');
  const translated=splitRuleSections('## 规则速览\n- **总部至少 35 级**\n- **职业至少 100 级**\n### 其他\n内容\n### 总部和职业等级\n要求');
- assert.deepEqual(quickPlan(translated,english).cards,[
-  {label:'总部至少 35 级',note:'',target:2},
-  {label:'职业至少 100 级',note:'',target:2}
+ assert.deepEqual(quickPlan(translated,english,'zh-CN').cards,[
+  {label:'总部至少 35 级',note:'总部必须达到的最低等级。',target:2},
+  {label:'职业至少 100 级',note:'工程师和战争统领均适用。',target:2}
  ]);
  assert.ok(quickPlan(english.slice(0,2),english.slice(0,2)).cards.every(c=>c.target===-1));
+});
+
+test('level cards lead the reference without changing section links or published notes',()=>{
+ const en=splitRuleSections('## Quick reference\n- **VS score** — existing note\n- **HQ level 35+**\n- **Profession level 100+**\n### Alliance Duel\nVS\n### HQ and profession levels\nLevels');
+ const captions=new Set();
+ for(const lang of langs){
+  const {cards}=quickPlan(en,en,lang);
+  assert.deepEqual(cards.map(c=>c.label),['HQ level 35+','Profession level 100+','VS score']);
+  assert.deepEqual(cards.map(c=>c.target),[2,2,1]);
+  assert.ok(cards.every(c=>c.note));
+  captions.add(cards[0].note+cards[1].note);
+ }
+ assert.equal(captions.size,langs.length);
+ en[0].lines[1]='- **HQ level 36+** — updated by leadership';
+ assert.deepEqual(quickPlan(en,en).cards[0],{label:'HQ level 36+',note:'updated by leadership',target:2});
 });

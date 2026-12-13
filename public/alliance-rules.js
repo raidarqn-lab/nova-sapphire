@@ -26,9 +26,24 @@ const art=['024-sheriff-star.svg','train.webp','canyon.webp'];
 const heading=text=>text.replace(/^\d+\.\s*/,'');
 const sectionId=(topic,i)=>'rules-'+topic+'-'+(i+1);
 
+// Only explanatory captions live here. Thresholds come from the published guide.
+const levelNotes={
+ en:['Minimum level for your headquarters.','Applies to Engineers and War Leaders.'],
+ fr:['Niveau minimum du quartier général.','Pour les ingénieurs et les chefs de guerre.'],
+ de:['Mindeststufe für dein Hauptquartier.','Gilt für Ingenieure und Kriegsführer.'],
+ es:['Nivel mínimo del cuartel general.','Para ingenieros y líderes de guerra.'],
+ pt:['Nível mínimo do quartel-general.','Para engenheiros e líderes de guerra.'],
+ vi:['Cấp tối thiểu của sở chỉ huy.','Áp dụng cho Kỹ sư và Thủ lĩnh chiến tranh.'],
+ ko:['본부의 최소 요구 레벨입니다.','엔지니어와 전쟁 지도자 모두에게 적용됩니다.'],
+ ar:['الحد الأدنى المطلوب لمستوى المقر.','ينطبق على المهندسين وقادة الحرب.'],
+ id:['Level minimum markas utama.','Berlaku untuk Insinyur dan Pemimpin Perang.'],
+ 'zh-CN':['总部必须达到的最低等级。','工程师和战争统领均适用。'],
+ 'zh-TW':['總部必須達到的最低等級。','工程師和戰爭統領均適用。']
+};
+
 // Preserve the source indices used by published links and Passport search.
 // A changed format falls back to the full original section.
-export function quickPlan(sections,english){
+export function quickPlan(sections,english,lang='en'){
  const index=english.findIndex(s=>/^quick reference$/i.test(s.title));
  if(index<0||sections.length!==english.length)return null;
  const source=sections[index].lines;
@@ -36,17 +51,22 @@ export function quickPlan(sections,english){
  const subjects=[
   [/\bVS\b/i,/Alliance Duel/i],[/donation/i,/Alliance Donations/i],
   [/kills/i,/Seasonal Kill/i],[/inactive/i,/Activity Requirements/i],
-  [/^(HQ|Profession) level/i,/^HQ and profession levels$/i]
+  [/^HQ level/i,/^HQ and profession levels$/i,0],
+  [/^Profession level/i,/^HQ and profession levels$/i,1]
  ];
- const cards=source.map((line,i)=>{
+ const levels=[],others=[];
+ for(const [i,line] of source.entries()){
   const match=line.match(/^- \*\*(.+?)\*\*(.*)$/);
   if(!match||!english[index].lines[i].startsWith('- **'))return null;
   const label=english[index].lines[i].split('**')[1];
   const topic=subjects.find(([pattern])=>pattern.test(label));
   const target=topic?english.findIndex(s=>topic[1].test(s.title)):-1;
-  return {label:match[1],note:match[2].replace(/^\s*[—，,]?\s*/,''),target};
- });
- return cards.every(Boolean)?{index,cards}:null;
+  const note=match[2].replace(/^\s*[—，,]?\s*/,'');
+  const kind=topic?.[2];
+  if(kind===undefined)others.push({label:match[1],note,target});
+  else levels.push({label:match[1],note:note||(levelNotes[lang]||levelNotes.en)[kind],target});
+ }
+ return {index,cards:[...levels,...others]};
 }
 
 export function stormPlan(sections){
@@ -70,7 +90,7 @@ function quickGrid(plan,sections){
   card.append(el('strong',label));
   if(note){
    const text=el('span');inline(text,note);card.append(text);
-  }else card.className='metric-compact';
+  }
   grid.append(card);
  }
  box.append(el('h2',sections[plan.index].title),grid);
@@ -169,7 +189,7 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
   let featured=-1;
   if(active==='general'){
    const en=general.translations.en;
-   const quick=quickPlan(sections,splitRuleSections(en.introduction+'\n'+en.guidelines));
+   const quick=quickPlan(sections,splitRuleSections(en.introduction+'\n'+en.guidelines),lang);
    if(quick){featured=quick.index;body.append(quickGrid(quick,sections));}
   }else if(active==='pvp'){
    const week=stormPlan(sections);
