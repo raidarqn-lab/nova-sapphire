@@ -54,3 +54,24 @@
 @media(max-width:480px){:lang(id).passport-page .language select{width:154px;font-size:13px;padding-inline:8px 26px}}
 @media(max-width:380px){.passport-page:lang(id) .top{column-gap:5px;padding-inline:10px}.passport-page:lang(id) .brand{white-space:normal;letter-spacing:.5px;font-size:11px}}
 @media(max-width:380px){.passport-page:lang(id) #details-form .squad-row{grid-template-columns:minmax(0,1fr)}}
+
+/* Published schedule, above the train guide. */
+.passport-trains{max-width:880px;margin:0 auto 26px;min-width:0}
+.passport-trains>div{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.passport-trains h3{margin:0;margin-inline-end:auto;font-size:20px;font-weight:700;line-height:1.3;color:var(--teal)}
+.passport-trains select,.passport-trains a{box-sizing:border-box;max-width:100%;width:auto;min-height:40px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--ivory);font:inherit;color:var(--teal)}
+.passport-trains a{font-weight:700;background:var(--teal);color:#fffaf0;text-decoration:none}
+.passport-trains canvas{display:block;width:100%;height:auto;border-radius:10px}
+@media(max-width:540px){.passport-trains h3{flex-basis:100%}.passport-trains select{flex:1 1 150px;min-width:0}.passport-trains>div{gap:7px}}
+.passport-trains .train-mobile{display:none}
+@media(max-width:780px){
+ .passport-trains canvas{display:none}
+ .passport-trains .train-mobile{display:block;overflow:hidden;border-radius:10px;background:#091f30;color:#fff9ea;text-align:center}
+ .train-mobile>strong{display:block;background:#14394d;padding:6px;font-size:14px;color:#b4ece4}
+ .train-mobile>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .train-mobile>div>div{padding:10px 6px;overflow-wrap:anywhere;font-size:16px;font-weight:700;line-height:1.2}
+ .train-mobile>div>div+div{border-left:1px solid #35546a}
+ .train-mobile b{color:#ffda87;font-size:21px}
+ .train-mobile>div>div+div b{color:#83e4d4}
+ .train-mobile span{display:block;color:#c5d8e2;font-size:14px;font-weight:500;margin-top:4px}
+}
