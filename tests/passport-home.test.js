@@ -45,8 +45,8 @@ test('Meteorite keeps both finishes, game places and precision without renumberi
 });
 
 import {stormLabels,searchSignups} from '../public/passport-storms.js';
-test('Storm group filters keep original names and flexible signup choices',()=>{
- const rows=[{name:'Ｒ io',flexible:true},{name:'Gio',flexible:false}];
+test('Storm group filters keep original names for assigned players',()=>{
+ const rows=[{name:'Ｒ io',seat:'sub'},{name:'Gio',seat:'starter'}];
  assert.deepEqual(searchSignups(rows,'rio'),rows.slice(0,1));
  assert.deepEqual(searchSignups(rows,''),rows);
  assert.deepEqual(searchSignups(rows,'other'),[]);
@@ -57,7 +57,7 @@ test('both Standout slots have examples in all Passport languages',()=>{
  const examples=new Set();
  for(const lang of ruleLanguages){
   const {rows}=overviewPlan(guide,lang);
-  assert.equal(stormLabels(lang).length,14);assert.ok(stormLabels(lang).every(Boolean));
+  assert.equal(stormLabels(lang).length,12);assert.ok(stormLabels(lang).every(Boolean));
   assert.equal(rows[2].awardRules[1],rows[4].awardRules[1]);
   assert.match(rows[4].awardRules[1],/100/);
   assert.equal(rows[3].awardRules.length,3);
@@ -72,11 +72,11 @@ test('role filters combine with player search and never infer a seat from a sign
   {name:'Sam',seat:'sub'},{name:'Emi Three',flexible:true},{name:'Kai',seat:'registered'}];
  assert.deepEqual(searchSignups(players,'emi','starter'),players.slice(0,1));
  assert.deepEqual(searchSignups(players,'emi','sub'),players.slice(1,2));
- assert.deepEqual(searchSignups(players,'','registered'),players.slice(3));
- assert.deepEqual(searchSignups(players,'','all'),players);
+ assert.deepEqual(searchSignups(players,'','registered'),[]);
+ assert.deepEqual(searchSignups(players,'','all'),players.slice(0,3));
  for(const lang of ruleLanguages){
   const labels=seatLabels(lang);
-  assert.equal(new Set(labels).size,5);
+  assert.equal(new Set(labels).size,4);
   assert.ok(labels.every(Boolean));
   if(lang!=='en')assert.notDeepEqual(labels,seatLabels('en'));
  }

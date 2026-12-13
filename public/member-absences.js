@@ -1,16 +1,165 @@
 import {t,translate,locale,errorText} from './intake-i18n.js?v=zh-1';
-const el=(tag,key,cls)=>{const n=document.createElement(tag);if(key){n.dataset.i18n=key;n.textContent=t(key);}if(cls)n.className=cls;return n;};
-export function mountMemberAbsences(root,call){let records=[],selected=null,dirty=false,busy=false,loaded=false;
- const card=el('div',null,'password-card absence-card'),heading=el('h2','absences'),intro=el('p','absenceIntro'),form=el('form'),grid=el('div',null,'field-grid');const input=(key,type)=>{const label=el('label'),n=document.createElement(type==='select'?'select':type==='textarea'?'textarea':'input');if(type!=='select'&&type!=='textarea')n.type=type;label.append(el('span',key),n);return {label,n};};
- const start=input('absenceStart','date'),end=input('absenceEnd','date'),reason=input('absenceReason','select'),notes=input('absenceComments','textarea');start.n.required=end.n.required=true;for(const v of ['Personal','Sick','Vacation','Other']){const o=el('option',v);o.value=v;reason.n.append(o);}notes.n.rows=3;notes.n.maxLength=2000;notes.n.setAttribute('aria-describedby','absence-privacy');const privacy=el('small','absencePrivacy');privacy.id='absence-privacy';const count=el('small');grid.append(start.label,end.label);const actions=el('div',null,'absence-actions'),save=el('button','saveAbsence','primary'),fresh=el('button','newAbsence');save.type='submit';save.disabled=true;fresh.type='button';actions.append(save,fresh);const feedback=el('p',null,'absence-feedback');feedback.setAttribute('role','status');const list=el('div',null,'member-absence-list'),retry=el('button','reloadAbsences');retry.type='button';retry.onclick=()=>load();form.append(grid,el('p','absenceDatesHelp','help'),reason.label,notes.label,privacy,count,actions);card.append(heading,intro,form,feedback,retry,list);root.append(card);
- form.addEventListener('invalid',event=>event.target.setCustomValidity(t('absence_dates')),true);
- form.addEventListener('input',()=>{for(const date of [start.n,end.n])date.setCustomValidity('');});
- function reset(){for(const date of [start.n,end.n])date.setCustomValidity('');selected=null;form.reset();end.n.min='';dirty=false;count.textContent='0 / '+(2000).toLocaleString(locale());}
- const updateDirty=()=>{dirty=true;count.textContent=notes.n.value.length.toLocaleString(locale())+' / '+(2000).toLocaleString(locale());end.n.min=start.n.value;};form.addEventListener('input',updateDirty);form.addEventListener('change',updateDirty);
- fresh.onclick=()=>{if(dirty&&!confirm(t('leave')))return;reset();feedback.textContent='';start.n.focus();};
- function draw(){list.replaceChildren();const day=new Date(Date.now()-2*3600000).toISOString().slice(0,10);if(!records.length&&loaded)list.append(el('p','noAbsences'));for(const r of records){const item=el('article',null,'member-absence-item'),title=el('strong');title.textContent=t(r.reason)+' · '+r.start+' – '+r.end;const status=el('span',r.cancelled?'absenceCancelledLabel':r.start>day?'absenceUpcoming':r.end<day?'absencePast':'absenceAway','absence-status');item.append(title,status);if(r.notes){const p=el('p');p.textContent=r.notes;item.append(p);}if(!r.memberReported)item.append(el('small','recordedByLeadership'));if(r.canEdit&&!r.cancelled){const bar=el('div',null,'absence-actions'),edit=el('button','editAbsence'),cancel=el('button','cancelAbsence');edit.type=cancel.type='button';edit.onclick=()=>{if(dirty&&!confirm(t('leave')))return;selected=r;for(const date of [start.n,end.n])date.setCustomValidity('');start.n.value=r.start;end.n.value=r.end;end.n.min=r.start;reason.n.value=r.reason;notes.n.value=r.notes||'';count.textContent=notes.n.value.length.toLocaleString(locale())+' / '+(2000).toLocaleString(locale());dirty=false;start.n.focus();};cancel.onclick=async()=>{if(busy||!confirm(t('cancelAbsenceConfirm')))return;busy=true;cancel.disabled=true;save.disabled=true;try{await call('member-absence-cancel',{id:r.id,revision:r.revision});if(selected?.id===r.id)reset();await load();feedback.textContent=t('absenceCancelled');}catch(e){feedback.textContent=errorText(e);}finally{busy=false;cancel.disabled=false;save.disabled=!loaded;}};bar.append(edit,cancel);item.append(bar);}list.append(item);}translate(root);}
- async function load(){try{const result=await call('member-absence-list');records=result.records;loaded=true;save.disabled=busy;draw();}catch{loaded=false;save.disabled=true;feedback.textContent=t('absenceListError');}}
- form.onsubmit=async event=>{event.preventDefault();if(busy||!loaded)return;busy=true;save.disabled=true;feedback.textContent=t('saving');try{await call('member-absence-save',{id:selected?.id||null,revision:selected?.revision||0,start:start.n.value,end:end.n.value,reason:reason.n.value,notes:notes.n.value.trim()});reset();await load();feedback.textContent=t('absenceSaved');}catch(e){feedback.textContent=errorText(e);}finally{busy=false;save.disabled=!loaded;}};
- return {load,paint(){count.textContent=notes.n.value.length.toLocaleString(locale())+' / '+(2000).toLocaleString(locale());draw();},get dirty(){return dirty;}};
+
+const historyLabels={
+ en:'My absences',fr:'Mes absences',de:'Meine Abwesenheiten',es:'Mis ausencias',
+ pt:'Minhas ausências',ar:'غياباتي',id:'Riwayat izin saya',ko:'내 부재 기록',
+ vi:'Lịch vắng mặt của tôi','zh-CN':'我的缺席记录','zh-TW':'我的缺席紀錄'
+};
+const clearLabels={
+ en:'Clear form',fr:'Effacer',de:'Zurücksetzen',es:'Limpiar',pt:'Limpar',
+ ar:'مسح النموذج',id:'Kosongkan',ko:'초기화',vi:'Xóa nội dung','zh-CN':'清空表单','zh-TW':'清空表單'
+};
+export function absenceStatus(record,day){
+ if(record.cancelled)return 'absenceCancelledLabel';
+ if(record.start>day)return 'absenceUpcoming';
+ return record.end<day?'absencePast':'absenceAway';
+}
+const el=(tag,key,cls)=>{
+ const n=document.createElement(tag);
+ if(key){n.dataset.i18n=key;n.textContent=t(key);}
+ if(cls)n.className=cls;
+ return n;
+};
+function input(key,type){
+ const label=el('label'),n=el(type==='date'?'input':type);
+ if(type==='date')n.type=type;
+ label.append(el('span',key),n);
+ return {label,n};
+}
+function action(key,cls){
+ const button=el('button',key,cls);
+ button.type='button';
+ return button;
 }
 
+export function mountMemberAbsences(root,call){
+ let records=[],selected=null,dirty=false,busy=false,loaded=false;
+ const card=el('div',null,'absence-card'),editor=el('section'),history=el('section');
+ const heading=el('h2','newAbsence'),intro=el('p','absenceIntro'),form=el('form');
+ const start=input('absenceStart','date'),end=input('absenceEnd','date');
+ const reason=input('absenceReason','select'),notes=input('absenceComments','textarea');
+ start.n.required=end.n.required=true;
+ for(const v of ['Personal','Sick','Vacation','Other']){
+  const option=el('option',v);option.value=v;reason.n.append(option);
+ }
+ notes.n.rows=3;notes.n.maxLength=2000;
+ notes.n.setAttribute('aria-describedby','absence-privacy');
+ const privacy=el('small','absencePrivacy'),count=el('small');
+ privacy.id='absence-privacy';
+ count.dir='ltr';
+ const meta=el('div',null,'absence-meta'),dates=el('div',null,'absence-dates');
+ meta.append(privacy,count);
+ dates.append(start.label,end.label,el('small','absenceDatesHelp'));
+ const actions=el('div',null,'absence-actions'),save=el('button','saveAbsence','primary'),fresh=action();
+ save.type='submit';save.disabled=true;
+ actions.append(save,fresh);
+ const feedback=el('p',null,'absence-feedback');feedback.setAttribute('role','status');
+ form.append(dates,reason.label,notes.label,meta,actions);
+ editor.append(heading,intro,form,feedback);
+
+ const bar=el('div',null,'absence-list-heading'),title=el('h2'),retry=action('reloadAbsences');
+ const list=el('div',null,'member-absence-list');
+ retry.onclick=()=>load();
+ bar.append(title,retry);history.append(bar,list);
+ card.append(editor,history);root.append(card);
+
+ function paintEditor(){
+  heading.dataset.i18n=selected?'editAbsence':'newAbsence';
+  heading.textContent=t(heading.dataset.i18n);
+  count.textContent=notes.n.value.length.toLocaleString(locale())+' / '+(2000).toLocaleString(locale());
+  fresh.textContent=selected?t('newAbsence'):(clearLabels[locale()]||clearLabels.en);
+  fresh.disabled=busy||(!selected&&!dirty);
+ }
+ function updateDates(){
+  for(const date of [start.n,end.n])date.setCustomValidity('');
+  end.n.min=start.n.value;
+ }
+ function fill(record){
+  selected=record;dirty=false;form.reset();
+  if(record){
+   start.n.value=record.start;end.n.value=record.end;
+   reason.n.value=record.reason;notes.n.value=record.notes||'';
+  }
+  updateDates();paintEditor();
+  for(const item of list.children)item.classList.remove('editing');
+ }
+ const changed=()=>{dirty=true;updateDates();paintEditor();};
+ form.addEventListener('invalid',event=>event.target.setCustomValidity(t('absence_dates')),true);
+ form.addEventListener('input',changed);form.addEventListener('change',changed);
+ function edit(record,item){
+  if(busy||(dirty&&!confirm(t('leave'))))return;
+  fill(record);item?.classList.add('editing');
+  feedback.textContent='';
+  start.n.focus({preventScroll:true});editor.scrollIntoView({block:'start'});
+ }
+ fresh.onclick=()=>edit(null);
+
+ function draw(){
+  title.textContent=historyLabels[locale()]||historyLabels.en;
+  list.replaceChildren();
+  if(!records.length&&loaded)list.append(el('p','noAbsences','absence-empty'));
+  const day=new Date(Date.now()-2*3600000).toISOString().slice(0,10);
+  const date=new Intl.DateTimeFormat(locale(),{timeZone:'UTC',dateStyle:'medium'});
+  for(const r of records){
+   const item=el('article',null,'member-absence-item');
+   if(selected?.id===r.id)item.classList.add('editing');
+   const row=el('div',null,'absence-summary');
+   const state=absenceStatus(r,day);
+   const status=el('span',state,'absence-status');status.dataset.state=state;
+   row.append(el('strong',r.reason),status);
+   const range=el('div',null,'absence-range');
+   range.textContent=date.formatRange(new Date(r.start+'T00:00Z'),new Date(r.end+'T00:00Z'));
+   item.append(row,range);
+   if(r.notes){const p=el('p');p.textContent=r.notes;item.append(p);}
+   if(!r.memberReported)item.append(el('small','recordedByLeadership'));
+   if(r.canEdit&&!r.cancelled){
+    const controls=el('div',null,'absence-actions');
+    const change=action('editAbsence'),cancel=action('cancelAbsence','absence-cancel');
+    change.onclick=()=>edit(r,item);
+    cancel.onclick=()=>cancelRecord(r);
+    controls.append(change,cancel);item.append(controls);
+   }
+   list.append(item);
+  }
+  translate(root);
+ }
+ function setBusy(value){
+  busy=value;
+  for(const control of form.elements)control.disabled=busy;
+  for(const button of history.querySelectorAll('button'))button.disabled=busy;
+  save.disabled=busy||!loaded;paintEditor();
+ }
+ async function load(){
+  retry.disabled=true;
+  try{
+   const result=await call('member-absence-list');
+   records=result.records;loaded=true;draw();feedback.textContent='';
+   return true;
+  }catch{
+   loaded=false;feedback.textContent=t('absenceListError');
+   return false;
+  }finally{save.disabled=busy||!loaded;retry.disabled=busy;}
+ }
+ async function cancelRecord(r){
+  if(busy||!confirm(t('cancelAbsenceConfirm')))return;
+  setBusy(true);
+  try{
+   await call('member-absence-cancel',{id:r.id,revision:r.revision});
+   if(selected?.id===r.id)fill(null);
+   if(await load())feedback.textContent=t('absenceCancelled');
+  }catch(e){feedback.textContent=errorText(e);}
+  finally{setBusy(false);}
+ }
+ form.onsubmit=async event=>{
+  event.preventDefault();if(busy||!loaded)return;
+  setBusy(true);feedback.textContent=t('saving');
+  try{
+   await call('member-absence-save',{id:selected?.id||null,revision:selected?.revision||0,
+    start:start.n.value,end:end.n.value,reason:reason.n.value,notes:notes.n.value.trim()});
+   fill(null);
+   if(await load())feedback.textContent=t('absenceSaved');
+  }catch(e){feedback.textContent=errorText(e);}
+  finally{setBusy(false);}
+ };
+ return {load,paint(){paintEditor();draw();},get dirty(){return dirty;}};
+}
