@@ -2,7 +2,7 @@ import {mountClocks} from './passport-clocks.js?v=1';
 import {mountHome} from './passport-home.js?v=lineups-1';
 import {mountPassportAvatar,couponActionCopy} from './passport-summary.js?v=zh-1';
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=zh-1';
-import {mountAllianceRules} from './alliance-rules.js?v=levels-2';
+import {mountAllianceRules} from './alliance-rules.js?v=away-link-1';
 import {mountPairChoice} from './member-pair-choice.js?v=zh-1';
 import {helpText} from './passport-help-copy.js?v=zh-1';
 import {mountBaseCollection} from './base-collection.js?v=zh-1';
@@ -25,7 +25,6 @@ for(const [code,name] of Object.entries(languages)){const option=document.create
 const session=getMemberSession(),call=(action,body={})=>memberAuth(action,body,session?.token||'');
 let posterFollowsUI=false;
 const paintHome=mountHome($('home'),{locale,edit:()=>{
- if(location.hash.startsWith('#rules-'))history.replaceState(null,'',location.pathname+location.search);
  view('details');document.querySelector('.view-tabs [data-view="details"]').focus({preventScroll:true});
  document.querySelector('.view-tabs').scrollIntoView({block:'start'});
 }});
@@ -39,11 +38,11 @@ const search=mountPassportSearch($('passport-search-root'),{locale,entries:()=>{
  for(const [target,key] of [['buddy','buddyTitle'],['journal','journal'],['absences','absences'],['password','account']])items.push({title:t(key),text:target==='buddy'?t('professionSummary')+' Win Win '+t('waitingHelp'):target==='password'?t('password')+' '+t('username'):'',context:c[6],kind:'view',target});return items;
 },onSelect:result=>{
  if(result.kind==='rule'){view('rules');if(location.hash===result.target)rules.restore();else location.hash=result.target;return;}
- view(result.kind==='field'||result.target==='buddy'?'details':result.target);if(location.hash.startsWith('#rules-'))history.replaceState(null,'',location.pathname+location.search);const target=$(result.target);if(target.tagName==='DETAILS')target.open=true;target.tabIndex=-1;target.classList.add('search-destination');window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-document.querySelector('.top').getBoundingClientRect().height-20),behavior:'auto'});target.focus({preventScroll:true});setTimeout(()=>target.classList.remove('search-destination'),2200);
+ view(result.kind==='field'||result.target==='buddy'?'details':result.target);const target=$(result.target);if(target.tagName==='DETAILS')target.open=true;target.tabIndex=-1;target.classList.add('search-destination');window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-document.querySelector('.top').getBoundingClientRect().height-20),behavior:'auto'});target.focus({preventScroll:true});setTimeout(()=>target.classList.remove('search-destination'),2200);
 }});
 $('rules').addEventListener('rules-ready',()=>search.refresh());
 $('edit-coupons').onclick=()=>{
- view('details');if(location.hash.startsWith('#rules-'))history.replaceState(null,'',location.pathname+location.search);
+ view('details');
  const input=form.elements.coupons,section=input.closest('details');section.open=true;section.classList.add('search-destination');
  window.scrollTo({top:Math.max(0,window.scrollY+section.getBoundingClientRect().top-document.querySelector('.top').getBoundingClientRect().height-20),behavior:'auto'});
  input.focus({preventScroll:true});setTimeout(()=>section.classList.remove('search-destination'),2200);
@@ -52,8 +51,27 @@ $('edit-coupons').onclick=()=>{
 function message(key,error=false){statusKey=key;statusError=error;status.textContent=key?t(key):'';status.classList.toggle('error',error);}
 function showError(error){statusKey=null;statusError=true;status.textContent=errorText(error);status.classList.add('error');}
 const login=()=>location.replace('./login.html?lang='+locale());
-function view(name){document.body.dataset.passportView=name;$('workspace').dataset.view=name;for(const key of ['home','details','journal','rules','absences','password'])$(key).hidden=key!==name;document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));paintHome();}
-document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='rules')rules.open();else{view(b.dataset.view);if(location.hash.startsWith('#rules-'))history.replaceState(null,'',location.pathname+location.search);}});
+function view(name){
+ const hash=location.hash;
+ if((name!=='rules'&&hash.startsWith('#rules-'))||(name!=='absences'&&hash==='#absences')){
+  history.replaceState(null,'',location.pathname+location.search);
+ }
+ document.body.dataset.passportView=name;$('workspace').dataset.view=name;
+ for(const key of ['home','details','journal','rules','absences','password'])$(key).hidden=key!==name;
+ document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));
+ paintHome();
+}
+function restoreAbsences(){
+ if(location.hash!=='#absences'||$('workspace').hidden)return;
+ view('absences');
+ const heading=$('absences').querySelector('h2');
+ heading.tabIndex=-1;heading.focus({preventScroll:true});
+ document.querySelector('.view-tabs').scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange',restoreAbsences);
+document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.onclick=()=>{
+ if(b.dataset.view==='rules')rules.open();else view(b.dataset.view);
+});
 $('signout').onclick=()=>{if((dirty||absences.dirty)&&!confirm(t('leave')))return;logoutMember();login();};
 for(let i=1;i<=4;i++){const row=document.createElement('div');row.className='squad-row';row.id='squad-'+i;row.innerHTML=`<div class="squad-number" data-squad-label="${i}"></div><label><span data-i18n="type"></span><select name="type${i}" required><option value="" data-i18n="chooseType"></option>${['Tank','Aircraft','Missile','Mixed'].map(v=>`<option value="${v}" data-i18n="${v}"></option>`).join('')}</select></label><label><span data-i18n="power"></span><input name="power${i}" type="number" inputmode="decimal" min="0.000001" max="999999.999999" step="0.000001" required></label>`;$('squads').append(row);}
 function fourth(){const active=$('fourth').checked;$('squad-4').hidden=!active;for(const key of ['type4','power4']){form.elements[key].disabled=!active;form.elements[key].required=active;}}
@@ -66,7 +84,7 @@ function paint(){translate();paintClocks();paintHome();$('coupon-example').textC
  if(record){$('home-edit').hidden=false;$('player').textContent=record.playerName;playerAvatar.paint(record.playerName,record.avatarUrl);$('cover-profession').textContent=record.current?t(record.current.profession):'';$('cover-thp').textContent=record.current?Number(record.current.totalHeroPower).toLocaleString(locale(),{maximumFractionDigits:0}):'—';$('cover-coupons').textContent=record.current?.coupons!=null||record.prefill?.coupons!=null?Number(record.current?.coupons??record.prefill?.coupons).toLocaleString(locale()):'—';$('saved').textContent=record.current?t('updated',{date:date(record.current.updatedAt)}):t('firstUpdate');renderSquadHistory($('growth'),record);$('password-hint').textContent=t(record.canChangePassword?'passwordHelp':'handoffHelp');}
  $('buddy-name').textContent=pairFailed?t('loadingBuddy'):pair?.buddyName||t('waiting');$('buddy-duty').textContent=t(pairFailed?'loadingBuddy':pair?(pair.role==='Engineer'?'engineerDuty':'leaderDuty'):(record?.current?.profession==='Engineer'&&!record.current.winWinUnlocked?'unlockHelp':'waitingHelp'));if(!pair&&!pairFailed&&record?.current?.profession==='Engineer'&&!record.current.winWinUnlocked)$('buddy-duty').textContent+=' '+t('waitingHelp');$('dirty').textContent=t(dirty?'unsaved':'anytime');if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');search.paint();}
 mountLanguage(()=>{posterFollowsUI=true;paint();});paint();
-async function load(){record=await call('member-intake-get');fill(record.current);$('workspace').hidden=false;rules.restore();if(!$('workspace').dataset.view)view('home');$('password-form').hidden=!record.canChangePassword;$('username-form').hidden=!record.canChangePassword;$('username-form').elements.username.value=record.username||'';message(record.temporaryPassword?'tempPassword':'');paint();absences.load();try{pair=(await call('member-win-win-get')).pair;pairFailed=false;}catch{pairFailed=true;}paint();}
+async function load(){record=await call('member-intake-get');fill(record.current);$('workspace').hidden=false;rules.restore();restoreAbsences();if(!$('workspace').dataset.view)view('home');$('password-form').hidden=!record.canChangePassword;$('username-form').hidden=!record.canChangePassword;$('username-form').elements.username.value=record.username||'';message(record.temporaryPassword?'tempPassword':'');paint();absences.load();try{pair=(await call('member-win-win-get')).pair;pairFailed=false;}catch{pairFailed=true;}paint();}
 form.addEventListener('input',()=>{dirty=true;$('dirty').textContent=t('unsaved');});form.addEventListener('change',()=>{dirty=true;$('dirty').textContent=t('unsaved');});
 // Open the containing folio before native validation focuses a required field.
 form.addEventListener('invalid',e=>{const section=e.target.closest('details');if(section)section.open=true;if(e.target!==form.elements.totalHeroPower)e.target.setCustomValidity(t('invalidDetails'));},true);
