@@ -26,6 +26,9 @@ test('every language has both train categories and daily explanations tied to th
   assert.deepEqual(rows[0].rotationRules,[c[9],'Queue0','Queue1','Queue2','Cooldown2']);
   assert.deepEqual(rows[0].awardRules,['VS0','VS1','VS2','Cooldown0','Cooldown1']);
   assert.equal(rows[4].awards,rows[2].awards);
+  assert.equal(rows[5].awards,rows[6].awards);
+  assert.doesNotMatch(rows[5].awards,/R4/);
+  if(code==='en')assert.equal(rows[5].awards,'Leadership Rotation');
   assert.equal(rows[6].awardRules[0],'Award 5');
   assert.ok(rows.slice(1).every(row=>row.rotation===c[8]));
  }

@@ -1,4 +1,4 @@
-import {posterLabels} from './night-express.mjs?v=1';
+import {posterLabels,leadershipLabel} from './night-express.mjs?v=leadership-1';
 // Short headings for the weekly plan. Eligibility and exclusions are supplied
 // by the same translated member guide as the policy text and search.
 const copy={
@@ -35,7 +35,7 @@ export function overviewPlan(sections,lang){
  const vs=bullets(2),eligibility=bullets(3),queue=bullets(4);
  // Fall back to the complete published text if a new guide changes structure.
  if(days.length!==7||days.some(d=>d.length!==2)||vs.length!==3||eligibility.length!==3||queue.length!==8)return null;
- const awards=[c[4],c[5],standout,c[6],standout,'R4 / R3+','R4 / R3+'];
+ const awards=[c[4],c[5],standout,c[6],standout,leadershipLabel(lang),leadershipLabel(lang)];
  return {c,rows:days.map(([day,rule],i)=>({
   day,awards:awards[i],rotation:i?c[8]:c[7],
   awardRules:[...(i===0?vs:[i===6?days[5][1]:rule]),...([2,4].includes(i)?[examples[lang]||examples.en]:[]),...eligibility.slice(0,2)],
