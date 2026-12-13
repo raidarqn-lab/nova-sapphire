@@ -491,3 +491,24 @@
  .train-share{justify-content:center;text-align:center}
  .train-share button{width:100%}
 }
+
+/* The personal pairing stays visible when the alliance list is closed. */
+.home-matches{background:var(--ivory);border:1px solid var(--brass);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.match-overview{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;border-inline-start:5px solid var(--teal)}
+.match-overview button{flex:none;max-width:42%;background:var(--teal);color:var(--ivory);border:0;border-radius:9px;padding:8px 16px}
+.match-overview button:hover{background:#084448}
+.home-matches summary{cursor:pointer;padding:11px 20px;border-top:1px solid var(--line);font-weight:600;color:var(--teal);background:#f4ebd6}
+.home-matches summary:focus-visible{outline:2px solid var(--teal);outline-offset:-3px}
+.match-list{max-height:52vh;overflow:auto;overscroll-behavior:contain;padding:12px 20px}
+.match-list input{width:100%;font:inherit;padding:9px 12px;margin-bottom:10px}
+.match-list table{width:100%;table-layout:fixed;border-spacing:0;text-align:start;font-size:inherit}
+.match-list :is(th,td){padding:8px 10px;text-align:start;border-bottom:1px solid var(--line);white-space:normal}
+.match-list th{position:sticky;top:-12px;background:var(--teal);color:var(--ivory)}
+.match-list .my-match{background:#f7e3b9;color:var(--teal);font-weight:700}
+@media(max-width:760px){
+ .home-matches{margin-bottom:10px}
+ .home-matches :is(summary,.match-list,.match-overview){padding-inline:12px}
+ .match-overview{gap:10px}
+ .match-overview button{padding-inline:10px}
+ .match-list :is(th,td){padding-inline:6px}
+}
