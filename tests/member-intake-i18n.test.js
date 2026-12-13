@@ -43,6 +43,6 @@ test('Indonesian covers the separate controls, interpolation, and saved values',
   assert.equal(couponActionCopy.id,'Perbarui saldo');
   assert.ok(baseLanguages.includes('id'));
   assert.equal(baseText('id','selected',{n:3}),'3 dipilih');
-  assert.equal(baseText('id','question'),'Apakah kamu punya markas Turkey?');
+  assert.equal(baseText('id','question'),'Apakah kamu punya markas Mobil Hias Kalkun?');
  }finally{setLocale('en');}
 });
