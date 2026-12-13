@@ -1,3 +1,4 @@
+import {stormSection} from './passport-storms.js?v=1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
 import {serverMonday,publishedWeeks} from './passport-trains.js?v=night-1';
@@ -27,17 +28,28 @@ const art=(src,cls)=>{
 };
 const localized=(date,lang,options)=>new Intl.DateTimeFormat(lang,{...options,timeZone:'UTC'}).format(new Date(date+'T00:00Z'));
 
+export function roundEntries(board,n){
+ return (board.meteoriteRounds??board.meteorite).filter(entry=>entry.round===n)
+  .sort((a,b)=>b.date.localeCompare(a.date)||a.rank-b.rank);
+}
+function scoreRow(entry,lang,showDate=false){
+ const line=el('li'),score=el('bdi','score-value',entry.score.toLocaleString(lang));
+ line.append(el('bdi','place','#'+entry.rank.toLocaleString(lang)),el('bdi','score-name',entry.name),score);
+ if(showDate)line.append(el('small','round',localized(entry.date,lang,{day:'numeric',month:'short'})));
+ return line;
+}
+
 export function mountHome(host,{locale,edit}){
  const trains=el('section','home-trains'),leaders=el('section','home-leaders');
  host.append(trains,leaders);
  const token=getMemberToken();
- let lang=locale(),stamp='',week='',day=0,selected='',full=false,expanded=false;
+ let lang=locale(),stamp='',week='',day=0,selected='',full=false,round=0;
  let schedules=null,board=null,last=0,pending=false;
  const active=()=>!host.hidden&&!host.closest('[hidden]');
  const refreshClock=()=>{
   const now=new Date(),date=serverDate(now);
   if(date===stamp)return;
-  stamp=date;week=serverMonday(now);selected='';full=false;expanded=false;last=0;
+  stamp=date;week=serverMonday(now);selected='';full=false;round=0;last=0;
   schedules=board=null;
  };
  function drawTrains(){
@@ -120,25 +132,53 @@ export function mountHome(host,{locale,edit}){
    heading.append(art(icon+'.svg',''),el('span',null,title));
    if(event)heading.append(el('small',null,c[13]));
    card.append(heading);
-   if(!entries.length)card.append(el('p','home-notice',c[10]));
-   const list=el('ol','scores');
-   for(const entry of entries.slice(0,event&&!expanded?5:entries.length)){
-    const line=el('li'),score=el('bdi','score-value',event?entry.score:entry.score.toLocaleString(lang));
-    line.append(el('bdi','place','#'+entry.rank.toLocaleString(lang)),el('bdi','score-name',entry.name),score);
-    if(event)line.append(el('small','round',localized(entry.date,lang,{day:'numeric',month:'short'})+' · '+labels[1]+' '+entry.round.toLocaleString(lang)));
-    list.append(line);
-   }
-   card.append(list);
-   if(event&&entries.length>5){
-    const more=button('expand-event',expanded?c[12]:c[11]+' ('+entries.length.toLocaleString(lang)+')',()=>{
-     expanded=!expanded;drawScores();const control=leaders.querySelector('.expand-event');control.focus({preventScroll:true});
-     if(!expanded)control.scrollIntoView({block:'nearest'});
-    });
-    more.setAttribute('aria-expanded',String(expanded));card.append(more);
+   if(event)mountRounds(card,labels,c);
+   else{
+    if(!entries.length)card.append(el('p','home-notice',c[10]));
+    const list=el('ol','scores');
+    list.append(...entries.map(entry=>scoreRow(entry,lang)));
+    card.append(list);
    }
    grid.append(card);
   }
-  leaders.append(grid);
+  leaders.append(grid,stormSection(board.storms||[],lang));
+ }
+ function mountRounds(card,labels,c){
+  const tabs=el('div','round-tabs');
+  tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',labels[0]);
+  card.classList.add('meteor-board');
+  const entries=[roundEntries(board,1),roundEntries(board,2)];
+  const dates=new Set(entries.flat().map(e=>e.date));
+  if(dates.size===1)card.querySelector('h3 small').append(' · '+localized([...dates][0],lang,{day:'numeric',month:'short'}));
+  if(!round||!entries[round-1].length)round=entries[0].length?1:2;
+  card.append(tabs);
+  const controls=entries.map((group,index)=>{
+   const n=index+1,id='meteor-round-'+n;
+   const tab=button('',labels[1]+' '+n.toLocaleString(lang),()=>activate(n));
+   tab.append(el('bdi',null,group.length.toLocaleString(lang)));
+   tab.id=id;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',id+'-list');
+   tab.onkeydown=e=>{
+    const next={ArrowRight:3-n,ArrowLeft:3-n,Home:1,End:2}[e.key];
+    if(next){e.preventDefault();activate(next);controls[next-1].tab.focus({preventScroll:true});}
+   };
+   const panel=el('div','round-scroll');
+   panel.id=id+'-list';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',id);panel.tabIndex=0;
+   if(!group.length)panel.append(el('p','home-notice',c[10]));
+   else{
+    const list=el('ol','scores');
+    list.append(...group.map(entry=>scoreRow(entry,lang,dates.size>1)));panel.append(list);
+   }
+   tabs.append(tab);card.append(panel);
+   return {tab,panel};
+  });
+  function activate(n){
+   round=n;
+   controls.forEach(({tab,panel},i)=>{
+    const selected=i===n-1;
+    tab.tabIndex=selected?0:-1;tab.setAttribute('aria-selected',String(selected));panel.hidden=!selected;
+   });
+  }
+  activate(round);
  }
  async function read(action){
   const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify(action==='member-trains'?{action}:{action,view:'passport-home'}),cache:'no-store',signal:AbortSignal.timeout(18000)});

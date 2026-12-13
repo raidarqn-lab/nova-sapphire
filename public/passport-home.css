@@ -31,8 +31,8 @@
 .game-day{display:block;font:600 19px/1.25 FrontierText,sans-serif;color:var(--brown)}
 @media(min-width:761px){.game-day{display:inline-block;padding-inline-start:13px;margin-inline-start:13px;border-inline-start:2px solid var(--brass)}}
 .train-actions,.home-row,.seat-time,.score-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.train-actions button,.expand-event{color:var(--teal);background:transparent;border-color:var(--brass)}
-.train-actions .week-toggle,.expand-event:hover{color:var(--ivory);background:var(--teal);border-color:var(--teal)}
+.train-actions button{color:var(--teal);background:transparent;border-color:var(--brass)}
+.train-actions .week-toggle{color:var(--ivory);background:var(--teal);border-color:var(--teal)}
 .train-actions button:hover{background:var(--gold);color:var(--ink)}
 .rail-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding:12px 20px}
 .rail-days button{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px 2px;background:#fff8e811;border-color:#fff8e840;color:var(--ivory)}
@@ -60,7 +60,7 @@
 .place,.score-value{font-variant-numeric:tabular-nums;color:var(--teal);direction:ltr}
 .place{color:var(--brown);font-size:15px}
 .round{grid-column:2/-1}
-.expand-event,.home-retry{margin:10px 16px}
+.home-retry{margin:10px 16px}
 .home-notice{padding:20px}
 @media(max-width:1040px){
  .passport-page .view-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -144,4 +144,47 @@
 @media(prefers-reduced-motion:no-preference){
  #home:not([hidden]),.train-lanes,#rail-note ul{animation:passport-arrive .18s ease-out}
  @keyframes passport-arrive{from{opacity:.65;transform:translateY(-4px)}to{opacity:1;transform:none}}
+}
+
+/* Keep the round switch visible while the standings scroll. */
+.round-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 10px 7px}
+#home .round-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--brass);background:transparent;color:var(--teal);font-size:16px;padding:5px;border-radius:8px;min-height:38px}
+#home .round-tabs button:hover{border-color:var(--teal)}
+#home .round-tabs button[aria-selected=true]{color:var(--ivory);background:var(--teal);border-color:var(--teal)}
+.round-tabs bdi{border-radius:30px;font-size:14px;padding:2px 6px;background:#07565b13}
+.round-tabs [aria-selected=true] bdi{background:var(--gold);color:var(--ink)}
+.round-scroll{max-height:184px;overflow-y:auto;scrollbar-color:var(--teal) var(--ivory);scrollbar-width:thin;scrollbar-gutter:stable}
+.round-scroll:focus-visible{outline:2px solid var(--teal);outline-offset:-3px}
+.round-scroll .scores li{padding-block:11px;line-height:23px}
+@media(pointer:coarse){#home .round-tabs button{min-height:44px}}
+
+.home-storms .home-row{gap:14px;margin-top:30px}
+#home .home-storms .home-row p{color:var(--brown);margin-top:4px;font-size:16px}
+.home-storms .storm-search{width:min(100%,280px);font-size:16px;min-height:44px;padding-inline:14px;border:1px solid var(--brass);background:var(--ivory)}
+.storm-pair,.storm-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.storm-card{background:var(--ivory);border:1px solid var(--brass);border-radius:14px;overflow:hidden;container-type:inline-size}
+.storm-banner{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;gap:8px;background:linear-gradient(115deg,#fff8e8,#f2d79f);border-bottom:3px solid var(--gold)}
+.canyon .storm-banner{background:linear-gradient(115deg,#fff8e8,#cddfd5);border-bottom-color:var(--teal)}
+.storm-banner img{width:31%;height:102px;object-fit:contain}
+.storm-banner h3{color:var(--teal);font:400 23px/1.2 var(--head)}
+.storm-date{font-size:16px;font-weight:600;margin-block:5px}
+.storm-end{color:var(--brown);font-size:15px}
+.storm-groups{gap:0;grid-template-columns:repeat(auto-fit,minmax(min(45%,260px),1fr))}
+.storm-slot+.storm-slot{border-inline-start:1px solid var(--line)}
+.storm-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding:12px 14px 0}
+#home .storm-top h4{font:600 19px/1.25 FrontierText,sans-serif;margin:0;color:var(--teal)}
+.storm-time{background:var(--teal);color:var(--ivory);border-radius:5px;padding:3px 9px;font-weight:600;font-variant-numeric:tabular-nums}
+.signup-count{display:block;color:var(--brown);padding:5px 14px 9px;font-size:15px}
+.signup-list{margin:0;padding:0;border-top:1px solid var(--line);max-height:210px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--teal) var(--ivory);list-style:none}
+.signup-list:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.signup-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;padding:9px 14px;line-height:23px;font-weight:600}
+.signup-list li+li{border-top:1px solid #d6ae653d}
+.signup-list li:nth-child(2n){background:#d6ae6512}
+.signup-list small{background:#f9e1ac;border-radius:4px;padding:1px 5px;font-size:13px;line-height:20px}
+.signup-empty{color:var(--brown);font-weight:400}
+@media(max-width:900px){.storm-pair{grid-template-columns:1fr}}
+@container(max-width:420px){
+ .storm-banner{padding:12px}.storm-banner h3{font-size:20px}
+ .storm-top{padding:10px 9px 0}.signup-count,.signup-list li{padding-inline:9px}
+ .storm-time,.signup-list{font-size:16px}
 }

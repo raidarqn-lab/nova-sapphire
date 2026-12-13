@@ -1,4 +1,4 @@
-import {overviewPlan,showOverview} from './train-overview.js?v=1';
+import {overviewPlan,showOverview} from './train-overview.js?v=standouts-1';
 import {mountPassportTrains} from './passport-trains.js?v=1';
 import {guideUI} from './alliance-guide-copy.js?v=zh-1';
 import {loadPublishedRules,guideCopy} from './member-rule-source.js?v=zh-1';
