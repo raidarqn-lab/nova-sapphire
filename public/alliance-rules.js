@@ -80,17 +80,37 @@ export function stormPlan(sections){
  return {index,days,notes:lines.filter(l=>!l.startsWith('|'))};
 }
 
-function quickGrid(plan,sections){
+const absenceActions={
+ en:'Report an absence',fr:'Signaler une absence',de:'Abwesenheit melden',
+ es:'Avisar de una ausencia',pt:'Informar ausência',id:'Laporkan ketidakhadiran',
+ vi:'Báo vắng mặt',ar:'الإبلاغ عن غياب',ko:'부재 신고',
+ 'zh-CN':'提交请假申请','zh-TW':'提交請假申請'
+};
+function absenceLink(lang){
+ const link=el('a',absenceActions[lang]||absenceActions.en,'guide-absence-link');
+ link.href='#absences';
+ return link;
+}
+
+export function activitySection(english){
+ return english.findIndex(s=>/^Activity Requirements$/i.test(heading(s.title)));
+}
+
+function quickGrid(plan,activity,lang,sections){
  const box=el('section',undefined,'guide-quick');
  box.id=sectionId('general',plan.index);box.tabIndex=-1;
  const grid=el('div',undefined,'guide-metrics');
  for(const {label,note,target} of plan.cards){
-  const card=el(target<0?'div':'a');
-  if(target>=0)card.href='#'+sectionId('general',target);
-  card.append(el('strong',label));
-  if(note){
-   const text=el('span');inline(text,note);card.append(text);
-  }
+  const card=el('div'),title=el('strong');
+  if(target>=0){
+   const link=el('a',label);link.href='#'+sectionId('general',target);
+   title.append(link);
+  }else title.textContent=label;
+  card.append(title);
+  const text=el('span');
+  if(note)inline(text,note);
+  if(target>=0&&target===activity)text.append(absenceLink(lang));
+  card.append(text);
   grid.append(card);
  }
  box.append(el('h2',sections[plan.index].title),grid);
@@ -133,7 +153,7 @@ function chapter(section,topic,i,ui){
   history.replaceState(history.state,'',open?link.hash:'#rules-'+topic);
  };
  link.onkeydown=e=>{if(e.key===' '){e.preventDefault();link.click();}};
- return {card,link,reveal};
+ return {card,link,content,reveal};
 }
 
 export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=locale}={}){
@@ -186,11 +206,13 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
   const markdown=active==='general'?data.introduction+'\n'+data.guidelines:guides[lang][active];
   const sections=splitRuleSections(markdown,ui[5+topics.indexOf(active)]);
   const layout=el('div',undefined,'guide-layout');
-  let featured=-1;
+  let featured=-1,activity=-1;
   if(active==='general'){
    const en=general.translations.en;
-   const quick=quickPlan(sections,splitRuleSections(en.introduction+'\n'+en.guidelines),lang);
-   if(quick){featured=quick.index;body.append(quickGrid(quick,sections));}
+   const english=splitRuleSections(en.introduction+'\n'+en.guidelines);
+   if(english.length===sections.length)activity=activitySection(english);
+   const quick=quickPlan(sections,english,lang);
+   if(quick){featured=quick.index;body.append(quickGrid(quick,activity,lang,sections));}
   }else if(active==='pvp'){
    const week=stormPlan(sections);
    if(week){featured=week.index;layout.classList.add('with-week');layout.append(stormGrid(week,sections,ui));}
@@ -213,6 +235,7 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
   sections.forEach((section,i)=>{
    if(i===featured)return;
    const entry=chapter(section,active,i,ui);
+   if(i===activity)entry.content.append(absenceLink(lang));
    chapters.set(entry.card.id,entry);
    if(expanded.has(entry.card.id)||entry.card.id===location.hash.slice(1)||
       (active==='pvp'&&!route?.section&&i===0))entry.reveal(true);

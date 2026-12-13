@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {guideUI} from '../public/alliance-guide-copy.js';
-import {splitRuleSections,ruleRoute,ruleSearchEntries,quickPlan,stormPlan} from '../public/alliance-rules.js';
+import {splitRuleSections,ruleRoute,ruleSearchEntries,quickPlan,stormPlan,activitySection} from '../public/alliance-rules.js';
 import {searchCopy,searchEntries} from '../public/passport-search.js';
 const guides=JSON.parse(await readFile(new URL('member-guides.fixture.json',import.meta.url),'utf8')).translations;
 const langs=['ar','de','en','es','fr','id','ko','pt','vi','zh-CN','zh-TW'];
@@ -83,4 +83,14 @@ test('level cards lead the reference without changing section links or published
  assert.equal(captions.size,langs.length);
  en[0].lines[1]='- **HQ level 36+** — updated by leadership';
  assert.deepEqual(quickPlan(en,en).cards[0],{label:'HQ level 36+',note:'updated by leadership',target:2});
+});
+
+test('the absence shortcut follows the activity rule and never an unrelated section',()=>{
+ const en=splitRuleSections(general.translations.en.introduction+'\n'+general.translations.en.guidelines);
+ for(const source of [en,[{title:'Another policy',lines:[]},...en]]){
+  const activity=activitySection(source);
+  assert.ok(activity>=0);
+  assert.equal(quickPlan(source,source).cards.find(c=>/inactive/i.test(c.label)).target,activity);
+  assert.equal(activitySection(source.filter((_,i)=>i!==activity)),-1);
+ }
 });
