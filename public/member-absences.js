@@ -28,6 +28,13 @@ export function absenceStatus(record,day){
  if(record.start>day)return 'absenceUpcoming';
  return record.end<day?'absencePast':'absenceAway';
 }
+const serverOffset=2*3600000;
+export function absenceDay(now=Date.now()){
+ return new Date(now-serverOffset).toISOString().slice(0,10);
+}
+export function canChangeAbsence(record,day=absenceDay()){
+ return record.memberReported && record.canEdit && !record.cancelled && record.end>=day;
+}
 const el=(tag,key,cls)=>{
  const n=document.createElement(tag);
  if(key){n.dataset.i18n=key;n.textContent=t(key);}
@@ -47,6 +54,7 @@ function action(key,cls){
 }
 
 export function mountMemberAbsences(root,call){
+ let resetTimer,displayDay;
  let records=[],selected=null,dirty=false,busy=false,loaded=false;
  const card=el('div',null,'absence-card'),editor=el('section'),history=el('section');
  const heading=el('h2','newAbsence'),form=el('form');
@@ -71,7 +79,9 @@ export function mountMemberAbsences(root,call){
  actions.append(save,fresh);
  const feedback=el('p',null,'absence-feedback');feedback.setAttribute('role','status');
  form.append(dates,reason.label,notes.label,meta,actions);
- editor.append(heading,form,feedback);
+ const locked=el('small','absence_unavailable');
+ locked.hidden=true;locked.setAttribute('role','status');
+ editor.append(heading,locked,form,feedback);
 
  const bar=el('div',null,'absence-list-heading'),title=el('h2'),retry=action('reloadAbsences');
  const list=el('div',null,'member-absence-list');
@@ -80,7 +90,11 @@ export function mountMemberAbsences(root,call){
  card.append(editor,history);root.append(card);
 
  function paintEditor(){
-  heading.dataset.i18n=selected?'editAbsence':'newAbsence';
+  const expired=selected && !canChangeAbsence(selected);
+  locked.hidden=!expired;
+  for(const control of [start.n,end.n,reason.n,notes.n])control.disabled=busy||!!expired;
+  save.disabled=busy||!loaded||!!expired;
+  heading.dataset.i18n=expired?'absencePast':selected?'editAbsence':'newAbsence';
   heading.textContent=t(heading.dataset.i18n);
   count.textContent=notes.n.value.length.toLocaleString(locale())+' / '+(2000).toLocaleString(locale());
   fresh.textContent=selected?t('newAbsence'):(clearLabels[locale()]||clearLabels.en);
@@ -103,13 +117,18 @@ export function mountMemberAbsences(root,call){
  form.addEventListener('invalid',event=>event.target.setCustomValidity(t('absence_dates')),true);
  form.addEventListener('input',changed);form.addEventListener('change',changed);
  function edit(record,item){
-  if(busy||(dirty&&!confirm(t('leave'))))return;
+  if(busy||(record&&!canChangeAbsence(record))||(dirty&&!confirm(t('leave'))))return;
   fill(record);item?.classList.add('editing');
   feedback.textContent='';
   start.n.focus({preventScroll:true});editor.scrollIntoView({block:'start'});
  }
  fresh.onclick=()=>edit(null);
 
+ // Refresh a tab left open across the 02:00 UTC server reset, including suspended tabs.
+ function refreshDay(){
+  if(displayDay!==absenceDay()){paintEditor();draw();}
+ }
+ document.addEventListener('visibilitychange',refreshDay);
  function draw(){
   greeting.textContent=absenceGreeting(locale());
   motion.title=animationLabels[locale()]||animationLabels.en;
@@ -117,7 +136,11 @@ export function mountMemberAbsences(root,call){
   title.textContent=historyLabels[locale()]||historyLabels.en;
   list.replaceChildren();
   if(!records.length&&loaded)list.append(el('p','noAbsences','absence-empty'));
-  const day=new Date(Date.now()-2*3600000).toISOString().slice(0,10);
+  const day=absenceDay();
+  displayDay=day;
+  clearTimeout(resetTimer);
+  const nextReset=Date.parse(day+'T00:00:00Z')+86400000+serverOffset;
+  resetTimer=setTimeout(refreshDay,Math.max(0,nextReset-Date.now())+100);
   const date=new Intl.DateTimeFormat(locale(),{timeZone:'UTC',dateStyle:'medium'});
   for(const r of records){
    const item=el('article',null,'member-absence-item');
@@ -131,7 +154,7 @@ export function mountMemberAbsences(root,call){
    item.append(row,range);
    if(r.notes){const p=el('p');p.textContent=r.notes;item.append(p);}
    if(!r.memberReported)item.append(el('small','recordedByLeadership'));
-   if(r.canEdit&&!r.cancelled){
+   if(canChangeAbsence(r,day)){
     const controls=el('div',null,'absence-actions');
     const change=action('editAbsence'),cancel=action('cancelAbsence','absence-cancel');
     change.onclick=()=>edit(r,item);
@@ -144,9 +167,8 @@ export function mountMemberAbsences(root,call){
  }
  function setBusy(value){
   busy=value;
-  for(const control of form.elements)control.disabled=busy;
   for(const button of history.querySelectorAll('button'))button.disabled=busy;
-  save.disabled=busy||!loaded;paintEditor();
+  paintEditor();
  }
  async function load(){
   retry.disabled=true;
@@ -157,10 +179,11 @@ export function mountMemberAbsences(root,call){
   }catch{
    loaded=false;feedback.textContent=t('absenceListError');
    return false;
-  }finally{save.disabled=busy||!loaded;retry.disabled=busy;}
+  }finally{paintEditor();retry.disabled=busy;}
  }
  async function cancelRecord(r){
-  if(busy||!confirm(t('cancelAbsenceConfirm')))return;
+  if(busy||!canChangeAbsence(r)||!confirm(t('cancelAbsenceConfirm')))return;
+  if(!canChangeAbsence(r)){refreshDay();return;}
   setBusy(true);
   try{
    await call('member-absence-cancel',{id:r.id,revision:r.revision});
@@ -171,6 +194,7 @@ export function mountMemberAbsences(root,call){
  }
  form.onsubmit=async event=>{
   event.preventDefault();if(busy||!loaded)return;
+  if(selected&&!canChangeAbsence(selected)){refreshDay();return;}
   setBusy(true);feedback.textContent=t('saving');
   try{
    await call('member-absence-save',{id:selected?.id||null,revision:selected?.revision||0,
