@@ -1,4 +1,4 @@
-import {stormSection} from './passport-storms.js?v=seats-1';
+import {stormSection} from './passport-storms.js?v=lineups-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
 import {serverMonday,publishedWeeks} from './passport-trains.js?v=night-1';
