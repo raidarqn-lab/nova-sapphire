@@ -57,3 +57,33 @@ test('one role only, no edits on bad tickets, permission changes or failed Disco
  assert.equal(acks.length,2);
  assert.equal(edits.length,3);
 });
+test('only a verified dig member in the private channel can send the single multilingual ping',async()=>{
+ const channel='1581894205918285894',client='1581889073814044714',dig='1581888866619498557';
+ const message={channel_id:channel,id:'1581894205918285888',type:0,author:{id},content:'<@'+client+'>',mentions:[{id:client}],timestamp:new Date().toISOString()};
+ const queue=[message,...[{type:19},{content:'@dig'},{content:'<@&'+dig+'>'},{content:'<@'+client+'> hey'},
+  {author:{bot:true,id}},{webhook_id:id},{channel_id:'wrong'},{edited_timestamp:message.timestamp},{timestamp:'2001-01-01T00:00Z'}].map(m=>({...message,...m}))];
+ const sent=[],activity=[];
+ let eligible=false,hasRole=false,already=false;
+ const handler=createHandler({...env,DISCORD_CLIENT_ID:client,DISCORD_DIG_ROLE_ID:dig},async(url,options)=>{
+  if(url.endsWith('sapphire_dig_alert')){
+   const {op,args}=JSON.parse(options.body);
+   if(op==='poll')return Response.json({ok:true});
+   if(op==='reserve')return Response.json({claim:eligible&&!already?state:null});
+   if(op==='sent'){already=true;activity.push(args);return Response.json({ok:true});}
+  }
+  if(url.endsWith('/channels/'+channel+'/messages?limit=30'))return Response.json(queue);
+  if(url.endsWith('/guilds/'+guild+'/members/'+id))return Response.json({roles:hasRole?[dig]:[]});
+  if(url.endsWith('/channels/'+channel+'/messages')&&options.method==='POST'){
+   sent.push(JSON.parse(options.body));return Response.json({id:'1581894205918285889',channel_id:channel});
+  }
+  return new Response(null,{status:403});
+ });
+ await run(handler,{poll:state});eligible=true;
+ await run(handler,{poll:state});assert.equal(sent.length,0);
+ hasRole=true;await run(handler,{poll:state});await run(handler,{poll:state});
+ assert.equal(activity.length,1);assert.equal(sent.length,1);
+ assert.equal(sent[0].content.split(' 🔹 ').length,11);
+ assert.ok(sent[0].content.startsWith('<@&'+dig+'> Dig alert in NvSP!'));
+ assert.deepEqual(sent[0].allowed_mentions,{parse:[],roles:[dig]});
+ assert.equal(sent[0].nonce,message.id);assert.equal(sent[0].enforce_nonce,true);
+});
