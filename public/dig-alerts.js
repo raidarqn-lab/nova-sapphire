@@ -15,6 +15,19 @@ const copy={
  'zh-CN':['挖掘提醒','在 Nova Family 接收普通挖掘和无人机挖掘的 @dig 提醒。开启后需验证 Discord 账号。','请等待约一分钟让 Discord 完成更新。','连接失败。请加入 Nova Family 后重试。'],
  'zh-TW':['挖掘提醒','在 Nova Family 接收一般挖掘和無人機挖掘的 @dig 提醒。開啟後需驗證 Discord 帳號。','請等待約一分鐘讓 Discord 完成更新。','連線失敗。請加入 Nova Family 後重試。']
 };
+const instructions={
+ en:'To send an alert, open #dig-alerts, type @dig, select the app and send just the mention. Sapphire leaders can see your alert count and recent posts.',
+ fr:'Dans #dig-alerts, tapez @dig, choisissez l’application et envoyez la mention seule. Les responsables voient le total et vos dernières alertes.',
+ de:'Tippe in #dig-alerts @dig ein, wähle die App und sende nur die Erwähnung. Die Leitung sieht die Anzahl und deine letzten Alarme.',
+ es:'En #dig-alerts escribe @dig, elige la aplicación y envía solo la mención. Los líderes ven el total y tus últimos avisos.',
+ pt:'Em #dig-alerts, digite @dig, escolha o aplicativo e envie só a menção. A liderança vê o total e seus últimos alertas.',
+ vi:'Trong #dig-alerts, gõ @dig, chọn ứng dụng và chỉ gửi lượt nhắc đó. Lãnh đạo xem được tổng số và các thông báo gần đây.',
+ id:'Di #dig-alerts, ketik @dig, pilih aplikasi lalu kirim sebutan itu saja. Pemimpin dapat melihat jumlah dan peringatan terbaru Anda.',
+ ko:'#dig-alerts에서 @dig 입력 후 앱을 선택하고 멘션만 보내세요. 지도부는 발송 횟수와 최근 알림을 볼 수 있습니다.',
+ ar:'في #dig-alerts اكتب @dig واختر التطبيق وأرسل الإشارة وحدها. يمكن للقيادة رؤية عدد تنبيهاتك وآخرها.',
+ 'zh-CN':'在 #dig-alerts 输入 @dig，选择应用，只发送该提及。管理层可查看发送总数和最近的提醒。',
+ 'zh-TW':'在 #dig-alerts 輸入 @dig，選取應用程式，只傳送該提及。管理層可查看發送總數和最近的提醒。'
+};
 const labels=()=>copy[locale()]||copy.en;
 export const digLabel=()=>labels()[0];
 
@@ -43,7 +56,7 @@ export function mountDig(root,{profile,call,hasEdits}){
  function paint(){
   const c=labels();
   row.querySelector('span').textContent=c[0];
-  row.querySelector('#dig-note').textContent=c[1];
+  row.querySelector('#dig-note').textContent=c[1]+' '+instructions[locale()];
   toggle.checked=profile().dig.enabled;
   notice.textContent=error?c[3]:profile().dig.pending?c[2]:'';
  }

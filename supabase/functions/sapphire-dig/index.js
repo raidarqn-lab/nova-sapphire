@@ -1,6 +1,13 @@
 // The browser never supplies a guild, role or target Discord ID.
 const guild='1459979477693239328'; // Nova Family
 const redirect='https://nova.join1616.com/intake.html';
+const channel='1581894205918285894'; // private #dig-alerts
+const app='1581889073814044714',digRole='1581888866619498557';
+const alertText=[
+ 'Dig alert in NvSP!', 'Alerte de fouille chez NvSP !', 'Grabungsalarm bei NvSP!',
+ '¡Alerta de excavación en NvSP!', 'Alerta de escavação na NvSP!', 'Có điểm đào ở NvSP!',
+ 'Ada penggalian di NvSP!', 'NvSP 발굴 알림!', 'تنبيه حفر في NvSP!', 'NvSP 挖掘提醒！', 'NvSP 挖掘通知！'
+].join(' 🔹 ');
 const api='https://discord.com/api/v10';
 const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(value);
 const snowflake=value=>typeof value==='string'&&/^[0-9]{17,20}$/.test(value);
@@ -10,9 +17,9 @@ const headers={'Access-Control-Allow-Origin':'https://nova.join1616.com','Access
 export function createHandler(env,http=fetch){
  const {DISCORD_CLIENT_ID:client,DISCORD_CLIENT_SECRET:secret,DISCORD_BOT_TOKEN:token,DISCORD_DIG_ROLE_ID:role}=env;
  const bot={Authorization:'Bot '+token};
- async function rpc(op,args){
+ async function rpc(op,args,service='sapphire_dig_service'){
   const key=env.SUPABASE_SERVICE_ROLE_KEY;
-  const result=await http(env.SUPABASE_URL+'/rest/v1/rpc/sapphire_dig_service',{
+  const result=await http(env.SUPABASE_URL+'/rest/v1/rpc/'+service,{
    method:'POST',signal:AbortSignal.timeout(5000),
    headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},
    body:JSON.stringify({op,args})
@@ -53,12 +60,42 @@ export function createHandler(env,http=fetch){
   }
   return true;
  }
+ const activity=(op,args)=>rpc(op,args,'sapphire_dig_alert');
+ async function checkAlerts(ticket){
+  if(!uuid(ticket)||client!==app||role!==digRole||!(await activity('poll',{ticket})).ok)return false;
+  const response=await discord('/channels/'+channel+'/messages?limit=30');
+  if(!response.ok)return false;
+  // Accept only a standalone, sent mention of this bot. Never replay old chat,
+  // another bot's output, edited triggers, or an existing group ping.
+  for(const m of (await response.json()).reverse()){
+   const age=Date.now()-Date.parse(m.timestamp);
+   if(m.channel_id!==channel||m.type!==0||m.author?.bot||m.webhook_id||m.edited_timestamp||
+      !snowflake(m.id)||!snowflake(m.author?.id)||!Number.isFinite(age)||age< -5000||age>60000||
+      !['<@'+app+'>','<@!'+app+'>'].includes(m.content?.trim())||
+      !m.mentions?.some(u=>u.id===app))continue;
+   const {claim}=await activity('reserve',{author:m.author.id,source:m.id});
+   if(!uuid(claim))continue;
+   const sender=await discord(member(m.author.id));
+   if(!sender.ok||!(await sender.json()).roles?.includes(digRole))continue;
+   const sent=await discord('/channels/'+channel+'/messages',{method:'POST',
+    headers:{...bot,'Content-Type':'application/json'},
+    body:JSON.stringify({content:'<@&'+digRole+'> '+alertText,allowed_mentions:{parse:[],roles:[digRole]},
+     nonce:m.id,enforce_nonce:true})});
+   if(!sent.ok)return false;
+   const posted=await sent.json();
+   if(snowflake(posted.id)&&posted.channel_id===channel){
+    await activity('sent',{claim,source:m.id,posted:posted.id});
+   }
+  }
+  return true;
+ }
  return async request=>{
   const reply=ok=>Response.json({ok},{status:ok?200:400,headers});
   if(request.method==='OPTIONS')return new Response(null,{headers});
   if(request.method!=='POST'||!snowflake(client)||!snowflake(role)||!secret||!token)return reply(false);
   try{
    const body=await request.json();
+   if(body.poll)return reply(await checkAlerts(body.poll));
    if(body.ticket)return reply(await sync(body.ticket));
    if(request.headers.get('origin')!=='https://nova.join1616.com')return reply(false);
    return reply(await link(body));

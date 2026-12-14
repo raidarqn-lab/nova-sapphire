@@ -1,4 +1,4 @@
-import {digLabel,finishDigLink,mountDig} from './dig-alerts.js?v=1';
+import {digLabel,finishDigLink,mountDig} from './dig-alerts.js?v=channel-1';
 import {mountContact} from './discord-contact.js?v=1';
 import {contactCopy} from './discord-contact-copy.js?v=1';
 import {detailSearchEntries} from './passport-details-index.js?v=1';
