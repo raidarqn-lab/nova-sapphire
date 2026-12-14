@@ -1,11 +1,11 @@
-import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=2';
+import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=express-1';
 import {meteoriteSection,meteorLabels} from './passport-meteorite.js?v=1';
 import {discordLink} from './passport-discord.js?v=1';
 import {stormSection} from './passport-storms.js?v=lineups-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
 import {serverMonday,publishedWeeks} from './passport-trains.js?v=leadership-1';
-import {memberPoster,posterText,posterLabels} from './night-express.mjs?v=leadership-1';
+import {memberPoster,posterText,posterLabels,posterRange} from './night-express.mjs?v=leadership-1';
 import {homeCopy} from './passport-home-copy.js?v=1';
 
 const shift=(date,n)=>new Date(Date.parse(date+'T00:00Z')+86400000*n).toISOString().slice(0,10);
@@ -49,7 +49,14 @@ export function mountHome(host,{locale,edit,profile}){
  const switcher=el('div','board-switch');
  switcher.setAttribute('role','group');
 
- function selectBoard(key,focus=false){
+ let metricView='vs';
+ function selectMetric(metric){
+  metricView=metric;
+  for(const b of leaders.querySelectorAll('[data-select-metric]'))b.setAttribute('aria-pressed',String(b.dataset.selectMetric===metric));
+  for(const card of leaders.querySelectorAll('[data-metric]'))card.hidden=card.dataset.metric!==metric;
+ }
+ function selectBoard(key,focus=false,metric){
+  if(metric)selectMetric(metric);
 
   for(const [id,node] of Object.entries(panels)){
    node.hidden=id!==key;
@@ -159,17 +166,23 @@ export function mountHome(host,{locale,edit,profile}){
    if(!board)panel.append(board===false?retry():el('p','home-notice','…'));
   }
   if(!board)return;
-  const grid=el('div','home-boards');
-  for(const [metric,title,icon] of [['vs',c[9],'024-sheriff-star'],['donations',labels[3],'004-bank'],['meteorite',labels[0],'046-desert-sun']]){
+  const grid=el('div','home-boards'),tools=el('div','leader-tools');
+  tools.append(el('h3',null,posterRange(board.week,lang)));
+  for(const [key,text] of [['vs','VS'],['donations',dashboard[7]]]){
+   const b=button('',text,()=>selectMetric(key));
+   b.dataset.selectMetric=key;b.setAttribute('aria-controls','weekly-'+key);tools.append(b);
+  }
+  for(const [metric,title] of [['vs',c[9]],['donations',labels[3]],['meteorite',labels[0]]]){
    const event=metric==='meteorite',entries=board[metric];
    if(event&&(!entries.length||Array.isArray(board.meteoriteStandings)))continue;
-   const card=el('section','score-board'),heading=el('h3','score-heading');
+   const card=el('section','score-board');
    card.dataset.metric=metric;
-   heading.append(art(icon+'.svg',''),el('span',null,title));
-   if(event)heading.append(el('small',null,c[13]));
-   card.append(heading);
-   if(event)mountRounds(card,labels,c);
-   else{
+   if(event){
+    const heading=el('h3','score-heading');
+    heading.append(art('046-desert-sun.svg',''),el('span',null,title),el('small',null,c[13]));
+    card.append(heading);mountRounds(card,labels,c);
+   }else{
+    card.id='weekly-'+metric;card.setAttribute('aria-label',title);
     const mine=personalScore(board,metric);
     if(mine){
      const summary=el('p','weekly-mine',meteorLabels(lang)[3]+' · #'+mine.rank.toLocaleString(lang));
@@ -179,11 +192,11 @@ export function mountHome(host,{locale,edit,profile}){
     if(!entries.length)card.append(el('p','home-notice',c[10]));
     const list=el('ol','scores');
     list.append(...entries.map(entry=>scoreRow(entry,lang)));
-    card.append(list);
+    card.prepend(list);
    }
    (event?panels.meteor:grid).append(card);
   }
-  leaders.append(grid);
+  leaders.append(tools,grid);selectMetric(metricView);
   if(board.meteoriteStandings?.length)panels.meteor.append(meteoriteSection(board.meteoriteStandings,lang,meteorState));
   if(!panels.meteor.childElementCount)panels.meteor.append(el('p','home-notice',c[10]));
   panels.storms.append(stormSection(board.storms||[],lang));
@@ -234,7 +247,7 @@ export function mountHome(host,{locale,edit,profile}){
   if(!active()||document.hidden||pending)return;
   if(!token||token!==getMemberToken()){host.replaceChildren();return;}
   if(refreshClock()){brief.greet(lang,stamp);drawTrains();drawScores();}
-  else brief.departure(lang,schedules);
+  else{brief.departure(lang,schedules);brief.upcoming(lang,board);}
   if(Date.now()-last<90000)return;
   pending=true;
   const requestDay=stamp;

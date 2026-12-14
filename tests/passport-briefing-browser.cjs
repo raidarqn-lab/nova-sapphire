@@ -36,7 +36,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     mine:i===(round===1?91:33),score:'3.10M'
    })).concat([{date:'2026-12-12',board:'alliance',name:'Nova Sapphire',tag:'NvSP',server:'1616',rank:3,round,score:'12345678'},
     {date:'2026-12-12',board:'alliance',name:'Longer Alliance Name',tag:'ALNG',server:null,rank:6,round,score:'9876543'}]));
-   json={home:{week:'2026-12-07',vs:Array.from({length:5},(_,i)=>({name:'Player '+i,score:75000000-i,rank:i+1})),donations:Array.from({length:5},(_,i)=>({name:'Player '+i,score:53000-i,rank:i+1})),personal:{vs:{rank:8,score:52400000},donations:{rank:12,score:23650}},meteorite:[],meteoriteStandings:rows,storms:[]}};
+   json={home:{week:'2026-12-07',vs:Array.from({length:5},(_,i)=>({name:'Player '+i,score:75000000-i,rank:i+1})),donations:Array.from({length:5},(_,i)=>({name:'Player '+i,score:53000-i,rank:i+1})),personal:{vs:{rank:8,score:52400000},donations:{rank:12,score:23650}},meteorite:[],meteoriteStandings:rows,storms:[
+    {mode:'canyon',date:'2026-12-11',time:'18:00',team:'B',finished:true,signups:[]},
+    {mode:'desert',date:'2026-12-18',time:'20:00',team:'A',signups:[]}
+   ]}};
   }
   if(action==='member-trains')json=state==='empty'?[]:[{week:'2026-12-07',rows:[{day:5,slot:2,playerKey:'a',currentName:'Willow'}]}];
   if(action==='member-absence-list')json={records:[]};
@@ -58,6 +61,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.equal(await at('.brief-nav').isVisible(),width<=800);
   assert.match(await at('.brief-ticket').innerText(),/Willow/);
+  assert.match(await at('.brief-event').innerText(),/Team A · 20:00/);
+  assert.equal(await at('.brief-event').getAttribute('data-mode'),'desert');
+  assert.equal(await at('.home-boards .score-board:visible').count(),1);
   assert.match(await at('.brief-tiles').innerText(),/#12/);
   assert.match(await at('.brief-meteor').innerText(),/#34/);
   assert((await at('.board-switch').boundingBox()).y<480);
@@ -69,10 +75,21 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   if(!await at('#language').isVisible())await click('.brief-menu');
   await page.selectOption('#language',lang);
   if(await at('#language').isVisible())await click('.brief-menu');
-  const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.brief *,.brief-nav *,header.top *')].filter(x=>x.clientWidth>0 && x.scrollWidth>x.clientWidth+2).map(x=>x.className));
+  const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.brief *,.brief-side *,.leader-tools *,.brief-nav *,header.top *')].filter(x=>x.clientWidth>0 && x.scrollWidth>x.clientWidth+2).map(x=>x.className));
   assert.deepEqual(overflow,[],lang);
   assert.equal(await at('.board-switch [aria-pressed=true]').count(),1);
  }
+ await click('.brief-event');
+ assert(await at('.home-storms').isVisible());
+ await click('[aria-controls=dashboard-weekly]');
+ await click('[data-select-metric=donations]');
+ assert.equal(await at('#weekly-donations .scores li').count(),5);
+ assert(await at('#weekly-donations').isVisible());
+ assert(!await at('#weekly-vs').isVisible());
+ await click('.brief-tiles button:first-child');
+ assert(await at('#weekly-vs').isVisible());
+ await click('.brief-tiles button:nth-child(2)');
+ assert(await at('#weekly-donations').isVisible());
  for(const key of ['meteor','trains','storms','weekly']){
   await click('[aria-controls=dashboard-'+key+']');
   assert(await at('#dashboard-'+key).isVisible());
@@ -95,6 +112,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await click('.brief-tiles button:first-child');assert.match(await at('[data-metric=vs] .weekly-mine').innerText(),/52,400,000/);
  state='empty';await page.reload();await at('.brief-ticket').getByText('No published trains yet').waitFor();
  assert.equal(await at('.brief-rank').count(),0);
+ await at('.brief-event').getByText('Next event pending').waitFor();
  assert.equal(await at('.ticket-next').innerText(),'');
  state='failed';await page.reload();await at('.match-overview button').getByText('Try again').waitFor();
  state='paired';await click('.match-overview button');await at('.match-overview button').getByText('Juniper').waitFor();
