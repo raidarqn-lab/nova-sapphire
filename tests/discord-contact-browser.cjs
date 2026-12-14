@@ -68,8 +68,31 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await at('#discord-info [role=status]').filter({hasText:/saved/i}).waitFor();
  assert.equal(discord.username,null);
  assert.equal(await at('#dig-alerts').count(),0);
+ // Already prompted members get an explanation without a contact write.
+ dig={enabled:false,pending:false};
+ for(const lang of ['ar','de','es','fr','id','ko','pt','vi','zh-CN','zh-TW','en']){
+  await page.evaluate(()=>localStorage.removeItem('nova-dig-intro-v1:Sage'));
+  await page.setViewportSize({width:lang==='ar'?320:lang==='de'?1440:390,height:700});
+  await page.goto('https://passport.test/intake.html?lang='+lang);
+  const guide=dialog.locator('.dig-guide');
+  await guide.waitFor();
+  assert.equal(await input.count(),0);
+  const copy=await guide.innerText();
+  for(const item of ['#dig-alerts','@dig','Nova Family','11'])assert(copy.includes(item));
+  if(lang!=='en')assert(!copy.includes('Found a dig'));
+  assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  if(process.env.PD_PREVIEW&&['ar','en'].includes(lang))await dialog.screenshot({path:process.env.PD_PREVIEW+'-'+lang+'.png'});
+  if(lang==='en'){
+   await dialog.getByText('Open dig settings',{exact:true}).click();
+   await at('#dig-alerts').waitFor();
+   assert(!await at('#dig-alerts input').isChecked());
+  }else await guide.locator('button[type=button]').click();
+  await dialog.waitFor({state:'detached'});
+  assert.equal(dig.enabled,false);
+ }
  dig={enabled:true,pending:false};
  await page.reload();await at('#nova-entry').waitFor({state:'hidden'});
+ assert.equal(await dialog.count(),0);
  await at('.brief-nav button:nth-child(4)').click();
  const toggle=at('#dig-alerts input');
  await toggle.waitFor();
@@ -77,6 +100,21 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await toggle.click();
  await at('#dig-alerts [role=status]').filter({hasText:/minute/}).waitFor();
  assert(!await toggle.isChecked());
+ assert.equal(dig.enabled,false);
+ // First sign-in shows a single combined dialog. Deep links stay clear.
+ discord={asked:false,username:null,revision:0};
+ await page.evaluate(()=>localStorage.removeItem('nova-dig-intro-v1:Sage'));
+ await page.goto('https://passport.test/intake.html?lang=en#absences');
+ await at('#nova-entry').waitFor({state:'hidden'});
+ assert.equal(await dialog.count(),0);
+ await page.goto('https://passport.test/intake.html?lang=en&welcome=1');
+ await input.waitFor();
+ assert.equal(await at('dialog[open]').count(),1);
+ assert.equal(await dialog.locator('.dig-guide').count(),1);
+ await input.fill('nova.sage');
+ await save.click();
+ await dialog.waitFor({state:'detached'});
+ assert.equal(discord.username,'nova.sage');
  assert.equal(dig.enabled,false);
  assert.deepEqual(errors,[]);
  console.log('11 localized prompts, illustration, skip, invalid, conflict, save, no repeat, edit and clear passed');

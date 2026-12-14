@@ -1,5 +1,6 @@
 import {digLabel,finishDigLink,mountDig} from './dig-alerts.js?v=channel-1';
-import {mountContact} from './discord-contact.js?v=1';
+import {mountContact} from './discord-contact.js?v=dig-intro-1';
+import {createDigGuide} from './dig-guide.js?v=1';
 import {contactCopy} from './discord-contact-copy.js?v=1';
 import {detailSearchEntries} from './passport-details-index.js?v=1';
 import {mountMatches} from './passport-win-win.js?v=entry-1';
@@ -193,7 +194,13 @@ else finishDigLink().then(async linked=>{
  }
 }).catch(error=>{showError(error);$('workspace').hidden=true;})
  .finally(()=>document.documentElement.removeAttribute('data-nova-pending'))
- .then(()=>{if(!$('workspace').hidden&&!location.hash)contact.ask();});
+ .then(()=>{
+  // Do not interrupt Discord callbacks, a deep link or a member already editing.
+  if($('workspace').hidden||location.hash||$('workspace').dataset.view!=='home'||!record?.discord)return;
+  const id=session.accountId||session.playerRef||record.playerName;
+  const guide=record.dig&&id?createDigGuide(id,locale(),digLabel()):null;
+  contact.ask(guide,()=>showDestination({kind:'field',target:'dig-alerts'}));
+ });
 
 
 

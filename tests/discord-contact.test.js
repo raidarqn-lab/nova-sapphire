@@ -15,3 +15,14 @@ test('accept modern Discord usernames and identify display names or legacy tags'
  assert.equal(cleanUsername(' @Nova.sage_1 '),'nova.sage_1');
  for(const value of ['','x','a..z','Name#1234','Sage Nova','@@abc','a'.repeat(33)])assert.equal(cleanUsername(value),null);
 });
+
+import {guideCopy} from '../public/dig-guide.js';
+test('every Passport locale explains the dig group and the exact Discord mention',()=>{
+ assert.deepEqual(Object.keys(guideCopy).sort(),Object.keys(languages).sort());
+ for(const [lang,[join,send,dismiss,settings]] of Object.entries(guideCopy)){
+  assert(join.includes('Nova Family'));
+  for(const token of ['#dig-alerts','@dig','11'])assert(send.includes(token));
+  assert(dismiss&&settings);
+  if(lang!=='en')assert.notEqual(send,guideCopy.en[1]);
+ }
+});

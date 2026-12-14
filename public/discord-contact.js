@@ -69,16 +69,37 @@ export function mountContact({profile,call}){
   skip.onclick=()=>save(true);
   return {form,paint,skip};
  }
- function ask(){
-  if(!profile()?.discord||profile().discord.asked||prompt||editor)return;
+ function ask(guide,openSettings){
+  const contact=profile()?.discord;
+  if(!contact||prompt||editor||(!guide&&contact.asked))return;
   const dialog=document.createElement('dialog');
   dialog.className='discord-prompt';
-  prompt={dialog,...formFor(true)};
-  prompt.form.querySelector('h2').id='discord-question';
-  dialog.setAttribute('aria-labelledby','discord-question');
-  dialog.append(prompt.form);
-  dialog.oncancel=event=>{event.preventDefault();prompt.skip.click();};
-  dialog.onclose=()=>{dialog.remove();prompt=null;};
+  if(guide){
+   dialog.append(guide.section);
+   dialog.setAttribute('aria-labelledby','dig-guide-title');
+  }
+  if(!contact.asked){
+   // One dialog for first-time members. Keep the optional username form
+   // and its existing validation and skip behavior.
+   prompt={dialog,...formFor(true)};
+   prompt.form.querySelector('h2').id='discord-question';
+   if(!guide)dialog.setAttribute('aria-labelledby','discord-question');
+   dialog.append(prompt.form);
+   dialog.oncancel=event=>{event.preventDefault();prompt.skip.click();};
+  }else{
+   const actions=document.createElement('div');
+   actions.className='dc-actions';
+   const dismiss=document.createElement('button'),settings=document.createElement('button');
+   dismiss.type='button';
+   dismiss.textContent=guide.done;
+   dismiss.onclick=()=>dialog.close();
+   settings.textContent=guide.settings;
+   settings.onclick=()=>{dialog.close();openSettings();};
+   actions.append(dismiss,settings);
+   guide.section.append(actions);
+   prompt={dialog,paint(){}};
+  }
+  dialog.onclose=()=>{guide?.acknowledge();dialog.remove();prompt=null;};
   document.body.append(dialog);
   dialog.showModal();
  }
