@@ -12,9 +12,11 @@ test('matches the nine Passport languages and translates every member key',()=>{
 });
 test('member pages use translated keys with stable backend option values',async()=>{
  const intake=await readFile(new URL('../public/intake.html',import.meta.url),'utf8');
+ const details=await readFile(new URL('../public/passport-details.html',import.meta.url),'utf8');
+ assert.ok(!intake.includes('id="details-form"'));
  const login=await readFile(new URL('../public/login.html',import.meta.url),'utf8');
- for(const [,key] of (intake+login).matchAll(/data-i18n="([^"]+)"/g))assert.ok(translations.en[key],key);
- for(const profession of ['Engineer','War Leader'])assert.ok(intake.includes(`value="${profession}"`));
+ for(const [,key] of (intake+details+login).matchAll(/data-i18n="([^"]+)"/g))assert.ok(translations.en[key],key);
+ for(const profession of ['Engineer','War Leader'])assert.ok(details.includes(`value="${profession}"`));
  assert.ok(intake.includes('id="language"'));
  assert.ok(login.includes('id="language"'));
 });
