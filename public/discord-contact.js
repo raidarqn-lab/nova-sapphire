@@ -1,4 +1,5 @@
-import {contactCopy} from './discord-contact-copy.js?v=account-1';
+import {discordInvite,discordCopy} from './passport-discord.js?v=1';
+import {contactCopy} from './discord-contact-copy.js?v=discord-panel-1';
 import {t,locale,errorText} from './intake-i18n.js?v=zh-1';
 
 export function cleanUsername(raw){
@@ -7,7 +8,7 @@ export function cleanUsername(raw){
 }
 
 export function mountContact({profile,call}){
- let editor,prompt,dirty=false;
+ let editor,prompt,invite,dirty=false;
  const copy=()=>contactCopy[locale()]||contactCopy.en;
  function formFor(prompting){
   const form=document.createElement('form');
@@ -32,15 +33,24 @@ export function mountContact({profile,call}){
   const skip=document.createElement('button');
   skip.type='button';
   if(prompting)find('.dc-actions').prepend(skip);
-  else form.id='discord-info';
+  else{
+   form.id='discord-info';
+   find('h2').remove();
+   const label=find('label');
+   input.id='dc-username';
+   label.htmlFor=input.id;
+   label.after(input,find('.dc-actions'),status,find('.dc-note'));
+   label.append(find('.dc-optional'));
+   submit.disabled=true;
+  }
   input.value=profile().discord.username||'';
   const revision=profile().discord.revision;
   function paint(){
    const c=copy();
-   find('h2').textContent=c[prompting?1:0];
+   if(prompting)find('h2').textContent=c[1];
    find('.dc-note strong').textContent=c[10];
    find('.dc-note span').textContent=c[11];
-   find('.dc-optional').textContent=c[8];
+   find('.dc-optional').textContent=prompting?c[8]:c[14];
    find('label span').textContent=c[2];
    find('summary').textContent=c[3];
    find('figcaption').textContent=c[9];
@@ -50,10 +60,10 @@ export function mountContact({profile,call}){
    find('li').textContent=c[4];
    find('li:last-child').textContent=c[5];
    skip.textContent=c[7];
-   submit.textContent=t('save');
+   submit.textContent=c[0];
   }
   paint();
-  input.oninput=()=>{dirty=input.value!==(profile().discord.username||'');status.textContent='';};
+  input.oninput=()=>{dirty=input.value!==(profile().discord.username||'');status.textContent='';if(!prompting)submit.disabled=!dirty;};
   let version=revision;
   async function save(skipping){
    if(submit.disabled)return;
@@ -77,7 +87,7 @@ export function mountContact({profile,call}){
    }catch(error){
     status.textContent=errorText(error);
     if(skipping){dirty=false;prompt.dialog.close();}
-   }finally{skip.disabled=submit.disabled=input.disabled=false;}
+   }finally{skip.disabled=input.disabled=false;submit.disabled=!prompting&&!dirty;}
   }
   form.onsubmit=event=>{event.preventDefault();save(false);};
   skip.onclick=()=>save(true);
@@ -122,9 +132,24 @@ export function mountContact({profile,call}){
   mount(root){
    if(!profile()?.discord)return;
    editor=formFor(false);
-   root.querySelector('#details-form').before(editor.form);
+   const panel=document.createElement('section');
+   panel.id='discord-settings';
+   panel.setAttribute('aria-labelledby','dc-title');
+   panel.innerHTML=`<div class="dc-head">
+    <h2 id="dc-title"><img src="./assets/discord-white.svg" alt="" width="32" height="32">Discord</h2>
+    <a target="_blank" rel="noopener noreferrer"><bdi>Nova Family</bdi> ↗</a>
+   </div>`;
+   invite=panel.querySelector('a');
+   invite.href=discordInvite;
+   invite.setAttribute('aria-label',discordCopy(locale())[0]+' · Nova Family');
+   panel.append(editor.form);
+   root.querySelector('#details-form').before(panel);
   },
-  paint(){editor?.paint();prompt?.paint();},
+  paint(){
+   editor?.paint();
+   prompt?.paint();
+   invite?.setAttribute('aria-label',discordCopy(locale())[0]+' · Nova Family');
+  },
   get dirty(){return dirty;}
  };
 }

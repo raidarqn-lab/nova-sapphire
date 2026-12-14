@@ -8,7 +8,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:'test-only'})));
- let discord,fail=false,dig=null;
+ let discord,fail=false,dig=null,starts=0;
  await page.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url());
   if(url.hostname==='passport.test'){
@@ -16,9 +16,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    if(!file.startsWith(path.resolve('dist')+'/')||!fs.existsSync(file))return route.abort();
    return route.fulfill({path:file});
   }
+  if(url.hostname==='discord.com')return route.fulfill({body:'Simulated verification'});
   if(req.method()!=='POST')return route.abort();
   const {action,data,revision}=req.postDataJSON();
+  if(action==='member-intake-save'&&data.digAlerts===true){
+   starts++;
+   return route.fulfill({json:{state:'test-state',client:'test-client'}});
+  }
   if(action==='member-intake-save'&&data.digAlerts===false){
+   if(fail)return route.fulfill({status:409,json:{code:'record_changed'}});
    dig={enabled:false,pending:true};
    return route.fulfill({json:{dig}});
   }
@@ -96,24 +102,49 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   if(lang!=='en')assert(!copy.includes('Found a dig'));
   assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   if(process.env.PD_PREVIEW&&['ar','en'].includes(lang))await dialog.screenshot({path:process.env.PD_PREVIEW+'-'+lang+'.png'});
+  await guide.locator('button:last-child').click();
+  await at('#dig-alerts').waitFor();
+  const panel=at('#discord-settings');
+  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),lang);
+  for(const button of await panel.locator('.dig-choice button').all()){
+   assert((await button.boundingBox()).height>=44);
+  }
   if(lang==='en'){
-   await dialog.getByText('Open dig settings',{exact:true}).click();
-   await at('#dig-alerts').waitFor();
-   assert(!await at('#dig-alerts input').isChecked());
-  }else await guide.locator('button[type=button]').click();
+   assert.equal(await at('#dig-alerts [aria-pressed=true]').innerText(),'Off');
+  }
   await dialog.waitFor({state:'detached'});
   assert.equal(dig.enabled,false);
  }
+ if(process.env.PD_PREVIEW)await at('#discord-settings').screenshot({path:process.env.PD_PREVIEW+'-off.png'});
+ discord={asked:true,username:'nova.sage',revision:2};
  dig={enabled:true,pending:false};
  await page.reload();await at('#nova-entry').waitFor({state:'hidden'});
  assert.equal(await dialog.count(),0);
  await at('.brief-nav button:nth-child(4)').click();
- const toggle=at('#dig-alerts input');
- await toggle.waitFor();
- assert(await toggle.isChecked());
- await toggle.click();
+ const off=at('#dig-alerts button').first(),on=at('#dig-alerts button').last();
+ await on.waitFor();
+ assert.equal(await on.getAttribute('aria-pressed'),'true');
+ assert.equal(await at('#dig-next a').getAttribute('href'),'https://discord.com/channels/1459979477693239328/1581894205918285894');
+ assert.doesNotMatch(await at('#dig-alerts').innerText(),/verify/i);
+ await on.click();
+ for(const width of [320,390,800,1440]){
+  await page.setViewportSize({width,height:880});
+  const panel=at('#discord-settings');
+  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await panel.evaluate(el=>el.scrollIntoView({block:'center'}));
+  if(process.env.PD_PREVIEW)await panel.screenshot({path:process.env.PD_PREVIEW+'-'+width+'.png'});
+ }
+ assert.equal(starts,0);
+ fail=true;
+ await off.click();
+ await at('#dig-status').filter({hasText:/./}).waitFor();
+ await at('#dig-alerts button:enabled').first().waitFor();
+ assert.equal(await on.getAttribute('aria-pressed'),'true');
+ fail=false;
+ await off.click();
  await at('#dig-alerts [role=status]').filter({hasText:/minute/}).waitFor();
- assert(!await toggle.isChecked());
+ assert.equal(await off.getAttribute('aria-pressed'),'true');
+ assert(!await at('#dig-next a').isVisible());
  assert.equal(dig.enabled,false);
  // First sign-in shows a single combined dialog. Deep links stay clear.
  discord={asked:false,username:null,revision:0};
@@ -130,7 +161,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await dialog.waitFor({state:'detached'});
  assert.equal(discord.username,'nova.sage');
  assert.equal(dig.enabled,false);
+ // Simulate authorization without sending any requests to Discord.
+ await page.setViewportSize({width:390,height:780});
+ dig={enabled:false,pending:false};
+ await page.reload();await at('#nova-entry').waitFor({state:'hidden'});
+ await at('.brief-nav button:nth-child(4)').click();
+ await off.click();
+ assert.equal(starts,0);
+ await on.click();
+ await page.waitForURL('https://discord.com/oauth2/authorize?*');
+ assert.equal(starts,1);
+ assert.equal(new URL(page.url()).searchParams.get('state'),'test-state');
  assert.deepEqual(errors,[]);
- console.log('11 localized prompts, illustration, skip, invalid, conflict, save, no repeat, edit and clear passed');
+ console.log('11 localized prompts, illustration, skip, invalid, conflict, save, edit, clear, alert states and verification passed');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -6,7 +6,7 @@ import {contactCopy} from '../public/discord-contact-copy.js';
 test('every Passport locale has separate mobile and desktop Discord help',()=>{
  assert.deepEqual(Object.keys(contactCopy).sort(),Object.keys(languages).sort());
  for(const copy of Object.values(contactCopy)){
-  assert.equal(copy.length,14);
+  assert.equal(copy.length,15);
   assert.ok(copy.every(str=>str.trim()));
   assert.notEqual(copy[4],copy[5]);
   assert.match(copy[10],/Discord/);

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHandler} from '../supabase/functions/sapphire-dig/index.js';
 import {setLocale,languages} from '../public/passport-language.js?v=zh-1';
+import {digSettings} from '../public/dig-settings-copy.js';
 import {digLabel} from '../public/dig-alerts.js';
 
 const guild='1459979477693239328',role='100000000000000001',id='100000000000000002';
@@ -9,7 +10,12 @@ const state='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const env={DISCORD_CLIENT_ID:'100000000000000003',DISCORD_CLIENT_SECRET:'example',DISCORD_BOT_TOKEN:'test-only',DISCORD_DIG_ROLE_ID:role,
  SUPABASE_URL:'https://example.test',SUPABASE_SERVICE_ROLE_KEY:'simulated'};
 const run=(handler,payload)=>handler(new Request('https://example.test/',{method:'POST',headers:{origin:'https://nova.join1616.com'},body:JSON.stringify(payload)}));
-test('all eleven locales have a dig alert switch',()=>{
+test('all eleven locales distinguish Off and On and explain how to join and send',()=>{
+ assert.deepEqual(Object.keys(digSettings).sort(),Object.keys(languages).sort());
+ for(const [off,on,coverage,verify,send,privacy] of Object.values(digSettings)){
+  assert(off&&on&&off!==on);
+  assert(coverage.includes('@dig')&&verify.includes('Discord')&&send.includes('@dig')&&privacy);
+ }
  const labels=Object.keys(languages).map(lang=>{setLocale(lang);return digLabel();});
  assert.equal(labels.length,11);assert.ok(labels.every(Boolean));
  setLocale('en');
