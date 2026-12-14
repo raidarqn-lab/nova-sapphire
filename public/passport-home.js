@@ -1,4 +1,5 @@
-import {meteoriteSection} from './passport-meteorite.js?v=1';
+import {mountBriefing,personalScore} from './passport-briefing.js?v=1';
+import {meteoriteSection,meteorLabels} from './passport-meteorite.js?v=1';
 import {discordLink} from './passport-discord.js?v=1';
 import {stormSection} from './passport-storms.js?v=lineups-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
@@ -41,22 +42,28 @@ function scoreRow(entry,lang,showDate=false){
  return line;
 }
 
-export function mountHome(host,{locale,edit}){
+export function mountHome(host,{locale,edit,profile}){
  const trains=el('section','home-trains'),leaders=el('section','home-leaders');
  const community=el('div','home-community');
  host.append(community,trains,leaders);
+ const brief=mountBriefing(host,{profile,edit,refresh:()=>{last=0;refresh();},showTrain:next=>{
+  if(next){selected=next.item.week;day=next.day;full=false;drawTrains();}
+  trains.tabIndex=-1;trains.focus({preventScroll:true});trains.scrollIntoView({block:'start'});
+ }});
  const token=getMemberToken(),meteorState={};
  let lang=locale(),stamp='',week='',day=0,selected='',full=false,round=0;
  let schedules=null,board=null,last=0,pending=false;
  const active=()=>!host.hidden&&!host.closest('[hidden]');
  const refreshClock=()=>{
   const now=new Date(),date=serverDate(now);
-  if(date===stamp)return;
+  if(date===stamp)return false;
   stamp=date;week=serverMonday(now);selected='';full=false;round=0;last=0;
   schedules=board=null;
+  return true;
  };
  function drawTrains(){
   const c=homeCopy(lang),labels=posterLabels(lang);
+  brief.departure(lang,schedules);
   trains.replaceChildren();
   if(!schedules?.length){
    trains.append(schedules===false?retry():el('p','home-notice',schedules?labels[8]:'…'));
@@ -121,6 +128,7 @@ export function mountHome(host,{locale,edit}){
  function retry(){return button('home-retry',posterLabels(lang)[9],()=>{last=0;refresh();});}
  function drawScores(){
   const c=homeCopy(lang),labels=posterLabels(lang);
+  brief.results(lang,board);
   leaders.replaceChildren();
   const row=el('div','home-row');
   row.append(el('h2',null,c[8]));
@@ -132,11 +140,18 @@ export function mountHome(host,{locale,edit}){
    const event=metric==='meteorite',entries=board[metric];
    if(event&&(!entries.length||Array.isArray(board.meteoriteStandings)))continue;
    const card=el('section','score-board'),heading=el('h3','score-heading');
+   card.dataset.metric=metric;
    heading.append(art(icon+'.svg',''),el('span',null,title));
    if(event)heading.append(el('small',null,c[13]));
    card.append(heading);
    if(event)mountRounds(card,labels,c);
    else{
+    const mine=personalScore(board,metric);
+    if(mine){
+     const summary=el('p','weekly-mine',meteorLabels(lang)[3]+' · #'+mine.rank.toLocaleString(lang));
+     summary.append(el('bdi',null,mine.score.toLocaleString(lang)));
+     card.append(summary);
+    }
     if(!entries.length)card.append(el('p','home-notice',c[10]));
     const list=el('ol','scores');
     list.append(...entries.map(entry=>scoreRow(entry,lang)));
@@ -192,8 +207,9 @@ export function mountHome(host,{locale,edit}){
  }
  async function refresh(){
   if(!active()||document.hidden||pending)return;
-  if(!token||token!==getMemberToken()){trains.replaceChildren();leaders.replaceChildren();return;}
-  refreshClock();
+  if(!token||token!==getMemberToken()){host.replaceChildren();return;}
+  if(refreshClock()){brief.greet(lang,stamp);drawTrains();drawScores();}
+  else brief.departure(lang,schedules);
   if(Date.now()-last<90000)return;
   pending=true;
   const requestDay=stamp;
@@ -211,7 +227,11 @@ export function mountHome(host,{locale,edit}){
     if(JSON.stringify(data)!==JSON.stringify(board)){board=data;drawScores();}
    })
   ]);}
-  finally{last=Date.now();pending=false;}
+  finally{
+   pending=false;
+   if(requestDay!==stamp)refresh();
+   else last=Date.now();
+  }
  }
  window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
  setInterval(refresh,60000);
@@ -225,7 +245,7 @@ export function mountHome(host,{locale,edit}){
   if(community.lang!==lang){
    community.lang=lang;community.replaceChildren(discordLink(lang,{dashboard:true}));
   }
-  if(!active())return;
-  refreshClock();drawTrains();drawScores();refresh();
+  if(!active()){brief.menuState(false);return;}
+  refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();refresh();
  };
 }

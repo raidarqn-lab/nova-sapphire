@@ -51,5 +51,31 @@ try{
   const result=await db.query("select has_function_privilege($1,'nova_evidence_private.passport_meteorite(uuid,text)','execute') ok",[role]);
   assert.equal(result.rows[0].ok,false);
  }
+ // Apply the actual follow-up migration to both forms of the gated RPC.
+ const briefing=await readFile(new URL('../supabase/migrations/20261214011920_passport_daily_briefing.sql',import.meta.url),'utf8');
+ await db.exec(`
+  create schema transfer_private;
+  create table transfer_private.portal_records(kind text,key text,payload jsonb);
+  insert into transfer_private.portal_records select 'players','p'||i,'{"name":"Star"}' from generate_series(1,9) i;
+  create or replace function nova_evidence_private.passport_weekly(date) returns jsonb language sql as
+   $$select '{"week":"2026-12-07","vs":[],"donations":[],"storms":[]}'::jsonb$$;
+  create function nova_evidence_private.train_previous_scores(date) returns table(player_key text,vs int,donations int)
+   language sql as $$select 'p'||i,i*10,case when i<=2 then 200 else 0 end from generate_series(1,10) i where $1='2026-12-14'$$;
+ `);
+ await db.exec(briefing);await db.exec(briefing);
+ await assert.rejects(read({view:'passport-home',accountId:id}),/Access denied/);
+ const result=(await read(member)).home;
+ assert.deepEqual(result.personal,{vs:{rank:9,score:10},donations:{rank:1,score:200}});
+ assert.deepEqual(result.meteoriteStandings,rows);
+ assert.deepEqual(result.vs,[]);
+ assert.deepEqual((await read({...member,accountId:null})).home.personal,{});
+ assert.equal((await read({staffEmail:'LEAD@example.test',valid:true})).home.personal.vs.rank,8);
+ await db.exec(`update nova_evidence_private.member_links set active=true`);
+ assert.deepEqual((await read(member)).home.personal,{});
+ for(const role of ['anon','authenticated']){
+  const result=await db.query("select has_function_privilege($1,'nova_evidence_private.passport_briefing(date,uuid,text)','execute') ok",[role]);
+  assert.equal(result.rows[0].ok,false);
+ }
+ console.log('Briefing week, private ranks, ties, duplicate names, access and grants passed');
  console.log('Meteorite RPC membership, handoff, fields, grants, gaps and round checks passed');
 }finally{await db.close();}
