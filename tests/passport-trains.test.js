@@ -23,3 +23,15 @@ test('all member languages retain conductor names and exclude private and unassi
   assert.doesNotMatch(JSON.stringify(data),/private|旧名/);
  }
 });
+test('Night Express moves the whole recognition across days and train types in every language',()=>{
+ const base=[{day:0,slot:1,name:'Nova',playerKey:'one',reason:'123,456 VS points',award:'Top VS Score'},
+  {day:3,slot:2,name:'Sapphire',playerKey:'two',reason:'Alliance member rotation.'}];
+ for(const lang of Object.keys(posterLanguages)){
+  const before=posterText(memberPoster('2026-12-14',base,lang));
+  const result=posterText(memberPoster('2026-12-14',base.map((r,i)=>({...r,departureIndex:i?0:7})),lang));
+  assert.ok(result.mixed);
+  assert.deepEqual(result.rows[3][2],[...before.rows[0][0],before.head[0]]);
+  assert.deepEqual(result.rows[0][0],[...before.rows[3][2],before.head[2]]);
+  assert.deepEqual(result.rows.map(r=>r[1]),before.rows.map(r=>r[1]));
+ }
+});

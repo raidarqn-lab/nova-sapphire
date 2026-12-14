@@ -16,7 +16,7 @@ import {hubText,mountEventCatalog,mountChampions,setLeaderboardData} from './hub
 import {mountBloodNight} from './blood-night.js?v=lineart-1';
 import {mountBounties,bountyLabel} from './bounties.js?v=receipt-20260928';
 import {mountSeasonPlan} from './season-plan.js?v=compact-season-20260927';
-import {mountTrainClock,weekKey,weekLabel,awaiting,serverDate} from './train-clock.js?v=translation-fix-20260928';
+import {mountTrainClock,weekKey,weekLabel,awaiting,serverDate} from './train-clock.js?v=swaps-1';
 import {languages,dictionary} from './i18n.js';
 import {copy,events,players,tips} from './content.js';
 import {getMemberSession,logoutMember} from './member-session.js?v=manual-20261023';

@@ -19,7 +19,7 @@ export function chooseWeek(weeks,current,selected){
 const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
 // On a phone the full print image is too small to read. Use the same rows as
 // reflowable text and keep the full resolution poster for the download.
-function phoneSchedule({head,rows}){
+function phoneSchedule({head,rows,mixed},renderer){
  const table=el('div');table.className='train-mobile';table.dir='ltr';
  const line=(tag,left,right)=>{
   const pair=el('div');
@@ -30,10 +30,10 @@ function phoneSchedule({head,rows}){
   table.append(pair);
  };
  table.append(el('strong',head[1]));
- line('b',['00:00',head[0]+' · '+head[3]],['06:00',head[2]]);
+ line('b',['00:00',mixed?head[3]:head[0]+' · '+head[3]],['06:00',mixed?'':head[2]]);
  for(const [a,day,r] of rows){
   const label=el('strong',day[0]+' · '+day[1]);label.dir='auto';
-  table.append(label);line('bdi',a,r);
+  table.append(label);line('bdi',[a[0],renderer.trainCaption(a,mixed)],[r[0],renderer.trainCaption(r,mixed)]);
  }
  return table;
 }
@@ -49,7 +49,7 @@ export function mountPassportTrains(host){
   if(!force&&Date.now()-loaded<45000&&lastWeek===today()){paint();return;}
   loading=true;
   try{
-   renderer=await import('./night-express.mjs?v=leadership-1');
+   renderer=await import('./night-express.mjs?v=swaps-1');
    if(!records)host.textContent='…';
    const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify({action:'member-trains'}),signal:AbortSignal.timeout(18000),cache:'no-store'});
    if(!response.ok)throw Error();
@@ -84,7 +84,7 @@ export function mountPassportTrains(host){
   download.download='NvSP-Trains-'+week.week+'-'+lang+'.png';
   download.href=canvas.toDataURL('image/png');
   toolbar.append(title,pick,download);
-  host.lang=lang;host.dir=lang==='ar'?'rtl':'ltr';host.replaceChildren(toolbar,canvas,phoneSchedule(renderer.posterText(promo)));previous=key;
+  host.lang=lang;host.dir=lang==='ar'?'rtl':'ltr';host.replaceChildren(toolbar,canvas,phoneSchedule(renderer.posterText(promo),renderer));previous=key;
  }
  const check=()=>{if(visible())refresh();};
  window.addEventListener('focus',check);document.addEventListener('visibilitychange',check);
