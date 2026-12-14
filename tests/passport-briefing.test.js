@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {briefCopy,personalScore,nextTrain} from '../public/passport-briefing.js';
+import {languages} from '../public/passport-language.js';
+
+test('daily briefing labels cover all Passport locales',()=>{
+ for(const lang of Object.keys(languages)){
+  const words=briefCopy(lang);
+  assert.equal(words.length,13);
+  assert.ok(words.every(Boolean));
+  if(lang!=='en')assert.notDeepEqual(words,briefCopy('en'));
+ }
+});
+test('featured train follows the displayed UTC−2 clock across week boundaries and gaps',()=>{
+ const first={week:'2026-12-07'},second={week:'2026-12-14'};
+ const at=time=>nextTrain([second,first],new Date(time));
+ assert.deepEqual(at('2026-12-13T07:18Z'),{item:first,slot:1,day:6,minutes:42,at:Date.parse('2026-12-13T08:00Z')});
+ assert.deepEqual(at('2026-12-13T08:00Z'),{item:second,slot:0,day:0,minutes:1080,at:Date.parse('2026-12-14T02:00Z')});
+ assert.equal(at('2026-12-14T01:59:59Z').minutes,1);
+ assert.equal(at('2026-12-14T02:00Z').slot,1);
+ assert.equal(nextTrain([first],new Date('2026-12-13T10:30Z')),null);
+ for(const weeks of [null,false,[]])assert.equal(nextTrain(weeks),null);
+});
+test('weekly scores require a server-provided personal rank, including outside the top five',()=>{
+ const board={vs:[{name:'Sage',rank:1,score:100}],personal:{vs:{rank:12,score:45}}};
+ assert.deepEqual(personalScore(board,'vs'),{rank:12,score:45});
+ for(const value of [null,{},false,{vs:board.vs},{personal:{vs:{score:80,rank:0}}}]){
+  assert.equal(personalScore(value,'vs'),null);
+ }
+ assert.equal(personalScore(board,'donations'),null);
+});

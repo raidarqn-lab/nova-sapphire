@@ -1,0 +1,172 @@
+import {posterLabels,memberPoster,posterText,posterRange} from './night-express.mjs?v=leadership-1';
+import {homeCopy} from './passport-home-copy.js?v=1';
+import {placed} from './passport-meteorite.js?v=1';
+import {mountPassportAvatar} from './passport-summary.js?v=zh-1';
+
+const copy={
+ en:'Welcome back|Up next|Schedule|For you|All pairs|Weekly results|VS points|Donations|Events|Details|More|No score recorded|Train schedule',
+ fr:'Bon retour|À venir|Horaires|Pour vous|Binômes|Résultats de la semaine|Points VS|Dons|Événements|Profil|Plus|Aucun score enregistré|Horaires des trains',
+ es:'Hola|Próximo|Horario|Para ti|Parejas|Resultados semanales|Puntos VS|Donaciones|Eventos|Perfil|Más|Sin puntuación|Horario de trenes',
+ pt:'Olá|A seguir|Horários|Para você|Duplas|Resultados semanais|Pontos VS|Doações|Eventos|Perfil|Mais|Sem pontuação|Horários dos trens',
+ de:'Willkommen zurück|Demnächst|Fahrplan|Für dich|Alle Teams|Wochenergebnisse|VS-Punkte|Spenden|Events|Profil|Mehr|Kein Ergebnis|Zugfahrplan',
+ id:'Selamat datang|Berikutnya|Jadwal|Untukmu|Pasangan|Hasil mingguan|Poin VS|Donasi|Acara|Profil|Lainnya|Belum ada skor|Jadwal kereta',
+ vi:'Chào mừng trở lại|Sắp tới|Lịch tàu|Dành cho bạn|Các cặp|Kết quả tuần|Điểm VS|Quyên góp|Sự kiện|Hồ sơ|Thêm|Chưa có điểm|Lịch tàu',
+ ko:'환영합니다|다음 열차|일정|나의 소식|전체 매칭|주간 결과|VS 점수|기부|이벤트|내 정보|더 보기|기록 없음|열차 일정',
+ ar:'مرحبًا بعودتك|التالي|الجدول|لك|كل الثنائيات|نتائج الأسبوع|نقاط VS|التبرعات|الفعاليات|ملفي|المزيد|لا توجد نقاط مسجلة|جدول القطارات',
+ 'zh-CN':'欢迎回来|即将发车|时刻表|个人动态|全部配对|每周成绩|VS 积分|捐献|活动|资料|更多|暂无积分|列车时刻表',
+ 'zh-TW':'歡迎回來|即將發車|時刻表|個人動態|全部配對|每週成績|VS 積分|捐獻|活動|資料|更多|暫無積分|列車時刻表'
+};
+export const briefCopy=lang=>(copy[lang]||copy.en).split('|');
+
+// The masthead uses fixed UTC−2. The Pacific publication rollover is separate.
+export function nextTrain(weeks,now=new Date()){
+ let next=null;
+ for(const item of weeks||[]){
+  const start=Date.parse(item.week+'T02:00Z');
+  for(let day=0;day<7;day++)for(const slot of [0,1]){
+   const at=start+(day*24+slot*6)*3600000;
+   if(at>+now&&(!next||at<next.at))next={item,day,slot,at,minutes:Math.ceil((at-now)/60000)};
+  }
+ }
+ return next;
+}
+export function personalScore(board,metric){
+ const score=board?.personal?.[metric];
+ return Number.isFinite(score?.score)&&score.score>0&&Number.isInteger(score.rank)&&score.rank>0?score:null;
+}
+
+function el(tag,cls,text){
+ const node=document.createElement(tag);
+ if(cls)node.className=cls;
+ if(text!=null)node.textContent=text;
+ return node;
+}
+function action(cls,fn){
+ const b=el('button',cls);
+ b.type='button';b.onclick=fn;
+ return b;
+}
+const icons={
+ clock:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v5l3 2',
+ flag:'M5 21V4c5-5 9 5 15 0v10c-6 5-10-5-15 0',
+ gift:'M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C2 9 4-3 12 9c8-12 10 0 0 0',
+ pair:'M8 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6M2 20v-2c0-6 12-6 12 0v2M16 4a3 3 0 0 1 0 6M17 14c3 0 5 2 5 4v2',
+ cup:'M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v5M8 21h8',
+ menu:'M4 6h16M4 12h16M4 18h16',
+ compass:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M16 8l-3 5-5 3 3-5z'
+};
+export function briefIcon(name){
+ const icon=el('span','brief-icon');
+ icon.setAttribute('aria-hidden','true');
+ icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[name]+'"/></svg>';
+ return icon;
+}
+function jump(node){
+ if(!node)return;
+ node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:'start'});
+}
+
+export function mountBriefing(host,{profile,edit,showTrain,refresh}){
+ const root=el('div','brief'),greeting=el('div','brief-greeting'),hello=el('div');
+ const avatar=action('brief-avatar',edit),picture=mountPassportAvatar(avatar);
+ greeting.append(hello,avatar);
+ const ticket=action('brief-ticket',()=>{}),personal=el('div','brief-personal'),weekly=el('div','brief-week');
+ const forYou=el('h2'),info=el('div','brief-info'),meteor=action('brief-meteor',()=>{});
+ personal.append(forYou,info);info.append(meteor);
+ root.append(greeting,ticket,personal,weekly);host.prepend(root);
+ const tabs=document.querySelector('.view-tabs'),top=document.querySelector('.top');
+ const tab=name=>tabs.querySelector('[data-view="'+name+'"]');
+ const bar=el('nav','brief-nav'),menu=action('brief-menu',toggleMenu);
+ menu.append(briefIcon('menu'));top.append(menu);host.append(bar);
+ top.querySelector('.brand').prepend(briefIcon('compass'));
+ const more=action('',toggleMenu);
+ function menuState(open){
+  document.body.classList.toggle('brief-open',open);
+  for(const b of [more,menu])b.setAttribute('aria-expanded',String(open));
+ }
+ function toggleMenu(){
+  const open=!document.body.classList.contains('brief-open');
+  menuState(open);window.scrollTo(0,0);
+  if(open)tab('home').focus({preventScroll:true});
+  else menu.focus({preventScroll:true});
+ }
+ function navigate(name){
+  menuState(false);tab(name).click();window.scrollTo(0,0);
+  tab(name).focus({preventScroll:true});
+ }
+ const links=[
+  [action('',()=>{menuState(false);window.scrollTo(0,0);avatar.focus({preventScroll:true})}),'home'],
+  [action('',()=>jump(host.querySelector('.home-storms')||host.querySelector('.home-leaders'))),'absences'],
+  [action('',()=>navigate('journal')),'journal'],
+  [action('',()=>navigate('details')),'details'],
+  [more,null]
+ ];
+ links[0][0].setAttribute('aria-current','page');
+ for(const [b,key] of links){
+  b.append(key?tab(key).querySelector('svg').cloneNode(true):briefIcon('menu'),el('span'));
+  bar.append(b);
+ }
+ function greet(lang,date){
+  const c=briefCopy(lang),h=homeCopy(lang),member=profile();
+  const title=el('h2',null,c[0]+(lang==='en'?', ':' '));title.append(el('bdi',null,member?.playerName));
+  hello.replaceChildren(el('small',null,new Intl.DateTimeFormat(lang,{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00Z'))),title);
+  avatar.setAttribute('aria-label',h[5]);picture.paint(member?.playerName,member?.avatarUrl);
+  menu.setAttribute('aria-label',c[10]);
+  [h[0],c[8],h[2],c[9],c[10]].forEach((label,i)=>links[i][0].lastChild.textContent=label);
+  forYou.textContent=c[3];
+ }
+ function departure(lang,schedules){
+  const c=briefCopy(lang),p=posterLabels(lang),next=nextTrain(schedules);
+  const text=el('span','ticket-copy'),kicker=el('span','ticket-next'),stub=el('span','ticket-stub');
+  const img=el('img');img.src='./assets/frontier/train.webp';img.alt='';
+  let title=c[12],subtitle=schedules===null?'…':schedules===false?p[9]:schedules.length?p[6]:p[8],name='';
+  if(next){
+   const {day,slot,item,minutes}=next;
+   const {head,rows}=posterText(memberPoster(item.week,item.rows,lang));
+   const unit=minutes<60?'minute':'hour';
+   const duration=new Intl.NumberFormat(lang,{style:'unit',unit,unitDisplay:'short',maximumFractionDigits:1}).format(unit==='minute'?minutes:minutes/60);
+   kicker.append(briefIcon('clock'),c[1]+' · '+duration);
+   title=head[slot*2];name=rows[day][slot*2][0];
+   subtitle=(slot?'06:00':'00:00')+' · '+head[1];
+   if(minutes>=1440)subtitle+=' · '+new Intl.DateTimeFormat(lang,{weekday:'short',day:'numeric',month:'short',timeZone:'Etc/GMT+2'}).format(next.at);
+  }
+  text.append(kicker,el('strong',null,title),el('span',null,subtitle));
+  stub.append(el('bdi',null,name||p[6]),el('span',null,(schedules===false?p[9]:c[2])+' ›'));
+  ticket.replaceChildren(text,img,stub);
+  ticket.onclick=schedules===false?refresh:()=>showTrain(next);
+ }
+ function results(lang,board){
+  const c=briefCopy(lang),h=homeCopy(lang),p=posterLabels(lang);
+  const mine=placed(board?.meteoriteStandings||[]).at(-1);
+  const caption=el('span','brief-flex');
+  caption.append(el('small',null,p[0]+(mine?' · '+p[1]+' '+mine.round.toLocaleString(lang):'')),
+   el('bdi',null,mine?.score||(board===false?p[9]:!board?'…':board.meteoriteStandings?.length||board.meteorite.length?h[11]:h[10])));
+  meteor.replaceChildren(briefIcon('cup'),caption);
+  if(mine)meteor.append(el('bdi','brief-rank','#'+mine.rank.toLocaleString(lang)));
+  meteor.append(el('span','brief-arrow','›'));
+  meteor.onclick=()=>{
+   if(board===false)return refresh();
+   const section=host.querySelector('.meteor-results,.meteor-board');
+   jump(section||host.querySelector('.home-leaders'));
+   if(mine)section?.querySelector('.meteor-personal button:last-child')?.click();
+  };
+  const heading=el('div','brief-heading'),growth=action('',()=>navigate('journal'));
+  growth.textContent=h[2]+' ↗';
+  const label=el('div');label.append(el('h2',null,c[5]));
+  if(board)label.append(el('small',null,posterRange(board.week,lang)));
+  heading.append(label,growth);
+  const tiles=el('div','brief-tiles');
+  for(const [metric,icon,title] of [['vs','flag',c[6]],['donations','gift',c[7]]]){
+   const row=personalScore(board,metric);
+   const b=action('',()=>board===false?refresh():jump(host.querySelector('[data-metric="'+metric+'"]')));
+   const name=el('span');name.append(briefIcon(icon),title);
+   const score=row?row.score.toLocaleString(lang,metric==='vs'?{notation:'compact',maximumFractionDigits:2}:{}):'—';
+   b.append(name,el('bdi',null,score),el('small',null,row?'NvSP · #'+row.rank.toLocaleString(lang):
+    board===false?p[9]:!board?'…':board.personal&&board[metric].length?c[11]:h[10]));
+   if(row)b.title=row.score.toLocaleString(lang);
+   tiles.append(b);
+  }
+  weekly.replaceChildren(heading,tiles);
+ }
+ return {greet,departure,results,menuState};
+}

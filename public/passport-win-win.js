@@ -1,3 +1,4 @@
+import {briefCopy,briefIcon} from './passport-briefing.js?v=1';
 import {t,locale} from './intake-i18n.js?v=zh-1';
 import {helpText} from './passport-help-copy.js?v=zh-1';
 import {posterLabels} from './night-express.mjs?v=leadership-1';
@@ -36,8 +37,7 @@ export function mountMatches(host,{openDetails,retry}){
  card.className='home-matches';
  card.innerHTML=`
   <div class="match-overview">
-   <div aria-live="polite"><p class="home-kicker"></p><h2><bdi></bdi></h2></div>
-   <button type="button"></button>
+   <button type="button" aria-live="polite"><span class="home-kicker"></span><bdi></bdi></button>
   </div>
   <details>
    <summary></summary>
@@ -48,6 +48,7 @@ export function mountMatches(host,{openDetails,retry}){
    </div>
   </details>`;
  host.prepend(card);
+ card.querySelector('.match-overview').prepend(briefIcon('pair'));
  const find=selector=>card.querySelector(selector);
  const details=find('details'),input=find('input'),button=find('button');
  let rows=null;
@@ -73,12 +74,15 @@ export function mountMatches(host,{openDetails,retry}){
   const pair=data?.pair;
   find('.home-kicker').textContent=t('buddyTitle')+(pair?' · '+t(pair.role==='Engineer'?'War Leader':'Engineer'):'');
   find('bdi').textContent=failed?t('loadingBuddy'):!data?helpText(lang,21):pair?.buddyName||t('waiting');
-  button.textContent=failed?posterLabels(lang)[9]:t('details');
+  button.title=failed?posterLabels(lang)[9]:t('details');
+  if(failed)find('bdi').textContent=button.title;
   button.onclick=failed?retry:openDetails;
   rows=matchRows(data);
   details.hidden=!rows;
+  find('.match-overview').classList.toggle('solo',!rows);
   if(!rows){details.open=false;input.value='';}
-  find('summary').textContent='NvSP · '+heading+' ('+(rows?.length||0).toLocaleString(lang)+')';
+  find('summary').textContent=briefCopy(lang)[4]+' ›';
+  find('summary').setAttribute('aria-label','NvSP · '+heading+' ('+(rows?.length||0).toLocaleString(lang)+')');
   input.placeholder=search;input.setAttribute('aria-label',search);
   find('th').textContent=t('Engineer');
   find('th:last-child').textContent=t('War Leader');

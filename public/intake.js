@@ -1,6 +1,6 @@
-import {mountMatches} from './passport-win-win.js?v=1';
+import {mountMatches} from './passport-win-win.js?v=daily-1';
 import {mountClocks} from './passport-clocks.js?v=1';
-import {mountHome} from './passport-home.js?v=meteorite-1';
+import {mountHome} from './passport-home.js?v=daily-1';
 import {mountPassportAvatar,couponActionCopy} from './passport-summary.js?v=zh-1';
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=zh-1';
 import {mountAllianceRules} from './alliance-rules.js?v=leadership-1';
@@ -26,14 +26,14 @@ document.querySelectorAll('#details-form>.folio').forEach((section,i)=>{section.
 for(const [code,name] of Object.entries(languages)){const option=document.createElement('option');option.value=code;option.textContent=name;option.lang=code;$('preferred-language').append(option);}
 const session=getMemberSession(),call=(action,body={})=>memberAuth(action,body,session?.token||'');
 let posterFollowsUI=false;
-const paintHome=mountHome($('home'),{locale,edit:()=>{
+const paintHome=mountHome($('home'),{locale,profile:()=>record,edit:()=>{
  view('details');document.querySelector('.view-tabs [data-view="details"]').focus({preventScroll:true});
  document.querySelector('.view-tabs').scrollIntoView({block:'start'});
 }});
 const rules=mountAllianceRules($('rules'),locale,{mountPassportTrains,onNavigate:()=>view('rules'),
  trainLanguage:()=>posterFollowsUI?locale():record?.current?.preferredLanguage||record?.preferredLanguage||locale()});
 let pairRequest=0;
-const paintMatches=mountMatches($('home'),{openDetails:()=>showDestination({target:'buddy'}),retry:refreshPair});
+const paintMatches=mountMatches($('home').querySelector('.brief-info'),{openDetails:()=>showDestination({target:'buddy'}),retry:refreshPair});
 function paintPair(){
  const pair=pairData?.pair,profile=record?.current;
  paintMatches(pairData,pairFailed);
