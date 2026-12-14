@@ -1,0 +1,3 @@
+[functions.sapphire-dig]
+# Discord OAuth codes require live, one-time Passport state. Scheduled jobs use one-time tickets.
+verify_jwt = false

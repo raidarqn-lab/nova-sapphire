@@ -23,3 +23,9 @@
  #discord-info :is(h2,.dc-note,details,[role=status]){grid-column:1/-1}
  #discord-info .dc-actions{grid-column:2;grid-row:3}
 }
+#dig-alerts{margin:16px 0}
+#dig-alerts label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer}
+#dig-alerts input{appearance:none;margin:0;flex:none;height:28px;width:50px;border-radius:18px;background:var(--portal-muted,#5e6a66);border:0;padding:4px;cursor:pointer}
+#dig-alerts input::before{display:block;content:'';width:20px;height:20px;background:white;border-radius:50%}
+#dig-alerts input:checked{background:var(--portal-primary,#07565b)}
+#dig-alerts input:checked::before{margin-inline-start:22px}
