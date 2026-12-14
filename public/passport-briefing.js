@@ -132,8 +132,13 @@ export function mountBriefing(host,{profile,edit,community,selectBoard,showTrain
   [h[0],c[8],h[2],c[9],c[10]].forEach((label,i)=>links[i][0].lastChild.textContent=label);
 
  }
+ // Focus and visibility events can arrive together. The home controller
+ // replaces snapshots only on change, so comparisons stay local to this view.
+ let ticketState={},eventState={};
  function departure(lang,schedules){
   const c=briefCopy(lang),p=posterLabels(lang),next=nextTrain(schedules);
+  if(ticketState.lang===lang&&ticketState.schedules===schedules&&ticketState.at===next?.at&&ticketState.minutes===next?.minutes)return;
+  ticketState={lang,schedules,at:next?.at,minutes:next?.minutes};
   const text=el('span','ticket-copy'),kicker=el('span','ticket-next');
 
   let title=c[12],subtitle=schedules===null?'…':schedules===false?p[9]:schedules.length?p[6]:p[8],name='';
@@ -157,6 +162,8 @@ export function mountBriefing(host,{profile,edit,community,selectBoard,showTrain
  }
  function upcoming(lang,board){
   const s=stormLabels(lang),slot=nextStorm(board?.storms);
+  if(eventState.lang===lang&&eventState.board===board&&eventState.slot===slot)return;
+  eventState={lang,board,slot};
   const copy=el('span','event-copy'),art=el('span','event-art');
   event.dataset.mode=slot?.mode||'pending';
   if(slot){

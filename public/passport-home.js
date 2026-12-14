@@ -1,4 +1,4 @@
-import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=swaps-1';
+import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=entry-1';
 import {meteoriteSection,meteorLabels} from './passport-meteorite.js?v=1';
 import {discordLink} from './passport-discord.js?v=1';
 import {stormSection} from './passport-storms.js?v=lineups-1';
@@ -49,6 +49,15 @@ export function mountHome(host,{locale,edit,profile}){
  const switcher=el('div','board-switch');
  switcher.setAttribute('role','group');
 
+ // Build large off-screen panels on first use. The compact summaries always
+ // use the current board, including personal Meteorite placement.
+ const deferred=new Map();
+ function openPanel(key){
+  const render=deferred.get(key);
+  if(!render)return;
+  panels[key].replaceChildren(render());
+  deferred.delete(key);
+ }
  let metricView='vs';
  function selectMetric(metric){
   metricView=metric;
@@ -57,6 +66,7 @@ export function mountHome(host,{locale,edit,profile}){
  }
  function selectBoard(key,focus=false,metric){
   if(metric)selectMetric(metric);
+  openPanel(key);
 
   for(const [id,node] of Object.entries(panels)){
    node.hidden=id!==key;
@@ -161,6 +171,7 @@ export function mountHome(host,{locale,edit,profile}){
   const dashboard=briefCopy(lang);
   switcher.setAttribute('aria-label',c[0]);
   [c[8],labels[0],dashboard[2],dashboard[8]].forEach((title,i)=>switcher.children[i].textContent=title);
+  deferred.clear();
   for(const panel of [leaders,panels.meteor,panels.storms]){
    panel.replaceChildren();
    if(!board)panel.append(board===false?retry():el('p','home-notice','…'));
@@ -197,9 +208,10 @@ export function mountHome(host,{locale,edit,profile}){
    (event?panels.meteor:grid).append(card);
   }
   leaders.append(tools,grid);selectMetric(metricView);
-  if(board.meteoriteStandings?.length)panels.meteor.append(meteoriteSection(board.meteoriteStandings,lang,meteorState));
-  if(!panels.meteor.childElementCount)panels.meteor.append(el('p','home-notice',c[10]));
-  panels.storms.append(stormSection(board.storms||[],lang));
+  if(board.meteoriteStandings?.length)deferred.set('meteor',()=>meteoriteSection(board.meteoriteStandings,lang,meteorState));
+  else if(!panels.meteor.childElementCount)panels.meteor.append(el('p','home-notice',c[10]));
+  deferred.set('storms',()=>stormSection(board.storms||[],lang));
+  for(const key of deferred.keys())if(!panels[key].hidden)openPanel(key);
  }
  function mountRounds(card,labels,c){
   const tabs=el('div','round-tabs');

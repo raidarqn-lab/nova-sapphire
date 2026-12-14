@@ -1,4 +1,4 @@
-import {mountMatches} from './passport-win-win.js?v=swaps-1';
+import {mountMatches} from './passport-win-win.js?v=entry-1';
 import {mountClocks} from './passport-clocks.js?v=1';
 import {mountHome} from './passport-home.js?v=entry-1';
 import {mountPassportAvatar,couponActionCopy} from './passport-summary.js?v=zh-1';

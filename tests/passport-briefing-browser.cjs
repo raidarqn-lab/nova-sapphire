@@ -50,10 +50,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.clock.setFixedTime(new Date('2026-12-12T07:18:00Z'));
  await page.goto('https://passport.test/intake.html?lang=en');
  const root=page.locator('.meteor-results'),list=root.locator('li'),jumps=root.locator('.meteor-personal button');
- await root.waitFor({state:'attached'});
- assert.equal(await root.isVisible(),false);
- assert.equal(await list.count(),100);
- assert.equal(await jumps.count(),2);
+ await page.locator('#nova-entry').waitFor({state:'hidden'});
+ assert.equal(await root.count(),0);
+ assert.equal(await page.locator('.home-storms').count(),0);
+ assert(await page.evaluate(()=>{
+  const before=document.querySelector('.ticket-copy'),event=document.querySelector('.event-copy');
+  window.dispatchEvent(new Event('focus'));
+  document.dispatchEvent(new Event('visibilitychange'));
+  return !!before&&!!event&&before===document.querySelector('.ticket-copy')&&event===document.querySelector('.event-copy');
+ }));
  await page.evaluate(()=>document.fonts.ready);
  const at=selector=>page.locator(selector),click=async selector=>at(selector).click();
  for(const width of [390,1250,320,801]){
@@ -97,6 +102,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  for(const key of ['meteor','trains','storms','weekly']){
   await click('[aria-controls=dashboard-'+key+']');
   assert(await at('#dashboard-'+key).isVisible());
+  if(key==='meteor'){
+   assert(await root.isVisible());
+   assert.equal(await list.count(),100);
+   assert.equal(await jumps.count(),2);
+  }
   assert.equal(await at('#home>section:visible').count(),1);
  }
  await click('.match-overview button');await at('#buddy').waitFor();await click('.view-tabs [data-view=home]');
