@@ -1,4 +1,4 @@
-import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=express-1';
+import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=frontier-vs-1';
 import {meteoriteSection,meteorLabels} from './passport-meteorite.js?v=1';
 import {discordLink} from './passport-discord.js?v=1';
 import {stormSection} from './passport-storms.js?v=lineups-1';

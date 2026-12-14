@@ -77,7 +77,7 @@
 .brief-tiles .brief-icon,.duel-badge{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#e2f0eb;color:var(--teal)}
 .brief-tiles .brief-icon svg{width:21px;height:21px}
 .brief-meteor .brief-icon{background:#fdefcb;color:#925511}
-.duel-badge{border-radius:50%;border:2px solid #f8c363;direction:ltr;background:linear-gradient(119deg,#3686da,#103677 48%,#fff5bd 49%,#c23632 51%,#7e1714);box-shadow:inset 0 0 0 1px #522f14;color:#ffdc76;font:italic 400 16px/1 var(--head);text-shadow:0 2px #411f0c,1px 1px #471700,-1px -1px #fff8c5}
+.duel-badge{display:block;background:transparent;border-radius:0}
 .brief-tiles button>bdi{font:400 19px/1.2 var(--head);letter-spacing:-.02em}
 #home .brief .brief-tiles small{grid-area:1/2/3/3;align-self:center;text-align:end;max-width:95px}
 .brief-rank{display:inline-block;padding:3px 6px;border-radius:5px;background:#e2f0eb;color:var(--teal);font-weight:600;direction:ltr}
@@ -138,7 +138,7 @@
  #home .brief .brief-tiles small{text-align:start;max-width:none;align-self:start}
  .brief-tiles button>span{align-self:start}
  .brief-tiles button>bdi{font-size:17px}
- .brief-tiles .brief-icon,.duel-badge{position:static;transform:none;font-size:11px;width:23px;height:23px;flex:none}
+ .brief-tiles .brief-icon,.duel-badge{position:static;transform:none;width:23px;height:23px;flex:none}
  .brief-tiles .brief-icon svg{width:16px;height:16px}
  .brief-tiles .brief-rank{padding:1px 5px}
  .ticket-scene{background-position:center}
@@ -194,7 +194,7 @@
  #home .brief-tiles button{padding:7px}
  #home .brief-tiles button>span .brief-icon{display:none}
  #home .brief-tiles button:first-child>span{position:relative}
- .duel-badge{width:19px;height:19px;font-size:10px;border-width:1px}
+ .duel-badge{width:20px;height:20px}
  #home .brief .brief-ticket{min-height:115px;padding:10px 12px}
  .ticket-scene{background:radial-gradient(circle at 80% 35%,#ffedab 0 28px,#ffdc9059 29px 35px,#ffdc9038 36px 41px,transparent 42px),linear-gradient(90deg,#033738 32%,#034b4d 45%,transparent 82%),linear-gradient(#ed9c53,#ffda89)}
  .ticket-scene:before{inset-inline-start:46%;height:76%;top:24%}
@@ -213,7 +213,6 @@
  #home .brief-tiles button>span svg{width:14px;height:14px}
 }
 @media(max-width:365px){
- .duel-badge{display:none}
  .brief-tiles button>bdi{font-size:15px}
  #home .brief-tiles button{padding:7px 6px}
  #home .score-heading img{display:none}
@@ -225,6 +224,8 @@
  .passport-page[data-passport-view=home] .view-tabs button svg{display:none}
  #home .brief .brief-ticket{min-height:120px;padding-block:10px}
  #home .brief-tiles button{padding-inline:9px}
- .brief-tiles .brief-icon,.duel-badge{display:none}
+ .brief-tiles .brief-icon{display:none}
+ #home .brief-tiles button:first-child{padding-inline-start:40px}
+ .duel-badge{inset-inline-start:7px;width:27px;height:27px}
  .brief-event[data-mode=desert] .event-art{height:90px;mask-image:radial-gradient(ellipse 49px 69px,#000 63%,transparent)}
 }
