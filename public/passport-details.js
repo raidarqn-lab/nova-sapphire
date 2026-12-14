@@ -1,0 +1,81 @@
+import {mountPairChoice} from './member-pair-choice.js?v=zh-1';
+import {helpText} from './passport-help-copy.js?v=zh-1';
+import {mountBaseCollection} from './base-collection.js?v=zh-1';
+import {mountTotalHeroPower} from './thp-field.js?v=details-1';
+import {mountPlanning} from './member-planning.js?v=details-1';
+import {t,locale,translate,languages} from './intake-i18n.js?v=zh-1';
+import {couponActionCopy} from './passport-summary.js?v=zh-1';
+
+// The editor owns its controls and keeps the same form instance between tabs.
+export function mountDetails(root,{profile,call,onPairSaved,message,showError,reload}){
+ const $=id=>root.querySelector('#'+id);
+ const form=$('details-form');
+ let dirty=false,busy=false;
+ const pairChoice=mountPairChoice($('pair-choice'),{call,locale,isDirty:()=>dirty,onSaved:onPairSaved});
+const thpField=mountTotalHeroPower(form.elements.totalHeroPower,{locale,labels:root.querySelectorAll('[data-thp-label]'),help:$('thp-format-help'),ranking:$('thp-help'),preview:$('thp-value'),warning:$('thp-warning')});
+const planning=mountPlanning(form);
+const baseCollection=mountBaseCollection(form);
+// Keep everyday fields together; the full base catalogue opens on demand.
+form.insertBefore(form.elements.profession.closest('details'),$('base-collection'));$('base-collection').open=false;for(const name of ['totalHeroPower','coupons','profession'])form.elements[name].closest('details').open=true;
+root.querySelectorAll('#details-form>.folio').forEach((section,i)=>{section.querySelector('summary>b').textContent=String(i+1).padStart(2,'0');});
+for(const [code,name] of Object.entries(languages)){const option=document.createElement('option');option.value=code;option.textContent=name;option.lang=code;$('preferred-language').append(option);}
+for(let i=1;i<=4;i++){const row=document.createElement('div');row.className='squad-row';row.id='squad-'+i;row.innerHTML=`<div class="squad-number" data-squad-label="${i}"></div><label><span data-i18n="type"></span><select name="type${i}" required><option value="" data-i18n="chooseType"></option>${['Tank','Aircraft','Missile','Mixed'].map(v=>`<option value="${v}" data-i18n="${v}"></option>`).join('')}</select></label><label><span data-i18n="power"></span><input name="power${i}" type="number" inputmode="decimal" min="0.000001" max="999999.999999" step="0.000001" required></label>`;$('squads').append(row);}
+function fourth(){const active=$('fourth').checked;$('squad-4').hidden=!active;for(const key of ['type4','power4']){form.elements[key].disabled=!active;form.elements[key].required=active;}}
+$('fourth').onchange=fourth;fourth();
+function profession(){const engineer=form.elements.profession.value==='Engineer';$('winwin-label').hidden=!engineer;form.elements.winWinUnlocked.required=engineer;form.elements.winWinUnlocked.disabled=!engineer;}
+form.elements.profession.onchange=profession;
+function fill(current){const record=profile();$('shared-player-stats').hidden=!record?.sharedStatsSupported;for(const key of ['professionLevel','kills','hqLevel']){form.elements[key].value=current?.[key]??record?.prefill?.[key]??'';form.elements[key].disabled=!record?.sharedStatsSupported;}baseCollection.fill(current?.baseCollection,record?.baseCollectionSupported);planning.fill(current?.planning,record?.altMatches);for(let i=1;i<=4;i++){const s=current?.squads?.[i-1];form.elements['type'+i].value=s?.type||'';form.elements['power'+i].value=s?s.power/1e6:'';}form.elements.profession.value=current?.profession||'';form.elements.preferredLanguage.value=current?.preferredLanguage||record?.preferredLanguage||locale();thpField.fill(current?.totalHeroPower??record?.prefill?.totalHeroPower);form.elements.winWinUnlocked.value=current?String(!!current.winWinUnlocked):'';profession();form.elements.coupons.value=current?.coupons??record?.prefill?.coupons??'';$('fourth').checked=!!current?.squads?.[3];fourth();}
+$('edit-coupons').onclick=()=>{
+ const input=form.elements.coupons,section=input.closest('details');section.open=true;section.classList.add('search-destination');
+ window.scrollTo({top:Math.max(0,window.scrollY+section.getBoundingClientRect().top-document.querySelector('.top').getBoundingClientRect().height-20),behavior:'auto'});
+ input.focus({preventScroll:true});setTimeout(()=>section.classList.remove('search-destination'),2200);
+};
+
+const date=value=>new Date(value).toLocaleString(locale(),{dateStyle:'medium',timeStyle:'short'});
+function paintPair(data,pairFailed){
+ const pair=data?.pair,current=profile().current;
+ $('buddy-name').textContent=pairFailed?t('loadingBuddy'):!data?helpText(locale(),21):pair?.buddyName||t('waiting');
+ const locked=current?.profession==='Engineer'&&!current.winWinUnlocked;
+ $('buddy-duty').textContent=!data?'':pair?t(pair.role==='Engineer'?'engineerDuty':'leaderDuty'):
+  (locked?t('unlockHelp')+' ':'')+t('waitingHelp');
+}
+function paint(){
+ const record=profile();
+ translate(root);
+ $('coupon-example').textContent=Number(1234).toLocaleString(locale());
+ $('cover-coupon-action').textContent=couponActionCopy[locale()]||couponActionCopy.en;
+ pairChoice.paint();
+ root.querySelectorAll('[data-help-copy]').forEach(n=>n.textContent=helpText(locale(),Number(n.dataset.helpCopy)));
+ baseCollection.paint();
+ thpField.paint();
+ planning.paint();
+ root.querySelectorAll('[data-squad-label]').forEach(n=>n.textContent=t('squad',{n:n.dataset.squadLabel}));
+ for(let i=1;i<=4;i++){
+  form.elements['type'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('type'));
+  form.elements['power'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('power'));
+ }
+ $('cover-thp').textContent=record.current?Number(record.current.totalHeroPower).toLocaleString(locale(),{maximumFractionDigits:0}):'—';$('cover-coupons').textContent=record.current?.coupons!=null||record.prefill?.coupons!=null?Number(record.current?.coupons??record.prefill?.coupons).toLocaleString(locale()):'—';$('saved').textContent=record.current?t('updated',{date:date(record.current.updatedAt)}):t('firstUpdate');
+ $('dirty').textContent=t(dirty?'unsaved':'anytime');
+}
+function changed(){
+ dirty=true;
+ $('dirty').textContent=t('unsaved');
+}
+form.addEventListener('input',changed);
+form.addEventListener('change',changed);
+// Preserve the THP field's more specific validation message.
+form.addEventListener('input',e=>{
+ if(e.target!==form.elements.totalHeroPower)e.target.setCustomValidity?.('');
+});
+form.addEventListener('invalid',e=>{
+ const section=e.target.closest('details');
+ if(section)section.open=true;
+ if(e.target!==form.elements.totalHeroPower)e.target.setCustomValidity(t('invalidDetails'));
+},true);
+form.onsubmit=async e=>{e.preventDefault();const record=profile();if(busy||!record)return;const totalHeroPower=thpField.read();if(totalHeroPower===null)return;busy=true;$('save').disabled=true;message('saving');const data={squads:Array.from({length:4},(_,i)=>i===3&&!$('fourth').checked?null:{type:form.elements['type'+(i+1)].value,power:Math.round(Number(form.elements['power'+(i+1)].value)*1e6)}),profession:form.elements.profession.value,preferredLanguage:form.elements.preferredLanguage.value,totalHeroPower,winWinUnlocked:form.elements.profession.value==='Engineer'&&form.elements.winWinUnlocked.value==='true',coupons:Number(form.elements.coupons.value),planning:planning.read()};
+ if(record.sharedStatsSupported)for(const key of ['professionLevel','kills','hqLevel'])data[key]=form.elements[key].value===''?null:Number(form.elements[key].value);
+ const bases=baseCollection.read();if(bases!==undefined)data.baseCollection=bases;
+ try{const saved=await call('member-intake-save',{data,revision:record.current?.revision||0});dirty=false;record.current=saved.current;await reload();message(saved.unchanged?'current':'saveSuccess');$('dirty').textContent=t('saved');}catch(error){showError(error);}finally{busy=false;$('save').disabled=false;}};
+
+ return {fill,paint,paintPair,get dirty(){return dirty;}};
+}
