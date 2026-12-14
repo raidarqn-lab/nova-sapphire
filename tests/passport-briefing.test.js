@@ -29,3 +29,16 @@ test('weekly scores require a server-provided personal rank, including outside t
  }
  assert.equal(personalScore(board,'donations'),null);
 });
+
+test('Frontier Express selects upcoming teams by server date and time without mutating the lineup',async()=>{
+ const {nextStorm}=await import('../public/passport-briefing.js');
+ const now=new Date('2026-12-14T01:12Z');
+ const team={date:'2026-12-13',time:'23:45',mode:'desert',team:'B'};
+ const slots=Object.freeze([{...team,date:'2026-12-14',time:'00:01'}, {...team,time:'23:00'},
+  {...team,time:'23:20',finished:true}, {...team,time:null},team]);
+ assert.equal(nextStorm(slots,now),team);
+ assert.equal(nextStorm(slots,new Date('2026-12-14T02:00Z')),slots[0]);
+ assert.equal(nextStorm([slots[3]],now),slots[3]);
+ assert.equal(nextStorm([],now),undefined);
+ assert.equal(nextStorm([slots[2]],now),undefined);
+});

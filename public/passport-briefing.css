@@ -6,7 +6,13 @@
 .passport-page[data-passport-view=home] .view-tabs button{font-size:14px;padding:4px;min-height:40px}
 #home{--edge:#dedbca;--card:#fffef9;font:14px/1.26 FrontierText,sans-serif;color:#223b3b;font-variant-numeric:tabular-nums}
 #home :is(.board-switch,.home-trains,.home-leaders,.score-board,.home-storms){scroll-margin-block:106px 65px}
-#home .brief{display:grid;grid-template-areas:"identity weekly" "ticket weekly" "partner weekly";grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:0 16px;align-items:start}
+#home .brief{display:grid;grid-template-areas:"identity" "ticket" "weekly";grid-template-columns:100%;gap:7px}
+#home:not([hidden]):has(.home-leaders:not([hidden])){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:14px}
+#home .brief,#home .board-switch{grid-column:1/-1}
+#home .board-switch{grid-row:2}
+#home .home-leaders{grid-column:1;grid-row:3;align-self:start}
+.brief-side{display:grid;grid-row:3;grid-column:2;grid-template-rows:auto minmax(125px,1fr);gap:12px}
+#home:has(.home-leaders[hidden]) .brief-side{display:none}
 #home .brief button{padding:0;border:none;background:none;text-align:start;border-radius:0;line-height:1.2}
 #home :is(button,summary):focus-visible{outline-offset:-3px}
 #home :is(h2,h3){font:600 16px/1.2 FrontierText,sans-serif}
@@ -14,52 +20,82 @@
 .brief-icon{display:inline-grid;place-items:center;flex:none}
 .brief-icon svg{width:17px;height:17px}
 .brief-greeting,.brief-heading,.ticket-next,.brief-tiles button>span{display:flex;align-items:center;gap:8px}
-.brief-greeting{grid-area:identity;padding-block:2px 8px}
+.brief-greeting{grid-area:identity;padding-block:0}
 #home .brief-greeting h2{font:400 16px/1.3 var(--head);margin-bottom:1px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .brief-greeting h2 span{font:600 12px/1.35 FrontierText,sans-serif;background:#dcebe4;border-radius:4px;padding:1px 5px}
 #home .brief .brief-avatar{flex:none;display:grid;place-items:center;overflow:hidden;width:42px;height:42px;border-radius:12px;border:1px solid #c89338;background:var(--teal);color:#ffda8d;font:400 15px var(--head)}
 .brief-avatar img{width:100%;height:100%;object-fit:cover}
-#home .home-community{margin:0;margin-inline-start:auto;flex:none}
+#home .home-community{margin:0;flex:none}
 #home .passport-discord{padding:0;justify-content:center;min-height:42px;width:42px;border-radius:10px}
 #home .passport-discord img{width:22px;height:auto}
 #home .passport-discord :is(strong,span){display:none}
-#home .brief .brief-ticket{grid-area:ticket;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,36%) auto;gap:8px;align-items:center;border-radius:9px 9px 0 0;border:1px solid var(--edge);padding:7px 11px;background:var(--card)}
-.ticket-copy,.ticket-stub{display:grid;gap:2px}
-.ticket-stub{text-align:end;justify-items:end}
-.ticket-copy span,.ticket-next{font-size:12px;color:#57635e}
-.ticket-next{gap:4px;color:#885114}
-.ticket-next svg{width:14px;height:14px}
-.brief-arrow{font-size:18px;color:var(--teal)}
-.brief-info{grid-area:partner}
-#home .brief-info .home-matches{border:1px solid var(--edge);border-top:0;border-radius:0 0 9px 9px;background:var(--card);margin:0;position:relative}
-.brief-info .match-overview{gap:8px;border:0;padding-block:3px;padding-inline:11px 33%;color:var(--teal)}
+/* The train and sunset are decorative. Times and names remain real text. */
+#home .brief .brief-ticket,#home .brief-event{display:block;position:relative;isolation:isolate;width:100%;text-align:start;border:none;overflow:hidden;border-radius:12px}
+#home .brief .brief-ticket{grid-area:ticket;background:#073f40;color:#fff8e7;padding:15px 22px;min-height:145px}
+.ticket-scene{position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 55% 40%,#ffefac 0 44px,#ffdc9059 45px 52px,#ffdc9038 53px 60px,transparent 61px),linear-gradient(100deg,#033738 8%,#034b4d 30%,transparent 57%),repeating-linear-gradient(-32deg,#052c2b12 0 1px,transparent 1px 3px),linear-gradient(#ed9c53,#ffda89 62%,#d4873a)}
+.ticket-scene:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#073f40 32%,#944c2a 63%,#68341c);clip-path:polygon(0 100%,30% 95%,40% 80%,44% 76%,46% 61%,47% 61%,48% 40%,51% 40%,52% 65%,56% 53%,57% 34%,58% 34%,59% 25%,63% 25%,64% 48%,65% 48%,66% 57%,82% 66%,89% 40%,91% 8%,94% 8%,95% 29%,96% 26%,97% 3%,100% 0,100% 100%)}
+.ticket-engine{position:absolute;inset:1% 4% -2% auto;width:48%;background:url(assets/frontier/train.webp) right bottom/contain no-repeat}
+[dir=rtl] .ticket-scene{transform:scaleX(-1)}
+.ticket-copy,.event-copy{display:grid;gap:5px;justify-items:start;max-width:46%}
+.ticket-next{font:600 13px FrontierText,sans-serif;color:#ffdc8d;letter-spacing:.055em;text-transform:uppercase;gap:5px}
+.ticket-next:empty{display:none}
+.ticket-next svg{width:15px;height:15px}
+.ticket-copy strong{font:400 clamp(19px,2.25vw,28px)/1.18 var(--head);text-wrap:balance}
+.ticket-detail{font-size:14px}
+.ticket-link{font-weight:600;background:#ffd588;color:#103d3e;padding:6px 12px;border-radius:6px;margin-top:4px}
+.brief-ticket:hover .ticket-link{background:#fff1bd}
+#home .brief-event{background:linear-gradient(105deg,#fff0c7,#efa45a);color:#153b3b;padding:14px 17px}
+.event-copy{max-width:58%;font-size:14px}
+.event-copy small{color:#754611;font-weight:600;font-size:13px}
+.event-copy strong{font:400 18px/1.2 var(--head)}
+.event-link{margin-top:6px;color:#084d4e}
+.brief-event:hover .event-link{text-decoration:underline}
+.event-art{position:absolute;inset-block:0;inset-inline-end:0;width:42%;z-index:-1;background:url(assets/frontier/canyon.webp) center/contain no-repeat}
+.brief-event[data-mode=desert] .event-art{background:url(assets/frontier/desert-storm-preview.jpg) 50.9% 10.73%/auto 537% no-repeat;height:min(86%,126px);margin-block:auto;mask-image:radial-gradient(ellipse 78px 96px,#000 73%,transparent)}
+#home .brief-info .home-matches{border:1px solid var(--edge);border-radius:11px;background:var(--card);margin:0;position:relative}
+.brief-info .match-overview .brief-icon{display:flex;align-items:center;padding-inline-end:9px}
+.brief-info .match-overview .brief-icon svg{display:none}
+.brief-info .match-overview .brief-icon:before,.brief-info .match-overview .brief-icon:after{content:'';width:32px;height:32px;border:2px solid var(--card);border-radius:50%;background:url(assets/frontier/hero-holiday.webp) 24% 15%/545% auto;box-shadow:0 0 0 1px var(--edge)}
+.brief-info .match-overview .brief-icon:after{background-position:82% 37%;margin-inline-start:-9px}
+.brief-info .match-overview .home-kicker{display:block;color:#526665;font:400 13px/1.3 FrontierText,sans-serif}
+.brief-info .match-overview bdi{display:block;font-size:16px}
+.brief-info .match-overview{gap:8px;border:0;padding-block:7px;padding-inline:14px 33%;color:var(--teal)}
 .brief-info .match-overview.solo{padding-inline-end:10px}
-#home .brief .match-overview button{flex:1;max-width:none;color:inherit}
-#home .brief .match-overview button:hover bdi{text-decoration:underline}
-.brief-info .home-matches summary{position:absolute;inset-block-start:0;inset-inline-end:0;display:flex;align-items:center;justify-content:end;background:none;border:0;min-height:48px;width:33%;padding:4px 11px;font-size:13px;list-style:none}
+#home .brief-info .match-overview button{flex:1;max-width:none;color:inherit;border:none;background:transparent;text-align:start;padding:4px 0}
+#home .brief-info .match-overview button:hover bdi{text-decoration:underline}
+.brief-info .home-matches summary{position:absolute;inset-block-start:0;inset-inline-end:0;display:flex;align-items:center;justify-content:end;background:none;border:0;min-height:56px;width:33%;padding:4px 11px;font-size:13px;list-style:none}
 .brief-info .home-matches summary::-webkit-details-marker{display:none}
 .brief-info .match-list input{font-size:16px}
-.brief-info .home-matches details[open] summary,.brief-info summary:hover,#home .brief .brief-ticket:hover{background:#e3f0e9}
+.brief-info .home-matches details[open] summary,.brief-info summary:hover{background:#e3f0e9}
 .brief-week{grid-area:weekly;display:flex;flex-direction:column;align-self:stretch}
-.brief-heading{justify-content:space-between}
-.brief-heading>div{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
-#home .brief-heading h2{font-size:14px}
+.brief-heading{margin-inline-start:auto;flex:none}
 #home .brief-heading button{color:var(--teal);font-size:13px;flex:none}
-.brief-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#064e51;color:#fffdf2;overflow:hidden;border-radius:10px;flex:1}
-#home .brief-tiles button{display:grid;grid-template-rows:1fr auto 1fr;gap:4px;padding:12px 14px;color:inherit}
-#home .brief-tiles button+button{border-inline-start:1px solid #fff3}
-#home .brief-tiles button:hover{background:#116266}
-.brief-tiles button>span{font-size:14px;color:#d8eeea;align-self:end;gap:5px}
-.brief-tiles button>span svg{color:#ffda92}
-.brief-tiles button>bdi{font-size:24px;line-height:1.1;letter-spacing:-.02em}
-#home .brief .brief-tiles small{color:#e1efea;align-self:start}
-.brief-rank{display:inline-block;padding:1px 5px;border-radius:4px;background:#ffe3ab;color:#513914;font-weight:600;direction:ltr}
+.brief-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#home .brief-tiles button{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:3px 8px;position:relative;padding:10px 14px;padding-inline-start:65px;background:var(--card);border:1px solid var(--edge);border-radius:11px;color:#103d3e}
+#home .brief-tiles button:hover{background:#f0f7f3;border-color:var(--teal)}
+.brief-tiles button>span{color:#49605b;align-self:end;gap:5px}
+.brief-tiles .brief-icon,.duel-badge{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#e2f0eb;color:var(--teal)}
+.brief-tiles .brief-icon svg{width:21px;height:21px}
+.brief-meteor .brief-icon{background:#fdefcb;color:#925511}
+.duel-badge{border-radius:50%;border:2px solid #f8c363;direction:ltr;background:linear-gradient(119deg,#3686da,#103677 48%,#fff5bd 49%,#c23632 51%,#7e1714);box-shadow:inset 0 0 0 1px #522f14;color:#ffdc76;font:italic 400 16px/1 var(--head);text-shadow:0 2px #411f0c,1px 1px #471700,-1px -1px #fff8c5}
+.brief-tiles button>bdi{font:400 19px/1.2 var(--head);letter-spacing:-.02em}
+#home .brief .brief-tiles small{grid-area:1/2/3/3;align-self:center;text-align:end;max-width:95px}
+.brief-rank{display:inline-block;padding:3px 6px;border-radius:5px;background:#e2f0eb;color:var(--teal);font-weight:600;direction:ltr}
+.brief-meteor .brief-rank{background:#ffedc5;color:#854906}
 .board-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:9px;border-bottom:1px solid #ccc7b8}
 #home .board-switch button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;font-size:14px;padding:5px;color:#55635e}
 #home .board-switch button:hover{background:#eaf0e9}
 #home .board-switch button[aria-pressed=true]{border-color:var(--teal);background:#e0ede7;color:var(--teal)}
 #home .home-row{margin:6px 0 8px}
-#home .home-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#home .home-leaders{border:1px solid var(--edge);border-radius:11px;background:var(--card);overflow:hidden}
+#home .home-boards{display:block}
+#home .home-boards .score-board{border:none;border-radius:0}
+#home .leader-tools{display:flex;align-items:center;gap:5px;padding:6px 12px;border-bottom:1px solid var(--edge)}
+#home .leader-tools h3{margin-inline-end:auto;font-size:15px}
+#home .leader-tools button{font-size:13px;padding:5px 10px;min-height:33px;background:#f5f4ed;color:#415a55;border:none;border-radius:6px}
+#home .leader-tools [aria-pressed=true]{background:var(--teal);color:var(--card)}
+#home .home-boards .scores li:first-child{background:transparent;border:0}
+#home .home-boards .scores li:first-child .place{color:#915619}
 #home .score-board,#home .storm-card{border-color:var(--edge);border-radius:9px;background:var(--card)}
 #home .score-heading{padding:7px 10px;font-size:14px}
 #home .score-heading img{width:20px;height:20px}
@@ -90,15 +126,28 @@
  .passport-page[data-passport-view=home] .brand .brief-icon{display:inline-grid}
  .passport-page[data-passport-view=home] .brand .brief-icon svg{width:24px;height:24px;fill:#ffda8d}
  .passport-page[data-passport-view=home] #passport-clocks time{font-size:16px}
- #home .brief:has(details[open]) .brief-week{align-self:start}
 }
 @media(max-width:800px){
  #home:not([hidden]){animation:none}
- #home .brief{grid-template-columns:100%;grid-template-areas:"identity" "weekly" "ticket" "partner"}
+ #home:not([hidden]):has(.home-leaders:not([hidden])){display:block}
  #home .brief-greeting{padding-bottom:0}
- #home .brief-week{margin-bottom:8px}
- #home .brief-tiles button{padding:9px 10px}
- .brief-tiles button>bdi{font-size:19px}
+ #home .brief-side{grid-template-columns:1fr 1fr;grid-template-rows:auto;align-items:center;gap:8px;margin-top:8px}
+ #home .brief .brief-ticket{min-height:120px;padding:12px 15px}
+ #home .brief-tiles{gap:7px}
+ #home .brief-tiles button{display:flex;align-items:flex-start;flex-direction:column;gap:3px;padding:8px 10px}
+ #home .brief .brief-tiles small{text-align:start;max-width:none;align-self:start}
+ .brief-tiles button>span{align-self:start}
+ .brief-tiles button>bdi{font-size:17px}
+ .brief-tiles .brief-icon,.duel-badge{position:static;transform:none;font-size:11px;width:23px;height:23px;flex:none}
+ .brief-tiles .brief-icon svg{width:16px;height:16px}
+ .brief-tiles .brief-rank{padding:1px 5px}
+ .ticket-scene{background-position:center}
+ .ticket-engine{right:1%}
+ #home .brief-event{padding:10px 13px}
+ .event-copy strong{font-size:15px}
+ .event-copy{gap:2px}
+ .event-link{margin-top:2px}
+ .brief-event[data-mode=desert] .event-art{mask-image:radial-gradient(ellipse 44px 60px,#000 64%,transparent)}
  #home :is(.board-switch,.home-trains,.home-leaders,.score-board,.home-storms){scroll-margin-top:6px}
  .passport-page[data-passport-view=home] main{padding:8px 12px calc(72px + env(safe-area-inset-bottom))}
  .passport-page[data-passport-view=home] #status:empty{display:none}
@@ -131,21 +180,51 @@
 @media(max-width:590px){
  #home .board-switch{margin-block:6px}
  #home .board-switch button{font-size:13px;padding-inline:3px}
- #home .home-boards{gap:6px}
- #home .score-heading{gap:4px;min-height:42px;padding:5px 7px;flex-wrap:nowrap}
- #home .home-boards .scores li{grid-template-columns:23px minmax(0,1fr);padding:4px 7px;gap:0 3px}
- .home-boards .score-value{grid-column:2;font-size:12px}
- .home-boards .score-name{font-size:13px}
- #home .weekly-mine{padding:5px 7px;font-size:12px;flex-wrap:wrap}
+ #home .brief-side{grid-template-columns:1fr;gap:6px}
+ #home .brief-event{padding:8px 12px}
+ .brief-info .match-overview{padding-block:3px}
+ .brief-info .match-overview .brief-icon:before{display:none}
+ .brief-info .match-overview .home-kicker{font-size:12px}
+ .event-copy{max-width:68%;font-size:13px;gap:1px}
+ .event-copy small{font-size:12px}
+ .event-link{font-size:12px;margin:0}
+ .brief-event .event-art{width:31%}
+ #home .brief-heading button{font-size:12px}
+ #home .leader-tools h3{font-size:13px}
+ #home .brief-tiles button{padding:7px}
+ #home .brief-tiles button>span .brief-icon{display:none}
+ #home .brief-tiles button:first-child>span{position:relative}
+ .duel-badge{width:19px;height:19px;font-size:10px;border-width:1px}
+ #home .brief .brief-ticket{min-height:115px;padding:10px 12px}
+ .ticket-scene{background:radial-gradient(circle at 80% 35%,#ffedab 0 28px,#ffdc9059 29px 35px,#ffdc9038 36px 41px,transparent 42px),linear-gradient(90deg,#033738 32%,#034b4d 45%,transparent 82%),linear-gradient(#ed9c53,#ffda89)}
+ .ticket-scene:before{inset-inline-start:46%;height:76%;top:24%}
+ .ticket-copy{max-width:60%;gap:2px}
+ #home .brief{gap:5px}
+ .ticket-next,.ticket-detail{font-size:12px;letter-spacing:0}
+ .ticket-copy strong{font-size:16px}
+ .ticket-link{font-size:12px;padding:4px 9px}
+ .ticket-engine{width:42%}
+ #home .leader-tools{padding:4px 8px}
+ #home .leader-tools button{min-height:38px}
+ #home .home-boards .scores li{padding:5px 9px}
+ #home .weekly-mine{padding:5px 9px}
  #home .brief-tiles button>span{font-size:13px}
  #home .brief-tiles button{padding:9px 8px}
  #home .brief-tiles button>span svg{width:14px;height:14px}
- #home .brief-heading>div{gap:0 6px}
- #home .brief-heading h2{font-size:13px}
 }
 @media(max-width:365px){
- #home .brief-tiles button>span .brief-icon{display:none}
- .brief-tiles button>bdi{font-size:17px}
- #home .brief-tiles button{padding:8px 6px}
+ .duel-badge{display:none}
+ .brief-tiles button>bdi{font-size:15px}
+ #home .brief-tiles button{padding:7px 6px}
  #home .score-heading img{display:none}
+}
+
+@media(min-width:801px) and (max-width:980px){
+ .passport-page[data-passport-view=home] .view-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .passport-page[data-passport-view=home] .view-tabs button{font-size:13px}
+ .passport-page[data-passport-view=home] .view-tabs button svg{display:none}
+ #home .brief .brief-ticket{min-height:120px;padding-block:10px}
+ #home .brief-tiles button{padding-inline:9px}
+ .brief-tiles .brief-icon,.duel-badge{display:none}
+ .brief-event[data-mode=desert] .event-art{height:90px;mask-image:radial-gradient(ellipse 49px 69px,#000 63%,transparent)}
 }
