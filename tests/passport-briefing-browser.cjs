@@ -36,7 +36,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     mine:i===(round===1?91:33),score:'3.10M'
    })).concat([{date:'2026-12-12',board:'alliance',name:'Nova Sapphire',tag:'NvSP',server:'1616',rank:3,round,score:'12345678'},
     {date:'2026-12-12',board:'alliance',name:'Longer Alliance Name',tag:'ALNG',server:null,rank:6,round,score:'9876543'}]));
-   json={home:{week:'2026-12-07',vs:[{name:'Atlas',score:75000000,rank:1}],donations:[{name:'Atlas',score:53000,rank:1}],personal:{vs:{rank:8,score:52400000},donations:{rank:12,score:23650}},meteorite:[],meteoriteStandings:rows,storms:[]}};
+   json={home:{week:'2026-12-07',vs:Array.from({length:5},(_,i)=>({name:'Player '+i,score:75000000-i,rank:i+1})),donations:Array.from({length:5},(_,i)=>({name:'Player '+i,score:53000-i,rank:i+1})),personal:{vs:{rank:8,score:52400000},donations:{rank:12,score:23650}},meteorite:[],meteoriteStandings:rows,storms:[]}};
   }
   if(action==='member-trains')json=state==='empty'?[]:[{week:'2026-12-07',rows:[{day:5,slot:2,playerKey:'a',currentName:'Willow'}]}];
   if(action==='member-absence-list')json={records:[]};
@@ -47,7 +47,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.clock.setFixedTime(new Date('2026-12-12T07:18:00Z'));
  await page.goto('https://passport.test/intake.html?lang=en');
  const root=page.locator('.meteor-results'),list=root.locator('li'),jumps=root.locator('.meteor-personal button');
- await root.waitFor();
+ await root.waitFor({state:'attached'});
+ assert.equal(await root.isVisible(),false);
  assert.equal(await list.count(),100);
  assert.equal(await jumps.count(),2);
  await page.evaluate(()=>document.fonts.ready);
@@ -58,6 +59,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.equal(await at('.brief-nav').isVisible(),width<=800);
   assert.match(await at('.brief-ticket').innerText(),/Willow/);
   assert.match(await at('.brief-tiles').innerText(),/#12/);
+  assert.match(await at('.brief-meteor').innerText(),/#34/);
+  assert((await at('.board-switch').boundingBox()).y<480);
+  assert(await at('.home-boards').evaluate(n=>n.getBoundingClientRect().bottom<innerHeight-54));
+  assert.equal(await at('#home>section:visible').count(),1);
  }
  await page.setViewportSize({width:320,height:800});
  for(const lang of ['fr','vi','zh-CN','ko','de','es','pt','id','ar','zh-TW','en']){
@@ -65,8 +70,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await page.selectOption('#language',lang);
   if(await at('#language').isVisible())await click('.brief-menu');
   const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.brief *,.brief-nav *,header.top *')].filter(x=>x.clientWidth>0 && x.scrollWidth>x.clientWidth+2).map(x=>x.className));
-  // Only the decorative ticket notches extend beyond their clipped edges.
-  assert.deepEqual(overflow.filter(cls=>!['brief-ticket','ticket-stub'].includes(cls)),[],lang);
+  assert.deepEqual(overflow,[],lang);
+  assert.equal(await at('.board-switch [aria-pressed=true]').count(),1);
+ }
+ for(const key of ['meteor','trains','storms','weekly']){
+  await click('[aria-controls=dashboard-'+key+']');
+  assert(await at('#dashboard-'+key).isVisible());
+  assert.equal(await at('#home>section:visible').count(),1);
  }
  await click('.match-overview button');await at('#buddy').waitFor();await click('.view-tabs [data-view=home]');
  await click('.brief-nav button:first-child');

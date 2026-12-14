@@ -1,76 +1,108 @@
-/* Daily briefing. All detailed boards stay in the normal document flow. */
+/* Compact Passport dashboard. Only the active board occupies layout space. */
 .brief-nav,.brief-menu,.brand .brief-icon{display:none}
-.passport-page[data-passport-view=home]{background:#fff9ed}
-#home :is(.home-trains,.home-leaders,.score-board,.home-storms){scroll-margin-block:120px 78px}
-#home .brief{--edge:#e7dcc4;--card:#fffef9;display:grid;gap:16px 24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"greet greet" "ticket personal" "ticket weekly";font:14px/1.32 FrontierText,sans-serif;color:#243b39;margin-bottom:22px}
-#home .brief button{padding:0;border:none;background:none;text-align:start;border-radius:0;line-height:1.32}
-#home .brief :is(button,summary):focus-visible{outline-offset:-3px}
-#home .brief h2{font:400 15px/1.35 var(--head);color:var(--teal)}
-#home .brief :is(small,.home-kicker){display:block;font:400 13px/1.32 FrontierText,sans-serif;color:#676454}
+.passport-page[data-passport-view=home]{background:#f8f6ee;min-height:100vh}
+.passport-page[data-passport-view=home] main{padding-block:10px 20px;max-width:1200px}
+.passport-page[data-passport-view=home] .view-tabs{padding:2px;margin-bottom:8px}
+.passport-page[data-passport-view=home] .view-tabs button{font-size:14px;padding:4px;min-height:40px}
+#home{--edge:#dedbca;--card:#fffef9;font:14px/1.26 FrontierText,sans-serif;color:#223b3b;font-variant-numeric:tabular-nums}
+#home :is(.board-switch,.home-trains,.home-leaders,.score-board,.home-storms){scroll-margin-block:106px 65px}
+#home .brief{display:grid;grid-template-areas:"identity weekly" "ticket weekly" "partner weekly";grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:0 16px;align-items:start}
+#home .brief button{padding:0;border:none;background:none;text-align:start;border-radius:0;line-height:1.2}
+#home :is(button,summary):focus-visible{outline-offset:-3px}
+#home :is(h2,h3){font:600 16px/1.2 FrontierText,sans-serif}
+#home .brief :is(small,.home-kicker){display:block;font:400 12px/1.25 FrontierText,sans-serif;color:#57635e}
 .brief-icon{display:inline-grid;place-items:center;flex:none}
 .brief-icon svg{width:17px;height:17px}
-.brief-greeting,.brief-heading,.ticket-stub{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brief-greeting{grid-area:greet}
-#home .brief-greeting h2{font-size:19px;margin-top:3px}
-#home .brief .brief-avatar{flex:none;display:grid;place-items:center;overflow:hidden;width:44px;height:44px;border-radius:50%;border:2px solid #fff9ed;outline:1px solid #c89338;background:var(--teal);color:#ffda8d;font:400 15px var(--head)}
+.brief-greeting,.brief-heading,.ticket-next,.brief-tiles button>span{display:flex;align-items:center;gap:8px}
+.brief-greeting{grid-area:identity;padding-block:2px 8px}
+#home .brief-greeting h2{font:400 16px/1.3 var(--head);margin-bottom:1px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.brief-greeting h2 span{font:600 12px/1.35 FrontierText,sans-serif;background:#dcebe4;border-radius:4px;padding:1px 5px}
+#home .brief .brief-avatar{flex:none;display:grid;place-items:center;overflow:hidden;width:42px;height:42px;border-radius:12px;border:1px solid #c89338;background:var(--teal);color:#ffda8d;font:400 15px var(--head)}
 .brief-avatar img{width:100%;height:100%;object-fit:cover}
-#home .brief .brief-ticket{grid-area:ticket;display:grid;grid-template-columns:minmax(0,1fr) 48%;grid-template-rows:1fr auto;align-items:center;background:radial-gradient(ellipse at 85% 100%,#2b7973,transparent 65%),#074f51;border-radius:14px;color:#fff6e1;overflow:hidden;font-weight:400;position:relative}
-#home .brief-ticket:hover{filter:brightness(1.07)}
-.ticket-copy{display:grid;gap:5px;padding:18px 0;padding-inline-start:16px}
-.ticket-next{display:flex;align-items:center;gap:6px;text-transform:uppercase;color:#f2c775;font-size:12px;font-weight:600;letter-spacing:.06em}
-.ticket-copy strong{font:400 clamp(17px,1.75vw,22px)/1.3 var(--head)}
-.brief-ticket img{width:100%;max-height:100%;object-fit:contain}
-.ticket-stub{grid-column:1/-1;position:relative;background:#002d303d;border-top:1px dashed #edcc897a;padding:12px 16px;font-weight:600}
-.ticket-stub span{color:#ffda8d}
-.ticket-stub:before,.ticket-stub:after{content:'';position:absolute;background:#fff9ed;border-radius:50%;height:13px;width:13px;top:-7px;left:-7px}
-.ticket-stub:after{left:auto;right:-7px}
-.brief-personal{grid-area:personal}
-.brief-info,#home .brief-tiles button{border-radius:13px;border:1px solid var(--edge);background:var(--card);overflow:hidden}
-.brief-info{margin-top:10px}
-.brief-info .home-matches{background:none;border:none;border-radius:0;margin:0;position:relative}
-.brief-info .match-overview,#home .brief .brief-meteor{display:flex;align-items:center;gap:11px;min-height:63px;padding:10px 13px;border:0;width:100%}
-.brief-info .match-overview{justify-content:flex-start;padding-inline-end:34%}
-.brief-info .match-overview.solo{padding-inline-end:12px}
-#home .brief .match-overview button{flex:1;max-width:none;color:inherit;font-size:15px}
+#home .home-community{margin:0;margin-inline-start:auto;flex:none}
+#home .passport-discord{padding:0;justify-content:center;min-height:42px;width:42px;border-radius:10px}
+#home .passport-discord img{width:22px;height:auto}
+#home .passport-discord :is(strong,span){display:none}
+#home .brief .brief-ticket{grid-area:ticket;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,36%) auto;gap:8px;align-items:center;border-radius:9px 9px 0 0;border:1px solid var(--edge);padding:7px 11px;background:var(--card)}
+.ticket-copy,.ticket-stub{display:grid;gap:2px}
+.ticket-stub{text-align:end;justify-items:end}
+.ticket-copy span,.ticket-next{font-size:12px;color:#57635e}
+.ticket-next{gap:4px;color:#885114}
+.ticket-next svg{width:14px;height:14px}
+.brief-arrow{font-size:18px;color:var(--teal)}
+.brief-info{grid-area:partner}
+#home .brief-info .home-matches{border:1px solid var(--edge);border-top:0;border-radius:0 0 9px 9px;background:var(--card);margin:0;position:relative}
+.brief-info .match-overview{gap:8px;border:0;padding-block:3px;padding-inline:11px 33%;color:var(--teal)}
+.brief-info .match-overview.solo{padding-inline-end:10px}
+#home .brief .match-overview button{flex:1;max-width:none;color:inherit}
 #home .brief .match-overview button:hover bdi{text-decoration:underline}
-.brief-info .home-matches summary{position:absolute;inset-block-start:0;inset-inline-end:0;display:flex;align-items:center;justify-content:end;background:none;border:0;min-height:63px;width:33%;padding:6px 12px;font-size:13px;list-style:none}
+.brief-info .home-matches summary{position:absolute;inset-block-start:0;inset-inline-end:0;display:flex;align-items:center;justify-content:end;background:none;border:0;min-height:48px;width:33%;padding:4px 11px;font-size:13px;list-style:none}
 .brief-info .home-matches summary::-webkit-details-marker{display:none}
 .brief-info .match-list input{font-size:16px}
-.brief-info .home-matches details[open] summary,.brief-info summary:hover,#home .brief .brief-meteor:hover,#home .brief-tiles button:hover{background:#e3f0e9}
-#home .brief .brief-meteor{border-top:1px solid var(--edge);font-size:15px}
-.brief-info .brief-icon{height:35px;width:35px;border-radius:11px;background:#e3f0e9;color:var(--teal)}
-.brief-info .brief-meteor .brief-icon,.brief-rank{background:#ffedc5;color:#875010}
-.brief-rank{padding:5px 9px;border-radius:7px;font-size:14px;direction:ltr}
-.brief-flex{flex:1}
-.brief-arrow{color:var(--teal);font-size:18px}
-.brief-week{grid-area:weekly}
-#home .brief-heading button{color:var(--teal);font-size:13px}
-.brief-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
-#home .brief-tiles button{display:grid;gap:4px;padding:12px 14px}
-.brief-tiles button>span{display:flex;align-items:center;gap:6px;color:var(--teal)}
-.brief-tiles bdi{font:400 17px/1.35 var(--head)}
-#home .brief-tiles small{font-size:12px}
+.brief-info .home-matches details[open] summary,.brief-info summary:hover,#home .brief .brief-ticket:hover{background:#e3f0e9}
+.brief-week{grid-area:weekly;display:flex;flex-direction:column;align-self:stretch}
+.brief-heading{justify-content:space-between}
+.brief-heading>div{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+#home .brief-heading h2{font-size:14px}
+#home .brief-heading button{color:var(--teal);font-size:13px;flex:none}
+.brief-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#064e51;color:#fffdf2;overflow:hidden;border-radius:10px;flex:1}
+#home .brief-tiles button{display:grid;grid-template-rows:1fr auto 1fr;gap:4px;padding:12px 14px;color:inherit}
+#home .brief-tiles button+button{border-inline-start:1px solid #fff3}
+#home .brief-tiles button:hover{background:#116266}
+.brief-tiles button>span{font-size:14px;color:#d8eeea;align-self:end;gap:5px}
+.brief-tiles button>span svg{color:#ffda92}
+.brief-tiles button>bdi{font-size:24px;line-height:1.1;letter-spacing:-.02em}
+#home .brief .brief-tiles small{color:#e1efea;align-self:start}
+.brief-rank{display:inline-block;padding:1px 5px;border-radius:4px;background:#ffe3ab;color:#513914;font-weight:600;direction:ltr}
+.board-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:9px;border-bottom:1px solid #ccc7b8}
+#home .board-switch button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;font-size:14px;padding:5px;color:#55635e}
+#home .board-switch button:hover{background:#eaf0e9}
+#home .board-switch button[aria-pressed=true]{border-color:var(--teal);background:#e0ede7;color:var(--teal)}
+#home .home-row{margin:6px 0 8px}
+#home .home-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#home .score-board,#home .storm-card{border-color:var(--edge);border-radius:9px;background:var(--card)}
+#home .score-heading{padding:7px 10px;font-size:14px}
+#home .score-heading img{width:20px;height:20px}
+#home .weekly-mine{display:flex;justify-content:space-between;gap:5px;font-size:13px;padding:6px 10px;background:#dceee7;color:var(--teal);font-weight:600}
+.home-boards .scores li{padding:7px 10px;grid-template-columns:31px minmax(0,1fr) auto;gap:0 5px}
+.home-boards .place{font-size:13px}
+#home .home-notice{padding:10px}
+#home .meteor-results{margin:0}
+#home .meteor-head{padding-block:6px}
+#home .meteor-head:before{width:20px;height:20px}
+#home .meteor-tools,#home .meteor-personal{padding-block:6px}
+#home .home-range,#home .home-kicker,#home .game-day,#home .seat-reason,#home .storm-date,#home .storm-end{font-size:13px}
+#home .storm-banner{padding:8px 12px}
+#home .storm-banner img{height:52px}
+#home .departure{display:flex;padding:8px 12px}
+#home .departure-copy{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:0}
+#home .engraving{display:none}
+#home .train-actions{margin-inline-start:auto}
+#home .rail-seat{padding:9px 12px}
+#home .seat-name{font-size:16px;margin-top:4px}
+#home .seat-time{font-size:13px}
+#home .rail-days{padding:6px;gap:2px}
+#home .home-trains h3,#home .storm-top h4{font-size:15px}
 @media(min-width:801px){
- #home .brief-ticket{min-height:280px}
+ .passport-page[data-passport-view=home] .top{padding-block:6px}
  .passport-page[data-passport-view=home] .top :is(#home-edit,#player,#cover-profession){display:none}
  .passport-page[data-passport-view=home] .top .brand{display:flex;align-items:center;gap:8px;color:var(--teal);font-size:14px}
  .passport-page[data-passport-view=home] .brand .brief-icon{display:inline-grid}
  .passport-page[data-passport-view=home] .brand .brief-icon svg{width:24px;height:24px;fill:#ffda8d}
- #home .ticket-copy{padding-inline-start:24px}
- #home .brief:has(details[open]) .brief-ticket{position:sticky;top:118px;align-self:start}
+ .passport-page[data-passport-view=home] #passport-clocks time{font-size:16px}
+ #home .brief:has(details[open]) .brief-week{align-self:start}
 }
-#home .weekly-mine{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:10px 16px;background:#ffe2a1;color:var(--teal);font-weight:600}
 @media(max-width:800px){
  #home:not([hidden]){animation:none}
- #home .brief{grid-template-columns:100%;grid-template-areas:"greet" "ticket" "personal" "weekly";gap:14px;margin-bottom:16px}
- #home .brief-greeting h2{font-size:17px}
- #home .ticket-copy{font-size:13px;min-height:104px;align-content:center}
- #home .ticket-stub{font-size:13px}
- #home .brief-ticket img{max-height:128px}
- #home :is(.home-trains,.home-leaders,.score-board,.home-storms){scroll-margin-top:8px}
- .passport-page[data-passport-view=home] main{padding:16px 16px calc(95px + env(safe-area-inset-bottom))}
+ #home .brief{grid-template-columns:100%;grid-template-areas:"identity" "weekly" "ticket" "partner"}
+ #home .brief-greeting{padding-bottom:0}
+ #home .brief-week{margin-bottom:8px}
+ #home .brief-tiles button{padding:9px 10px}
+ .brief-tiles button>bdi{font-size:19px}
+ #home :is(.board-switch,.home-trains,.home-leaders,.score-board,.home-storms){scroll-margin-top:6px}
+ .passport-page[data-passport-view=home] main{padding:8px 12px calc(72px + env(safe-area-inset-bottom))}
  .passport-page[data-passport-view=home] #status:empty{display:none}
- .passport-page[data-passport-view=home] .top{padding:3px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto 40px;grid-template-areas:"identity clocks menu";gap:5px;position:static;background:#fffef9}
+ .passport-page[data-passport-view=home] .top{padding:1px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto 40px;grid-template-areas:"identity clocks menu";gap:5px;position:static;background:#fffef9}
  .passport-page[data-passport-view=home] .top :is(#home-edit,#player,#cover-profession,.brand small,#passport-clocks small){display:none}
  .passport-page[data-passport-view=home] .top .brand{display:flex;align-items:center;gap:6px;color:var(--teal);font-size:13px;letter-spacing:0}
  .passport-page[data-passport-view=home] .brand .brief-icon{display:inline-grid}
@@ -85,7 +117,7 @@
  .passport-page[data-passport-view=home].brief-open .top .header-actions{flex-flow:row wrap;align-items:center;justify-content:space-between;width:100%}
  .passport-page[data-passport-view=home].brief-open .top #passport-search{font-size:16px}
  #home .brief-nav{position:fixed;z-index:18;bottom:0;inset-inline:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fffef9;border-top:1px solid #e7dcc4;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px #433c2609}
- #home .brief-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;color:#676454;border:0;font-size:12px;padding:6px 2px;min-height:60px;position:relative;outline-offset:-3px}
+ #home .brief-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;color:#676454;border:0;font-size:12px;padding:6px 2px;min-height:52px;position:relative;outline-offset:-3px}
  .brief-nav svg{width:19px;height:19px}
  #home .brief-nav [aria-current]{color:var(--teal)}
  .brief-nav [aria-current]:before{content:'';position:absolute;top:-1px;height:3px;width:34px;border-radius:2px;background:currentColor}
@@ -95,8 +127,25 @@
  .passport-page[data-passport-view=home] main{padding-inline:11px}
  .passport-page[data-passport-view=home] .top #passport-clocks{max-width:105px}
  .passport-page[data-passport-view=home] .top .brand{font-size:11px}
- #home .brief .brief-ticket{grid-template-columns:minmax(0,1fr) 43%}
- #home .ticket-copy{padding-inline-start:12px}
- #home .ticket-copy strong{font-size:15px}
- .brief-info .match-overview{gap:7px}
+}
+@media(max-width:590px){
+ #home .board-switch{margin-block:6px}
+ #home .board-switch button{font-size:13px;padding-inline:3px}
+ #home .home-boards{gap:6px}
+ #home .score-heading{gap:4px;min-height:42px;padding:5px 7px;flex-wrap:nowrap}
+ #home .home-boards .scores li{grid-template-columns:23px minmax(0,1fr);padding:4px 7px;gap:0 3px}
+ .home-boards .score-value{grid-column:2;font-size:12px}
+ .home-boards .score-name{font-size:13px}
+ #home .weekly-mine{padding:5px 7px;font-size:12px;flex-wrap:wrap}
+ #home .brief-tiles button>span{font-size:13px}
+ #home .brief-tiles button{padding:9px 8px}
+ #home .brief-tiles button>span svg{width:14px;height:14px}
+ #home .brief-heading>div{gap:0 6px}
+ #home .brief-heading h2{font-size:13px}
+}
+@media(max-width:365px){
+ #home .brief-tiles button>span .brief-icon{display:none}
+ .brief-tiles button>bdi{font-size:17px}
+ #home .brief-tiles button{padding:8px 6px}
+ #home .score-heading img{display:none}
 }

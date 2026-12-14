@@ -1,11 +1,11 @@
-import {mountBriefing,personalScore} from './passport-briefing.js?v=1';
+import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=2';
 import {meteoriteSection,meteorLabels} from './passport-meteorite.js?v=1';
 import {discordLink} from './passport-discord.js?v=1';
 import {stormSection} from './passport-storms.js?v=lineups-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
 import {serverMonday,publishedWeeks} from './passport-trains.js?v=leadership-1';
-import {memberPoster,posterText,posterRange,posterLabels} from './night-express.mjs?v=leadership-1';
+import {memberPoster,posterText,posterLabels} from './night-express.mjs?v=leadership-1';
 import {homeCopy} from './passport-home-copy.js?v=1';
 
 const shift=(date,n)=>new Date(Date.parse(date+'T00:00Z')+86400000*n).toISOString().slice(0,10);
@@ -45,10 +45,32 @@ function scoreRow(entry,lang,showDate=false){
 export function mountHome(host,{locale,edit,profile}){
  const trains=el('section','home-trains'),leaders=el('section','home-leaders');
  const community=el('div','home-community');
- host.append(community,trains,leaders);
- const brief=mountBriefing(host,{profile,edit,refresh:()=>{last=0;refresh();},showTrain:next=>{
+ const panels={weekly:leaders,meteor:el('section','home-meteor'),trains,storms:el('section','event-board')};
+ const switcher=el('div','board-switch');
+ switcher.setAttribute('role','group');
+
+ function selectBoard(key,focus=false){
+
+  for(const [id,node] of Object.entries(panels)){
+   node.hidden=id!==key;
+   switcher.querySelector('[aria-controls="'+node.id+'"]').setAttribute('aria-pressed',String(!node.hidden));
+  }
+  if(focus){
+   const node=key==='storms'?panels.storms.querySelector('.home-storms')||panels.storms:panels[key];
+   node.tabIndex=-1;node.focus({preventScroll:true});
+   if(node.getBoundingClientRect().top>innerHeight*.65)switcher.scrollIntoView({block:'start'});
+  }
+ }
+ for(const [id,node] of Object.entries(panels)){
+  node.id='dashboard-'+id;
+  const b=button('',null,()=>selectBoard(id));
+  b.setAttribute('aria-controls',node.id);switcher.append(b);
+ }
+ host.append(switcher,...Object.values(panels));
+ selectBoard('weekly');
+ const brief=mountBriefing(host,{profile,edit,community,selectBoard,refresh:()=>{last=0;refresh();},showTrain:next=>{
   if(next){selected=next.item.week;day=next.day;full=false;drawTrains();}
-  trains.tabIndex=-1;trains.focus({preventScroll:true});trains.scrollIntoView({block:'start'});
+  selectBoard('trains',true);
  }});
  const token=getMemberToken(),meteorState={};
  let lang=locale(),stamp='',week='',day=0,selected='',full=false,round=0;
@@ -129,12 +151,14 @@ export function mountHome(host,{locale,edit,profile}){
  function drawScores(){
   const c=homeCopy(lang),labels=posterLabels(lang);
   brief.results(lang,board);
-  leaders.replaceChildren();
-  const row=el('div','home-row');
-  row.append(el('h2',null,c[8]));
-  if(board)row.append(el('span','home-range',posterRange(board.week,lang)));
-  leaders.append(row);
-  if(!board){leaders.append(board===false?retry():el('p','home-notice','…'));return;}
+  const dashboard=briefCopy(lang);
+  switcher.setAttribute('aria-label',c[0]);
+  [c[8],labels[0],dashboard[2],dashboard[8]].forEach((title,i)=>switcher.children[i].textContent=title);
+  for(const panel of [leaders,panels.meteor,panels.storms]){
+   panel.replaceChildren();
+   if(!board)panel.append(board===false?retry():el('p','home-notice','…'));
+  }
+  if(!board)return;
   const grid=el('div','home-boards');
   for(const [metric,title,icon] of [['vs',c[9],'024-sheriff-star'],['donations',labels[3],'004-bank'],['meteorite',labels[0],'046-desert-sun']]){
    const event=metric==='meteorite',entries=board[metric];
@@ -157,11 +181,12 @@ export function mountHome(host,{locale,edit,profile}){
     list.append(...entries.map(entry=>scoreRow(entry,lang)));
     card.append(list);
    }
-   grid.append(card);
+   (event?panels.meteor:grid).append(card);
   }
   leaders.append(grid);
-  if(board.meteoriteStandings?.length)leaders.append(meteoriteSection(board.meteoriteStandings,lang,meteorState));
-  leaders.append(stormSection(board.storms||[],lang));
+  if(board.meteoriteStandings?.length)panels.meteor.append(meteoriteSection(board.meteoriteStandings,lang,meteorState));
+  if(!panels.meteor.childElementCount)panels.meteor.append(el('p','home-notice',c[10]));
+  panels.storms.append(stormSection(board.storms||[],lang));
  }
  function mountRounds(card,labels,c){
   const tabs=el('div','round-tabs');
@@ -243,7 +268,9 @@ export function mountHome(host,{locale,edit,profile}){
   const editButton=document.getElementById('home-edit');
   editButton.title=c[5];editButton.setAttribute('aria-label',c[5]);
   if(community.lang!==lang){
-   community.lang=lang;community.replaceChildren(discordLink(lang,{dashboard:true}));
+   const discord=discordLink(lang);
+   discord.setAttribute('aria-label',discord.querySelector('strong').textContent);
+   community.lang=lang;community.replaceChildren(discord);
   }
   if(!active()){brief.menuState(false);return;}
   refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();refresh();
