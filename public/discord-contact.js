@@ -1,0 +1,95 @@
+import {contactCopy} from './discord-contact-copy.js?v=1';
+import {t,locale,errorText} from './intake-i18n.js?v=zh-1';
+
+export function cleanUsername(raw){
+ const value=raw.trim().replace(/^@/,'').toLowerCase();
+ return /^[a-z0-9_.]{2,32}$/.test(value)&&!value.includes('..')?value:null;
+}
+
+export function mountContact({profile,call}){
+ let editor,prompt,dirty=false;
+ const copy=()=>contactCopy[locale()]||contactCopy.en;
+ function formFor(prompting){
+  const form=document.createElement('form');
+  form.className='discord-contact';
+  form.innerHTML=`<h2></h2><p class="dc-note"></p>
+   <label><span></span><input dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@nova.sage"></label>
+   <details><summary></summary>
+    <figure><figcaption></figcaption><div dir="ltr"><b>Sage</b><mark>nova.sage</mark></div></figure>
+    <ol><li></li><li></li></ol>
+   </details>
+   <p role="status"></p><div class="dc-actions"><button type="submit"></button></div>`;
+  const find=s=>form.querySelector(s),input=find('input'),status=find('[role=status]'),submit=find('button');
+  const skip=document.createElement('button');
+  skip.type='button';
+  if(prompting)find('.dc-actions').prepend(skip);
+  else form.id='discord-info';
+  input.value=profile().discord.username||'';
+  const revision=profile().discord.revision;
+  function paint(){
+   const c=copy();
+   find('h2').textContent=c[prompting?1:0];
+   find('.dc-note').textContent=c[8];
+   find('label span').textContent=c[2];
+   find('summary').textContent=c[3];
+   find('figcaption').textContent=c[9];
+   find('li').textContent=c[4];
+   find('li:last-child').textContent=c[5];
+   skip.textContent=c[7];
+   submit.textContent=t('save');
+  }
+  paint();
+  input.oninput=()=>{dirty=input.value!==(profile().discord.username||'');status.textContent='';};
+  let version=revision;
+  async function save(skipping){
+   if(submit.disabled)return;
+   const username=skipping||(!prompting&&!input.value.trim())?'':cleanUsername(input.value);
+   if(username===null){
+    status.textContent=copy()[6];
+    input.focus();
+    return;
+   }
+   skip.disabled=submit.disabled=input.disabled=true;
+   status.textContent=t('saving');
+   try{
+    const {discord}=await call('member-intake-save',{revision:version,data:{discordUsername:username}});
+    if(!discord)throw Error();
+    profile().discord=discord;
+    version=discord.revision;
+    input.value=discord.username||'';
+    dirty=false;
+    if(prompting)prompt.dialog.close();
+    else status.textContent=t('saved');
+   }catch(error){
+    status.textContent=errorText(error);
+    if(skipping){dirty=false;prompt.dialog.close();}
+   }finally{skip.disabled=submit.disabled=input.disabled=false;}
+  }
+  form.onsubmit=event=>{event.preventDefault();save(false);};
+  skip.onclick=()=>save(true);
+  return {form,paint,skip};
+ }
+ function ask(){
+  if(!profile()?.discord||profile().discord.asked||prompt||editor)return;
+  const dialog=document.createElement('dialog');
+  dialog.className='discord-prompt';
+  prompt={dialog,...formFor(true)};
+  prompt.form.querySelector('h2').id='discord-question';
+  dialog.setAttribute('aria-labelledby','discord-question');
+  dialog.append(prompt.form);
+  dialog.oncancel=event=>{event.preventDefault();prompt.skip.click();};
+  dialog.onclose=()=>{dialog.remove();prompt=null;};
+  document.body.append(dialog);
+  dialog.showModal();
+ }
+ return {
+  ask,
+  mount(root){
+   if(!profile()?.discord)return;
+   editor=formFor(false);
+   root.querySelector('#details-form').before(editor.form);
+  },
+  paint(){editor?.paint();prompt?.paint();},
+  get dirty(){return dirty;}
+ };
+}
