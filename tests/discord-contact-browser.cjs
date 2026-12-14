@@ -8,7 +8,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:'test-only'})));
- let discord,fail=false;
+ let discord,fail=false,dig=null;
  await page.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url());
   if(url.hostname==='passport.test'){
@@ -18,6 +18,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   }
   if(req.method()!=='POST')return route.abort();
   const {action,data,revision}=req.postDataJSON();
+  if(action==='member-intake-save'&&data.digAlerts===false){
+   dig={enabled:false,pending:true};
+   return route.fulfill({json:{dig}});
+  }
   if(action==='member-intake-save'){
    if(fail)return route.fulfill({status:409,json:{code:'record_changed'}});
    assert.deepEqual(Object.keys(data),['discordUsername']);
@@ -25,7 +29,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    discord={asked:true,username:data.discordUsername||null,revision:revision+1};
    return route.fulfill({json:{ok:true,discord}});
   }
-  const replies={'member-intake-get':{playerName:'Sage',current:null,discord},'member-win-win-get':{matches:[]},
+  const replies={'member-intake-get':{playerName:'Sage',current:null,discord,dig},'member-win-win-get':{matches:[]},
    'member-trains':[],'member-absence-list':{records:[]},'member-leaderboards':{home:{week:'2026-12-07',vs:[],donations:[],storms:[],meteorite:[]}}};
   return route.fulfill({json:replies[action]||{}});
  });
@@ -63,6 +67,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await field.fill('');await at('#discord-info button').click();
  await at('#discord-info [role=status]').filter({hasText:/saved/i}).waitFor();
  assert.equal(discord.username,null);
+ assert.equal(await at('#dig-alerts').count(),0);
+ dig={enabled:true,pending:false};
+ await page.reload();await at('#nova-entry').waitFor({state:'hidden'});
+ await at('.brief-nav button:nth-child(4)').click();
+ const toggle=at('#dig-alerts input');
+ await toggle.waitFor();
+ assert(await toggle.isChecked());
+ await toggle.click();
+ await at('#dig-alerts [role=status]').filter({hasText:/minute/}).waitFor();
+ assert(!await toggle.isChecked());
+ assert.equal(dig.enabled,false);
  assert.deepEqual(errors,[]);
  console.log('11 localized prompts, illustration, skip, invalid, conflict, save, no repeat, edit and clear passed');
  }finally{await browser.close();}

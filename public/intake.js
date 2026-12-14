@@ -1,3 +1,4 @@
+import {digLabel,finishDigLink,mountDig} from './dig-alerts.js?v=1';
 import {mountContact} from './discord-contact.js?v=1';
 import {contactCopy} from './discord-contact-copy.js?v=1';
 import {detailSearchEntries} from './passport-details-index.js?v=1';
@@ -47,7 +48,7 @@ async function refreshPair(){
  }
  paintPair();
 }
-let details=null,openingDetails=null,leaving=false;
+let dig=null,details=null,openingDetails=null,leaving=false;
 function onPairSaved(result){
  ++pairRequest;
  pairData=result;
@@ -79,6 +80,7 @@ function openDetails(){
   editor.paint();
   editor.paintPair(pairData,pairFailed);
   contact.mount(host);
+  if(record.dig&&record.discord)dig=mountDig(host,{profile:()=>record,call,hasEdits:()=>contact.dirty||details?.dirty||absences.dirty});
   details=editor;
   return editor;
  }).catch(()=>{
@@ -98,6 +100,7 @@ function openDetails(){
 const absences=mountMemberAbsences($('absences'),call);
 const search=mountPassportSearch($('passport-search-root'),{locale,entries:()=>{
  const c=searchCopy[locale()]||searchCopy.en,items=[...rules.searchEntries()];
+ if(record?.dig)items.push({title:digLabel(),text:'Discord @dig',context:c[6],kind:'field',target:'dig-alerts'});
  if(record?.discord)items.push({title:contactCopy[locale()][2],text:'Discord',context:c[6],kind:'field',target:'discord-info'});
  items.push(...detailSearchEntries(c[6]));
  for(const [target,key] of [['buddy','buddyTitle'],['journal','journal'],['absences','absences'],['password','account']])items.push({title:t(key),text:target==='buddy'?t('professionSummary')+' Win Win '+t('waitingHelp'):target==='password'?t('password')+' '+t('username'):'',context:c[6],kind:'view',target});return items;
@@ -150,6 +153,7 @@ function paint(){
  rules.paint();
  details?.paint();
  contact.paint();
+ dig?.paint();
  absences.paint();
  if(record){$('home-edit').hidden=false;$('player').textContent=record.playerName;playerAvatar.paint(record.playerName,record.avatarUrl);$('cover-profession').textContent=record.current?t(record.current.profession):'';renderSquadHistory($('growth'),record);$('password-hint').textContent=t(record.canChangePassword?'passwordHelp':'handoffHelp');}
  paintPair();if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');search.paint();return homeReady;}
@@ -181,7 +185,13 @@ window.addEventListener('beforeunload',e=>{if(!leaving&&(details?.dirty||contact
 $('password-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');if(f.elements.next.value!==f.elements.confirm.value){message('mismatch',true);return;}b.disabled=true;try{await call('member-password-change',{currentPassword:f.elements.current.value,newPassword:f.elements.next.value});leaving=true;logoutMember();location.replace('./login.html?passwordChanged=1&lang='+locale());}catch(error){showError(error);}finally{f.reset();b.disabled=false;}};
 $('username-form').onsubmit=async e=>{e.preventDefault();if((details?.dirty||contact.dirty||absences.dirty)&&!confirm(t('leave')))return;const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;try{const result=await call('member-username-change',{username:f.elements.username.value,currentPassword:f.elements.currentPassword.value});if(result.unchanged){message('current');return;}leaving=true;logoutMember();location.replace('./login.html?usernameChanged=1&lang='+locale());}catch(error){showError(error);}finally{f.elements.currentPassword.value='';b.disabled=false;}};
 if(!session)login();
-else load(true).catch(error=>{showError(error);$('workspace').hidden=true;})
+else finishDigLink().then(async linked=>{
+ await load(true);
+ if(linked!==null&&record.dig){
+  await showDestination({kind:'field',target:'dig-alerts'});
+  if(!linked)dig?.failed();
+ }
+}).catch(error=>{showError(error);$('workspace').hidden=true;})
  .finally(()=>document.documentElement.removeAttribute('data-nova-pending'))
  .then(()=>{if(!$('workspace').hidden&&!location.hash)contact.ask();});
 

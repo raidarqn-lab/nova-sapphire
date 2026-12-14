@@ -1,0 +1,68 @@
+// The browser never supplies a guild, role or target Discord ID.
+const guild='1459979477693239328'; // Nova Family
+const redirect='https://nova.join1616.com/intake.html';
+const api='https://discord.com/api/v10';
+const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(value);
+const snowflake=value=>typeof value==='string'&&/^[0-9]{17,20}$/.test(value);
+const headers={'Access-Control-Allow-Origin':'https://nova.join1616.com','Access-Control-Allow-Headers':'content-type',
+ 'Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'};
+
+export function createHandler(env,http=fetch){
+ const {DISCORD_CLIENT_ID:client,DISCORD_CLIENT_SECRET:secret,DISCORD_BOT_TOKEN:token,DISCORD_DIG_ROLE_ID:role}=env;
+ const bot={Authorization:'Bot '+token};
+ async function rpc(op,args){
+  const key=env.SUPABASE_SERVICE_ROLE_KEY;
+  const result=await http(env.SUPABASE_URL+'/rest/v1/rpc/sapphire_dig_service',{
+   method:'POST',signal:AbortSignal.timeout(5000),
+   headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},
+   body:JSON.stringify({op,args})
+  });
+  if(!result.ok)throw Error('sync storage unavailable');
+  return result.json();
+ }
+ const discord=(path,options={})=>http(api+path,{headers:bot,signal:AbortSignal.timeout(4500),...options});
+ const member=id=>'/guilds/'+guild+'/members/'+id;
+ async function link({state,code}){
+  if(!uuid(state)||typeof code!=='string'||!code||code.length>512||!(await rpc('verify',{state})).valid)return false;
+  const response=await discord('/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+   body:new URLSearchParams({client_id:client,client_secret:secret,grant_type:'authorization_code',code,redirect_uri:redirect})});
+  if(!response.ok)return false;
+  const {access_token:access}=await response.json();
+  if(!access)return false;
+  const identity=await discord('/users/@me',{headers:{Authorization:'Bearer '+access}});
+  if(!identity.ok)return false;
+  const {id}=await identity.json();
+  if(!snowflake(id)||!(await discord(member(id))).ok)return false;
+  return (await rpc('link',{state,id})).ok;
+ }
+ async function sync(ticket){
+  if(!uuid(ticket))return false;
+  const {jobs}=await rpc('claim',{ticket});
+  if(!jobs?.length)return false;
+  // Refuse a misconfigured or repurposed role, especially one with permissions.
+  const roles=await discord('/guilds/'+guild+'/roles');
+  if(!roles.ok)return false;
+  const dig=(await roles.json()).find(r=>r.id===role);
+  if(!dig||dig.managed||dig.name!=='dig'||dig.permissions!=='0')return false;
+  for(const {id,add,lease} of jobs){
+   if(!snowflake(id)||!uuid(lease)||typeof add!=='boolean')continue;
+   const result=await discord(member(id)+'/roles/'+role,{method:add?'PUT':'DELETE'});
+   if(result.status===429)return false;
+   const missing=result.status===404&&(await result.json()).code===10007;
+   if(result.ok||missing)await rpc('ack',{lease,add,missing});
+  }
+  return true;
+ }
+ return async request=>{
+  const reply=ok=>Response.json({ok},{status:ok?200:400,headers});
+  if(request.method==='OPTIONS')return new Response(null,{headers});
+  if(request.method!=='POST'||!snowflake(client)||!snowflake(role)||!secret||!token)return reply(false);
+  try{
+   const body=await request.json();
+   if(body.ticket)return reply(await sync(body.ticket));
+   if(request.headers.get('origin')!=='https://nova.join1616.com')return reply(false);
+   return reply(await link(body));
+  }catch{return reply(false);}
+ };
+}
+if(typeof Deno!=='undefined')Deno.serve(createHandler(Deno.env.toObject()));
