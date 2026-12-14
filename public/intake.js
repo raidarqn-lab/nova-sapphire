@@ -1,11 +1,12 @@
 import {mountMatches} from './passport-win-win.js?v=swaps-1';
 import {mountClocks} from './passport-clocks.js?v=1';
-import {mountHome} from './passport-home.js?v=swaps-1';
+import {mountHome} from './passport-home.js?v=entry-1';
 import {mountPassportAvatar,couponActionCopy} from './passport-summary.js?v=zh-1';
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=zh-1';
 import {mountAllianceRules} from './alliance-rules.js?v=leadership-1';
 import {mountPassportTrains} from './passport-trains.js?v=swaps-1';
 import {mountPairChoice} from './member-pair-choice.js?v=zh-1';
+import {posterLabels} from './night-express.mjs?v=swaps-1';
 import {helpText} from './passport-help-copy.js?v=zh-1';
 import {mountBaseCollection} from './base-collection.js?v=zh-1';
 import {mountTotalHeroPower} from './thp-field.js?v=zh-1';
@@ -15,6 +16,8 @@ import {getMemberSession,memberAuth,logoutMember} from './member-session.js?v=ma
 import {renderSquadHistory} from './squad-history.js?v=id-1';
 import {t,locale,mountLanguage,translate,errorText,languages} from './intake-i18n.js?v=zh-1';
 const $=id=>document.getElementById(id),form=$('details-form'),status=$('status');let record=null,pairData=null,pairFailed=false,dirty=false,busy=false,statusKey='checking',statusError=false;
+document.querySelector('#nova-entry [role=status]').textContent=helpText(locale(),21);
+document.querySelector('#nova-entry a').textContent=posterLabels(locale())[9];
 const paintClocks=mountClocks($('passport-clocks'),locale);
 const playerAvatar=mountPassportAvatar($('player-avatar'));
 const thpField=mountTotalHeroPower(form.elements.totalHeroPower,{locale,labels:document.querySelectorAll('[data-thp-label]'),help:$('thp-format-help'),ranking:$('thp-help'),preview:$('thp-value'),warning:$('thp-warning')});
@@ -79,7 +82,7 @@ $('edit-coupons').onclick=()=>{
 function message(key,error=false){statusKey=key;statusError=error;status.textContent=key?t(key):'';status.classList.toggle('error',error);}
 function showError(error){statusKey=null;statusError=true;status.textContent=errorText(error);status.classList.add('error');}
 const login=()=>location.replace('./login.html?lang='+locale());
-function view(name){
+function view(name,draw=true){
  const hash=location.hash;
  if((name!=='rules'&&hash.startsWith('#rules-'))||(name!=='absences'&&hash==='#absences')){
   history.replaceState(null,'',location.pathname+location.search);
@@ -87,7 +90,7 @@ function view(name){
  document.body.dataset.passportView=name;$('workspace').dataset.view=name;
  for(const key of ['home','details','journal','rules','absences','password'])$(key).hidden=key!==name;
  document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));
- paintHome();
+ if(draw)paintHome();
 }
 function restoreAbsences(){
  if(location.hash!=='#absences'||$('workspace').hidden)return;
@@ -108,11 +111,29 @@ function profession(){const engineer=form.elements.profession.value==='Engineer'
 form.elements.profession.onchange=profession;
 function fill(current){$('shared-player-stats').hidden=!record?.sharedStatsSupported;for(const key of ['professionLevel','kills','hqLevel']){form.elements[key].value=current?.[key]??record?.prefill?.[key]??'';form.elements[key].disabled=!record?.sharedStatsSupported;}baseCollection.fill(current?.baseCollection,record?.baseCollectionSupported);planning.fill(current?.planning,record?.altMatches);for(let i=1;i<=4;i++){const s=current?.squads?.[i-1];form.elements['type'+i].value=s?.type||'';form.elements['power'+i].value=s?s.power/1e6:'';}form.elements.profession.value=current?.profession||'';form.elements.preferredLanguage.value=current?.preferredLanguage||record?.preferredLanguage||locale();thpField.fill(current?.totalHeroPower??record?.prefill?.totalHeroPower);form.elements.winWinUnlocked.value=current?String(!!current.winWinUnlocked):'';profession();form.elements.coupons.value=current?.coupons??record?.prefill?.coupons??'';$('fourth').checked=!!current?.squads?.[3];fourth();}
 const date=value=>new Date(value).toLocaleString(locale(),{dateStyle:'medium',timeStyle:'short'});
-function paint(){translate();paintClocks();paintHome();$('coupon-example').textContent=Number(1234).toLocaleString(locale());$('cover-coupon-action').textContent=couponActionCopy[locale()]||couponActionCopy.en;rules.paint();pairChoice.paint();document.querySelectorAll('[data-help-copy]').forEach(n=>n.textContent=helpText(locale(),Number(n.dataset.helpCopy)));baseCollection.paint();thpField.paint();planning.paint();absences.paint();document.querySelectorAll('[data-squad-label]').forEach(n=>n.textContent=t('squad',{n:n.dataset.squadLabel}));for(let i=1;i<=4;i++){form.elements['type'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('type'));form.elements['power'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('power'));}
+function paint(){translate();paintClocks();const homeReady=paintHome();$('coupon-example').textContent=Number(1234).toLocaleString(locale());$('cover-coupon-action').textContent=couponActionCopy[locale()]||couponActionCopy.en;rules.paint();pairChoice.paint();document.querySelectorAll('[data-help-copy]').forEach(n=>n.textContent=helpText(locale(),Number(n.dataset.helpCopy)));baseCollection.paint();thpField.paint();planning.paint();absences.paint();document.querySelectorAll('[data-squad-label]').forEach(n=>n.textContent=t('squad',{n:n.dataset.squadLabel}));for(let i=1;i<=4;i++){form.elements['type'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('type'));form.elements['power'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('power'));}
  if(record){$('home-edit').hidden=false;$('player').textContent=record.playerName;playerAvatar.paint(record.playerName,record.avatarUrl);$('cover-profession').textContent=record.current?t(record.current.profession):'';$('cover-thp').textContent=record.current?Number(record.current.totalHeroPower).toLocaleString(locale(),{maximumFractionDigits:0}):'—';$('cover-coupons').textContent=record.current?.coupons!=null||record.prefill?.coupons!=null?Number(record.current?.coupons??record.prefill?.coupons).toLocaleString(locale()):'—';$('saved').textContent=record.current?t('updated',{date:date(record.current.updatedAt)}):t('firstUpdate');renderSquadHistory($('growth'),record);$('password-hint').textContent=t(record.canChangePassword?'passwordHelp':'handoffHelp');}
- paintPair();$('dirty').textContent=t(dirty?'unsaved':'anytime');if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');search.paint();}
+ paintPair();$('dirty').textContent=t(dirty?'unsaved':'anytime');if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');search.paint();return homeReady;}
 mountLanguage(()=>{posterFollowsUI=true;paint();});paint();
-async function load(){record=await call('member-intake-get');fill(record.current);$('workspace').hidden=false;rules.restore();restoreAbsences();if(!$('workspace').dataset.view)view('home');$('password-form').hidden=!record.canChangePassword;$('username-form').hidden=!record.canChangePassword;$('username-form').elements.username.value=record.username||'';message(record.temporaryPassword?'tempPassword':'');paint();absences.load();await refreshPair();}
+async function load(initial=false){
+ record=await call('member-intake-get');
+ fill(record.current);$('workspace').hidden=false;
+ rules.restore();restoreAbsences();
+ if(!$('workspace').dataset.view)view('home',false);
+ $('password-form').hidden=!record.canChangePassword;
+ $('username-form').hidden=!record.canChangePassword;
+ $('username-form').elements.username.value=record.username||'';
+ message(record.temporaryPassword?'tempPassword':'');
+ const homeReady=paint();
+ absences.load();
+ const pairReady=refreshPair();
+ if(!initial)return pairReady;
+ // Never delay a deep link for unrelated home cards. Slow panels keep loading
+ // in place after the first reveal, without a second navigation or timeout error.
+ if($('workspace').dataset.view==='home'){
+  await Promise.race([Promise.allSettled([homeReady,pairReady]),new Promise(resolve=>setTimeout(resolve,2200))]);
+ }
+}
 form.addEventListener('input',()=>{dirty=true;$('dirty').textContent=t('unsaved');});form.addEventListener('change',()=>{dirty=true;$('dirty').textContent=t('unsaved');});
 // Open the containing folio before native validation focuses a required field.
 form.addEventListener('invalid',e=>{const section=e.target.closest('details');if(section)section.open=true;if(e.target!==form.elements.totalHeroPower)e.target.setCustomValidity(t('invalidDetails'));},true);
@@ -124,7 +145,9 @@ form.onsubmit=async e=>{e.preventDefault();if(busy||!record)return;const totalHe
  try{const saved=await call('member-intake-save',{data,revision:record.current?.revision||0});dirty=false;record.current=saved.current;await load();message(saved.unchanged?'current':'saveSuccess');$('dirty').textContent=t('saved');}catch(error){showError(error);}finally{busy=false;$('save').disabled=false;}};
 $('password-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');if(f.elements.next.value!==f.elements.confirm.value){message('mismatch',true);return;}b.disabled=true;try{await call('member-password-change',{currentPassword:f.elements.current.value,newPassword:f.elements.next.value});dirty=false;logoutMember();location.replace('./login.html?passwordChanged=1&lang='+locale());}catch(error){showError(error);}finally{f.reset();b.disabled=false;}};
 $('username-form').onsubmit=async e=>{e.preventDefault();if((dirty||absences.dirty)&&!confirm(t('leave')))return;const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;try{const result=await call('member-username-change',{username:f.elements.username.value,currentPassword:f.elements.currentPassword.value});if(result.unchanged){message('current');return;}dirty=false;logoutMember();location.replace('./login.html?usernameChanged=1&lang='+locale());}catch(error){showError(error);}finally{f.elements.currentPassword.value='';b.disabled=false;}};
-if(!session)login();else load().catch(error=>{showError(error);$('workspace').hidden=true;});
+if(!session)login();
+else load(true).catch(error=>{showError(error);$('workspace').hidden=true;})
+ .finally(()=>document.documentElement.removeAttribute('data-nova-pending'));
 
 
 

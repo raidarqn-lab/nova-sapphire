@@ -286,6 +286,6 @@ export function mountHome(host,{locale,edit,profile}){
    community.lang=lang;community.replaceChildren(discord);
   }
   if(!active()){brief.menuState(false);return;}
-  refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();refresh();
+  refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();return refresh();
  };
 }
