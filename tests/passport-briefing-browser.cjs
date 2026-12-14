@@ -65,6 +65,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.equal(await at('.brief-event').getAttribute('data-mode'),'desert');
   assert.equal(await at('.home-boards .score-board:visible').count(),1);
   assert.match(await at('.brief-tiles').innerText(),/#12/);
+  const duel=at('.brief-tiles img.duel-badge');
+  assert(await duel.isVisible());
+  await duel.evaluate(img=>img.decode());
+  assert.equal(await duel.getAttribute('alt'),'');
   assert.match(await at('.brief-meteor').innerText(),/#34/);
   assert((await at('.board-switch').boundingBox()).y<480);
   assert(await at('.home-boards').evaluate(n=>n.getBoundingClientRect().bottom<innerHeight-54));

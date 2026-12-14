@@ -196,7 +196,10 @@ export function mountBriefing(host,{profile,edit,community,selectBoard,showTrain
    });
    const name=el('span');
    if(metric==='vs'){
-    const badge=el('span','duel-badge','VS');badge.setAttribute('aria-hidden','true');
+    const badge=el('img','duel-badge');
+    badge.src='./assets/frontier/alliance-duel-vs.svg';
+    badge.alt='';
+    badge.width=badge.height=38;
     name.append(badge);
    }else name.append(briefIcon(icon));
    name.append(title);
