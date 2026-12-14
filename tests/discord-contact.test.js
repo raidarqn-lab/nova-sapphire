@@ -6,9 +6,19 @@ import {contactCopy} from '../public/discord-contact-copy.js';
 test('every Passport locale has separate mobile and desktop Discord help',()=>{
  assert.deepEqual(Object.keys(contactCopy).sort(),Object.keys(languages).sort());
  for(const copy of Object.values(contactCopy)){
-  assert.equal(copy.length,10);
+  assert.equal(copy.length,14);
   assert.ok(copy.every(str=>str.trim()));
   assert.notEqual(copy[4],copy[5]);
+  assert.match(copy[10],/Discord/);
+  assert.notEqual(copy[12],copy[13]);
+ }
+});
+test('Passport asks for the account username and explains both alternatives',()=>{
+ const [tip,warning]=contactCopy.en.slice(10);
+ assert.match(tip,/main Discord account username/);
+ assert.match(warning,/display name or a server nickname/);
+ for(const [lang,copy] of Object.entries(contactCopy)){
+  if(lang!=='en')assert.notEqual(copy[11],warning);
  }
 });
 test('accept modern Discord usernames and identify display names or legacy tags',()=>{

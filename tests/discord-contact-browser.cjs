@@ -34,6 +34,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   return route.fulfill({json:replies[action]||{}});
  });
  const at=s=>page.locator(s);
+ const {contactCopy}=await import('../public/discord-contact-copy.js');
  const dialog=at('.discord-prompt'),input=dialog.locator('input'),save=dialog.locator('button[type=submit]');
  for(const lang of ['ar','de','es','fr','id','ko','pt','vi','zh-CN','zh-TW','en']){
   discord={asked:false,username:null,revision:0};
@@ -41,7 +42,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await page.setViewportSize({width,height:780});
   await page.goto('https://passport.test/intake.html?lang='+lang);
   await dialog.waitFor();
+  const c=contactCopy[lang];
+  assert.equal(await dialog.locator('.dc-note').innerText(),c[10]+' '+c[11]);
+  assert.equal(await input.getAttribute('aria-describedby'),'dc-prompt-hint dc-prompt-hint-optional');
   await dialog.locator('summary').click();
+  assert.equal(await dialog.locator('.dc-display').innerText(),c[12]);
+  assert.equal(await dialog.locator('.dc-nickname').innerText(),c[13]);
+  assert.equal(await dialog.locator('figure strong').innerText(),c[2]);
+  if(process.env.PD_PREVIEW&&lang==='en')await dialog.screenshot({path:process.env.PD_PREVIEW+'-account.png'});
   assert.equal(await dialog.locator('li').count(),2);
   assert.equal(await dialog.locator('mark').innerText(),'nova.sage');
   assert.equal(await at('#details-form').count(),0);
@@ -64,6 +72,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await at('.brief-nav button:nth-child(4)').click();
  const field=at('#discord-info input');
  assert.equal(await field.inputValue(),'nova.sage');
+ assert.equal(await field.getAttribute('aria-describedby'),'dc-profile-hint dc-profile-hint-optional');
+ assert.match(await at('#discord-info .dc-note').innerText(),/main Discord account username.*server nickname/);
+ await page.setViewportSize({width:1440,height:900});
+ await at('#discord-info summary').click();
+ if(process.env.PD_PREVIEW)await at('#discord-info').screenshot({path:process.env.PD_PREVIEW+'-profile.png'});
+ assert.equal(await at('#discord-info figure mark').innerText(),'nova.sage');
  await field.fill('');await at('#discord-info button').click();
  await at('#discord-info [role=status]').filter({hasText:/saved/i}).waitFor();
  assert.equal(discord.username,null);
