@@ -1,6 +1,34 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>NvSP · Player Passport</title><link rel="stylesheet" href="./intake.css?v=partner-readable-1"><script type="module" src="./intake.js?v=swaps-1"></script><link rel="stylesheet" href="./base-collection.css?v=names-1"><link rel="stylesheet" href="./passport-help.css?v=coupon-guide-2"><link rel="stylesheet" href="./passport-field-guide.css?v=guides-1"><link rel="stylesheet" href="./passport-home.css?v=meteorite-compact-1"><link rel="stylesheet" href="./passport-briefing.css?v=frontier-vs-1"></head>
-<body class="passport-page" data-passport-view="home"><header class="top">
+<html lang="en" data-nova-pending><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>NvSP · Player Passport</title>
+<link rel="preload" as="image" href="./assets/nova-blue.png" fetchpriority="high">
+  <style>
+    /* The first paint happens before session checks and mobile navigation setup. */
+    html[data-nova-pending]{overflow:hidden}
+    html[data-nova-pending] body>:not(#nova-entry){visibility:hidden!important}
+    #nova-entry{position:fixed;inset:0;z-index:2147483646;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--portal-surface,#fffdf7);color:var(--portal-accent,#07565b);visibility:hidden;opacity:0;pointer-events:none}
+    html[data-nova-pending] #nova-entry{visibility:visible;opacity:1;pointer-events:auto}
+    #nova-entry img{width:128px;height:128px;object-fit:contain}
+    #nova-entry [role=status]{font:600 15px/1.4 system-ui,sans-serif;letter-spacing:.02em}
+    #nova-entry .nova-track{width:104px;height:3px;border-radius:3px;background:var(--portal-border,#dedbca);overflow:hidden}
+    #nova-entry .nova-track::before{content:'';display:block;width:40%;height:100%;border-radius:inherit;background:currentColor}
+    #nova-entry a{color:inherit;display:grid;place-items:center;min-width:72px;min-height:44px;font:600 14px system-ui,sans-serif;animation:nova-retry 10s step-end}
+    @keyframes nova-retry{from{visibility:hidden}to{visibility:visible}}
+    @media(prefers-reduced-motion:no-preference){
+      #nova-entry{transition:opacity 180ms ease-out,visibility 0s 180ms}
+      html[data-nova-pending] #nova-entry .nova-track::before{animation:nova-progress 950ms ease-in-out infinite alternate}
+      @keyframes nova-progress{from{transform:translateX(0)}to{transform:translateX(150%)}}
+    }
+    @media(prefers-reduced-motion:reduce){#nova-entry .nova-track::before{width:100%}}
+  </style>
+<link rel="stylesheet" href="./intake.css?v=partner-readable-1"><script type="module" src="./intake.js?v=entry-1"></script><link rel="stylesheet" href="./base-collection.css?v=names-1"><link rel="stylesheet" href="./passport-help.css?v=coupon-guide-2"><link rel="stylesheet" href="./passport-field-guide.css?v=guides-1"><link rel="stylesheet" href="./passport-home.css?v=meteorite-compact-1"><link rel="stylesheet" href="./passport-briefing.css?v=frontier-vs-1"></head>
+<body class="passport-page" data-passport-view="home">
+  <div id="nova-entry">
+    <img src="./assets/nova-blue.png" width="128" height="128" alt="Nova" fetchpriority="high">
+    <div role="status">Loading…</div>
+    <div class="nova-track" aria-hidden="true"></div>
+    <a href="">Retry</a>
+  </div>
+<header class="top">
  <div class="player-identity">
   <button id="home-edit" type="button" hidden><span id="player-avatar" class="player-avatar" aria-hidden="true"></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 12-12 4 4-12 12-5 1zM13 7l4 4"/></svg></button>
   <div class="player-identity-copy"><a class="brand" href="./intake.html">NOVA SAPPHIRE <small data-i18n="seasonLabel">1616 · SEASON 5</small></a><h2 id="player" dir="auto"></h2><span class="stamp" id="cover-profession"></span></div>

@@ -1,4 +1,4 @@
-import {briefCopy,briefIcon} from './passport-briefing.js?v=swaps-1';
+import {briefCopy,briefIcon} from './passport-briefing.js?v=entry-1';
 import {t,locale} from './intake-i18n.js?v=zh-1';
 import {helpText} from './passport-help-copy.js?v=zh-1';
 import {posterLabels} from './night-express.mjs?v=swaps-1';
