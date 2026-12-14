@@ -1,11 +1,11 @@
-import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=frontier-vs-1';
+import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=swaps-1';
 import {meteoriteSection,meteorLabels} from './passport-meteorite.js?v=1';
 import {discordLink} from './passport-discord.js?v=1';
 import {stormSection} from './passport-storms.js?v=lineups-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
-import {serverMonday,publishedWeeks} from './passport-trains.js?v=leadership-1';
-import {memberPoster,posterText,posterLabels,posterRange} from './night-express.mjs?v=leadership-1';
+import {serverMonday,publishedWeeks} from './passport-trains.js?v=swaps-1';
+import {memberPoster,posterText,posterLabels,posterRange} from './night-express.mjs?v=swaps-1';
 import {homeCopy} from './passport-home-copy.js?v=1';
 
 const shift=(date,n)=>new Date(Date.parse(date+'T00:00Z')+86400000*n).toISOString().slice(0,10);
@@ -145,7 +145,7 @@ export function mountHome(host,{locale,edit,profile}){
    if(full)line.append(el('h3',null,dayHeading(index)));
    for(const [slot,[name,reason]] of [awards,rotation].entries()){
     const side=el('div','rail-seat'),title=el('div','seat-time');
-    title.append(el('bdi',null,slot?'06:00':'00:00'),el('span',null,head[slot?2:0]));
+    title.append(el('bdi',null,slot?'06:00':'00:00'),el('span',null,(slot?rotation:awards)[3]||head[slot?2:0]));
     side.append(title,el('bdi','seat-name',name));
     if(reason){const note=el('div','seat-reason',reason);note.dir='auto';side.append(note);}
     line.append(side);

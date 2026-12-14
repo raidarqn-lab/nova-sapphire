@@ -1,4 +1,4 @@
-import {posterLabels,memberPoster,posterText} from './night-express.mjs?v=leadership-1';
+import {posterLabels,memberPoster,posterText} from './night-express.mjs?v=swaps-1';
 import {homeCopy} from './passport-home-copy.js?v=1';
 import {placed} from './passport-meteorite.js?v=1';
 import {t} from './intake-i18n.js?v=zh-1';
@@ -143,7 +143,7 @@ export function mountBriefing(host,{profile,edit,community,selectBoard,showTrain
    const unit=minutes<60?'minute':'hour';
    const duration=new Intl.NumberFormat(lang,{style:'unit',unit,unitDisplay:'short',maximumFractionDigits:1}).format(unit==='minute'?minutes:minutes/60);
    kicker.append(briefIcon('clock'),c[1]+' · '+duration);
-   title=head[slot*2];name=rows[day][slot*2][0];
+   title=rows[day][slot*2][3]||head[slot*2];name=rows[day][slot*2][0];
    subtitle=(slot?'06:00':'00:00')+' · '+head[1];
    if(minutes>=1440)subtitle+=' · '+new Intl.DateTimeFormat(lang,{weekday:'short',day:'numeric',month:'short',timeZone:'Etc/GMT+2'}).format(next.at);
   }
