@@ -18,7 +18,7 @@
     <linearGradient id="metal" x2="0.38" y2="1"><stop offset="0%" stop-color="#fff6cc"/><stop offset="14%" stop-color="#edaa2c"/><stop offset="29%" stop-color="#fff6cc"/><stop offset="43%" stop-color="#edaa2c"/><stop offset="57%" stop-color="#945016"/><stop offset="71%" stop-color="#edaa2c"/><stop offset="86%" stop-color="#fff6cc"/><stop offset="100%" stop-color="#945016"/></linearGradient>
     <linearGradient id="face" x2="0.12" y2="1"><stop offset="0%" stop-color="#fff8e8"/><stop offset="50%" stop-color="#fff8e8"/><stop offset="100%" stop-color="#ffc85a"/></linearGradient>
     <linearGradient id="field" x2="0" y2="1"><stop offset="0%" stop-color="#042e34"/><stop offset="33%" stop-color="#118080"/><stop offset="67%" stop-color="#07565b"/><stop offset="100%" stop-color="#042e34"/></linearGradient>
-    
+
     <path id="ray" d="M128 128 119 26H132Z" fill="#fff8e8" opacity=".09"/>
     <pattern id="etch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
       <path d="M0 0V5" stroke="#042e34" stroke-width="1.8"/>
@@ -90,7 +90,7 @@
   </g>
   <circle cx="128" cy="128" r="110" fill="none" stroke="#053d42" stroke-width="2"/>
   <circle cx="128" cy="128" r="104" fill="url(#field)" stroke="#053d42" stroke-width="4"/>
-  
+
   <g>
     <use href="#ray" transform="rotate(0 128 128)"/>
     <use href="#ray" transform="rotate(11.25 128 128)"/>
