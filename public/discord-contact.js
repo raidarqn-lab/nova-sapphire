@@ -1,4 +1,4 @@
-import {contactCopy} from './discord-contact-copy.js?v=1';
+import {contactCopy} from './discord-contact-copy.js?v=account-1';
 import {t,locale,errorText} from './intake-i18n.js?v=zh-1';
 
 export function cleanUsername(raw){
@@ -12,14 +12,23 @@ export function mountContact({profile,call}){
  function formFor(prompting){
   const form=document.createElement('form');
   form.className='discord-contact';
-  form.innerHTML=`<h2></h2><p class="dc-note"></p>
-   <label><span></span><input dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@nova.sage"></label>
+  form.innerHTML=`<h2></h2><p class="dc-note"><strong></strong> <span></span></p>
+   <label><span></span><input dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nova.sage"></label>
+   <small class="dc-optional"></small>
    <details><summary></summary>
-    <figure><figcaption></figcaption><div dir="ltr"><b>Sage</b><mark>nova.sage</mark></div></figure>
+    <figure><figcaption></figcaption>
+     <div><span class="dc-display"></span><bdi dir="ltr">Sage</bdi></div>
+     <div><span class="dc-nickname"></span><bdi dir="ltr">Sage · NvSP</bdi></div>
+     <div><strong></strong><mark dir="ltr">nova.sage</mark></div>
+    </figure>
     <ol><li></li><li></li></ol>
    </details>
    <p role="status"></p><div class="dc-actions"><button type="submit"></button></div>`;
   const find=s=>form.querySelector(s),input=find('input'),status=find('[role=status]'),submit=find('button');
+  const hintId=prompting?'dc-prompt-hint':'dc-profile-hint';
+  find('.dc-note').id=hintId;
+  find('.dc-optional').id=hintId+'-optional';
+  input.setAttribute('aria-describedby',hintId+' '+hintId+'-optional');
   const skip=document.createElement('button');
   skip.type='button';
   if(prompting)find('.dc-actions').prepend(skip);
@@ -29,10 +38,15 @@ export function mountContact({profile,call}){
   function paint(){
    const c=copy();
    find('h2').textContent=c[prompting?1:0];
-   find('.dc-note').textContent=c[8];
+   find('.dc-note strong').textContent=c[10];
+   find('.dc-note span').textContent=c[11];
+   find('.dc-optional').textContent=c[8];
    find('label span').textContent=c[2];
    find('summary').textContent=c[3];
    find('figcaption').textContent=c[9];
+   find('.dc-display').textContent=c[12];
+   find('.dc-nickname').textContent=c[13];
+   find('figure strong').textContent=c[2];
    find('li').textContent=c[4];
    find('li:last-child').textContent=c[5];
    skip.textContent=c[7];
