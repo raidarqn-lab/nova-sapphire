@@ -26,3 +26,17 @@ test('all Passport languages include the urgent role, outside eligibility, Disco
   assert(copy.required!==copy.preferred);
  }
 });
+test('each language explains live coordination, decision authority and an example Discord post',()=>{
+ for(const [lang,copy] of Object.entries({en:english,...translations})){
+  assert(!Object.hasOwn(copy,'balance'),lang);
+  assert.match(copy.coordinate,/Discord/,lang);
+  assert.match(copy.authority,/R5/,lang);
+  assert.match(copy.sample,/Discord/,lang);
+  assert.match(copy.message,/18:50.*18:55/,lang);
+  assert.match(copy.plan,/1616/,lang);
+  for(const key of ['decisions','example','scenario','recommend','proposal','message','during']){
+   assert(copy[key],lang+' '+key);
+   if(lang!=='en')assert.notEqual(copy[key],english[key]);
+  }
+ }
+});

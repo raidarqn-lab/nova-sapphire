@@ -45,7 +45,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     assert.match(await at('.apply').innerText(),/RaidARQN/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),lang+' '+width);
     assert(await page.evaluate(()=>[...document.images].every(i=>i.naturalWidth>0)));
+    assert.equal(await at('.duties article').count(),5);
+    assert.match(await at('.scope').innerText(),/R5/);
+    const summary=at('.example summary'),post=at('.example blockquote');
+    assert(!await post.isVisible());
+    await summary.click();
+    assert.match(await post.innerText(),/18:50.*18:55/s);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),lang+' expanded '+width);
     if(process.env.PD_PREVIEW&&['en','ar','de'].includes(lang))await page.screenshot({path:process.env.PD_PREVIEW+'-'+lang+width+'.png',fullPage:true});
+    await summary.click();
    }
   }
   assert.deepEqual(errors,[]);
