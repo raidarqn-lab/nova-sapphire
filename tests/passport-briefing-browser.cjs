@@ -65,6 +65,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await page.setViewportSize({width,height:width>800?790:810});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.equal(await at('.brief-nav').isVisible(),width<=800);
+  assert.match(await at('.war-opening').innerText(),/URGENT/);
+  assert.equal(await at('.war-opening').getAttribute('href'),'./war-planning-lead.html?lang=en');
+  if(process.env.PD_PREVIEW)await page.screenshot({path:process.env.PD_PREVIEW+'-home'+width+'.png'});
   assert.match(await at('.brief-ticket').innerText(),/Willow/);
   assert.match(await at('.brief-event').innerText(),/Team A · 20:00/);
   assert.equal(await at('.brief-event').getAttribute('data-mode'),'desert');
@@ -83,6 +86,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  for(const lang of ['fr','vi','zh-CN','ko','de','es','pt','id','ar','zh-TW','en']){
   if(!await at('#language').isVisible())await click('.brief-menu');
   await page.selectOption('#language',lang);
+  assert.equal(await at(".war-opening").getAttribute("href"),"./war-planning-lead.html?lang="+lang);
   if(await at('#language').isVisible())await click('.brief-menu');
   const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.brief *,.brief-side *,.leader-tools *,.brief-nav *,header.top *')].filter(x=>x.clientWidth>0 && x.scrollWidth>x.clientWidth+2).map(x=>x.className));
   assert.deepEqual(overflow,[],lang);
