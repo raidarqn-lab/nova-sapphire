@@ -1,5 +1,6 @@
 import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=entry-1';
 import {meteoriteSection,meteorLabels} from './passport-meteorite.js?v=1';
+import {openingLink} from './war-opening.js';
 import {discordLink} from './passport-discord.js?v=1';
 import {stormSection} from './passport-storms.js?v=lineups-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
@@ -296,6 +297,8 @@ export function mountHome(host,{locale,edit,profile}){
    const discord=discordLink(lang);
    discord.setAttribute('aria-label',discord.querySelector('strong').textContent);
    community.lang=lang;community.replaceChildren(discord);
+   host.querySelector('.war-opening')?.remove();
+   host.querySelector('.brief-greeting').after(openingLink(lang));
   }
   if(!active()){brief.menuState(false);return;}
   refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();return refresh();
