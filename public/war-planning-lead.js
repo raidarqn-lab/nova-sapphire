@@ -1,6 +1,6 @@
 import {urgent} from './war-opening.js';
 import {languages,locale,setLocale} from './passport-language.js?v=zh-1';
-import {translations} from './war-planning-copy.js';
+import {translations} from './war-planning-copy.js?v=details-1';
 const select=document.querySelector('#language'),status=document.querySelector('[role=status]');
 const share=document.querySelector('#share'),copy=document.querySelector('#copy'),manual=document.querySelector('#manual');
 const fields=[...document.querySelectorAll('[data-t]')];
