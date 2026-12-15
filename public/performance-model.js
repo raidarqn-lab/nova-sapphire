@@ -27,7 +27,10 @@ export function alertsFor(home,now=Date.now()){
   const soon=enabled('soon',false)&&train.at-now<=6*3600000;
   alerts.push({id:['train',train.role,train.at,soon?'soon':'next'].join('-'),kind:'trains',train});
  }
- if(enabled('hold')&&p.hold)alerts.push({id:'hold-'+p.hold.day,kind:'vs',hold:p.hold});
+ // Ignore stale single-day alerts while a previous Home response is cached.
+ const h=p.hold;
+ if(enabled('hold')&&h&&h.firstDay<h.day&&h.firstScore>h.cap&&h.score>h.cap)
+  alerts.push({id:'hold-two-'+h.day,kind:'vs',hold:h});
  if(enabled('review')&&p.reviewDue)alerts.push({id:'review-'+p.today,kind:'details'});
  for(const kind of ['vs','donations']){
   const row=home.personal?.[kind];

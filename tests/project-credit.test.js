@@ -33,3 +33,8 @@ for (const file of pages) {
     }
   });
 }
+
+test('member Passport omits the translated footer slogan',()=>{
+ const html=readFileSync(new URL('intake.html',root),'utf8');
+ assert.doesNotMatch(html,/data-i18n="footer"|Built around the people behind the player names/i);
+});

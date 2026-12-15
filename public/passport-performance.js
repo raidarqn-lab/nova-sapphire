@@ -2,7 +2,7 @@ import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
 import {stormLabels} from './passport-storms.js?v=weekly-1';
 import {copy} from './performance-copy.js';
-import {personal,seriesFor,trend,trainHistory,alertsFor} from './performance-model.js';
+import {personal,seriesFor,trend,trainHistory,alertsFor} from './performance-model.js?v=hold-two-1';
 
 const art={mg:'marshals-guard',siege:'zombie-siege',street:'street-rush',meteorite:'meteorite',
  desert:'desert-storm',canyon:'canyon-storm',donations:'alliance-donations',boss:'code-boss'};
@@ -157,12 +157,15 @@ export function mountPerformance({host,locale,id,navigate}){
   const visible=alertsFor(board).find(a=>{try{return !muted.has(a.id)&&!localStorage.getItem(prefix+a.id)}catch{return !muted.has(a.id)}});
   if(!visible){notice.hidden=true;return}
   const a=visible;
-  if(last===a.id+lang&&!notice.hidden)return;
-  last=a.id+lang;
+  const fingerprint=a.id+lang+(a.hold?JSON.stringify(a.hold):'');
+  if(last===fingerprint&&!notice.hidden)return;
+  last=fingerprint;
   const close=()=>{muted.add(a.id);try{localStorage.setItem(prefix+a.id,'1')}catch{}notice.hidden=true};
   const action=btn(null,()=>{close();if(a.kind==='details')navigate('details');else open(a.kind,a.hold?'day':a.row?'week':a.scope)});
   const title=a.hold?'VS · '+c[27]:a.train?c[41]:a.row?c[26]:a.kind==='details'?c[24]:labels[a.kind];
-  let detail=a.hold?displayDate(a.hold.day,lang)+' · '+a.hold.score.toLocaleString(lang)+' · '+c[28]+' ('+a.hold.cap.toLocaleString(lang)+')':
+  let detail=a.hold?c[28]+' ('+a.hold.cap.toLocaleString(lang)+') · '+
+   displayDate(a.hold.firstDay,lang)+' · '+a.hold.firstScore.toLocaleString(lang)+' / '+
+   displayDate(a.hold.day,lang)+' · '+a.hold.score.toLocaleString(lang):
    a.train?names(c)[a.train.role]+' · '+displayDate(a.train.date,lang)+' · '+a.train.time+' '+c[23]:
    a.row?labels[a.kind]+' · #'+a.row.rank+' · '+a.row.score.toLocaleString(lang):
    a.kind==='details'?c[25]:displayDate(a.day,lang)+' · #'+a.rank+' · '+a.score.toLocaleString(lang);
