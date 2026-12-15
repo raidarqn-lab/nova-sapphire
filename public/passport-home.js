@@ -1,8 +1,8 @@
-import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=entry-1';
+import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=weekly-1';
 import {meteoriteSection,meteorLabels} from './passport-meteorite.js?v=1';
 import {openingLink} from './war-opening.js';
 import {discordLink} from './passport-discord.js?v=1';
-import {stormSection} from './passport-storms.js?v=lineups-1';
+import {stormSection} from './passport-storms.js?v=weekly-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
 import {serverMonday,publishedWeeks} from './passport-trains.js?v=swaps-1';
@@ -272,7 +272,9 @@ export function mountHome(host,{locale,edit,profile}){
    }),
    read('member-leaderboards').then(({home})=>{
     if(!home||![week,shift(week,-7)].includes(home.week)||![home.vs,home.donations,home.meteorite].every(Array.isArray))throw Error();
-    return home;
+    // Older responses can contain working drafts. Only explicit publications
+    // belong on the weekly card or in the searchable team lists.
+    return {...home,storms:Array.isArray(home.storms)?home.storms.filter(s=>s?.published===true):[]};
    }).catch(()=>false).then(data=>{
     if(!valid())return;
     if(JSON.stringify(data)!==JSON.stringify(board)){board=data;drawScores();}

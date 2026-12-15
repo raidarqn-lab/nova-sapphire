@@ -3,7 +3,7 @@ import {homeCopy} from './passport-home-copy.js?v=1';
 import {placed} from './passport-meteorite.js?v=1';
 import {t} from './intake-i18n.js?v=zh-1';
 import {mountPassportAvatar} from './passport-summary.js?v=zh-1';
-import {stormLabels,seatLabels} from './passport-storms.js?v=lineups-1';
+import {stormLabels,seatLabels} from './passport-storms.js?v=weekly-1';
 
 const copy={
  en:'Welcome back|Up next|Schedule|For you|All pairs|Weekly results|VS points|Donations|Events|Details|More|No score recorded|Train schedule',
