@@ -211,7 +211,7 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
     name.append(badge);
    }else{
     const badge=el('img','duel-badge');badge.alt='';badge.width=badge.height=38;
-    badge.src='https://join1616.com/S5bg/assets/events/alliance-donations-small.webp';name.append(badge);
+    badge.src='./assets/frontier/events/alliance-donations-small.webp';name.append(badge);
    }
    name.append(title);
    const score=row?row.score.toLocaleString(lang,metric==='vs'?{notation:'compact',maximumFractionDigits:2}:{}):'—';

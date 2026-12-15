@@ -56,3 +56,4 @@
  .perf-stats>div{padding:8px}
  .perf-ride{font-size:14px;gap:4px}
 }
+.perf-row.signup{grid-template-columns:36px minmax(0,1fr)}.perf-row.signup :is(.perf-line,bdi:last-child){display:none}

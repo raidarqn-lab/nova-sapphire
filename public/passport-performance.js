@@ -6,7 +6,7 @@ import {personal,seriesFor,trend,trainHistory,alertsFor} from './performance-mod
 
 const art={mg:'marshals-guard',siege:'zombie-siege',street:'street-rush',meteorite:'meteorite',
  desert:'desert-storm',canyon:'canyon-storm',donations:'alliance-donations',boss:'code-boss'};
-export const artUrl=id=>art[id]?'https://join1616.com/S5bg/assets/events/'+art[id]+'-small.webp':
+export const artUrl=id=>art[id]?'./assets/frontier/events/'+art[id]+'-small.webp':
  './assets/frontier/'+(id==='vs'?'alliance-duel-vs.svg':id==='trains'?'train.webp':'024-sheriff-star.svg');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const btn=(label,fn,cls)=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;return b};
@@ -33,7 +33,7 @@ export function drawPerformance(host,data,lang,pick={}){
  const reports=data.reports.filter(r=>r.kind===current);
  const set=new Set(reports.map(r=>r.scope)),scopes=['week','day','alliance','server','signup','round1','round2','listed','39','64','87'].filter(s=>set.has(s));
  const scope=state.scope=scopes.includes(state.scope)?state.scope:scopes[0];
- 
+
  for(const [key,label] of Object.entries(labels)){
   if(key==='boss'&&!data.reports.some(r=>r.kind===key))continue;
   const b=btn(null,()=>{state.kind=key;state.scope='';state.role='';repaint();host.querySelector('button[aria-pressed=true]')?.focus({preventScroll:true})});
@@ -118,6 +118,7 @@ export function drawPerformance(host,data,lang,pick={}){
    const who=el('bdi',null,(x.tag?'['+x.tag+'] ':'')+x.name+(x.mine?' · '+c[13]:''));
    const track=el('span','perf-line'),fill=el('i');fill.style.width=100*(x.score||0)/max+'%';track.append(fill);
    if(signup)track.style.visibility='hidden';
+   if(signup)row.classList.add('signup');
    row.append(el('span',null,signup?'✓':'#'+format(x.rank)),who,track,el('bdi',null,signup?'':score(x.score)));table.append(row);
   }
   if(!rows.length)table.append(el('p','perf-note',c[16]));
