@@ -1,5 +1,5 @@
-import {mc,localContent} from './member-copy.js?v=20260928';
-import {ensureShopStyles,shopCard,shopTimeline,shopDate,shopIcon,esc} from './shop-calendar-core.js?v=hot-deals-1';
+import {mc,localContent} from './member-copy.js?v=planner-1';
+import {ensureShopStyles,shopCard,shopTimeline,shopDate,shopIcon,esc} from './shop-calendar-core.js?v=planner-1';
 export function shopMemberPage(content,loaded,lang="en"){ensureShopStyles();const rows=content.filter(x=>x.kind==='event'&&x.payload?.shopEvent&&x.status!=='archived'&&x.status!=='draft'&&+new Date(x.endsAt)>=Date.now()).sort((a,b)=>a.startsAt.localeCompare(b.startsAt));return `<div class="page-heading"><div class="eyebrow">NOVA SAPPHIRE · ${mc(lang,"shopEyebrow")}</div><h1>${mc(lang,"shop")}</h1><p>${mc(lang,"shopIntro")}</p></div>${shopTimeline(rows,shopDate().toISOString().slice(0,10),lang)}<section>${rows.map(x=>shopCard(x,{lang})).join('')||`<p>${loaded?mc(lang,'shopEmpty'):mc(lang,'shopLoading')}</p>`}</section>`;}
 
 export function shopHomeStrip(content,loaded,now=Date.now(),lang="en"){

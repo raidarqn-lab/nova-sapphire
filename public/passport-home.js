@@ -93,20 +93,29 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  }});
  const token=getMemberToken(),meteorState={};
  let notices=null,noticePending=false,noticeTime=0;
+ let offers=[],shopLoader;
+ function refreshShop(){
+  if(!shopLoader&&!offers.length)return;
+  shopLoader??=import('./passport-shop.js?v=planner-1').then(({mountShop})=>mountShop(host.querySelector('.brief')));
+  shopLoader.then(draw=>{
+   if(token===getMemberToken())draw(offers,lang);
+  }).catch(()=>{shopLoader=null;});
+ }
  const drawNotices=mountAnnouncements(host.querySelector('.brief'),()=>refreshNotices(true));
  async function refreshNotices(force=false){
   if(noticePending || !token || token!==getMemberToken())return;
-  drawNotices(notices,lang);
+  drawNotices(notices,lang);refreshShop();
   if(!force && Date.now()-noticeTime<90000)return;
   noticePending=true;
   try{
    const data=await read('member-content');
    if(!Array.isArray(data))throw Error();
    notices=data.filter(item=>item?.kind==='announcement');
-  }catch{notices=false;}
+   offers=data.filter(item=>item?.kind==='event'&&item.payload?.shopEvent===true);
+  }catch{notices=false;offers=[];}
   finally{
    noticePending=false;noticeTime=Date.now();
-   if(token===getMemberToken())drawNotices(notices,lang);
+   if(token===getMemberToken()){drawNotices(notices,lang);refreshShop();}
   }
  }
  let lang=locale(),stamp='',week='',day=0,selected='',full=false,round=0;
