@@ -37,8 +37,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    })).concat([{date:'2026-12-12',board:'alliance',name:'Nova Sapphire',tag:'NvSP',server:'1616',rank:3,round,score:'12345678'},
     {date:'2026-12-12',board:'alliance',name:'Longer Alliance Name',tag:'ALNG',server:null,rank:6,round,score:'9876543'}]));
    json={home:{week:'2026-12-07',vs:Array.from({length:5},(_,i)=>({name:'Player '+i,score:75000000-i,rank:i+1})),donations:Array.from({length:5},(_,i)=>({name:'Player '+i,score:53000-i,rank:i+1})),personal:{vs:{rank:8,score:52400000},donations:{rank:12,score:23650}},meteorite:[],meteoriteStandings:rows,storms:[
-    {mode:'canyon',date:'2026-12-11',time:'18:00',team:'B',finished:true,signups:[]},
-    {mode:'desert',date:'2026-12-18',time:'20:00',team:'A',signups:[]}
+    {mode:'canyon',date:'2026-12-11',time:'18:00',team:'B',provisional:true,signups:[{name:'PrivateDraft',seat:'starter'}]},
+    {mode:'desert',date:'2026-12-13',time:'20:00',team:'A',published:true,signups:[{name:'Moon',seat:'starter'},{name:'Star',seat:'sub'}]}
    ]}};
   }
   if(action==='member-trains')json=state==='empty'?[]:[{week:'2026-12-07',rows:[{day:5,slot:2,playerKey:'a',currentName:'Willow'}]}];
@@ -94,6 +94,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  }
  await click('.brief-event');
  assert(await at('.home-storms').isVisible());
+ assert.match(await at('.brief-event').innerText(),/This week’s lineups/);
+ assert.equal(await at('.home-storms h2').innerText(),'This week’s lineups');
+ assert.deepEqual(await at('.signup-list li bdi').allTextContents(),['Moon','Star']);
+ assert.deepEqual(await at('.storm-badge').allTextContents(),['Starter','Sub']);
+ assert.equal(await at('.canyon .storm-end').innerText(),'Lineup pending');
+ await at('.storm-search').fill('star');
+ assert.deepEqual(await at('.signup-list li bdi').allTextContents(),['Star']);
  await click('[aria-controls=dashboard-weekly]');
  await click('[data-select-metric=donations]');
  assert.equal(await at('#weekly-donations .scores li').count(),5);
