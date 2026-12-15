@@ -1,0 +1,70 @@
+// Run after node scripts/build-pages.js with Playwright installed.
+// All data and requests are isolated, including member authentication.
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ try{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ page.setDefaultTimeout(3600);
+ const errors=[];
+ page.on('pageerror',e=>{if(!errors.length)console.log(e.stack);errors.push(e.message)});
+ await page.addInitScript(()=>sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:'test-only'})));
+ let tries=0;
+ await page.route('**/*',async r=>{
+ const req=r.request(),url=new URL(req.url());
+ if(url.hostname==='passport.test'){
+  const file=path.resolve('dist','.'+url.pathname);
+  if(!file.startsWith(path.resolve('dist')+'/')||!fs.existsSync(file))return r.abort();
+  return r.fulfill({path:file});
+ }
+ if(req.method()==='POST'){
+  const {action}=req.postDataJSON();
+  let json={};
+  if(action==='member-intake-get')json={playerName:'Sage',current:{profession:'Engineer',totalHeroPower:130000000,squads:[],updatedAt:new Date().toISOString()}};
+  if(action==='member-leaderboards')json={home:{week:'2026-12-07',vs:[],donations:[],personal:{},storms:[],meteorite:[]}};
+  if(action==='member-content' && ++tries===1)return r.fulfill({status:503,json:{error:'Unavailable'}});
+  if(action==='member-content')json=[
+    {id:'2',kind:'announcement',title:'Weekly awards',body:'Look at this week’s winners.',payload:{announcementCategory:'rewards'},status:'published'},
+    {id:'1',kind:'announcement',title:'Train schedule for Sunday',status:'published',updatedAt:'2026-12-10T23:15:00Z',body:'Check the conductor list before reset.\nIf you’re away, update your availability in Player Details.',endsAt:'2026-12-12T07:19:00Z',payload:{announcementCategory:'trains',priority:'urgent',imageUrl:'https://passport.test/assets/frontier/train.webp'}},
+    {kind:'announcement',title:'Secret test',status:'draft'}];
+  if(action==='member-trains')json=[];
+  if(action==='member-absence-list')json={records:[]};
+  return r.fulfill({json});
+ }
+ return r.abort();
+ });
+ await page.clock.install({time:new Date('2026-12-12T07:17:55Z')});
+ await page.clock.pauseAt(new Date('2026-12-12T07:18:00Z'));
+ await page.goto('https://passport.test/announcements.html');
+
+ const box=page.locator('.member-notices');
+ await page.waitForURL('**/intake.html#announcements');
+ await box.locator('button').click();
+ await box.locator('.notice-toggle').waitFor();
+ assert.equal(await box.locator('.notice-post').count(),2);
+ assert.equal(await box.locator('.notice-heading .notice-topic svg').count(),2);
+ assert.deepEqual(await box.locator('.notice-heading .notice-topic').allTextContents(),['Trains','Rewards']);
+ assert.equal(await box.locator('.notice-headline').textContent(),'Train schedule for Sunday');
+ assert(await box.locator('.notice-message').first().isVisible());
+ await box.locator('.notice-toggle').click();
+ assert(!await box.locator('.notice-message').first().isVisible());
+ await box.locator('.notice-toggle').click();
+ await box.locator('.notice-message').first().waitFor();
+ await box.locator('.notice-heading').last().click();
+ assert(await box.locator('.notice-message').last().isVisible());
+ await box.locator('.notice-heading').last().click();
+ for(const width of [390,320,1280]){
+  await page.setViewportSize({width,height:850});
+  if(process.env.NOTICE_SHOTS)await page.screenshot({path:path.join(process.env.NOTICE_SHOTS,'reader-'+width+'.png')});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }
+ assert.match(await box.locator('.notice-expiry time').textContent(),/05:19/);
+ assert(await box.locator('img').isVisible());
+ await page.clock.fastForward(61000);
+ assert.equal(await box.locator('.notice-post').count(),1);
+ assert.equal(await box.locator('.notice-headline').textContent(),'Weekly awards');
+ assert.deepEqual(errors,[]);
+ console.log('Reader passed');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

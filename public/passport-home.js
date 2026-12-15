@@ -1,3 +1,4 @@
+import {mountAnnouncements} from './passport-announcements.js?v=1';
 import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=entry-1';
 import {meteoriteSection,meteorLabels} from './passport-meteorite.js?v=1';
 import {openingLink} from './war-opening.js';
@@ -91,6 +92,23 @@ export function mountHome(host,{locale,edit,profile}){
   selectBoard('trains',true);
  }});
  const token=getMemberToken(),meteorState={};
+ let notices=null,noticePending=false,noticeTime=0;
+ const drawNotices=mountAnnouncements(host.querySelector('.brief'),()=>refreshNotices(true));
+ async function refreshNotices(force=false){
+  if(noticePending || !token || token!==getMemberToken())return;
+  drawNotices(notices,lang);
+  if(!force && Date.now()-noticeTime<90000)return;
+  noticePending=true;
+  try{
+   const data=await read('member-content');
+   if(!Array.isArray(data))throw Error();
+   notices=data.filter(item=>item?.kind==='announcement');
+  }catch{notices=false;}
+  finally{
+   noticePending=false;noticeTime=Date.now();
+   if(token===getMemberToken())drawNotices(notices,lang);
+  }
+ }
  let lang=locale(),stamp='',week='',day=0,selected='',full=false,round=0;
  let schedules=null,board=null,last=0,pending=false;
  const active=()=>!host.hidden&&!host.closest('[hidden]');
@@ -252,13 +270,14 @@ export function mountHome(host,{locale,edit,profile}){
   activate(round);
  }
  async function read(action){
-  const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify(action==='member-trains'?{action}:{action,view:'passport-home'}),cache:'no-store',signal:AbortSignal.timeout(18000)});
+  const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify(action==='member-leaderboards'?{action,view:'passport-home'}:{action}),cache:'no-store',signal:AbortSignal.timeout(18000)});
   if(!response.ok)throw Error();
   return response.json();
  }
  async function refresh(){
   if(!active()||document.hidden||pending)return;
   if(!token||token!==getMemberToken()){host.replaceChildren();return;}
+  refreshNotices();
   if(refreshClock()){brief.greet(lang,stamp);drawTrains();drawScores();}
   else{brief.departure(lang,schedules);brief.upcoming(lang,board);}
   if(Date.now()-last<90000)return;
