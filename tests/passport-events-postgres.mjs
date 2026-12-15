@@ -9,7 +9,7 @@ await db.exec(`
 create role anon; create role authenticated;create schema nova_evidence_private; create schema transfer_private;set search_path=nova_evidence_private,public;
 create table transfer_private.portal_records(key text,kind text,payload jsonb);
 insert into transfer_private.portal_records values ('p','players','{"name":"Oak","sourceUid":"100"}'),('q','players','{"name":"Oak","sourceUid":"200"}');
-create table portal_reminders(singleton boolean,settings jsonb);insert into portal_reminders values(true,'{"mg":true}');
+create table portal_reminders(singleton boolean,settings jsonb);insert into portal_reminders values(true,'{"mg":true,"topVS":true,"topDonations":true,"hold":false}');
 create table member_links(account_id uuid,player_key text,active boolean);
 insert into member_links values ('${a}','p',true),('${b}','q',true);
 create table admin_identities(email text, player_key text);
@@ -45,8 +45,27 @@ begin if not member_ok then raise exception 'Access denied';end if;
 if args->>'view'='passport-home' then return jsonb_build_object('home',nova_evidence_private.passport_briefing(((now() at time zone 'America/Los_Angeles')+interval '5 hours')::date,(args->>'accountId')::uuid,args->>'staffEmail'));end if;
 return jsonb_build_object('home',nova_evidence_private.passport_briefing(((now() at time zone 'America/Los_Angeles')+interval '5 hours')::date,(args->>'accountId')::uuid,args->>'staffEmail'));end $$;`);
 await db.exec(sql);await db.exec(sql);
+const policy=fs.readFileSync(new URL('../supabase/migrations/20261215113000_passport_hold_vs.sql',import.meta.url),'utf8');
+await db.exec(policy);await db.exec(policy);
 const get=async(accountId,view='passport-events')=>(await db.query("select nova_score_store_before_bonus('member-leaderboards',$1) j",[JSON.stringify({accountId,view,playerKey:'p'})])).rows[0].j;
 await assert.rejects(get(undefined),/Access denied/);
+const brief=async(view='passport-home')=>(await get(a,view)).home.performance;
+assert.equal((await brief()).settings.topVS,true);
+await db.exec("insert into duel_week_strategy values(date_trunc('week',now() at time zone 'Etc/GMT+2')::date,'hold')");
+for(const view of ['passport-home','summary']){
+ const perf=await brief(view);
+ assert.equal(perf.hold,null);
+ assert.equal(perf.settings.topVS,false);
+ assert.equal(perf.settings.topDonations,true);
+}
+assert.equal((await db.query("select settings from portal_reminders")).rows[0].settings.topVS,true);
+await db.exec("delete from duel_week_strategy; insert into duel_week_strategy values('2026-12-07','hold')");
+const topVS=async(week,today,enabled=true)=>(await db.query("select passport_reminder_policy($1) j",[JSON.stringify({week,performance:{today,settings:{topVS:enabled}}})])).rows[0].j.performance.settings.topVS;
+assert.equal(await topVS('2026-11-30','2026-12-13'),false);
+assert.equal(await topVS('2026-12-07','2026-12-15'),false);
+assert.equal(await topVS('2026-12-14','2026-12-20'),true);
+assert.equal(await topVS('2026-12-14','2026-12-20',false),false);
+await db.exec("delete from duel_week_strategy");
 const x=(await get(a)).performance,y=(await get(b)).performance;
 assert.equal(x.reviewDue,true);assert.equal(x.results.length,1);assert.equal(y.results.length,0);assert.equal((await get(a,'passport-home')).home.performance.reports,undefined);
 assert.deepEqual(x.trains.map(r=>r.role),['passenger','vip']);assert.deepEqual(y.trains.map(r=>r.role),['conductor']);
