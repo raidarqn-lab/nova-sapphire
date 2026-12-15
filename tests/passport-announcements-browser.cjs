@@ -25,8 +25,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   if(action==='member-leaderboards')json={home:{week:'2026-12-07',vs:[],donations:[],personal:{},storms:[],meteorite:[]}};
   if(action==='member-content' && ++tries===1)return r.fulfill({status:503,json:{error:'Unavailable'}});
   if(action==='member-content')json=[
-    {id:'2',kind:'announcement',title:'Weekly awards',body:'Look at this week’s winners.',status:'published'},
-    {id:'1',kind:'announcement',title:'Train schedule for Sunday',status:'published',updatedAt:'2026-12-10T23:15:00Z',body:'Check the conductor list before reset.\nIf you’re away, update your availability in Player Details.',payload:{priority:'urgent'}},
+    {id:'2',kind:'announcement',title:'Weekly awards',body:'Look at this week’s winners.',payload:{announcementCategory:'rewards'},status:'published'},
+    {id:'1',kind:'announcement',title:'Train schedule for Sunday',status:'published',updatedAt:'2026-12-10T23:15:00Z',body:'Check the conductor list before reset.\nIf you’re away, update your availability in Player Details.',endsAt:'2026-12-12T07:19:00Z',payload:{announcementCategory:'trains',priority:'urgent',imageUrl:'https://passport.test/assets/frontier/train.webp'}},
     {kind:'announcement',title:'Secret test',status:'draft'}];
   if(action==='member-trains')json=[];
   if(action==='member-absence-list')json={records:[]};
@@ -34,7 +34,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  }
  return r.abort();
  });
- await page.clock.setFixedTime(new Date('2026-12-12T07:18:00Z'));
+ await page.clock.install({time:new Date('2026-12-12T07:17:55Z')});
+ await page.clock.pauseAt(new Date('2026-12-12T07:18:00Z'));
  await page.goto('https://passport.test/announcements.html');
 
  const box=page.locator('.member-notices');
@@ -42,6 +43,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await box.locator('button').click();
  await box.locator('.notice-toggle').waitFor();
  assert.equal(await box.locator('.notice-post').count(),2);
+ assert.equal(await box.locator('.notice-heading .notice-topic svg').count(),2);
+ assert.deepEqual(await box.locator('.notice-heading .notice-topic').allTextContents(),['Trains','Rewards']);
  assert.equal(await box.locator('.notice-headline').textContent(),'Train schedule for Sunday');
  assert(await box.locator('.notice-message').first().isVisible());
  await box.locator('.notice-toggle').click();
@@ -56,6 +59,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   if(process.env.NOTICE_SHOTS)await page.screenshot({path:path.join(process.env.NOTICE_SHOTS,'reader-'+width+'.png')});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
+ assert.match(await box.locator('.notice-expiry time').textContent(),/05:19/);
+ assert(await box.locator('img').isVisible());
+ await page.clock.fastForward(61000);
+ assert.equal(await box.locator('.notice-post').count(),1);
+ assert.equal(await box.locator('.notice-headline').textContent(),'Weekly awards');
  assert.deepEqual(errors,[]);
  console.log('Reader passed');
  }finally{await browser.close();}

@@ -30,3 +30,23 @@ test('announcement controls cover every member language',()=>{
   if(lang!=='en')assert.notDeepEqual(copy,announcementLabels('en'));
  }
 });
+
+test('expiry is exclusive and also works when only the notice payload is returned',()=>{
+ const endsAt='2026-12-14T21:00:00Z',at=Date.parse(endsAt);
+ for(const item of [{...post,endsAt},{...post,payload:{announcementExpiresAt:endsAt}}]){
+  assert.equal(memberAnnouncements([item],'en',at-1)[0].expires,at);
+  assert.deepEqual(memberAnnouncements([item],'en',at),[]);
+ }
+ assert.equal(memberAnnouncements([post],'en',at)[0].expires,null);
+});
+
+import {categoryName} from '../public/passport-announcements.js';
+test('all five categories have a distinct label in every Passport language and legacy posts default to General',()=>{
+ const keys=['general','events','trains','rewards','reminders'];
+ for(const lang of Object.keys(languages)){
+  assert.equal(new Set(keys.map(key=>categoryName(key,lang))).size,5);
+  assert.ok(keys.every(key=>categoryName(key,lang)));
+ }
+ assert.equal(memberAnnouncements([post],'en')[0].category,'general');
+ assert.equal(memberAnnouncements([{...post,payload:{announcementCategory:'__proto__'}}],'en')[0].category,'general');
+});
