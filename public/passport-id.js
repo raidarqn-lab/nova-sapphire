@@ -89,7 +89,6 @@ export const indonesian = {
   "loggingIn": "Sedang masuk…",
   "passwordChanged": "Kata sandi diubah. Masuk dengan kata sandi baru.",
   "loginTagline": "Tim kita. Markas kita.",
-  "footer": "NvSP · Dibangun untuk orang-orang di balik nama pemain.",
   "loadingBuddy": "Informasi pasangan belum tersedia. Coba lagi nanti.",
   "preferredLanguage": "Bahasa pilihan",
   "preferredLanguageHelp": "Disimpan di profil pemain. Mengubah bahasa halaman tidak mengubah pilihan ini.",
