@@ -1,5 +1,5 @@
 // Run with @electric-sql/pglite. All player records are synthetic.
-import { PGlite } from '@electric-sql/pglite';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const sql=fs.readFileSync(new URL('../supabase/migrations/20261215110000_passport_events.sql',import.meta.url),'utf8');
@@ -49,6 +49,8 @@ const policy=fs.readFileSync(new URL('../supabase/migrations/20261215113000_pass
 await db.exec(policy);await db.exec(policy);
 const twoDays=fs.readFileSync(new URL('../supabase/migrations/20261215120100_passport_hold_two_days.sql',import.meta.url),'utf8');
 await db.exec(twoDays);await db.exec(twoDays);
+const comparisons=fs.readFileSync(new URL('../supabase/migrations/20261215153000_passport_event_comparisons.sql',import.meta.url),'utf8');
+await db.exec(comparisons);await db.exec(comparisons);
 const get=async(accountId,view='passport-events')=>(await db.query("select nova_score_store_before_bonus('member-leaderboards',$1) j",[JSON.stringify({accountId,view,playerKey:'p'})])).rows[0].j;
 await assert.rejects(get(undefined),/Access denied/);
 const brief=async(view='passport-home')=>(await get(a,view)).home.performance;
@@ -76,6 +78,7 @@ await db.exec(`begin;
  (14,'a','p','Oak','vs','day','2026-12-10',18000000,'NvSP','1616',now());`);
 assert.equal((await brief()).hold,null);
 assert.equal((await brief()).settings.topVS,false);
+assert.equal((await get(a)).performance.reports.find(r=>r.kind==='vs'&&r.day==='2026-12-14').strategy.mode,'hold');
 await db.exec(`insert into published_scores values
  (15,'a','p','Oak','vs','day','2026-12-16',14000001,'NvSP','1616',now()),
  (16,'a','p','Oak','vs','day','2026-12-17',15000002,'NvSP','1616',now())`);
@@ -94,6 +97,10 @@ assert.equal(await topVS('2026-12-14','2026-12-20'),true);
 assert.equal(await topVS('2026-12-14','2026-12-20',false),false);
 await db.exec("delete from duel_week_strategy");
 const x=(await get(a)).performance,y=(await get(b)).performance;
+assert.match(x.reports.find(r=>r.kind==='vs').rows[0].ref,/^[a-f0-9]{32}$/);
+assert.equal(x.reports.find(r=>r.kind==='vs').strategy.mode,'unset');
+assert.ok(x.reports.find(r=>r.kind==='canyon').rows.every(r=>/^[a-f0-9]{32}$/.test(r.ref)));
+assert.notEqual(x.reports.find(r=>r.kind==='canyon').rows[0].ref,x.reports.find(r=>r.kind==='canyon').rows[1].ref);
 assert.equal(x.reviewDue,true);assert.equal(x.results.length,1);assert.equal(y.results.length,0);assert.equal((await get(a,'passport-home')).home.performance.reports,undefined);
 assert.deepEqual(x.trains.map(r=>r.role),['passenger','vip']);assert.deepEqual(y.trains.map(r=>r.role),['conductor']);
 assert.ok(!y.reports.some(r=>r.kind==='boss'));assert.ok(x.reports.some(r=>r.kind==='boss'));

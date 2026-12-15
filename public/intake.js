@@ -1,23 +1,24 @@
+import {detailsText,paintDetailsCopy} from './passport-details-copy.js?v=stacked-2';
 import {digLabel,finishDigLink,mountDig} from './dig-alerts.js?v=discord-panel-1';
 import {mountContact} from './discord-contact.js?v=discord-panel-1';
 import {createDigGuide} from './dig-guide.js?v=1';
 import {contactCopy} from './discord-contact-copy.js?v=discord-panel-1';
-import {detailSearchEntries} from './passport-details-index.js?v=1';
+import {detailSearchEntries} from './passport-details-index.js?v=stacked-2';
 import {mountMatches} from './passport-win-win.js?v=entry-1';
 import {mountClocks} from './passport-clocks.js?v=1';
 import {mountHome} from './passport-home.js?v=planner-1';
-import {mountPerformance} from './passport-performance.js?v=hold-two-1';
+import {mountPerformance} from './passport-performance.js?v=week-comparison-1';
 import {copy as eventCopy} from './performance-copy.js';
 import {mountPassportAvatar} from './passport-summary.js?v=zh-1';
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=zh-1';
-import {mountAllianceRules} from './alliance-rules.js?v=groups-1';
+import {mountAllianceRules} from './alliance-rules.js?v=stacked-2';
 import {mountPassportTrains} from './passport-trains.js?v=swaps-1';
 import {posterLabels} from './night-express.mjs?v=swaps-1';
 import {helpText} from './passport-help-copy.js?v=zh-1';
 import {mountMemberAbsences} from './member-absences.js?v=history-1';
 import {getMemberSession,memberAuth,logoutMember} from './member-session.js?v=manual-20261023';
 import {renderSquadHistory} from './squad-history.js?v=id-1';
-import {t,locale,mountLanguage,translate,errorText} from './intake-i18n.js?v=zh-1';
+import {t,locale,mountLanguage,translate,errorText} from './intake-i18n.js?v=stacked-2';
 const $=id=>document.getElementById(id),status=$('status');let record=null,pairData=null,pairFailed=false,statusKey='checking',statusError=false;
 document.querySelector('#nova-entry [role=status]').textContent=helpText(locale(),21);
 document.querySelector('#nova-entry a').textContent=posterLabels(locale())[9];
@@ -71,8 +72,8 @@ function openDetails(){
  host.setAttribute('aria-busy','true');
  // Load only when requested. Concurrent shortcuts share the same pending editor.
  openingDetails=Promise.all([
-  import('./passport-details.js?v=1'),
-  fetch('./passport-details.html?v=1',{mode:'same-origin',signal:AbortSignal.timeout(15000)}).then(response=>{
+  import('./passport-details.js?v=stacked-2'),
+  fetch('./passport-details.html?v=stacked-2',{mode:'same-origin',signal:AbortSignal.timeout(15000)}).then(response=>{
    if(!response.ok)throw Error('Details unavailable');
    return response.text();
   })
@@ -87,6 +88,12 @@ function openDetails(){
   editor.paintPair(pairData,pairFailed);
   contact.mount(host);
   if(record.dig&&record.discord)dig=mountDig(host,{profile:()=>record,call,hasEdits:()=>contact.dirty||details?.dirty||absences.dirty});
+  const account=document.createElement('details');
+  account.id='details-account';account.className='folio account-folio';
+  account.innerHTML='<summary aria-labelledby="details-account-title"><span><strong id="details-account-title" data-details-copy="account">Account Details</strong></span><span class="chevron" aria-hidden="true">⌄</span></summary><div class="folio-body"></div>';
+  $('password').hidden=false;account.querySelector('.folio-body').append($('password'));host.append(account);
+  const discord=host.querySelector('#discord-settings');if(discord){host.insertBefore(discord,account);const heading=discord.querySelector('#dc-title');heading.lastChild.textContent=detailsText(locale(),'discord');}
+  paintDetailsCopy(host,locale());
   details=editor;
   return editor;
  }).catch(()=>{
@@ -115,28 +122,29 @@ const search=mountPassportSearch($('passport-search-root'),{locale,entries:()=>{
 let navigation=0;
 async function showDestination(result){
  if(result.kind==='rule'){view('rules');if(location.hash===result.target)rules.restore();else location.hash=result.target;return;}
- const destination=result.kind==='field'||result.target==='buddy'?'details':result.target;
+ const destination=result.kind==='field'||['buddy','password'].includes(result.target)?'details':result.target;
  const ready=view(destination);
  const requested=navigation;
  if(destination==='details'&&!(await ready))return;
  if(requested!==navigation)return;
  if($('workspace').dataset.view!==destination)return;
- const target=$(result.target);
+ const target=result.target==='password'?$('details-account'):$(result.target);
  if(!target)return;
- if(target.tagName==='DETAILS')target.open=true;target.tabIndex=-1;target.classList.add('search-destination');window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-document.querySelector('.top').getBoundingClientRect().height-20),behavior:'auto'});target.focus({preventScroll:true});setTimeout(()=>target.classList.remove('search-destination'),2200);
+ for(let ancestor=target;ancestor&&ancestor!==$('details');ancestor=ancestor.parentElement)if(ancestor.tagName==='DETAILS')ancestor.open=true;target.tabIndex=-1;target.classList.add('search-destination');window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-document.querySelector('.top').getBoundingClientRect().height-20),behavior:'auto'});target.focus({preventScroll:true});setTimeout(()=>target.classList.remove('search-destination'),2200);
 }
 $('rules').addEventListener('rules-ready',()=>search.refresh());
 function message(key,error=false){statusKey=key;statusError=error;status.textContent=key?t(key):'';status.classList.toggle('error',error);}
 function showError(error){statusKey=null;statusError=true;status.textContent=errorText(error);status.classList.add('error');}
 const login=()=>location.replace('./login.html?lang='+locale());
 function view(name,draw=true){
+ if(name==='password')return showDestination({kind:'field',target:'password'});
  ++navigation;
  const hash=location.hash;
  if((name!=='rules'&&hash.startsWith('#rules-'))||(name!=='absences'&&hash==='#absences')){
   history.replaceState(null,'',location.pathname+location.search);
  }
  document.body.dataset.passportView=name;$('workspace').dataset.view=name;
- for(const key of ['home','performance','details','journal','rules','absences','password'])$(key).hidden=key!==name;
+ for(const key of ['home','performance','details','journal','rules','absences'])$(key).hidden=key!==name;
  document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));
  if(name==='performance')history.replaceState(null,'',location.pathname+location.search+'#events');
  else if(location.hash==='#events')history.replaceState(null,'',location.pathname+location.search);
@@ -158,6 +166,7 @@ document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.onclick=()=>{
 $('signout').onclick=()=>{if((details?.dirty||contact.dirty||absences.dirty)&&!confirm(t('leave')))return;leaving=true;logoutMember();login();};
 function paint(){
  translate();
+ const discordHeading=$('dc-title');if(discordHeading)discordHeading.lastChild.textContent=detailsText(locale(),'discord');
  paintClocks();
  const homeReady=paintHome();performancePanel.paint();
  rules.paint();
@@ -166,6 +175,8 @@ function paint(){
  dig?.paint();
  absences.paint();
  if(record){$('home-edit').hidden=false;$('player').textContent=record.playerName;playerAvatar.paint(record.playerName,record.avatarUrl);$('cover-profession').textContent=record.current?t(record.current.profession):'';renderSquadHistory($('growth'),record);$('password-hint').textContent=t(record.canChangePassword?'passwordHelp':'handoffHelp');}
+ paintDetailsCopy(document,locale());
+ document.querySelectorAll('[data-i18n=absences]').forEach(node=>node.textContent=detailsText(locale(),'absence'));
  paintPair();if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');search.paint();return homeReady;}
 mountLanguage(()=>{posterFollowsUI=true;paint();});paint();
 async function load(initial=false){

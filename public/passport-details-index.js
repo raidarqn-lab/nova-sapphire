@@ -1,4 +1,5 @@
-import {t,locale} from './intake-i18n.js?v=zh-1';
+import {detailsText} from './passport-details-copy.js?v=stacked-2';
+import {t,locale} from './intake-i18n.js?v=stacked-2';
 import {thpCopy} from './thp-copy.js?v=1';
 import {baseText} from './base-collection-i18n.js?v=zh-1';
 
@@ -9,13 +10,13 @@ export function detailSearchEntries(context){
   context,kind:'field',target,title,text:[...keys.map(key=>t(key)),extra].join(' ').trim()
  });
  return [
-  field('details-squads',t('squads'),['squadHelp','fourth','type','power']),
+  field('details-squads',detailsText(lang,'squads'),['squadHelp','fourth','type','power']),
   field('details-power',power.label,['professionLevel','kills','hqLevel'],'THP '+power.help),
-  field('details-coupons',t('coupons'),['couponHelp']),
-  field('details-profession',t('profession'),['professionSummary','preferredLanguage','skill']),
-  field('base-collection',baseText(lang,'title'),[],['help','other','browse'].map(key=>baseText(lang,key)).join(' ')),
-  field('details-alts',t('altsTitle'),['altsHelp','isMainAccount','hasAlts','altName','server','playerId']),
-  field('details-hours',t('hoursTitle'),['hoursHelp','timezone','timeBlocks','timezoneHelp','dayAvailability']),
+  field('details-coupons',detailsText(lang,'coupons'),['coupons','couponHelp','giftsTitle','giftsHelp']),
+  field('details-profession',detailsText(lang,'profession'),['professionSummary','preferredLanguage','skill']),
+  field('base-collection',detailsText(lang,'bases'),[],['help','other','browse'].map(key=>baseText(lang,key)).join(' ')),
+  field('details-alts',detailsText(lang,'alts'),['altsHelp','isMainAccount','hasAlts','altName','server','playerId']),
+  field('details-hours',detailsText(lang,'availability'),['hoursHelp','timezone','timeBlocks','timezoneHelp','dayAvailability']),
   field('details-gifts',t('giftsTitle'),['giftsHelp','hasGifts','willing','giftCount'])
  ];
 }
