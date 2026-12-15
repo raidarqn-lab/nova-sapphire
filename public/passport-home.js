@@ -1,4 +1,4 @@
-import {mountAnnouncements} from './passport-announcements.js?v=1';
+import {mountAnnouncements} from './passport-announcements.js?v=board-1';
 import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=entry-1';
 import {meteoriteSection,meteorLabels} from './passport-meteorite.js?v=1';
 import {openingLink} from './war-opening.js';

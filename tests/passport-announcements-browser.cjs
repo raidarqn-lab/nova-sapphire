@@ -34,6 +34,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  }
  return r.abort();
  });
+ await page.emulateMedia({reducedMotion:"reduce"});
  await page.clock.install({time:new Date('2026-12-12T07:17:55Z')});
  await page.clock.pauseAt(new Date('2026-12-12T07:18:00Z'));
  await page.goto('https://passport.test/announcements.html');
@@ -48,21 +49,30 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.equal(await box.locator('.notice-headline').textContent(),'Train schedule for Sunday');
  assert(await box.locator('.notice-message').first().isVisible());
  await box.locator('.notice-toggle').click();
+ if(process.env.NOTICE_SHOTS)await box.screenshot({path:path.join(process.env.NOTICE_SHOTS,'teaser.png')});
  assert(!await box.locator('.notice-message').first().isVisible());
  await box.locator('.notice-toggle').click();
  await box.locator('.notice-message').first().waitFor();
  await box.locator('.notice-heading').last().click();
  assert(await box.locator('.notice-message').last().isVisible());
- await box.locator('.notice-heading').last().click();
+ assert.equal(await box.locator('.notice-message h3').textContent(),'Weekly awards');
+ await box.locator('[data-filter=trains]').click();
+ assert.equal(await box.locator('.notice-heading').count(),0);
+ assert.equal(await box.locator('.notice-message h3').textContent(),'Train schedule for Sunday');
+ await box.locator('[data-filter=""]').click();
+ assert.equal(await box.locator('.notice-heading').count(),2);
  for(const width of [390,320,1280]){
   await page.setViewportSize({width,height:850});
+  await page.evaluate(()=>document.fonts.ready);
+  await box.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
   if(process.env.NOTICE_SHOTS)await page.screenshot({path:path.join(process.env.NOTICE_SHOTS,'reader-'+width+'.png')});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
  assert.match(await box.locator('.notice-expiry time').textContent(),/05:19/);
- assert(await box.locator('img').isVisible());
+ assert(await box.locator('.notice-message img').isVisible());
  await page.clock.fastForward(61000);
- assert.equal(await box.locator('.notice-post').count(),1);
+ assert.equal(await box.locator('.notice-story h3').textContent(),'Weekly awards');
+ assert.equal(await box.locator('.notice-post').count(),0);
  assert.equal(await box.locator('.notice-headline').textContent(),'Weekly awards');
  assert.deepEqual(errors,[]);
  console.log('Reader passed');
