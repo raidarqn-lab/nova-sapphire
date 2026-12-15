@@ -1,5 +1,5 @@
 import {mountAnnouncements} from './passport-announcements.js?v=board-1';
-import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=weekly-1';
+import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=progress-1';
 import {meteoriteSection,meteorLabels} from './passport-meteorite.js?v=1';
 import {openingLink} from './war-opening.js';
 import {discordLink} from './passport-discord.js?v=1';
@@ -44,7 +44,7 @@ function scoreRow(entry,lang,showDate=false){
  return line;
 }
 
-export function mountHome(host,{locale,edit,profile}){
+export function mountHome(host,{locale,edit,profile,performancePanel}){
  const trains=el('section','home-trains'),leaders=el('section','home-leaders');
  const community=el('div','home-community');
  const panels={weekly:leaders,meteor:el('section','home-meteor'),trains,storms:el('section','event-board')};
@@ -87,7 +87,7 @@ export function mountHome(host,{locale,edit,profile}){
  }
  host.append(switcher,...Object.values(panels));
  selectBoard('weekly');
- const brief=mountBriefing(host,{profile,edit,community,selectBoard,refresh:()=>{last=0;refresh();},showTrain:next=>{
+ const brief=mountBriefing(host,{profile,edit,community,performancePanel,selectBoard,refresh:()=>{last=0;refresh();},showTrain:next=>{
   if(next){selected=next.item.week;day=next.day;full=false;drawTrains();}
   selectBoard('trains',true);
  }});
@@ -296,6 +296,7 @@ export function mountHome(host,{locale,edit,profile}){
     return {...home,storms:Array.isArray(home.storms)?home.storms.filter(s=>s?.published===true):[]};
    }).catch(()=>false).then(data=>{
     if(!valid())return;
+    performancePanel?.notify(data);
     if(JSON.stringify(data)!==JSON.stringify(board)){board=data;drawScores();}
    })
   ]);}

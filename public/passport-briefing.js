@@ -76,7 +76,7 @@ function jump(node){
  node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:'start'});
 }
 
-export function mountBriefing(host,{profile,edit,community,selectBoard,showTrain,refresh}){
+export function mountBriefing(host,{profile,edit,community,performancePanel,selectBoard,showTrain,refresh}){
  const root=el('div','brief'),greeting=el('div','brief-greeting'),hello=el('div');
  const avatar=action('brief-avatar',edit),picture=mountPassportAvatar(avatar);
  const heading=el('div','brief-heading'),growth=action('',()=>navigate('journal'));
@@ -107,7 +107,7 @@ export function mountBriefing(host,{profile,edit,community,selectBoard,showTrain
  }
  const links=[
   [action('',()=>{menuState(false);window.scrollTo(0,0);avatar.focus({preventScroll:true})}),'home'],
-  [action('',()=>selectBoard('storms',true)),'absences'],
+  [action('',()=>navigate('performance')),'performance'],
   [action('',()=>navigate('journal')),'journal'],
   [action('',()=>navigate('details')),'details'],
   [more,null]
@@ -198,6 +198,7 @@ export function mountBriefing(host,{profile,edit,community,selectBoard,showTrain
    const row=personalScore(board,metric);
    const b=action('',()=>{
     if(board===false)return refresh();
+    if(performancePanel)return performancePanel.open(metric,'week');
     selectBoard('weekly',false,metric);
     jump(host.querySelector('[data-metric="'+metric+'"]'));
    });
@@ -208,7 +209,10 @@ export function mountBriefing(host,{profile,edit,community,selectBoard,showTrain
     badge.alt='';
     badge.width=badge.height=38;
     name.append(badge);
-   }else name.append(briefIcon(icon));
+   }else{
+    const badge=el('img','duel-badge');badge.alt='';badge.width=badge.height=38;
+    badge.src='./assets/frontier/events/alliance-donations-small.webp';name.append(badge);
+   }
    name.append(title);
    const score=row?row.score.toLocaleString(lang,metric==='vs'?{notation:'compact',maximumFractionDigits:2}:{}):'—';
    const detail=el('small');
