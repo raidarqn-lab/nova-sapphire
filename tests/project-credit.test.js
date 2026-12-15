@@ -30,6 +30,7 @@ for (const file of pages) {
     assert.ok(html.includes('translate="no">' + credit + '</small>'));
     if (file === 'login.html' || file === 'intake.html') {
       assert.doesNotMatch(html, /<footer[^>]+data-i18n=/);
+      assert.doesNotMatch(html, /data-i18n="footer"/);
     }
   });
 }
