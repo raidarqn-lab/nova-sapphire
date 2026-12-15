@@ -1,3 +1,4 @@
+import {showRuleGroups} from './rule-groups.js?v=1';
 import {discordLink} from './passport-discord.js?v=1';
 import {posterLabels} from './night-express.mjs?v=leadership-1';
 import {overviewPlan,showOverview} from './train-overview.js?v=leadership-1';
@@ -183,6 +184,8 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
   const id=sectionId(active,route.section-1),entry=chapters.get(id);
   const target=document.getElementById(id);
   if(!target)return;
+  const filter=body.querySelector('.rule-filter-input');
+  if(entry?.card.hidden&&filter){filter.value='';filter.dispatchEvent(new Event('input'));}
   entry?.reveal(true);
   target.scrollIntoView({block:'start'});
   (entry?.link||target).focus({preventScroll:true});
@@ -213,11 +216,12 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
   const markdown=active==='general'?data.introduction+'\n'+data.guidelines:guides[lang][active];
   const sections=splitRuleSections(markdown,ui[5+topics.indexOf(active)]);
   const layout=el('div',undefined,'guide-layout');
-  let featured=-1,activity=-1,discord=-1;
+  let featured=-1,activity=-1,discord=-1,groupSource=null;
   if(active==='general'){
    const en=general.translations.en;
    const english=splitRuleSections(en.introduction+'\n'+en.guidelines);
    if(english.length===sections.length){
+    groupSource=english;
     activity=activitySection(english);
     discord=discordSection(english);
    }
@@ -244,7 +248,7 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
    }else body.append(shareTrainRules(lang,ui[6],publicTrainOnly));
   }
   const route=ruleRoute(location.hash);
-  const items=[];
+  const items=[],entries=new Map();
   sections.forEach((section,i)=>{
    if(i===featured)return;
    const entry=chapter(section,active,i,ui);
@@ -253,13 +257,17 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
    chapters.set(entry.card.id,entry);
    if(expanded.has(entry.card.id)||entry.card.id===location.hash.slice(1)||
       (active==='pvp'&&!route?.section&&i===0))entry.reveal(true);
-   items.push(entry.card);
+   items.push(entry.card);entries.set(i,entry);
   });
-  const columns=layout.classList.contains('with-week')?1:2;
-  const size=Math.ceil(items.length/columns);
-  for(let i=0;i<items.length;i+=size){
-   const column=el('div',undefined,'guide-column');
-   column.append(...items.slice(i,i+size));layout.append(column);
+  if(groupSource){
+   showRuleGroups(layout,groupSource,sections,featured,lang,entries);
+  }else{
+   const columns=layout.classList.contains('with-week')?1:2;
+   const size=Math.ceil(items.length/columns);
+   for(let i=0;i<items.length;i+=size){
+    const column=el('div',undefined,'guide-column');
+    column.append(...items.slice(i,i+size));layout.append(column);
+   }
   }
   body.append(layout);
   const back=el('a','↑ '+ui[4],'rule-back');back.href='#rules-'+active;
