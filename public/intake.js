@@ -5,7 +5,9 @@ import {contactCopy} from './discord-contact-copy.js?v=discord-panel-1';
 import {detailSearchEntries} from './passport-details-index.js?v=1';
 import {mountMatches} from './passport-win-win.js?v=entry-1';
 import {mountClocks} from './passport-clocks.js?v=1';
-import {mountHome} from './passport-home.js?v=weekly-1';
+import {mountHome} from './passport-home.js?v=progress-1';
+import {mountPerformance} from './passport-performance.js?v=1';
+import {copy as eventCopy} from './performance-copy.js';
 import {mountPassportAvatar} from './passport-summary.js?v=zh-1';
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=zh-1';
 import {mountAllianceRules} from './alliance-rules.js?v=leadership-1';
@@ -24,7 +26,10 @@ const playerAvatar=mountPassportAvatar($('player-avatar'));
 const session=getMemberSession(),call=(action,body={})=>memberAuth(action,body,session?.token||'');
 const contact=mountContact({profile:()=>record,call});
 let posterFollowsUI=false;
-const paintHome=mountHome($('home'),{locale,profile:()=>record,edit:()=>{
+const performancePanel=mountPerformance({host:$('performance'),locale,
+ id:()=>session?.accountId||session?.playerRef||record?.playerName,
+ navigate:name=>{view(name);document.querySelector('.view-tabs').scrollIntoView({block:'start'})}});
+const paintHome=mountHome($('home'),{locale,performancePanel,profile:()=>record,edit:()=>{
  view('details');document.querySelector('.view-tabs [data-view="details"]').focus({preventScroll:true});
  document.querySelector('.view-tabs').scrollIntoView({block:'start'});
 }});
@@ -76,7 +81,7 @@ function openDetails(){
   root.innerHTML=markup;
   if(!root.content.querySelector('#details-form'))throw Error('Missing details form');
   host.replaceChildren(root.content);
-  const editor=mountDetails(host,{profile:()=>record,call,onPairSaved,message,showError,reload:load});
+  const editor=mountDetails(host,{profile:()=>record,call,onPairSaved,message,showError,reload:async()=>{performancePanel.reviewed();await load()}});
   editor.fill(record.current);
   editor.paint();
   editor.paintPair(pairData,pairFailed);
@@ -103,6 +108,7 @@ const search=mountPassportSearch($('passport-search-root'),{locale,entries:()=>{
  const c=searchCopy[locale()]||searchCopy.en,items=[...rules.searchEntries()];
  if(record?.dig)items.push({title:digLabel(),text:'Discord @dig',context:c[6],kind:'field',target:'dig-alerts'});
  if(record?.discord)items.push({title:contactCopy[locale()][2],text:'Discord',context:c[6],kind:'field',target:'discord-info'});
+ items.push({title:eventCopy(locale())[0],text:'MG Zombie Siege Meteorite Street Rush Canyon Storm Desert Storm VS Donations Trains',kind:'view',context:'NvSP',target:'performance'});
  items.push(...detailSearchEntries(c[6]));
  for(const [target,key] of [['buddy','buddyTitle'],['journal','journal'],['absences','absences'],['password','account']])items.push({title:t(key),text:target==='buddy'?t('professionSummary')+' Win Win '+t('waitingHelp'):target==='password'?t('password')+' '+t('username'):'',context:c[6],kind:'view',target});return items;
 },onSelect:showDestination});
@@ -130,9 +136,12 @@ function view(name,draw=true){
   history.replaceState(null,'',location.pathname+location.search);
  }
  document.body.dataset.passportView=name;$('workspace').dataset.view=name;
- for(const key of ['home','details','journal','rules','absences','password'])$(key).hidden=key!==name;
+ for(const key of ['home','performance','details','journal','rules','absences','password'])$(key).hidden=key!==name;
  document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));
+ if(name==='performance')history.replaceState(null,'',location.pathname+location.search+'#events');
+ else if(location.hash==='#events')history.replaceState(null,'',location.pathname+location.search);
  if(draw)paintHome();
+ performancePanel.paint();
  if(name==='details')return openDetails();
 }
 function restoreAbsences(){
@@ -142,7 +151,7 @@ function restoreAbsences(){
  heading.tabIndex=-1;heading.focus({preventScroll:true});
  document.querySelector('.view-tabs').scrollIntoView({block:'start'});
 }
-window.addEventListener('hashchange',restoreAbsences);
+window.addEventListener('hashchange',()=>{if(location.hash==='#events'&&record)view('performance');else restoreAbsences()});
 document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.onclick=()=>{
  if(b.dataset.view==='rules')rules.open();else view(b.dataset.view);
 });
@@ -150,7 +159,7 @@ $('signout').onclick=()=>{if((details?.dirty||contact.dirty||absences.dirty)&&!c
 function paint(){
  translate();
  paintClocks();
- const homeReady=paintHome();
+ const homeReady=paintHome();performancePanel.paint();
  rules.paint();
  details?.paint();
  contact.paint();
@@ -162,7 +171,7 @@ mountLanguage(()=>{posterFollowsUI=true;paint();});paint();
 async function load(initial=false){
  record=await call('member-intake-get');
  details?.fill(record.current);$('workspace').hidden=false;
- rules.restore();restoreAbsences();
+ rules.restore();restoreAbsences();if(location.hash==='#events')view('performance',false);
  if(!$('workspace').dataset.view)view('home',false);
  $('password-form').hidden=!record.canChangePassword;
  $('username-form').hidden=!record.canChangePassword;
