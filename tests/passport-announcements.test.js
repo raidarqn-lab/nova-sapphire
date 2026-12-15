@@ -50,3 +50,14 @@ test('all five categories have a distinct label in every Passport language and l
  assert.equal(memberAnnouncements([post],'en')[0].category,'general');
  assert.equal(memberAnnouncements([{...post,payload:{announcementCategory:'__proto__'}}],'en')[0].category,'general');
 });
+
+test('saved order controls the featured story without changing urgency or display dates',()=>{
+ const posts=[{...post,id:1,payload:{priority:'urgent',announcementOrder:2}},
+  {...post,id:2,payload:{announcementOrder:1,announcementDisplayDate:'2026-12-10'},updatedAt:'2026-12-14'},
+  {...post,id:3,payload:{announcementOrder:-1}}];
+ const ordered=memberAnnouncements(posts,'en');
+ assert.deepEqual(ordered.map(r=>r.id),['2','1','3']);
+ assert.equal(ordered[1].priority,2);
+ assert.equal(ordered[0].date,Date.parse('2026-12-10'));
+ assert.deepEqual(memberAnnouncements(posts.slice(0,1),'en').map(r=>r.id),['1']);
+});
