@@ -47,6 +47,8 @@ return jsonb_build_object('home',nova_evidence_private.passport_briefing(((now()
 await db.exec(sql);await db.exec(sql);
 const policy=fs.readFileSync(new URL('../supabase/migrations/20261215113000_passport_hold_vs.sql',import.meta.url),'utf8');
 await db.exec(policy);await db.exec(policy);
+const twoDays=fs.readFileSync(new URL('../supabase/migrations/20261215120100_passport_hold_two_days.sql',import.meta.url),'utf8');
+await db.exec(twoDays);await db.exec(twoDays);
 const get=async(accountId,view='passport-events')=>(await db.query("select nova_score_store_before_bonus('member-leaderboards',$1) j",[JSON.stringify({accountId,view,playerKey:'p'})])).rows[0].j;
 await assert.rejects(get(undefined),/Access denied/);
 const brief=async(view='passport-home')=>(await get(a,view)).home.performance;
@@ -59,6 +61,31 @@ for(const view of ['passport-home','summary']){
  assert.equal(perf.settings.topDonations,true);
 }
 assert.equal((await db.query("select settings from portal_reminders")).rows[0].settings.topVS,true);
+// Fix the server day for this isolated test, regardless of the CI calendar.
+await db.exec(`begin;
+ do $test$ declare src text:=pg_get_functiondef('nova_evidence_private.passport_performance(uuid,text,boolean)'::regprocedure);
+ begin execute replace(src,$old$(now() at time zone 'Etc/GMT+2')::date$old$,$new$date '2026-12-19'$new$);end $test$;
+ delete from published_scores;
+ delete from duel_week_strategy;
+ insert into duel_week_strategy values ('2026-12-14','hold');
+ insert into published_scores values
+ (10,'a','p','Oak','vs','day','2026-12-14',15000000,'NvSP','1616',now()),
+ (11,'a','p','Oak','vs','day','2026-12-14',15000001,'NvSP','1616',now()),
+ (12,'a','p','Oak','vs','day','2026-12-15',14000000,'NvSP','1616',now()),
+ (13,'a','p','Oak','vs','day','2026-12-18',19000000,'NvSP','1616',now()),
+ (14,'a','p','Oak','vs','day','2026-12-10',18000000,'NvSP','1616',now());`);
+assert.equal((await brief()).hold,null);
+assert.equal((await brief()).settings.topVS,false);
+await db.exec(`insert into published_scores values
+ (15,'a','p','Oak','vs','day','2026-12-16',14000001,'NvSP','1616',now()),
+ (16,'a','p','Oak','vs','day','2026-12-17',15000002,'NvSP','1616',now())`);
+assert.deepEqual((await brief()).hold,{firstDay:'2026-12-14',firstScore:15000001,day:'2026-12-16',score:14000001,cap:14000000});
+assert.equal((await get(b,'passport-home')).home.performance.hold,null);
+await db.exec("update published_scores set score=13000000 where id=15");
+assert.equal((await brief()).hold.day,'2026-12-17');
+await db.exec("update published_scores set score=14000000 where id=16");
+assert.equal((await brief()).hold,null);
+await db.exec('rollback');
 await db.exec("delete from duel_week_strategy; insert into duel_week_strategy values('2026-12-07','hold')");
 const topVS=async(week,today,enabled=true)=>(await db.query("select passport_reminder_policy($1) j",[JSON.stringify({week,performance:{today,settings:{topVS:enabled}}})])).rows[0].j.performance.settings.topVS;
 assert.equal(await topVS('2026-11-30','2026-12-13'),false);

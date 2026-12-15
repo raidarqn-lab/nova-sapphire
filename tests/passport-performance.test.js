@@ -11,7 +11,7 @@ test('compare personal records only, never turn a missing report into zero',()=>
 });
 test('upcoming assignments and passenger history are distinct, reminders obey settings',()=>{
  const train={date:'2026-12-15',time:'06:00',role:'vip',upcoming:true},now=Date.parse('2026-12-15T07:00Z');
- const p={trains:[train,{date:'2026-12-10',role:'passenger'}],settings:{soon:true},reviewDue:true,hold:{day:'2026-12-14'},results:[{kind:'siege'}]};
+ const p={trains:[train,{date:'2026-12-10',role:'passenger'}],settings:{soon:true},reviewDue:true,hold:{firstDay:'2026-12-14',firstScore:15000000,day:'2026-12-15',score:16000000,cap:14000000},results:[{kind:'siege'}]};
  const home={performance:p,personal:{vs:{rank:1,score:20},donations:{rank:5,score:20}}};
  assert.deepEqual(trainHistory(p.trains,'',0,'2026-12-15').map(r=>r.role),['passenger']);
  assert.match(alertsFor(home,now)[0].id,/soon/);
@@ -24,4 +24,13 @@ test('upcoming assignments and passenger history are distinct, reminders obey se
 });
 test('complete member labels in each supported language',()=>{
  for(const l of ['en','fr','es','de','pt','vi','id','ko','ar','zh-CN','zh-TW'])assert.equal(copy(l).length,45,l);
+});
+
+test('a Hold alert requires two distinct over-cap dates and respects its toggle',()=>{
+ const h={firstDay:'2026-12-14',firstScore:14000001,day:'2026-12-17',score:14000002,cap:14000000};
+ const reminders=(hold,enabled=true)=>alertsFor({performance:{hold,settings:{hold:enabled}}});
+ assert.equal(reminders(h).length,1);
+ for(const change of [{firstDay:undefined},{firstDay:h.day},{score:h.cap},{firstScore:h.cap}])
+  assert.deepEqual(reminders({...h,...change}),[]);
+ assert.deepEqual(reminders(h,false),[]);
 });

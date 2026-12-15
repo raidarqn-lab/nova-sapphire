@@ -6,7 +6,7 @@ import {detailSearchEntries} from './passport-details-index.js?v=1';
 import {mountMatches} from './passport-win-win.js?v=entry-1';
 import {mountClocks} from './passport-clocks.js?v=1';
 import {mountHome} from './passport-home.js?v=progress-1';
-import {mountPerformance} from './passport-performance.js?v=1';
+import {mountPerformance} from './passport-performance.js?v=hold-two-1';
 import {copy as eventCopy} from './performance-copy.js';
 import {mountPassportAvatar} from './passport-summary.js?v=zh-1';
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=zh-1';
