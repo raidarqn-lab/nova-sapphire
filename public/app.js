@@ -9,7 +9,7 @@ import {currentSection,sectionUrl,linkMemberPages,mountMemberRoutes} from './mem
 import {clubhouseWelcome,mountClubhouse} from './clubhouse.js?v=all-aboard-20260928';
 import {announcementCopy} from './announcement-copy.js?v=blitz-20260928';
 import {previousWeekPeriod,dataPending} from './hall-of-fame.js?v=previous-week-20260928';
-import {shopMemberPage,shopHomeStrip} from './shop-member.js?v=hot-deals-1';
+import {shopMemberPage,shopHomeStrip} from './shop-member.js?v=planner-1';
 import {announcementBanner,mountAnnouncementBanner} from './announcement-banner.js?v=blitz-20260928';
 import {eventIcon} from './event-icons.js';
 import {hubText,mountEventCatalog,mountChampions,setLeaderboardData} from './hub-pages.js?v=20260926d';
