@@ -1,7 +1,8 @@
+import {showRotationDiagram} from './train-rotation-diagram.js?v=stacked-2';
 import {showRuleGroups} from './rule-groups.js?v=1';
 import {discordLink} from './passport-discord.js?v=1';
 import {posterLabels} from './night-express.mjs?v=leadership-1';
-import {overviewPlan,showOverview} from './train-overview.js?v=leadership-1';
+import {overviewPlan,showOverview} from './train-overview.js?v=stacked-2';
 import {shareTrainRules} from './train-share.js?v=1';
 import {guideUI} from './alliance-guide-copy.js?v=zh-1';
 import {loadPublishedRules,guideCopy} from './member-rule-source.js?v=share-1';
@@ -245,6 +246,7 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
     anchor.append(overview,shareTrainRules(lang,ui[6],publicTrainOnly));
     blocks(anchor,sections[featured].lines.filter(l=>!l.startsWith('|')),ui,active);
     body.append(anchor);
+    const rotation=showRotationDiagram(sections,lang);if(rotation)body.append(rotation);
    }else body.append(shareTrainRules(lang,ui[6],publicTrainOnly));
   }
   const route=ruleRoute(location.hash);

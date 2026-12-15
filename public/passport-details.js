@@ -1,9 +1,10 @@
+import {paintDetailsCopy} from './passport-details-copy.js?v=stacked-2';
 import {mountPairChoice} from './member-pair-choice.js?v=zh-1';
 import {helpText} from './passport-help-copy.js?v=zh-1';
 import {mountBaseCollection} from './base-collection.js?v=zh-1';
 import {mountTotalHeroPower} from './thp-field.js?v=details-1';
 import {mountPlanning} from './member-planning.js?v=details-1';
-import {t,locale,translate,languages} from './intake-i18n.js?v=zh-1';
+import {t,locale,translate,languages} from './intake-i18n.js?v=stacked-2';
 import {couponActionCopy} from './passport-summary.js?v=zh-1';
 
 // The editor owns its controls and keeps the same form instance between tabs.
@@ -15,9 +16,18 @@ export function mountDetails(root,{profile,call,onPairSaved,message,showError,re
 const thpField=mountTotalHeroPower(form.elements.totalHeroPower,{locale,labels:root.querySelectorAll('[data-thp-label]'),help:$('thp-format-help'),ranking:$('thp-help'),preview:$('thp-value'),warning:$('thp-warning')});
 const planning=mountPlanning(form);
 const baseCollection=mountBaseCollection(form);
-// Keep everyday fields together; the full base catalogue opens on demand.
-form.insertBefore(form.elements.profession.closest('details'),$('base-collection'));$('base-collection').open=false;for(const name of ['totalHeroPower','coupons','profession'])form.elements[name].closest('details').open=true;
-root.querySelectorAll('#details-form>.folio').forEach((section,i)=>{section.querySelector('summary>b').textContent=String(i+1).padStart(2,'0');});
+// Keep related fields in one section and every question in a single column.
+const gifts=$('details-gifts'),giftBody=gifts.querySelector('.folio-body');
+const giftSection=document.createElement('section');giftSection.id='details-gifts';giftSection.className='premium-gifts';
+const giftTitle=document.createElement('h3');giftTitle.dataset.i18n='giftsTitle';
+giftSection.append(giftTitle,...giftBody.childNodes);gifts.remove();
+$('details-coupons').querySelector('.folio-body').append(giftSection);
+for(const id of ['details-squads','details-power','details-coupons','base-collection','details-profession','details-alts','details-hours'])form.insertBefore($(id),form.querySelector('footer'));
+for(const [id,key] of [['details-squads','squads'],['details-coupons','coupons'],['details-profession','profession'],['details-alts','alts'],['details-hours','availability'],['base-collection','bases']]){
+ const title=$(id).querySelector('summary strong');title.removeAttribute('data-i18n');title.dataset.detailsCopy=key;
+}
+$('base-collection').open=false;
+for(const name of ['totalHeroPower','coupons','profession'])form.elements[name].closest('details').open=true;
 for(const [code,name] of Object.entries(languages)){const option=document.createElement('option');option.value=code;option.textContent=name;option.lang=code;$('preferred-language').append(option);}
 for(let i=1;i<=4;i++){const row=document.createElement('div');row.className='squad-row';row.id='squad-'+i;row.innerHTML=`<div class="squad-number" data-squad-label="${i}"></div><label><span data-i18n="type"></span><select name="type${i}" required><option value="" data-i18n="chooseType"></option>${['Tank','Aircraft','Missile','Mixed'].map(v=>`<option value="${v}" data-i18n="${v}"></option>`).join('')}</select></label><label><span data-i18n="power"></span><input name="power${i}" type="number" inputmode="decimal" min="0.000001" max="999999.999999" step="0.000001" required></label>`;$('squads').append(row);}
 function fourth(){const active=$('fourth').checked;$('squad-4').hidden=!active;for(const key of ['type4','power4']){form.elements[key].disabled=!active;form.elements[key].required=active;}}
@@ -49,6 +59,7 @@ function paint(){
  baseCollection.paint();
  thpField.paint();
  planning.paint();
+ paintDetailsCopy(root,locale());
  root.querySelectorAll('[data-squad-label]').forEach(n=>n.textContent=t('squad',{n:n.dataset.squadLabel}));
  for(let i=1;i<=4;i++){
   form.elements['type'+i].setAttribute('aria-label',t('squad',{n:i})+' · '+t('type'));

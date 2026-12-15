@@ -44,7 +44,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await at('#nova-entry').waitFor({state:'hidden'});
   if(!await at('#passport-search').isVisible())await at('.brief-menu').click();
   await at('#passport-search').fill('Coupon Store');
-  const result=at('.search-result').filter({hasText:'Coupon Store Balance'}).first();
+  const result=at('.search-result').filter({hasText:'Coupons & Premium Gifts'}).first();
   await result.waitFor();
   assert.equal(await at('#details-form').count(),0);
   assert.deepEqual(files.filter(f=>/^\/(passport-details\.|member-planning|base-catalog|weekly-availability|thp-field|member-pair-choice)/.test(f)),[]);
@@ -73,6 +73,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.equal(writes[0].data.squads[0].power,11000000);
   assert.equal(files.filter(f=>f==='/passport-details.html').length,width===1440?2:1);
   assert.equal(await at('#details-form').count(),1);
+  assert.equal(await at('.view-tabs [data-view=password]').count(),0);
+  assert.equal(await at('#details #details-account #password-form').count(),1);
+  assert.ok((await at('#details-account-title').textContent()).trim());
+  assert.equal(await at('#details-coupons #details-gifts').count(),1);
+  for(const selector of ['#details-form','#details-form .squad-row','#details-form .field-grid','#details-form .availability-block-day']){
+   for(const value of await at(selector).evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).map(n=>getComputedStyle(n).gridTemplateColumns)))assert.equal(value.split(' ').length,1,selector);
+  }
   assert.deepEqual(errors,[]);
   console.log(width+'px lazy editor passed');
   await page.close();

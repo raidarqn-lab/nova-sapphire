@@ -67,3 +67,30 @@
   .availability-block-day>select{width:100%}
   .buddy{flex-wrap:wrap}
 }
+
+/* Player details follows one reading order at every viewport size. */
+#details-form .field-grid,#details-form .squad-row,#details-form .planning-row,#details-form .availability-block-day{grid-template-columns:minmax(0,1fr)}
+#details-form .squad-row{padding:16px;border:1px solid var(--line);border-radius:12px;background:#fffcf4;gap:12px}
+#details-form .squad-number{height:auto;padding:0;font-size:16px}
+#details-form .squad-row label,#details-form .planning-row label,#details-form .folio-body>label{font-size:15px}
+#details-form .folio>summary>b{display:none}
+#details-form .availability-block-slots{grid-column:auto}
+#details-form .availability-block-day>strong{font-size:16px}
+#details-form .availability-block-day>select{font-size:15px}
+#details-form .planning-row>button{grid-column:auto}
+#details-form .folio-body>label+label{margin-top:18px}
+#details-form .premium-gifts{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+#details-form .premium-gifts>h3{margin-bottom:12px;font-size:18px}
+#details #discord-settings{grid-template-columns:minmax(0,1fr)}
+#details #discord-settings #dig-alerts{border-inline-start:0;border-top:1px solid #07565b25}
+#details .account-folio{margin-top:16px}
+#details .account-folio #password>h2{display:none}
+#details .account-folio .password-card{padding:18px;min-width:0}
+#details .account-folio .password-card label{font-size:15px}
+#details .folio>summary{min-height:56px}
+#details .folio>summary>span:first-child{flex:1;min-width:0}
+#details :is(.folio-body,.password-card,.planning-row){overflow-wrap:anywhere;min-width:0}
+
+#details-form .base-grid{grid-template-columns:minmax(0,1fr)}
+
+#details .account-folio>summary .chevron{flex:0}

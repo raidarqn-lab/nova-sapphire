@@ -1,3 +1,4 @@
+import {detailsCopy} from './passport-details-copy.js?v=stacked-2';
 import {indonesian} from './passport-id.js?v=id-1';
 import {planningTranslations} from './planning-i18n.js?v=blocks-1';
 import {languages,locale,setLocale} from './passport-language.js?v=zh-1';
@@ -41,3 +42,5 @@ export function errorText(error){const text=String(error?.code||error?.message||
 
 const sharedStatLabels={"en": ["Profession level", "Kills", "HQ level", "These statistics are shared with your main player record."], "fr": ["Niveau de profession", "Éliminations", "Niveau du QG", "Ces statistiques sont partagées avec votre fiche de joueur principale."], "de": ["Berufslevel", "Kills", "HQ-Level", "Diese Werte werden mit deinem Hauptspielerprofil geteilt."], "es": ["Nivel de profesión", "Bajas", "Nivel del cuartel general", "Estas estadísticas se comparten con tu ficha principal de jugador."], "pt": ["Nível de profissão", "Abates", "Nível do QG", "Estas estatísticas são compartilhadas com seu registro principal de jogador."], "ko": ["직업 레벨", "처치 수", "본부 레벨", "이 능력치는 기본 플레이어 기록과 공유됩니다."], "vi": ["Cấp nghề nghiệp", "Số hạ gục", "Cấp sở chỉ huy", "Các chỉ số này được dùng chung với hồ sơ người chơi chính."], "ar": ["مستوى المهنة", "عدد القتلى", "مستوى المقر", "تتم مشاركة هذه الإحصاءات مع سجل اللاعب الرئيسي."]};
 for(const [lang,values] of Object.entries(sharedStatLabels))['professionLevel','kills','hqLevel','sharedStatsHelp'].forEach((key,i)=>translations[lang][key]=values[i]);
+
+for(const [lang,copy] of Object.entries(detailsCopy))Object.assign(translations[lang],{absences:copy.absence,account:copy.account,tempPassword:copy.temporary});
