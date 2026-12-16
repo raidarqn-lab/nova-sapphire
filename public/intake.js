@@ -19,6 +19,8 @@ import {mountMemberAbsences} from './member-absences.js?v=history-1';
 import {getMemberSession,memberAuth,logoutMember} from './member-session.js?v=manual-20261023';
 import {renderSquadHistory} from './squad-history.js?v=id-1';
 import {t,locale,mountLanguage,translate,errorText} from './intake-i18n.js?v=stacked-2';
+import {staleDetails} from './power-check.js?v=1';
+import {powerCheckText} from './power-check-copy.js?v=1';
 const $=id=>document.getElementById(id),status=$('status');let record=null,pairData=null,pairFailed=false,statusKey='checking',statusError=false;
 document.querySelector('#nova-entry [role=status]').textContent=helpText(locale(),21);
 document.querySelector('#nova-entry a').textContent=posterLabels(locale())[9];
@@ -72,8 +74,8 @@ function openDetails(){
  host.setAttribute('aria-busy','true');
  // Load only when requested. Concurrent shortcuts share the same pending editor.
  openingDetails=Promise.all([
-  import('./passport-details.js?v=hundredths-1'),
-  fetch('./passport-details.html?v=stacked-2',{mode:'same-origin',signal:AbortSignal.timeout(15000)}).then(response=>{
+  import('./passport-details.js?v=power-check-1'),
+  fetch('./passport-details.html?v=power-check-1',{mode:'same-origin',signal:AbortSignal.timeout(15000)}).then(response=>{
    if(!response.ok)throw Error('Details unavailable');
    return response.text();
   })
@@ -205,6 +207,25 @@ for(const f of [$('password-form'),$('username-form')]){
 window.addEventListener('beforeunload',e=>{if(!leaving&&(details?.dirty||contact.dirty||absences.dirty)){e.preventDefault();e.returnValue='';}});
 $('password-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');if(f.elements.next.value!==f.elements.confirm.value){message('mismatch',true);return;}b.disabled=true;try{await call('member-password-change',{currentPassword:f.elements.current.value,newPassword:f.elements.next.value});leaving=true;logoutMember();location.replace('./login.html?passwordChanged=1&lang='+locale());}catch(error){showError(error);}finally{f.reset();b.disabled=false;}};
 $('username-form').onsubmit=async e=>{e.preventDefault();if((details?.dirty||contact.dirty||absences.dirty)&&!confirm(t('leave')))return;const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;try{const result=await call('member-username-change',{username:f.elements.username.value,currentPassword:f.elements.currentPassword.value});if(result.unchanged){message('current');return;}leaving=true;logoutMember();location.replace('./login.html?usernameChanged=1&lang='+locale());}catch(error){showError(error);}finally{f.elements.currentPassword.value='';b.disabled=false;}};
+// Own details older than 30 days: once per sign-in, open My Details with the fields marked.
+async function remindStale(){
+ if(!staleDetails(record))return false;
+ const key='nvsp-stale-reminder:'+(session.signedInAt||session.expiresAt||'');
+ try{if(sessionStorage.getItem(key))return false;sessionStorage.setItem(key,'1');}catch{}
+ const editor=await view('details');
+ if(!editor)return false;
+ editor.remind();
+ const dialog=document.createElement('dialog'),title=document.createElement('h2'),text=document.createElement('p'),actions=document.createElement('div');
+ dialog.className='stale-reminder';dialog.setAttribute('aria-labelledby','stale-reminder-title');title.id='stale-reminder-title';
+ title.textContent=powerCheckText(locale(),'staleTitle');text.textContent=powerCheckText(locale(),'staleText');
+ const later=document.createElement('button'),update=document.createElement('button');later.type=update.type='button';update.className='primary';
+ later.textContent=powerCheckText(locale(),'later');update.textContent=powerCheckText(locale(),'staleAction');
+ later.onclick=()=>{dialog.close();view('home');};
+ update.onclick=()=>{dialog.close();editor.remind();};
+ actions.className='stale-reminder-actions';actions.append(later,update);dialog.append(title,text,actions);
+ dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();update.focus();
+ return true;
+}
 if(!session)login();
 else finishDigLink().then(async linked=>{
  await load(true);
@@ -214,9 +235,11 @@ else finishDigLink().then(async linked=>{
  }
 }).catch(error=>{showError(error);$('workspace').hidden=true;})
  .finally(()=>document.documentElement.removeAttribute('data-nova-pending'))
- .then(()=>{
+ .then(async()=>{
   // Do not interrupt Discord callbacks, a deep link or a member already editing.
-  if($('workspace').hidden||location.hash||$('workspace').dataset.view!=='home'||!record?.discord)return;
+  if($('workspace').hidden||location.hash||$('workspace').dataset.view!=='home')return;
+  if(await remindStale())return;
+  if(!record?.discord)return;
   const id=session.accountId||session.playerRef||record.playerName;
   const guide=record.dig&&id?createDigGuide(id,locale(),digLabel()):null;
   contact.ask(guide,()=>showDestination({kind:'field',target:'dig-alerts'}));

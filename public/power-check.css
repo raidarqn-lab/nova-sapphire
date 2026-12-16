@@ -1,0 +1,14 @@
+/* Passport plausibility hints and the monthly update reminder. */
+.power-check-warning{margin:12px 0 0;padding:11px 14px;border-radius:10px;border:1px solid #e0b44c;background:#fff1cf;color:#6b4300;font-size:13px;line-height:1.5}
+.passport-stale{margin:0 0 14px;padding:14px 16px;border-radius:14px;border:1px solid #e0b44c;background:#fff1cf;color:#5a3a00}
+.passport-stale strong{display:block;color:#5a3a00;font-size:16px}
+.passport-stale p{margin:4px 0 0;font-size:13px;line-height:1.55}
+.passport-stale:focus{outline:3px solid var(--gold);outline-offset:3px}
+.folio.needs-update{border-color:var(--gold);box-shadow:0 0 0 2px #e9a62b66}
+.folio.needs-update>summary{background:#fff1cf}
+.stale-reminder{max-width:min(440px,calc(100vw - 32px));border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--ivory);color:#392c23;box-shadow:0 24px 60px #392c2340}
+.stale-reminder::backdrop{background:#2b211a66}
+.stale-reminder h2{font-size:20px;margin:0 0 8px}
+.stale-reminder p{margin:0;font-size:14px;line-height:1.55;color:#5c4a38}
+.stale-reminder-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.stale-reminder-actions button{min-height:44px}
