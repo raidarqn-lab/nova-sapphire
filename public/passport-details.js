@@ -1,3 +1,4 @@
+import {configureSquadPower,alignSquadPower} from './squad-power-input.js?v=hundredths-1';
 import {paintDetailsCopy} from './passport-details-copy.js?v=stacked-2';
 import {mountPairChoice} from './member-pair-choice.js?v=zh-1';
 import {helpText} from './passport-help-copy.js?v=zh-1';
@@ -29,12 +30,17 @@ for(const [id,key] of [['details-squads','squads'],['details-coupons','coupons']
 $('base-collection').open=false;
 for(const name of ['totalHeroPower','coupons','profession'])form.elements[name].closest('details').open=true;
 for(const [code,name] of Object.entries(languages)){const option=document.createElement('option');option.value=code;option.textContent=name;option.lang=code;$('preferred-language').append(option);}
-for(let i=1;i<=4;i++){const row=document.createElement('div');row.className='squad-row';row.id='squad-'+i;row.innerHTML=`<div class="squad-number" data-squad-label="${i}"></div><label><span data-i18n="type"></span><select name="type${i}" required><option value="" data-i18n="chooseType"></option>${['Tank','Aircraft','Missile','Mixed'].map(v=>`<option value="${v}" data-i18n="${v}"></option>`).join('')}</select></label><label><span data-i18n="power"></span><input name="power${i}" type="number" inputmode="decimal" min="0.000001" max="999999.999999" step="0.000001" required></label>`;$('squads').append(row);}
+for(let i=1;i<=4;i++){const row=document.createElement('div');row.className='squad-row';row.id='squad-'+i;row.innerHTML=`<div class="squad-number" data-squad-label="${i}"></div><label><span data-i18n="type"></span><select name="type${i}" required><option value="" data-i18n="chooseType"></option>${['Tank','Aircraft','Missile','Mixed'].map(v=>`<option value="${v}" data-i18n="${v}"></option>`).join('')}</select></label><label><span data-i18n="power"></span><input name="power${i}" type="number" max="999999.999999" required></label>`;$('squads').append(row);
+ configureSquadPower(form.elements['power'+i]);
+}
 function fourth(){const active=$('fourth').checked;$('squad-4').hidden=!active;for(const key of ['type4','power4']){form.elements[key].disabled=!active;form.elements[key].required=active;}}
 $('fourth').onchange=fourth;fourth();
 function profession(){const engineer=form.elements.profession.value==='Engineer';$('winwin-label').hidden=!engineer;form.elements.winWinUnlocked.required=engineer;form.elements.winWinUnlocked.disabled=!engineer;}
 form.elements.profession.onchange=profession;
-function fill(current){const record=profile();$('shared-player-stats').hidden=!record?.sharedStatsSupported;for(const key of ['professionLevel','kills','hqLevel']){form.elements[key].value=current?.[key]??record?.prefill?.[key]??'';form.elements[key].disabled=!record?.sharedStatsSupported;}baseCollection.fill(current?.baseCollection,record?.baseCollectionSupported);planning.fill(current?.planning,record?.altMatches);for(let i=1;i<=4;i++){const s=current?.squads?.[i-1];form.elements['type'+i].value=s?.type||'';form.elements['power'+i].value=s?s.power/1e6:'';}form.elements.profession.value=current?.profession||'';form.elements.preferredLanguage.value=current?.preferredLanguage||record?.preferredLanguage||locale();thpField.fill(current?.totalHeroPower??record?.prefill?.totalHeroPower);form.elements.winWinUnlocked.value=current?String(!!current.winWinUnlocked):'';profession();form.elements.coupons.value=current?.coupons??record?.prefill?.coupons??'';$('fourth').checked=!!current?.squads?.[3];fourth();}
+function fill(current){const record=profile();$('shared-player-stats').hidden=!record?.sharedStatsSupported;for(const key of ['professionLevel','kills','hqLevel']){form.elements[key].value=current?.[key]??record?.prefill?.[key]??'';form.elements[key].disabled=!record?.sharedStatsSupported;}baseCollection.fill(current?.baseCollection,record?.baseCollectionSupported);planning.fill(current?.planning,record?.altMatches);for(let i=1;i<=4;i++){const s=current?.squads?.[i-1];form.elements['type'+i].value=s?.type||'';const power=form.elements['power'+i];
+ power.value=s?s.power/1e6:'';
+ alignSquadPower(power);
+}form.elements.profession.value=current?.profession||'';form.elements.preferredLanguage.value=current?.preferredLanguage||record?.preferredLanguage||locale();thpField.fill(current?.totalHeroPower??record?.prefill?.totalHeroPower);form.elements.winWinUnlocked.value=current?String(!!current.winWinUnlocked):'';profession();form.elements.coupons.value=current?.coupons??record?.prefill?.coupons??'';$('fourth').checked=!!current?.squads?.[3];fourth();}
 $('edit-coupons').onclick=()=>{
  const input=form.elements.coupons,section=input.closest('details');section.open=true;section.classList.add('search-destination');
  window.scrollTo({top:Math.max(0,window.scrollY+section.getBoundingClientRect().top-document.querySelector('.top').getBoundingClientRect().height-20),behavior:'auto'});
