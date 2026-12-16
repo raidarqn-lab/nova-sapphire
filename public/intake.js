@@ -72,7 +72,7 @@ function openDetails(){
  host.setAttribute('aria-busy','true');
  // Load only when requested. Concurrent shortcuts share the same pending editor.
  openingDetails=Promise.all([
-  import('./passport-details.js?v=stacked-2'),
+  import('./passport-details.js?v=hundredths-1'),
   fetch('./passport-details.html?v=stacked-2',{mode:'same-origin',signal:AbortSignal.timeout(15000)}).then(response=>{
    if(!response.ok)throw Error('Details unavailable');
    return response.text();
