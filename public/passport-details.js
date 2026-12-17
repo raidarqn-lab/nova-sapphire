@@ -9,7 +9,7 @@ import {t,locale,translate,languages} from './intake-i18n.js?v=stacked-2';
 import {couponActionCopy} from './passport-summary.js?v=zh-1';
 import {parseTotalHeroPower} from './thp-number.js?v=full-thp-1';
 import {squadWarning,thpWarning,staleDetails,formatWhole,parseWhole,twoDecimals} from './power-check.js?v=1';
-import {powerCheckText} from './power-check-copy.js?v=1';
+import {powerCheckText} from './power-check-copy.js?v=2';
 
 // The editor owns its controls and keeps the same form instance between tabs.
 export function mountDetails(root,{profile,call,onPairSaved,message,showError,reload}){
@@ -48,7 +48,9 @@ function fill(current){const record=profile();$('shared-player-stats').hidden=!r
 }form.elements.profession.value=current?.profession||'';form.elements.preferredLanguage.value=current?.preferredLanguage||record?.preferredLanguage||locale();thpField.fill(current?.totalHeroPower??record?.prefill?.totalHeroPower);form.elements.winWinUnlocked.value=current?String(!!current.winWinUnlocked):'';profession();const coupons=current?.coupons??record?.prefill?.coupons;form.elements.coupons.value=Number.isSafeInteger(coupons)?formatWhole(coupons,locale()):'';for(let i=1;i<=4;i++)delete form.elements['power'+i].dataset.edited;$('fourth').checked=!!current?.squads?.[3];fourth();check();}
 const squadCheck=document.createElement('p'),thpCheck=document.createElement('p'),stale=document.createElement('div');
 for(const node of [squadCheck,thpCheck]){node.className='power-check-warning';node.setAttribute('role','status');node.hidden=true;}
-squadCheck.id='squad-check';thpCheck.id='thp-check';$('squads').after(squadCheck);$('thp-value').after(thpCheck);
+squadCheck.id='squad-check';thpCheck.id='thp-check';form.elements.totalHeroPower.before(thpCheck);
+const saveCheck=document.createElement('p');saveCheck.id='save-check';saveCheck.className='power-check-warning save-check';saveCheck.setAttribute('role','alert');saveCheck.hidden=true;$('save').before(saveCheck);
+let acknowledged='';
 stale.className='passport-stale';stale.setAttribute('role','alert');stale.hidden=true;stale.append(document.createElement('strong'),document.createElement('p'));form.prepend(stale);
 const millions=points=>(points/1e6).toLocaleString(locale(),{minimumFractionDigits:2,maximumFractionDigits:2})+' M';
 // Far from the observed game values: a hint next to the field, and a question before saving.
@@ -61,10 +63,19 @@ function warnings(){
  if(thp)result.push({node:thpCheck,focus:form.elements.totalHeroPower,text:powerCheckText(locale(),thp.direction==='high'?'thpHigh':'thpLow',{value:formatWhole(thp.entered,locale()),expected:formatWhole(thp.expected,locale())})});
  return result;
 }
+// Shown above the field the moment it is left: red text and a red field, no popup.
 function check(){
  const found=warnings();
- for(const node of [squadCheck,thpCheck]){const hit=found.find(w=>w.node===node);node.hidden=!hit;node.textContent=hit?.text||'';}
- return found;
+ for(const input of form.querySelectorAll('.power-check-field')){input.classList.remove('power-check-field');input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby');}
+ for(const node of [squadCheck,thpCheck]){
+  const hit=found.find(w=>w.node===node);node.hidden=!hit;node.textContent=hit?hit.text+' '+powerCheckText(locale(),'sure'):'';
+  if(!hit)continue;
+  if(node===squadCheck)hit.focus.before(node);
+  hit.focus.classList.add('power-check-field');hit.focus.setAttribute('aria-invalid','true');hit.focus.setAttribute('aria-describedby',node.id);
+ }
+ const signature=found.map(w=>w.focus.name+':'+w.focus.value).join('|');
+ if(!found.length||signature!==acknowledged){saveCheck.hidden=true;if(!found.length)acknowledged='';}
+ return {found,signature};
 }
 // Own details older than 30 days: banner and marked sections until the member saves.
 function paintStale(){
@@ -136,8 +147,13 @@ form.onsubmit=async e=>{e.preventDefault();const record=profile();if(busy||!reco
   if(value!==null||(optional&&(input.disabled||input.value.trim()==='')))continue;
   input.setCustomValidity(t('invalidDetails'));input.closest('details').open=true;input.reportValidity();return;
  }
- const found=check();
- if(found.length&&!confirm(found.map(w=>w.text).join('\n\n')+'\n\n'+powerCheckText(locale(),'confirm'))){found[0].focus.closest('details').open=true;found[0].focus.focus();return;}
+ // Second check when saving: the first attempt stops and points at the red fields, the next one saves.
+ const {found,signature}=check();
+ if(found.length&&signature!==acknowledged){
+  acknowledged=signature;saveCheck.textContent=powerCheckText(locale(),'saveCheck');saveCheck.hidden=false;
+  const first=found[0].focus;first.closest('details').open=true;first.scrollIntoView({block:'center'});first.focus({preventScroll:true});return;
+ }
+ saveCheck.hidden=true;
  busy=true;$('save').disabled=true;message('saving');const data={squads:Array.from({length:4},(_,i)=>i===3&&!$('fourth').checked?null:{type:form.elements['type'+(i+1)].value,power:Math.round(Number(form.elements['power'+(i+1)].value)*1e6)}),profession:form.elements.profession.value,preferredLanguage:form.elements.preferredLanguage.value,totalHeroPower,winWinUnlocked:form.elements.profession.value==='Engineer'&&form.elements.winWinUnlocked.value==='true',coupons,planning:planning.read()};
  if(record.sharedStatsSupported)for(const key of ['professionLevel','hqLevel'])data[key]=form.elements[key].value===''?null:Number(form.elements[key].value);
  if(record.sharedStatsSupported)data.kills=kills;
