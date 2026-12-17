@@ -1,5 +1,10 @@
 /* Passport plausibility hints and the monthly update reminder. */
-.power-check-warning{margin:12px 0 0;padding:11px 14px;border-radius:10px;border:1px solid #e0b44c;background:#fff1cf;color:#6b4300;font-size:13px;line-height:1.5}
+.power-check-warning{margin:0 0 6px;padding:0;border:0;background:none;color:#b3261e;font-size:13px;font-weight:600;line-height:1.45}
+.power-check-field{border-color:#b3261e!important;background:#fdecea!important;box-shadow:0 0 0 2px #b3261e33}
+.power-check-field:focus{outline-color:#b3261e}
+.save-bar p.save-check{margin:0 0 10px;color:#b3261e;font-size:13px;font-weight:600;text-align:start}
+.save-bar:has(.save-check:not([hidden])){flex-wrap:wrap}
+.save-bar .save-check{flex-basis:100%}
 .passport-stale{margin:0 0 14px;padding:14px 16px;border-radius:14px;border:1px solid #e0b44c;background:#fff1cf;color:#5a3a00}
 .passport-stale strong{display:block;color:#5a3a00;font-size:16px}
 .passport-stale p{margin:4px 0 0;font-size:13px;line-height:1.55}

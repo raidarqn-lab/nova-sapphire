@@ -51,4 +51,5 @@ test('every Passport language has the warning and reminder texts with the same p
  }
  assert.match(powerCheckText('de','squadHigh',{value:'60,00 M',expected:'55,62 M'}),/60,00 M.*55,62 M.*niedrigere/);
  assert.equal(powerCheckText('xx','later'),'Later');
+ assert.match(powerCheckText('de','saveCheck'),/noch einmal auf Speichern/);
 });

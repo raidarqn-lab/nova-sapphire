@@ -20,7 +20,7 @@ import {getMemberSession,memberAuth,logoutMember} from './member-session.js?v=ma
 import {renderSquadHistory} from './squad-history.js?v=id-1';
 import {t,locale,mountLanguage,translate,errorText} from './intake-i18n.js?v=stacked-2';
 import {staleDetails} from './power-check.js?v=1';
-import {powerCheckText} from './power-check-copy.js?v=1';
+import {powerCheckText} from './power-check-copy.js?v=2';
 const $=id=>document.getElementById(id),status=$('status');let record=null,pairData=null,pairFailed=false,statusKey='checking',statusError=false;
 document.querySelector('#nova-entry [role=status]').textContent=helpText(locale(),21);
 document.querySelector('#nova-entry a').textContent=posterLabels(locale())[9];
@@ -74,8 +74,8 @@ function openDetails(){
  host.setAttribute('aria-busy','true');
  // Load only when requested. Concurrent shortcuts share the same pending editor.
  openingDetails=Promise.all([
-  import('./passport-details.js?v=power-check-1'),
-  fetch('./passport-details.html?v=power-check-1',{mode:'same-origin',signal:AbortSignal.timeout(15000)}).then(response=>{
+  import('./passport-details.js?v=power-check-2'),
+  fetch('./passport-details.html?v=power-check-2',{mode:'same-origin',signal:AbortSignal.timeout(15000)}).then(response=>{
    if(!response.ok)throw Error('Details unavailable');
    return response.text();
   })
