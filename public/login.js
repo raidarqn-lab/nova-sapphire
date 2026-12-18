@@ -28,6 +28,7 @@ form.onsubmit=async event=>{
   await loginMember(form.elements.username.value.trim().toLowerCase(),form.elements.password.value);
   const target=new URL('./intake.html',location.href);
   target.searchParams.set('lang',locale());
+  if(/^#rules-(general|train|pvp)(-\d+)?$/.test(location.hash))target.hash=location.hash;
   location.replace(target.href);
  }catch(error){
   loginError=error;

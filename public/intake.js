@@ -11,7 +11,7 @@ import {mountPerformance} from './passport-performance.js?v=week-comparison-1';
 import {copy as eventCopy} from './performance-copy.js';
 import {mountPassportAvatar} from './passport-summary.js?v=zh-1';
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=zh-1';
-import {mountAllianceRules} from './alliance-rules.js?v=stacked-2';
+import {mountAllianceRules,ruleRoute} from './alliance-rules.js?v=stacked-2';
 import {mountPassportTrains} from './passport-trains.js?v=swaps-1';
 import {posterLabels} from './night-express.mjs?v=swaps-1';
 import {helpText} from './passport-help-copy.js?v=zh-1';
@@ -137,7 +137,7 @@ async function showDestination(result){
 $('rules').addEventListener('rules-ready',()=>search.refresh());
 function message(key,error=false){statusKey=key;statusError=error;status.textContent=key?t(key):'';status.classList.toggle('error',error);}
 function showError(error){statusKey=null;statusError=true;status.textContent=errorText(error);status.classList.add('error');}
-const login=()=>location.replace('./login.html?lang='+locale());
+const login=(hash='')=>location.replace('./login.html?lang='+locale()+hash);
 function view(name,draw=true){
  if(name==='password')return showDestination({kind:'field',target:'password'});
  ++navigation;
@@ -226,7 +226,7 @@ async function remindStale(){
  dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();update.focus();
  return true;
 }
-if(!session)login();
+if(!session)login(ruleRoute(location.hash)?location.hash:'');
 else finishDigLink().then(async linked=>{
  await load(true);
  if(linked!==null&&record.dig){
