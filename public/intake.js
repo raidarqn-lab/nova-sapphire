@@ -1,3 +1,6 @@
+import {sections,sectionRoute,absenceTab} from './member-sections.js';
+import {overviewSearch} from './member-overview.js';
+import {mountTheme} from './member-theme.js';
 import {detailsText,paintDetailsCopy} from './passport-details-copy.js?v=stacked-2';
 import {digLabel,finishDigLink,mountDig} from './dig-alerts.js?v=discord-panel-1';
 import {mountContact} from './discord-contact.js?v=discord-panel-1';
@@ -6,13 +9,13 @@ import {contactCopy} from './discord-contact-copy.js?v=discord-panel-1';
 import {detailSearchEntries} from './passport-details-index.js?v=stacked-2';
 import {mountMatches} from './passport-win-win.js?v=entry-1';
 import {mountClocks} from './passport-clocks.js?v=1';
-import {mountHome} from './passport-home.js?v=planner-1';
-import {mountPerformance} from './passport-performance.js?v=week-comparison-1';
+import {mountHome} from './passport-home.js?v=dashboard-1';
+import {mountPerformance} from './passport-performance.js?v=dashboard-1';
 import {copy as eventCopy} from './performance-copy.js';
 import {mountPassportAvatar} from './passport-summary.js?v=zh-1';
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=zh-1';
 import {mountAllianceRules,ruleRoute} from './alliance-rules.js?v=stacked-2';
-import {mountPassportTrains} from './passport-trains.js?v=swaps-1';
+import {mountPassportTrains} from './passport-trains.js?v=member-view-1';
 import {posterLabels} from './night-express.mjs?v=swaps-1';
 import {helpText} from './passport-help-copy.js?v=zh-1';
 import {mountMemberAbsences} from './member-absences.js?v=history-1';
@@ -24,6 +27,7 @@ import {powerCheckText} from './power-check-copy.js?v=2';
 const $=id=>document.getElementById(id),status=$('status');let record=null,pairData=null,pairFailed=false,statusKey='checking',statusError=false;
 document.querySelector('#nova-entry [role=status]').textContent=helpText(locale(),21);
 document.querySelector('#nova-entry a').textContent=posterLabels(locale())[9];
+mountTheme();
 const paintClocks=mountClocks($('passport-clocks'),locale);
 const playerAvatar=mountPassportAvatar($('player-avatar'));
 const session=getMemberSession(),call=(action,body={})=>memberAuth(action,body,session?.token||'');
@@ -31,7 +35,8 @@ const contact=mountContact({profile:()=>record,call});
 let posterFollowsUI=false;
 const performancePanel=mountPerformance({host:$('performance'),locale,
  id:()=>session?.accountId||session?.playerRef||record?.playerName,
- navigate:name=>{view(name);document.querySelector('.view-tabs').scrollIntoView({block:'start'})}});
+ navigate:name=>{view(name);window.scrollTo(0,0)},
+ openSchedule:()=>{view('home');paintHome.showWeek()}});
 const paintHome=mountHome($('home'),{locale,performancePanel,profile:()=>record,edit:()=>{
  view('details');document.querySelector('.view-tabs [data-view="details"]').focus({preventScroll:true});
  document.querySelector('.view-tabs').scrollIntoView({block:'start'});
@@ -117,12 +122,14 @@ const search=mountPassportSearch($('passport-search-root'),{locale,entries:()=>{
  const c=searchCopy[locale()]||searchCopy.en,items=[...rules.searchEntries()];
  if(record?.dig)items.push({title:digLabel(),text:'Discord @dig',context:c[6],kind:'field',target:'dig-alerts'});
  if(record?.discord)items.push({title:contactCopy[locale()][2],text:'Discord',context:c[6],kind:'field',target:'discord-info'});
- items.push({title:eventCopy(locale())[0],text:'MG Zombie Siege Meteorite Street Rush Canyon Storm Desert Storm VS Donations Trains',kind:'view',context:'NvSP',target:'performance'});
+ items.push(...overviewSearch(locale()));
+ items.push({title:eventCopy(locale())[0],text:'',kind:'view',context:'NvSP',target:'performance'});
  items.push(...detailSearchEntries(c[6]));
  for(const [target,key] of [['buddy','buddyTitle'],['journal','journal'],['absences','absences'],['password','account']])items.push({title:t(key),text:target==='buddy'?t('professionSummary')+' Win Win '+t('waitingHelp'):target==='password'?t('password')+' '+t('username'):'',context:c[6],kind:'view',target});return items;
 },onSelect:showDestination});
 let navigation=0;
 async function showDestination(result){
+ if(result.kind==='report'){performancePanel.open(result.target);return}
  if(result.kind==='rule'){view('rules');if(location.hash===result.target)rules.restore();else location.hash=result.target;return;}
  const destination=result.kind==='field'||['buddy','password'].includes(result.target)?'details':result.target;
  const ready=view(destination);
@@ -145,11 +152,14 @@ function view(name,draw=true){
  if((name!=='rules'&&hash.startsWith('#rules-'))||(name!=='absences'&&hash==='#absences')){
   history.replaceState(null,'',location.pathname+location.search);
  }
- document.body.dataset.passportView=name;$('workspace').dataset.view=name;
- for(const key of ['home','performance','details','journal','rules','absences'])$(key).hidden=key!==name;
+ const section=sections[name];
+ if(section)performancePanel.select(name);
+ const panel=section?'performance':name;
+ document.body.dataset.passportView=panel;$('workspace').dataset.view=name;
+ for(const key of ['home','performance','details','journal','rules','absences'])$(key).hidden=key!==panel;
  document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));
- if(name==='performance')history.replaceState(null,'',location.pathname+location.search+'#events');
- else if(location.hash==='#events')history.replaceState(null,'',location.pathname+location.search);
+ if(section)history.replaceState(null,'',location.pathname+location.search+section.hash);
+ else if(sectionRoute(location.hash))history.replaceState(null,'',location.pathname+location.search);
  if(draw)paintHome();
  performancePanel.paint();
  if(name==='details')return openDetails();
@@ -161,7 +171,7 @@ function restoreAbsences(){
  heading.tabIndex=-1;heading.focus({preventScroll:true});
  document.querySelector('.view-tabs').scrollIntoView({block:'start'});
 }
-window.addEventListener('hashchange',()=>{if(location.hash==='#events'&&record)view('performance');else restoreAbsences()});
+window.addEventListener('hashchange',()=>{if(sectionRoute(location.hash)&&record)view(sectionRoute(location.hash));else restoreAbsences()});
 document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.onclick=()=>{
  if(b.dataset.view==='rules')rules.open();else view(b.dataset.view);
 });
@@ -179,12 +189,15 @@ function paint(){
  if(record){$('home-edit').hidden=false;$('player').textContent=record.playerName;playerAvatar.paint(record.playerName,record.avatarUrl);$('cover-profession').textContent=record.current?t(record.current.profession):'';renderSquadHistory($('growth'),record);$('password-hint').textContent=t(record.canChangePassword?'passwordHelp':'handoffHelp');}
  paintDetailsCopy(document,locale());
  document.querySelectorAll('[data-i18n=absences]').forEach(node=>node.textContent=detailsText(locale(),'absence'));
+ const absenceLink=document.querySelector('.view-tabs [data-view=absences]');
+ absenceLink.title=detailsText(locale(),'absence');
+ absenceLink.querySelector('span').textContent=absenceTab[locale()];
  paintPair();if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');search.paint();return homeReady;}
 mountLanguage(()=>{posterFollowsUI=true;paint();});paint();
 async function load(initial=false){
  record=await call('member-intake-get');
  details?.fill(record.current);$('workspace').hidden=false;
- rules.restore();restoreAbsences();if(location.hash==='#events')view('performance',false);
+ rules.restore();restoreAbsences();if(sectionRoute(location.hash))view(sectionRoute(location.hash),false);
  if(!$('workspace').dataset.view)view('home',false);
  $('password-form').hidden=!record.canChangePassword;
  $('username-form').hidden=!record.canChangePassword;
@@ -226,7 +239,7 @@ async function remindStale(){
  dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();update.focus();
  return true;
 }
-if(!session)login(ruleRoute(location.hash)?location.hash:'');
+if(!session)login(ruleRoute(location.hash)||sectionRoute(location.hash)?location.hash:'');
 else finishDigLink().then(async linked=>{
  await load(true);
  if(linked!==null&&record.dig){

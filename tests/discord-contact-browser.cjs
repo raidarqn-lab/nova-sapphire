@@ -75,7 +75,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.equal(discord.username,'nova.sage');
  await page.reload();await at('#nova-entry').waitFor({state:'hidden'});
  assert.equal(await dialog.count(),0);
- await at('.brief-nav button:nth-child(4)').click();
+ await at('button.md-edit').click();
  const field=at('#discord-info input');
  assert.equal(await field.inputValue(),'nova.sage');
  assert.equal(await field.getAttribute('aria-describedby'),'dc-profile-hint dc-profile-hint-optional');
@@ -120,7 +120,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  dig={enabled:true,pending:false};
  await page.reload();await at('#nova-entry').waitFor({state:'hidden'});
  assert.equal(await dialog.count(),0);
- await at('.brief-nav button:nth-child(4)').click();
+ await at('button.md-edit').click();
  const off=at('#dig-alerts button').first(),on=at('#dig-alerts button').last();
  await on.waitFor();
  assert.equal(await on.getAttribute('aria-pressed'),'true');
@@ -165,7 +165,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.setViewportSize({width:390,height:780});
  dig={enabled:false,pending:false};
  await page.reload();await at('#nova-entry').waitFor({state:'hidden'});
- await at('.brief-nav button:nth-child(4)').click();
+ await at('button.md-edit').click();
  await off.click();
  assert.equal(starts,0);
  await on.click();

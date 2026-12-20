@@ -1,6 +1,8 @@
+import {mountTheme} from './member-theme.js';
 import {loginMember} from './member-session.js?v=manual-20261023';
 import {t,locale,mountLanguage,errorText} from './intake-i18n.js?v=zh-1';
 
+mountTheme();
 const form=document.getElementById('account-form');
 const status=document.getElementById('status');
 const submit=document.getElementById('submit');
@@ -28,7 +30,7 @@ form.onsubmit=async event=>{
   await loginMember(form.elements.username.value.trim().toLowerCase(),form.elements.password.value);
   const target=new URL('./intake.html',location.href);
   target.searchParams.set('lang',locale());
-  if(/^#rules-(general|train|pvp)(-\d+)?$/.test(location.hash))target.hash=location.hash;
+  if(['#weekly','#events','#trains'].includes(location.hash)||/^#rules-(general|train|pvp)(-\d+)?$/.test(location.hash))target.hash=location.hash;
   location.replace(target.href);
  }catch(error){
   loginError=error;

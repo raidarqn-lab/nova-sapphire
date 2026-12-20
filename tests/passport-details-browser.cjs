@@ -51,7 +51,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await result.click();
   if(width===1440)await at('#details button').click();
   await at('#details[aria-busy=true]').waitFor();
-  const home=at('.view-tabs [data-view=home]'),edit=at('.brief-nav button:nth-child(4):visible, #home-edit:visible, .view-tabs [data-view=details]:visible, .brief-edit:visible').first();
+  const home=at('.view-tabs [data-view=home]'),edit=at('button.md-edit:visible, #home-edit:visible, .view-tabs [data-view=details]:visible, .brief-edit:visible').first();
   if(width===1440){await home.click();await edit.click();}
   release();
   const coupons=at('#details-form [name=coupons]');

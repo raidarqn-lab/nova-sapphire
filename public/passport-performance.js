@@ -1,13 +1,21 @@
+import {drawMemberEvents} from './member-events.js';
+import {drawMemberTrains} from './member-trains.js';
+import {drawMemberWeeks} from './member-weeks.js';
+import {dashboardCopy} from './member-copy-dashboard.js';
+import {sections,sectionFor,sectionNames,activityNames} from './member-sections.js';
+import {drawMemberBosses,bossLabels} from './member-bosses.js';
+import {briefCopy} from './passport-briefing.js?v=dashboard-1';
+import {eventLabels} from './member-events-copy.js';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
-import {stormLabels} from './passport-storms.js?v=weekly-1';
+import {stormLabels} from './passport-storms.js?v=dashboard-1';
 import {copy} from './performance-copy.js';
 import {controlsCopy} from './performance-controls-copy.js';
-import {personal,seriesFor,trend,trainHistory,alertsFor,performanceRows,filterPerformanceRows} from './performance-model.js?v=week-comparison-1';
+import {personal,seriesFor,trend,alertsFor,performanceRows,filterPerformanceRows} from './performance-model.js?v=week-comparison-1';
 
 const art={mg:'marshals-guard',siege:'zombie-siege',street:'street-rush',meteorite:'meteorite',
  desert:'desert-storm',canyon:'canyon-storm',donations:'alliance-donations',boss:'code-boss'};
-export const artUrl=id=>art[id]?'./assets/frontier/events/'+art[id]+'-small.webp':
+export const artUrl=id=>id==='rampage'?'./assets/frontier/events/rampage.svg':art[id]?'./assets/frontier/events/'+art[id]+'-small.webp':
  './assets/frontier/'+(id==='vs'?'alliance-duel-vs.svg':id==='trains'?'train.webp':'024-sheriff-star.svg');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const btn=(label,fn,cls)=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;return b};
@@ -17,60 +25,62 @@ const combo=(label,values,value,onchange)=>{
  for(const [k,v] of values)s.add(new Option(v,k));
  s.value=value;s.onchange=()=>onchange(s.value);return s;
 };
-const labelSet=(lang,c)=>({vs:'VS',donations:c[1],mg:"Marshall’s Guard",siege:'Zombie Siege',street:'Street Rush',
- meteorite:'Meteorite',desert:stormLabels(lang)[2],canyon:stormLabels(lang)[1],trains:c[2],boss:'Code Boss'});
+const labelSet=(lang,c)=>({vs:briefCopy(lang)[6],donations:c[1],...activityNames(lang),
+ meteorite:eventLabels(lang).meteorite,desert:stormLabels(lang)[2],canyon:stormLabels(lang)[1],trains:dashboardCopy(lang).trains,boss:bossLabels(lang).boss,rampage:bossLabels(lang).rampage});
 function displayDate(day,lang,short=false){
  return new Date(day+'T12:00Z').toLocaleDateString(lang,{timeZone:'UTC',month:'short',day:'numeric',year:short?undefined:'numeric'});
 }
 const names=(c)=>({vip:'VIP',conductor:c[19],passenger:c[20]});
-export function drawPerformance(host,data,lang,pick={}){
- const c=copy(lang),t=controlsCopy(lang),labels=labelSet(lang,c),roles=names(c),state=pick;
+export function drawPerformance(host,data,lang,pick={},openSchedule){
+ const c=copy(lang),t=controlsCopy(lang),labels=labelSet(lang,c),state=pick;
  const format=n=>n==null?'—':n.toLocaleString(lang,{maximumFractionDigits:1});
  const card=el('div','perf-card'),top=el('div','perf-top'),nav=el('div','perf-kinds');
- const current=state.kind=Object.hasOwn(labels,state.kind)?state.kind:'vs';
- const heading=el('h2',null,c[0]);top.append(heading);
- const range=combo(c[17],[[0,c[17]],...[7,30,90,365].map(n=>[n,n+' '+c[18]])],state.days||0,v=>{state.days=+v;repaint()});
- const repaint=()=>drawPerformance(host,data,lang,state);
- const reports=data.reports.filter(r=>r.kind===current);
- const set=new Set(reports.map(r=>r.scope)),scopes=['week','day','alliance','server','signup','round1','round2','listed','39','64','87'].filter(s=>set.has(s));
- const scope=state.scope=scopes.includes(state.scope)?state.scope:scopes[0];
-
- for(const [key,label] of Object.entries(labels)){
-  if(key==='boss'&&!data.reports.some(r=>r.kind===key))continue;
-  const b=btn(null,()=>{state.kind=key;state.scope='';state.role='';repaint();host.querySelector('button[aria-pressed=true]')?.focus({preventScroll:true})});
-  b.setAttribute('aria-pressed',String(key===current));b.append(image(key),el('span',null,label));nav.append(b);
+ const current=state.kind=sectionFor(state.kind)?state.kind:'canyon';
+ const group=sectionFor(current);
+ host.dataset.section=group;
+ if(group==='weekly')t[3]=eventLabels(lang).rank;
+ host.classList.add('md');
+ const heading=el('h2',null,group==='weekly'?briefCopy(lang)[5]:group==='trains'?labels.trains:c[0]);top.append(heading);
+ const repaint=()=>drawPerformance(host,data,lang,state,openSchedule);
+ for(const key of sections[group].kinds){
+  const label=labels[key];
+  const b=btn(null,()=>{const view=state.view;for(const k of Object.keys(state))delete state[k];Object.assign(state,{kind:key,view});repaint();host.querySelector('.perf-kinds button[aria-pressed=true]')?.focus({preventScroll:true})});
+  b.dataset.kind=key;b.setAttribute('aria-pressed',String(key===current));b.append(image(key),el('span',null,label));nav.append(b);
  }
+ card.classList.add('md-detail');
+ host.replaceChildren(top,...(group==='trains'?[]:[nav]),card);
+ if(['boss','rampage'].includes(current))return drawMemberBosses(card,data,lang,state);
+ if(current==='trains')return drawMemberTrains(card,data,lang,state,{openSchedule});
+ if(['meteorite','desert','canyon'].includes(current))return drawMemberEvents(card,data,lang,state);
+ if(['vs','donations'].includes(current)){
+  const section=el('div','md-section');
+  const weekly=state.weekly??(state.scope!=='day');
+  for(const [label,selected] of [[c[8],true],[c[7],false]]){
+   const b=btn(label,()=>{state.weekly=selected;repaint();host.querySelector('.md-section [aria-pressed=true]').focus({preventScroll:true})});
+   b.setAttribute('aria-pressed',String(weekly===selected));section.append(b);
+  }
+  card.append(section);
+  if(weekly)return drawMemberWeeks(card,data,lang,state);
+ }
+ // The remaining views share a period selector and player rankings.
+ const reports=data.reports.filter(r=>r.kind===current);
+ const available=new Set(reports.map(r=>r.scope));
+ const scopes=['week','day','alliance','server'].filter(s=>available.has(s));
+ const scope=state.scope=scopes.includes(state.scope)?state.scope:scopes[0];
  const sub=el('div','perf-controls'),title=el('h3',null,labels[current]);sub.append(title);
- const scopeNames={day:c[5],week:c[6],alliance:['canyon','desert'].includes(current)?c[4]:'NvSP',server:'1616 · Top 100',signup:c[3],listed:c[32],round1:c[31]+' 1',round2:c[31]+' 2'};
- if(scopes.length>1||current==='boss'||scope==='signup'||scope==='listed')sub.append(combo(c[43],scopes.map(v=>[v,scopeNames[v]||'Code '+v]),scope,v=>{state.scope=v;repaint()}));
- sub.append(range);card.append(sub);host.replaceChildren(top,nav,card);
+ const scopeNames={day:c[5],week:c[6],alliance:'NvSP',server:'1616 · Top 100'};
+ if(scopes.length>1)sub.append(combo(c[43],scopes.map(v=>[v,scopeNames[v]]),scope,v=>{state.scope=v;repaint()}));
+ const range=combo(c[17],[[0,c[17]],...[7,30,90,365].map(n=>[n,n+' '+c[18]])],state.days||0,v=>{state.days=+v;repaint()});
+ sub.append(range);card.append(sub);
  const statBox=(pairs)=>{
   const wrap=el('div','perf-stats');
   for(const [label,value] of pairs){const box=el('div');box.append(el('small',null,label),el('strong',null,value));wrap.append(box)}
   card.append(wrap);
  };
  const empty=()=>card.append(el('p','perf-note',c[16]));
- if(current==='trains'){
-  const all=trainHistory(data.trains,'',state.days,data.today),past=trainHistory(data.trains,state.role,state.days,data.today);
-  const next=data.trains.filter(r=>r.upcoming).reverse();
-  sub.insertBefore(combo(c[33],[['',c[33]],...Object.entries(roles)],state.role||'',v=>{state.role=v;repaint()}),range);
-  card.append(el('p','perf-note',c[39]+' · '+c[23]+' UTC−2'));
-  const counts=Object.keys(roles).map(k=>[roles[k],all.filter(r=>r.role===k).length]);
-  statBox(counts);
-  if(all.length){const strip=el('div','perf-strip');for(const [name,n] of counts){
-   const bit=el('span');bit.style.flex=String(n);bit.title=name+' · '+n;strip.append(bit)
-  }card.append(strip)}
-  const list=el('div','perf-table');
-  for(const r of [...next.filter(r=>!state.role||r.role===state.role),...past]){
-   const row=el('div','perf-ride');row.append(el('span',null,displayDate(r.date,lang)+' · '+r.time),el('strong',null,roles[r.role]),
-   el('small',null,r.upcoming?c[22]:r.carriage?c[21]+' '+r.carriage:''));list.append(row)
-  }
-  if(!list.childElementCount)empty();else card.append(list);
-  return;
- }
  const series=seriesFor(reports,current,scope,state.days,data.today);
  if(!series.length){empty();return}
- const signup=scope==='signup',date=r=>displayDate(r.day,lang)+(r.time?' · '+r.time:'');
+ const date=r=>displayDate(r.day,lang)+(r.time?' · '+r.time:'');
  const unit=current==='street'?' m':current==='siege'?' / 20':'';
  const score=x=>format(x)+unit;
  const {points,best,average,latest}=trend(series);
@@ -78,9 +88,7 @@ export function drawPerformance(host,data,lang,pick={}){
  const graph=el('div','perf-bars');graph.dir='ltr';
 
  let selected=Math.max(0,series.findIndex(r=>r.day===state.day&&r.time===state.time));
- if(signup){
-  statBox([[c[3]+' · '+c[13],format(series.filter(r=>personal(r)).length)],[c[0],format(series.length)]]);
- }else if(points.length){
+ if(points.length){
   card.append(el('h4',null,c[8]+' · '+(current==='siege'?c[36]:current==='street'?'m':c[42])+' · '+date(points[0].report)));
   const comparison=performanceRows(points[0].report,data.reports,data.today),weeklyChange=comparison.rows.find(row=>row.mine)?.movement.delta;
   statBox([[c[9],score(latest)],[c[10],score(best)],[c[11],score(average)],[comparison.partial?t[32]:t[22],weeklyChange==null?'—':(weeklyChange>0?'+':'')+format(weeklyChange)]]);
@@ -118,7 +126,6 @@ export function drawPerformance(host,data,lang,pick={}){
  filter('group',t[6],[['none',t[7]],['alliance',t[8]],['movement',t[10]],...(current==='vs'?[['status',t[9]]]:[])],'none');
  filters.append(btn(t[31],()=>{state.query='';state.rank='all';state.status='all';state.alliance='';state.group='none';query.value='';for(const [field,input] of Object.entries(filterInputs))input.value=state[field];renderRows()}));
  controls.append(head,period,query,jump);
- if(current==='boss'){query.hidden=true;jump.hidden=true}
  card.append(controls,filters,plan,ticker,note,table);
  const statusLabel=status=>({on:t[14],below:t[15],over:t[16],missing:t[17],none:'—',up:t[18],down:t[19],unchanged:t[20],unknown:t[21]})[status]||status;
  const signed=n=>(n>0?'+':n<0?'−':'±')+format(Math.abs(n));
@@ -128,15 +135,15 @@ export function drawPerformance(host,data,lang,pick={}){
   if(state.sort==='strategy'&&r.strategy?.mode!=='hold'){state.sort='rank';filterInputs.sort.value='rank';}
   for(const b of graph.children)b.setAttribute('aria-pressed',String(+b.dataset.index===selected));
   state.query=query.value;const rows=filterPerformanceRows(calculated.rows,state);
-  head.textContent=(signup?c[3]:current==='boss'?c[34]:c[7])+' · '+rows.length+' / '+r.rows.length;
-  note.textContent=mine?c[13]+' · '+mine.name+(signup?' ✓':' · #'+format(mine.rank)+' · '+score(mine.score)):c[37];
+  head.textContent=c[7]+' · '+rows.length+' / '+r.rows.length;
+  note.textContent=mine?c[13]+' · '+mine.name+ ' · #'+format(mine.rank)+' · '+score(mine.score):c[37];
   jump.disabled=!mine;plan.replaceChildren();
   if(current==='vs'){
    const title=el('strong',null,hold?c[27]:r.strategy?.mode==='win'?t[26]:t[27]);plan.append(title);
    if(hold){plan.append(el('span',null,t[24]+': '+format(r.strategy.target)+' · '+t[25]+': '+format(r.strategy.cap)),el('p',null,t[28]));}
    plan.dataset.mode=r.strategy?.mode||'unset';
   }
-  ticker.replaceChildren();ticker.hidden=signup;
+  ticker.replaceChildren();
   const movement=calculated.rows.find(x=>x.mine)?.movement;
   const comparisonLabel=calculated.partial?t[32]:t[22];
   ticker.append(el('strong',null,comparisonLabel),el('span',null,calculated.partial?displayDate(calculated.comparisonStart,lang)+' – '+displayDate(calculated.comparisonEnd,lang):calculated.previous?date(calculated.previous):t[23]));
@@ -148,12 +155,10 @@ export function drawPerformance(host,data,lang,pick={}){
    const who=el('div','perf-player');who.append(el('bdi',null,(x.tag?'['+x.tag+'] ':'')+x.name+(x.mine?' · '+c[13]:'')));
    if(hold){const status=el('span','perf-status '+x.hold.status,statusLabel(x.hold.status));who.append(status);for(const day of x.hold.days.filter(d=>d.status==='over'))who.append(el('small','perf-over-date',displayDate(day.day,lang,true)+' · '+format(day.score)+' / '+format(r.strategy.cap)));}
    const track=el('span','perf-line'),fill=el('i');fill.style.width=100*(x.score||0)/max+'%';track.append(fill);
-   if(signup)track.style.visibility='hidden';
-   if(signup)row.classList.add('signup');
-   const rank=el('span',null,signup?'✓':hold&&state.sort==='strategy'?(x.strategyRank?'#'+format(x.strategyRank):'—'):'#'+format(x.rank));
+   const rank=el('span',null,hold&&state.sort==='strategy'?(x.strategyRank?'#'+format(x.strategyRank):'—'):'#'+format(x.rank));
    rank.title=hold&&state.sort==='strategy'?t[5]:t[3];
-   const value=el('div','perf-value');value.append(el('bdi',null,signup?'':score(x.score)));
-   if(!signup){const movement=x.movement,change=el('small','perf-change '+(movement.delta>0?'up':movement.delta<0?'down':'unchanged'),movement.delta==null?'—':signed(movement.delta)+unit+(movement.percent==null?'':' ('+signed(movement.percent)+'%)'));change.title=movement.delta==null?t[21]:comparisonLabel;value.append(change);if(movement.rankChange!=null)value.append(el('small','perf-rank-change',t[29]+': '+signed(movement.rankChange)));}
+   const value=el('div','perf-value');value.append(el('bdi',null,score(x.score)));
+   const movement=x.movement,change=el('small','perf-change '+(movement.delta>0?'up':movement.delta<0?'down':'unchanged'),movement.delta==null?'—':signed(movement.delta)+unit+(movement.percent==null?'':' ('+signed(movement.percent)+'%)'));change.title=movement.delta==null?t[21]:comparisonLabel;value.append(change);if(movement.rankChange!=null)value.append(el('small','perf-rank-change',t[29]+': '+signed(movement.rankChange)));
    row.append(rank,who,track,value);table.append(row);
   }
   if(!rows.length)table.append(el('p','perf-note',c[16]));
@@ -162,17 +167,31 @@ export function drawPerformance(host,data,lang,pick={}){
  query.oninput=renderRows;renderRows();
 }
 
-export function mountPerformance({host,locale,id,navigate}){
- let board,data,stamp=0,pending=false,choice={},last='',muted=new Set();
+export function mountPerformance({host,locale,id,navigate,openSchedule}){
+ const choices=Object.fromEntries(Object.entries(sections).map(([name,{kinds}])=>[name,{kind:kinds[0]}]));
+ let board,data,schedules=[],stamp=0,pending=false,choice=choices.performance,last='',muted=new Set();
  const token=getMemberToken(),notice=el('aside','perf-toast');notice.hidden=true;notice.setAttribute('role','status');document.body.append(notice);
- function open(kind,scope){choice={kind,scope};navigate('performance')}
+ function select(name){choice=choices[name]}
+ function open(kind,scope){
+  const group=sectionFor(kind);
+  if(!group)return;
+  choices[group]={kind,scope};navigate(group);
+ }
  function valid(){return token&&token===getMemberToken()}
+ function draw(){
+  if(!valid()||host.hidden)return;
+  const combined={...data,schedules,storms:data.storms??board?.performance?.storms??board?.storms??[],
+   meteoriteStandings:data.meteoriteStandings??board?.meteoriteStandings??[]};
+  drawPerformance(host,combined,locale(),choice,openSchedule);
+ }
  async function paint(){
   const lang=locale(),c=copy(lang);
-  document.querySelector('[data-view=performance] span').textContent=c[0];
+  for(const [name,label] of Object.entries(sectionNames(lang))){
+   document.querySelector('.view-tabs [data-view='+name+'] span').textContent=label;
+  }
   remind();
   if(host.hidden||!valid())return;
-  if(data&&Date.now()-stamp<90000){drawPerformance(host,data,lang,choice);return}
+  if(data&&Date.now()-stamp<90000){draw();return}
   if(pending)return;
   pending=true;host.replaceChildren(el('p','perf-note','…'));
   try{
@@ -181,7 +200,12 @@ export function mountPerformance({host,locale,id,navigate}){
    if(!response.ok)throw Error();
    const json=await response.json(),incoming=json.performance||json.home?.performance;
    if(!valid()||!Array.isArray(incoming?.reports)||!Array.isArray(incoming.trains))throw Error();
-   data=incoming;stamp=Date.now();drawPerformance(host,data,locale(),choice);
+   data=incoming;stamp=Date.now();draw();
+   if(choice.kind==='trains'&&!schedules.length&&!data.trainLog){
+    const schedule=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},
+     body:JSON.stringify({action:'member-trains'}),signal:AbortSignal.timeout(12000),cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+    if(valid()&&Array.isArray(schedule)){schedules=schedule;if(choice.kind==='trains')draw()}
+   }
   }catch{host.replaceChildren(el('p','perf-note',c[44]),btn(c[30],paint))}
   finally{pending=false}
  }
@@ -209,5 +233,5 @@ export function mountPerformance({host,locale,id,navigate}){
  }
  document.addEventListener('visibilitychange',remind);
  window.addEventListener('storage',remind);
- return {paint,open,notify:home=>{board=home;remind()},reviewed:()=>{if(board?.performance)board.performance.reviewDue=false;remind()}};
+ return {paint,open,select,schedule:rows=>{if(Array.isArray(rows))schedules=rows},notify:home=>{board=home;stamp=0;remind()},reviewed:()=>{if(board?.performance)board.performance.reviewDue=false;remind()}};
 }

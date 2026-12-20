@@ -1,0 +1,213 @@
+/* The stamped timetable shares the dashboard palette and controls. */
+.mt {
+  container-type:inline-size;
+  min-width:0;
+  color:var(--md-ink);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+  --mt-wash:color-mix(in srgb,var(--md-accent) 9%,var(--md-surface));
+}
+.mt-head {
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  border:1px solid var(--md-border);
+  border-radius:15px;
+  overflow:hidden;
+  background:var(--md-soft);
+}
+.mt-ticket {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  align-items:start;
+  justify-content:center;
+  padding:18px;
+  padding-inline-end:33%;
+  gap:4px;
+  background:linear-gradient(115deg,#0b4243,#075a5e 63%,#b3723a);
+  color:#fff8e7;
+}
+.mt-ticket::before, .mt-ticket::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset-block:0;
+  inset-inline-end:0;
+  width:35%;
+  background:radial-gradient(circle at 67% 46%,#ffe3a6 0 24%,#ffe3a640 24.5% 27%,transparent 27.5% 29%,#ffe3a62e 29.5% 30%,transparent 30.5%);
+}
+.mt-ticket::after {
+  background:url(assets/frontier/train.webp) right 70% / contain no-repeat;
+  filter:drop-shadow(0 4px 4px #08252259);
+}
+.mt-ticket:dir(rtl)::before, .mt-ticket:dir(rtl)::after { transform:scaleX(-1); }
+html[data-theme=dark] .mt-ticket {
+  background:radial-gradient(ellipse at 85% 110%,#165886,transparent 63%),linear-gradient(110deg,#09192d,#093f61);
+  color:#f3fbff;
+}
+html[data-theme=dark] .mt-ticket::before {
+  background:radial-gradient(circle at 67% 46%,#a7f7ff 0 21%,#40b9f751 21.5% 26%,transparent 26.5% 32%,#4fd5ff55 32.5% 33%,transparent 33.5%);
+}
+.mt-kicker {
+  color:var(--md-accent);
+  font-weight:700;
+  font-size:.82rem;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+.mt-kicker:lang(ar) { letter-spacing:normal; }
+.mt-nav, .mt-stats, .mt-compact { hyphens:auto; }
+.mt-ticket .mt-kicker { color:var(--md-glow); }
+.mt-ticket>strong { font-size:1.29rem; line-height:1.17; color:inherit; }
+.mt-ticket>span:not(.mt-kicker) { font-size:.92rem; }
+.mt-links { display:flex; flex-wrap:wrap; gap:0 15px; }
+#performance.md .mt .mt-links :is(button,a) {
+  display:inline-flex;
+  align-items:center;
+  min-height:36px;
+  padding:0;
+  border:0;
+  color:inherit;
+  background:transparent;
+  font:inherit;
+  font-size:.93rem;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  text-decoration-color:var(--md-glow);
+  box-shadow:none;
+}
+#performance.md .mt .mt-links :is(button,a):hover { color:var(--md-glow); }
+.mt-history { display:grid; align-content:center; gap:5px; padding:14px 16px; }
+.mt-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+#performance.md .mt .mt-stats button {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:4px;
+  padding:8px 10px;
+  text-align:start;
+  border-color:transparent;
+  background:var(--md-surface);
+  color:var(--md-ink);
+  font-size:.96rem;
+  font-weight:600;
+  box-shadow:none;
+}
+#performance.md .mt .mt-stats button:is(:hover,[aria-pressed=true]) { background:var(--mt-wash); border-color:var(--md-accent); }
+.mt-stats strong { color:var(--md-accent); font-size:1.55rem; line-height:1; margin-top:auto; }
+.mt-bar { display:block; height:4px; background:var(--md-border); border-radius:4px; overflow:hidden; margin-block-start:4px; }
+.mt-bar span { display:block; background:var(--md-accent); height:100%; border-radius:inherit; }
+.mt-stats [data-role=vip] .mt-bar span { background:var(--md-gold); }
+.mt-nav, .mt-meta, .mt-filters { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
+.mt-controls {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"nav views" "filters filters" "meta meta";
+  align-items:center;
+  column-gap:8px;
+  margin-block-start:17px;
+}
+.mt-nav { grid-area:nav; }
+.mt-controls .md-switch { grid-area:views; }
+.mt-filters { grid-area:filters; margin-block-start:10px; }
+#performance.md .mt .mt-nav button { line-height:1.2; }
+#performance.md .mt-filters :is(input,select) { flex:1 1 140px; width:100%; min-width:0; }
+#performance.md .mt-filters input { flex-basis:190px; }
+.mt-meta {
+  grid-area:meta;
+  margin-block:5px;
+  min-height:39px;
+  font-size:.9rem;
+  color:var(--md-muted);
+  justify-content:space-between;
+}
+#performance.md .mt .mt-clear { min-height:36px; padding:3px 10px; font-size:.9rem; }
+.mt .mt-privacy { margin-block:0 10px; color:var(--md-muted); }
+.mt .mt-empty {
+  padding:18px;
+  border-radius:10px;
+  background:var(--md-soft);
+  color:var(--md-muted);
+  text-align:center;
+}
+.mt-cards { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.mt-card {
+  display:grid;
+  grid-template-columns:minmax(90px,29%) minmax(0,1fr);
+  border-radius:12px;
+  border:1px solid var(--md-border);
+  border-inline-start:4px solid var(--md-accent);
+  background:var(--md-surface);
+}
+.mt-card:is([data-train=awards],[data-train=vip]) { border-inline-start-color:var(--md-gold); }
+.mt-card.mt-mine, .md .mt .md-table tr.mt-mine td { background:var(--mt-wash); }
+.mt-card.mt-mine { box-shadow:inset 0 0 0 1px var(--md-accent); }
+.mt-time {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  border-inline-end:1px dashed var(--md-border);
+  color:var(--md-muted);
+  font-size:.88rem;
+  text-align:center;
+  padding:10px 6px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--md-gold) 7%,transparent),transparent);
+}
+.mt-time bdi { font-weight:700; color:var(--md-ink); font-size:1.45rem; letter-spacing:.02em; }
+.mt-detail { display:grid; align-content:center; gap:4px; padding:12px 15px; min-width:0; }
+.mt-seat { display:flex; flex-wrap:wrap; gap:2px 8px; justify-content:space-between; }
+.mt-seat>span:first-child { color:var(--md-muted); }
+.mt-person { display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px; min-width:0; font-weight:650; }
+.mt-person bdi { min-width:0; overflow-wrap:anywhere; }
+.mt .mt-compact { display:none; }
+.mt-you {
+  border-radius:5px;
+  border:1px solid currentColor;
+  color:var(--md-accent);
+  padding:1px 5px;
+  font-size:.8rem;
+  font-weight:700;
+  line-height:1.2;
+}
+#performance.md .mt .mt-more { display:block; margin:12px auto 0; }
+.mt :is(.mt-card,tr):focus { outline:2px solid var(--md-accent); outline-offset:-3px; }
+@container (max-width:720px) {
+  .mt-head { grid-template-columns:minmax(0,1fr); }
+  .mt-ticket { padding-block:13px 9px; }
+  .mt-ticket::after { background-position:100% 70%; }
+  .mt-history { padding:11px; }
+  #performance.md .mt .mt-stats button { padding:7px; }
+  .mt-cards { grid-template-columns:minmax(0,1fr); }
+  .mt-detail { padding:10px; }
+  .mt-controls { margin-block-start:12px; grid-template-areas:"nav nav" "filters filters" "meta views"; }
+  .mt-meta { margin-block:9px; }
+  .mt-nav { display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; }
+  #performance.md .mt .mt-nav button { padding:7px 4px; font-size:.94rem; }
+}
+@container (max-width:530px) {
+  .mt-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .mt-filters input:first-child:nth-last-child(3) { grid-column:1/-1; }
+  .mt-ticket { padding-inline:12px 30%; }
+  .mt-ticket::before, .mt-ticket::after { width:31%; }
+  .mt-ticket>strong { font-size:1.15rem; }
+  .mt-stats strong { font-size:1.35rem; }
+  .mt-stats { grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.2fr); }
+  .mt .md-table { table-layout:fixed; font-size:.95rem; }
+  .mt .md-table :is(th,td) { white-space:normal; overflow-wrap:anywhere; padding:8px 6px; }
+  .mt .md-table :is(th,td):first-child { width:37%; }
+  .mt .md-table :is(th,td):nth-child(2),
+  .mt [data-timetable=rotations] :is(th,td):nth-child(3),
+  .mt [data-timetable=mine] :is(th,td):nth-child(4),
+  .mt [data-timetable=alliance] :is(th,td):nth-child(n+5),
+  .mt .mt-total>bdi:first-child { display:none; }
+  .mt .mt-compact { display:block; font-size:.87rem; color:var(--md-muted); }
+  .mt .mt-total>.mt-compact { font-size:1rem; color:var(--md-ink); }
+}
+@container (max-width:300px) {
+  #performance.md .mt .mt-stats button { padding-inline:5px; font-size:.90rem; }
+  #performance.md .mt-filters select { padding-inline:7px 24px; font-size:14px; background-position:right 7px center; }
+  #performance.md .mt-filters select:dir(rtl) { background-position:left 7px center; }
+  .mt-meta { font-size:.85rem; }
+}

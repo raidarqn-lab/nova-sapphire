@@ -3,7 +3,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
  const page=await browser.newPage({viewport:{width:390,height:844}});
  page.setDefaultTimeout(3600);
@@ -20,7 +20,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   return r.fulfill({path:file});
  }
  if(req.method()==='POST'){
-  const {action}=req.postDataJSON();
+  const {action,view}=req.postDataJSON();
+  if(view==='passport-events')return r.fulfill({json:{performance:{today:'2026-12-12',trains:[],reports:[]}}});
   let json={};
   if(action==='member-intake-get')json={playerName:'Sage',current:{profession:prof,totalHeroPower:130000000,coupons:85,winWinUnlocked:state!=='locked',squads:[],updatedAt:new Date().toISOString()}};
   if(action==='member-win-win-get'){
@@ -49,7 +50,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  });
  await page.clock.setFixedTime(new Date('2026-12-12T07:18:00Z'));
  await page.goto('https://passport.test/intake.html?lang=en');
- const root=page.locator('.meteor-results'),list=root.locator('li'),jumps=root.locator('.meteor-personal button');
+ const root=page.locator('[aria-controls=dashboard-meteor]');
  await page.locator('#nova-entry').waitFor({state:'hidden'});
  assert.equal(await root.count(),0);
  assert.equal(await page.locator('.home-storms').count(),0);
@@ -72,14 +73,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.match(await at('.brief-event').innerText(),/Team A · 20:00/);
   assert.equal(await at('.brief-event').getAttribute('data-mode'),'desert');
   assert.equal(await at('.home-boards .score-board:visible').count(),1);
-  assert.match(await at('.brief-tiles').innerText(),/#12/);
-  const duel=at('.brief-tiles img.duel-badge');
+  assert.match(await at('.md-cards').innerText(),/#12/);
+  const duel=at('.md-score-vs img.duel-badge');
   assert(await duel.isVisible());
   await duel.evaluate(img=>img.decode());
   assert.equal(await duel.getAttribute('alt'),'');
-  assert.match(await at('.brief-meteor').innerText(),/#34/);
-  assert((await at('.board-switch').boundingBox()).y<480);
-  assert(await at('.home-boards').evaluate(n=>n.getBoundingClientRect().bottom<innerHeight-54));
+  assert.equal(await root.count(),0);
+  assert((await at('.md-stats').boundingBox()).y<390);
+  assert(await at('.md-cards').evaluate(n=>n.getBoundingClientRect().bottom<innerHeight-54));
   assert.equal(await at('#home>section:visible').count(),1);
  }
  await page.setViewportSize({width:320,height:800});
@@ -88,7 +89,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await page.selectOption('#language',lang);
   assert.equal(await at(".war-opening").getAttribute("href"),"./war-planning-lead.html?lang="+lang);
   if(await at('#language').isVisible())await click('.brief-menu');
-  const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.brief *,.brief-side *,.leader-tools *,.brief-nav *,header.top *')].filter(x=>x.clientWidth>0 && x.scrollWidth>x.clientWidth+2).map(x=>x.className));
+  const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.md-stats *,.md-cards *,.brief-side *,.leader-tools *,.brief-nav *,header.top *')].filter(x=>x.clientWidth>0 && x.scrollWidth>x.clientWidth+2).map(x=>x.className));
   assert.deepEqual(overflow,[],lang);
   assert.equal(await at('.board-switch [aria-pressed=true]').count(),1);
  }
@@ -106,18 +107,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.equal(await at('#weekly-donations .scores li').count(),5);
  assert(await at('#weekly-donations').isVisible());
  assert(!await at('#weekly-vs').isVisible());
- await click('.brief-tiles button:first-child');
- assert(await at('#weekly-vs').isVisible());
- await click('.brief-tiles button:nth-child(2)');
- assert(await at('#weekly-donations').isVisible());
- for(const key of ['meteor','trains','storms','weekly']){
+ for(const key of ['vs','donations']){
+  await click('.md-score-'+key);await at('#performance [data-kind='+key+'][aria-pressed=true]').waitFor();
+  await click('.view-tabs [data-view=home]');
+ }
+ for(const key of ['trains','storms','weekly']){
   await click('[aria-controls=dashboard-'+key+']');
   assert(await at('#dashboard-'+key).isVisible());
-  if(key==='meteor'){
-   assert(await root.isVisible());
-   assert.equal(await list.count(),100);
-   assert.equal(await jumps.count(),2);
-  }
   assert.equal(await at('#home>section:visible').count(),1);
  }
  await click('.match-overview button');await at('#buddy').waitFor();await click('.view-tabs [data-view=home]');
@@ -125,16 +121,20 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await click('.home-matches summary');await at('.match-list input').fill('Juniper');
  assert.equal(await at('.match-list tbody tr').count(),1);
  await click('.home-matches summary');
- await click('.brief-ticket');assert.equal(await at('.rail-days button[aria-pressed=true] bdi').innerText(),'12');
+ await click('[aria-controls=dashboard-trains]');assert.equal(await at('.rail-days button[aria-pressed=true] bdi').innerText(),'12');
  await click('.brief-nav button:first-child');
- await click('.brief-meteor');assert.equal(await root.locator('.meteor-mine .place').innerText(),'#34');
- await click('.brief-nav button:nth-child(2)');assert(await at('.home-storms').evaluate(x=>document.activeElement===x));
- await click('.brief-nav button:nth-child(4)');await at('#details').waitFor();await click('.view-tabs [data-view=home]');
- await click('.brief-heading button');await at('#journal').waitFor();
+ await click('.brief-nav [data-destination=performance]');await click('[data-kind=meteorite]');
+ await at('.me-board').waitFor();
+ assert.equal(await at('.me-board tbody tr').count(),100);
+ assert.equal(await at('.me-board [data-me]').count(),1);
+ await click('.view-tabs [data-view=home]');
+ await click('.brief-nav [data-destination=trains]');await at('#performance[data-section=trains]').waitFor();await click('.view-tabs [data-view=home]');
+ await click('button.md-edit');await at('#details').waitFor();await click('.view-tabs [data-view=home]');
+ await click('.brief-heading>button');await at('#journal').waitFor();
  await click('.view-tabs [data-view=home]');
  await click('.brief-nav button:last-child');await at('#passport-search').waitFor();
  await click('.brief-menu');
- await click('.brief-tiles button:first-child');assert.match(await at('[data-metric=vs] .weekly-mine').innerText(),/52,400,000/);
+ await click('[aria-controls=dashboard-weekly]');await click('[data-select-metric=vs]');assert.match(await at('[data-metric=vs] .weekly-mine').innerText(),/52,400,000/);
  state='empty';await page.reload();await at('.brief-ticket').getByText('No published trains yet').waitFor();
  assert.equal(await at('.brief-rank').count(),0);
  await at('.brief-event').getByText('Next event pending').waitFor();

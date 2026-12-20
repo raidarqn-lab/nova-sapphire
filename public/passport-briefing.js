@@ -1,9 +1,10 @@
+import {sectionNames} from './member-sections.js';
 import {posterLabels,memberPoster,posterText} from './night-express.mjs?v=swaps-1';
 import {homeCopy} from './passport-home-copy.js?v=1';
-import {placed} from './passport-meteorite.js?v=1';
+import {mountOverview} from './member-overview.js';
 import {t} from './intake-i18n.js?v=zh-1';
 import {mountPassportAvatar} from './passport-summary.js?v=zh-1';
-import {stormLabels,seatLabels} from './passport-storms.js?v=weekly-1';
+import {stormLabels,seatLabels} from './passport-storms.js?v=dashboard-1';
 
 const copy={
  en:'Welcome back|Up next|Schedule|For you|All pairs|Weekly results|VS points|Donations|Events|Details|More|No score recorded|Train schedule',
@@ -84,7 +85,8 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
  const ticket=action('brief-ticket',()=>{}),info=el('div','brief-info'),weekly=el('div','brief-week');
  const sidebar=el('div','brief-side'),event=action('brief-event',()=>{});
  sidebar.append(info,event);
- root.append(greeting,ticket,weekly);host.prepend(root,sidebar);
+ root.classList.add('md');root.append(greeting,weekly,ticket);host.prepend(root,sidebar);
+ const overview=mountOverview({weekly,greeting,profile,edit,open:(...args)=>performancePanel.open(...args),refresh});
  const tabs=document.querySelector('.view-tabs'),top=document.querySelector('.top');
  const tab=name=>tabs.querySelector('[data-view="'+name+'"]');
  const bar=el('nav','brief-nav'),menu=action('brief-menu',toggleMenu);
@@ -107,13 +109,14 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
  }
  const links=[
   [action('',()=>{menuState(false);window.scrollTo(0,0);avatar.focus({preventScroll:true})}),'home'],
+  [action('',()=>navigate('weekly')),'weekly'],
   [action('',()=>navigate('performance')),'performance'],
-  [action('',()=>navigate('journal')),'journal'],
-  [action('',()=>navigate('details')),'details'],
+  [action('',()=>navigate('trains')),'trains'],
   [more,null]
  ];
  links[0][0].setAttribute('aria-current','page');
  for(const [b,key] of links){
+  b.dataset.destination=key||'menu';
   b.append(key?tab(key).querySelector('svg').cloneNode(true):briefIcon('menu'),el('span'));
   bar.append(b);
  }
@@ -121,15 +124,13 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   const c=briefCopy(lang),h=homeCopy(lang),member=profile();
   const title=el('h2'),current=member?.current;
   title.append(el('bdi',null,member?.playerName));
-  if(current?.profession)title.append(el('span',null,t(current.profession)));
+  title.append(el('span',null,current?.profession?t(current.profession):'—'));
   const dateText=new Intl.DateTimeFormat(lang,{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00Z'));
-  const meta=[dateText];
-  if(current?.hqLevel)meta.push('HQ '+Number(current.hqLevel).toLocaleString(lang));
-  if(current?.totalHeroPower)meta.push('THP '+Number(current.totalHeroPower).toLocaleString(lang,{notation:'compact',maximumFractionDigits:1}));
-  hello.replaceChildren(title,el('small',null,meta.join(' · ')));
+  hello.replaceChildren(el('small',null,'NvSP   /   1616   ·   '+dateText),title);
   avatar.setAttribute('aria-label',h[5]);picture.paint(member?.playerName,member?.avatarUrl);
   menu.setAttribute('aria-label',c[10]);
-  [h[0],c[8],h[2],c[9],c[10]].forEach((label,i)=>links[i][0].lastChild.textContent=label);
+  const sections=sectionNames(lang);
+  [h[0],sections.weekly,sections.performance,sections.trains,c[10]].forEach((label,i)=>links[i][0].lastChild.textContent=label);
 
  }
  // Focus and visibility events can arrive together. The home controller
@@ -158,7 +159,7 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   const scene=el('span','ticket-scene');scene.setAttribute('aria-hidden','true');
   scene.append(el('span','ticket-engine'));
   ticket.replaceChildren(scene,text);
-  ticket.onclick=schedules===false?refresh:()=>showTrain(next);
+  ticket.onclick=schedules===false?refresh:()=>performancePanel?performancePanel.open('trains'):showTrain(next);
  }
  function upcoming(lang,board){
   const s=stormLabels(lang),slot=nextStorm(board?.storms);
@@ -177,52 +178,8 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
  }
  function results(lang,board){
   upcoming(lang,board);
-  const c=briefCopy(lang),h=homeCopy(lang),p=posterLabels(lang);
-  const mine=placed(board?.meteoriteStandings||[]).at(-1);
-  const meteor=action('brief-meteor',()=>{
-   if(board===false)return refresh();
-   selectBoard('meteor',true);
-   if(mine)host.querySelector('.meteor-personal button:last-child')?.click();
-  });
-  const meteorLabel=el('span');meteorLabel.append(briefIcon('cup'),p[0]);
-  const published=board?.meteoriteStandings?.length||board?.meteorite?.length;
-  meteor.append(meteorLabel,el('bdi',null,mine?.score||'—'));
-  const result=el('small');
-  if(mine)result.append(el('bdi','brief-rank','#'+mine.rank.toLocaleString(lang)),' '+p[1]+' '+mine.round.toLocaleString(lang));
-  else result.textContent=board===false?p[9]:!board?'…':published?h[11]:h[10];
-  meteor.append(result);
-  growth.textContent=h[2]+' ↗';
-  const tiles=el('div','brief-tiles');
-  tiles.setAttribute('role','group');tiles.setAttribute('aria-label',c[5]);
-  for(const [metric,icon,title] of [['vs','flag',c[6]],['donations','gift',c[7]]]){
-   const row=personalScore(board,metric);
-   const b=action('',()=>{
-    if(board===false)return refresh();
-    if(performancePanel)return performancePanel.open(metric,'week');
-    selectBoard('weekly',false,metric);
-    jump(host.querySelector('[data-metric="'+metric+'"]'));
-   });
-   const name=el('span');
-   if(metric==='vs'){
-    const badge=el('img','duel-badge');
-    badge.src='./assets/frontier/alliance-duel-vs.svg';
-    badge.alt='';
-    badge.width=badge.height=38;
-    name.append(badge);
-   }else{
-    const badge=el('img','duel-badge');badge.alt='';badge.width=badge.height=38;
-    badge.src='./assets/frontier/events/alliance-donations-small.webp';name.append(badge);
-   }
-   name.append(title);
-   const score=row?row.score.toLocaleString(lang,metric==='vs'?{notation:'compact',maximumFractionDigits:2}:{}):'—';
-   const detail=el('small');
-   if(row)detail.append(el('bdi','brief-rank','#'+row.rank.toLocaleString(lang)),' NvSP');
-   else detail.textContent=board===false?p[9]:!board?'…':board.personal&&board[metric].length?c[11]:h[10];
-   b.append(name,el('bdi',null,score),detail);
-   if(row)b.title=row.score.toLocaleString(lang);
-   tiles.append(b);
-  }
-  tiles.append(meteor);weekly.replaceChildren(tiles);
+  growth.textContent=homeCopy(lang)[2]+' ↗';
+  overview(lang,board,briefCopy(lang));
  }
  return {greet,departure,results,upcoming,menuState};
 }
