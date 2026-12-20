@@ -6,7 +6,7 @@ import {posterRange} from './night-express.mjs?v=swaps-1';
 import {stormLabels,seatLabels} from './passport-storms.js?v=dashboard-1';
 import {sectionFor,sectionNames,activityNames} from './member-sections.js';
 import {eventLabels} from './member-events-copy.js';
-import {bossLabels} from './member-bosses.js';
+import {bossLabels} from './member-bosses-copy.js';
 import {homeCopy} from './passport-home-copy.js?v=1';
 import {dashboardCopy,totalKills,partialWeek} from './member-copy-dashboard.js';
 import {el,button,icon,dataTable,viewSwitch,format} from './member-ui.js';

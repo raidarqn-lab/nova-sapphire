@@ -9,6 +9,27 @@ export function serverMonday(now=new Date()){
  day.setUTCDate(day.getUTCDate()-(day.getUTCDay()+6)%7);
  return day.toISOString().slice(0,10);
 }
+// Home, the timetable and the train report share one document-local read.
+// An account change or week rollover cannot inherit another schedule.
+let schedule;
+export async function readMemberTrains(token,force=false){
+ if(!token||token!==getMemberToken())throw Error();
+ const week=serverMonday();
+ if(schedule?.token===token&&schedule.week===week){
+  if(schedule.pending||(!force&&Date.now()-schedule.loaded<45000))return schedule.promise;
+ }
+ const entry=schedule={token,week,pending:true};
+ entry.promise=(async()=>{
+   const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify({action:'member-trains'}),signal:AbortSignal.timeout(18000),cache:'no-store'});
+   if(!response.ok)throw Error();
+   const rows=await response.json();
+   if(token!==getMemberToken()||week!==serverMonday()||!Array.isArray(rows))throw Error();
+   entry.loaded=Date.now();entry.pending=false;
+   return rows;
+ })().catch(error=>{if(schedule===entry)schedule=null;throw error;});
+ return entry.promise;
+}
+
 export function publishedWeeks(records){
  if(!Array.isArray(records))throw Error();
  return records.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r?.week)&&Array.isArray(r.rows)&&new Date(r.week+'T00:00Z').getUTCDay()===1).sort((a,b)=>b.week.localeCompare(a.week));
@@ -38,26 +59,24 @@ function memberSchedule({head,rows,mixed},renderer){
 }
 
 export function mountPassportTrains(host){
- let loaded=0,loading=false,records=null,selected='',lang='en',renderer,failed=false,previous='',lastWeek='';
+ let owner='',loading=false,records=null,selected='',lang='en',renderer,failed=false,previous='',lastWeek='';
  const visible=()=>!document.hidden&&!host.closest('[hidden]');
  const today=()=>serverMonday();
  async function refresh(force=false){
   if(!visible()||loading)return;
   const token=getMemberToken();
-  if(!token){host.replaceChildren();previous='';records=null;loaded=0;return;}
-  if(!force&&Date.now()-loaded<45000&&lastWeek===today()){paint();return;}
+  if(!token||owner!==token){host.replaceChildren();previous='';records=null;selected='';owner=token;}
+  if(!token)return;
   loading=true;
   try{
    renderer=await import('./night-express.mjs?v=swaps-1');
    if(!records)host.textContent='…';
-   const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify({action:'member-trains'}),signal:AbortSignal.timeout(18000),cache:'no-store'});
-   if(!response.ok)throw Error();
-   const result=publishedWeeks(await response.json());
+   const result=publishedWeeks(await readMemberTrains(token,force));
    if(token!==getMemberToken())throw Error();
-   records=result;failed=false;loaded=Date.now();
+   records=result;failed=false;
    if(lastWeek!==today())selected='';
    lastWeek=today();
-  }catch{records=null;failed=true;loaded=0;}
+  }catch{records=null;failed=true;}
   finally{loading=false;paint();}
  }
  function paint(){

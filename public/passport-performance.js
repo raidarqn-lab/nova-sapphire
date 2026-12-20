@@ -1,12 +1,11 @@
-import {drawMemberEvents} from './member-events.js';
-import {drawMemberTrains} from './member-trains.js';
 import {drawMemberWeeks} from './member-weeks.js';
 import {dashboardCopy} from './member-copy-dashboard.js';
 import {sections,sectionFor,sectionNames,activityNames} from './member-sections.js';
-import {drawMemberBosses,bossLabels} from './member-bosses.js';
+import {bossLabels} from './member-bosses-copy.js';
 import {briefCopy} from './passport-briefing.js?v=dashboard-1';
 import {eventLabels} from './member-events-copy.js';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
+import {readMemberTrains} from './passport-trains.js?v=loading-1';
 import {bountyConnection} from './nova-bounty-config.js';
 import {stormLabels} from './passport-storms.js?v=dashboard-1';
 import {copy} from './performance-copy.js';
@@ -31,6 +30,13 @@ function displayDate(day,lang,short=false){
  return new Date(day+'T12:00Z').toLocaleDateString(lang,{timeZone:'UTC',month:'short',day:'numeric',year:short?undefined:'numeric'});
 }
 const names=(c)=>({vip:'VIP',conductor:c[19],passenger:c[20]});
+// Fetch only the selected report's renderer. Changing tabs while a module is
+// arriving detaches its card, so it cannot replace the next selection.
+function reportRenderer(kind){
+ if(['boss','rampage'].includes(kind))return import('./member-bosses.js').then(m=>m.drawMemberBosses);
+ if(kind==='trains')return import('./member-trains.js').then(m=>m.drawMemberTrains);
+ if(['meteorite','desert','canyon'].includes(kind))return import('./member-events.js').then(m=>m.drawMemberEvents);
+}
 export function drawPerformance(host,data,lang,pick={},openSchedule){
  const c=copy(lang),t=controlsCopy(lang),labels=labelSet(lang,c),state=pick;
  const format=n=>n==null?'—':n.toLocaleString(lang,{maximumFractionDigits:1});
@@ -49,9 +55,16 @@ export function drawPerformance(host,data,lang,pick={},openSchedule){
  }
  card.classList.add('md-detail');
  host.replaceChildren(top,...(group==='trains'?[]:[nav]),card);
- if(['boss','rampage'].includes(current))return drawMemberBosses(card,data,lang,state);
- if(current==='trains')return drawMemberTrains(card,data,lang,state,{openSchedule});
- if(['meteorite','desert','canyon'].includes(current))return drawMemberEvents(card,data,lang,state);
+ const renderer=reportRenderer(current);
+ if(renderer){
+  card.append(el('p','perf-note','…'));
+  return renderer.then(draw=>{
+   if(!card.isConnected||host.hidden)return;
+   card.replaceChildren();draw(card,data,lang,state,{openSchedule});
+  }).catch(()=>{
+   if(card.isConnected)card.replaceChildren(el('p','perf-note',c[44]),btn(c[30],repaint));
+  });
+ }
  if(['vs','donations'].includes(current)){
   const section=el('div','md-section');
   const weekly=state.weekly??(state.scope!=='day');
@@ -192,6 +205,8 @@ export function mountPerformance({host,locale,id,navigate,openSchedule}){
   remind();
   if(host.hidden||!valid())return;
   if(data&&Date.now()-stamp<90000){draw();return}
+  // Overlap the module download with the shared authenticated data request.
+  reportRenderer(choice.kind)?.catch(()=>{});
   if(pending)return;
   pending=true;host.replaceChildren(el('p','perf-note','…'));
   try{
@@ -202,8 +217,7 @@ export function mountPerformance({host,locale,id,navigate,openSchedule}){
    if(!valid()||!Array.isArray(incoming?.reports)||!Array.isArray(incoming.trains))throw Error();
    data=incoming;stamp=Date.now();draw();
    if(choice.kind==='trains'&&!schedules.length&&!data.trainLog){
-    const schedule=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},
-     body:JSON.stringify({action:'member-trains'}),signal:AbortSignal.timeout(12000),cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+    const schedule=await readMemberTrains(token).catch(()=>null);
     if(valid()&&Array.isArray(schedule)){schedules=schedule;if(choice.kind==='trains')draw()}
    }
   }catch{host.replaceChildren(el('p','perf-note',c[44]),btn(c[30],paint))}
@@ -233,5 +247,14 @@ export function mountPerformance({host,locale,id,navigate,openSchedule}){
  }
  document.addEventListener('visibilitychange',remind);
  window.addEventListener('storage',remind);
- return {paint,open,select,schedule:rows=>{if(Array.isArray(rows))schedules=rows},notify:home=>{board=home;stamp=0;remind()},reviewed:()=>{if(board?.performance)board.performance.reviewDue=false;remind()}};
+ return {paint,open,select,schedule:rows=>{if(Array.isArray(rows))schedules=rows},notify:home=>{
+  board=home;
+  // Leader handoffs can already include the full authorized report.
+  // A compact Home response must not evict a still-current detail read.
+  const full=home?.performance;
+  if(Array.isArray(full?.reports)&&Array.isArray(full.trains)&&!pending){
+   data=full;stamp=Date.now();
+  }
+  remind();
+ },reviewed:()=>{if(board?.performance)board.performance.reviewDue=false;remind()}};
 }

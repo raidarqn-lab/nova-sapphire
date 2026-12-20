@@ -35,3 +35,26 @@ test('Night Express moves the whole recognition across days and train types in e
   assert.deepEqual(result.rows.map(r=>r[1]),before.rows.map(r=>r[1]));
  }
 });
+test('one train read per active member, with explicit refresh, failure recovery and account changes',async t=>{
+ const {readMemberTrains}=await import('../public/passport-trains.js');
+ let token='alpha',calls=0,fail=false;
+ const storage=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
+ Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:{getItem:()=>JSON.stringify({token})}});
+ t.after(()=>{if(storage)Object.defineProperty(globalThis,'sessionStorage',storage);else delete globalThis.sessionStorage;});
+ t.mock.method(globalThis,'fetch',async()=>{
+  const version=++calls;
+  return {ok:!fail,json:async()=>[version]};
+ });
+ assert.deepEqual(await Promise.all([readMemberTrains(token),readMemberTrains(token)]),[[1],[1]]);
+ assert.deepEqual(await readMemberTrains(token),[1]);
+ assert.deepEqual(await readMemberTrains(token,true),[2]);
+ fail=true;
+ await assert.rejects(readMemberTrains(token,true));
+ fail=false;
+ assert.deepEqual(await readMemberTrains(token),[4]);
+ const pending=readMemberTrains(token,true);
+ token='beta';
+ await assert.rejects(pending);
+ await assert.rejects(readMemberTrains('alpha'));
+ assert.deepEqual(await readMemberTrains(token),[6]);
+});

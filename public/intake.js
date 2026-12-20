@@ -9,13 +9,13 @@ import {contactCopy} from './discord-contact-copy.js?v=discord-panel-1';
 import {detailSearchEntries} from './passport-details-index.js?v=stacked-2';
 import {mountMatches} from './passport-win-win.js?v=entry-1';
 import {mountClocks} from './passport-clocks.js?v=1';
-import {mountHome} from './passport-home.js?v=dashboard-1';
-import {mountPerformance} from './passport-performance.js?v=dashboard-1';
+import {mountHome} from './passport-home.js?v=loading-1';
+import {mountPerformance} from './passport-performance.js?v=loading-1';
 import {copy as eventCopy} from './performance-copy.js';
 import {mountPassportAvatar} from './passport-summary.js?v=zh-1';
 import {mountPassportSearch,searchCopy} from './passport-search.js?v=zh-1';
-import {mountAllianceRules,ruleRoute} from './alliance-rules.js?v=stacked-2';
-import {mountPassportTrains} from './passport-trains.js?v=member-view-1';
+import {mountAllianceRules,ruleRoute} from './alliance-rules.js?v=loading-1';
+import {mountPassportTrains} from './passport-trains.js?v=loading-1';
 import {posterLabels} from './night-express.mjs?v=swaps-1';
 import {helpText} from './passport-help-copy.js?v=zh-1';
 import {mountMemberAbsences} from './member-absences.js?v=history-1';
@@ -145,6 +145,7 @@ $('rules').addEventListener('rules-ready',()=>search.refresh());
 function message(key,error=false){statusKey=key;statusError=error;status.textContent=key?t(key):'';status.classList.toggle('error',error);}
 function showError(error){statusKey=null;statusError=true;status.textContent=errorText(error);status.classList.add('error');}
 const login=(hash='')=>location.replace('./login.html?lang='+locale()+hash);
+let absenceRead;
 function view(name,draw=true){
  if(name==='password')return showDestination({kind:'field',target:'password'});
  ++navigation;
@@ -162,6 +163,7 @@ function view(name,draw=true){
  else if(sectionRoute(location.hash))history.replaceState(null,'',location.pathname+location.search);
  if(draw)paintHome();
  performancePanel.paint();
+ if(name==='absences'&&!absenceRead)absenceRead=absences.load();
  if(name==='details')return openDetails();
 }
 function restoreAbsences(){
@@ -203,15 +205,11 @@ async function load(initial=false){
  $('username-form').hidden=!record.canChangePassword;
  $('username-form').elements.username.value=record.username||'';
  message(record.temporaryPassword?'tempPassword':'');
- const homeReady=paint();
- absences.load();
+ paint();
  const pairReady=refreshPair();
  if(!initial)return pairReady;
- // Never delay a deep link for unrelated home cards. Slow panels keep loading
- // in place after the first reveal, without a second navigation or timeout error.
- if($('workspace').dataset.view==='home'){
-  await Promise.race([Promise.allSettled([homeReady,pairReady]),new Promise(resolve=>setTimeout(resolve,2200))]);
- }
+ // The member record is authorized and painted. Cards handle loading and
+ // retries independently, including when the user immediately switches tabs.
 }
 for(const f of [$('password-form'),$('username-form')]){
  f.addEventListener('input',e=>e.target.setCustomValidity?.(''));

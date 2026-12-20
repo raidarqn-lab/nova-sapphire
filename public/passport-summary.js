@@ -1,8 +1,8 @@
-// Reuse roster photos without accepting arbitrary external image hosts.
+// Use the saved image or initials. Never fetch remote game avatars.
 export function avatarSource(value){
  if(typeof value!=='string')return '';
  if(value.length<=180000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value))return value;
- try{const url=new URL(value);return url.protocol==='https:'&&url.hostname==='lastwar-cdn.akamaized.net'&&!url.username&&!url.password?url.href:'';}catch{return '';}
+ return '';
 }
 export function avatarInitials(name){
  const parts=String(name||'').trim().split(/\s+/u).filter(Boolean);
