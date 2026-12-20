@@ -295,9 +295,11 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
   }
  });
  window.addEventListener('hashchange',restore);
- window.addEventListener('focus',()=>{if(!document.hidden)load(false);});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(false);});
- setInterval(()=>{if(!document.hidden)load(false);},60000);
+ // Keep the initial index for search. Only poll while the rules are on screen.
+ const refreshVisible=()=>{if(!document.hidden&&!root.closest('[hidden]'))load(false);};
+ window.addEventListener('focus',refreshVisible);
+ document.addEventListener('visibilitychange',refreshVisible);
+ setInterval(refreshVisible,60000);
  paint();load().then(()=>requestAnimationFrame(scrollToRoute));
  return {paint,restore,searchEntries:()=>ruleSearchEntries(general,locale(),guides),open(){onNavigate();if(!ruleRoute(location.hash))location.hash='rules-'+active;else restore();}};
 }

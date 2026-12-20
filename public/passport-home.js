@@ -6,7 +6,7 @@ import {discordLink} from './passport-discord.js?v=1';
 import {stormSection,stormLabels} from './passport-storms.js?v=dashboard-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
-import {serverMonday,publishedWeeks} from './passport-trains.js?v=member-view-1';
+import {serverMonday,publishedWeeks,readMemberTrains} from './passport-trains.js?v=loading-1';
 import {memberPoster,posterText,posterLabels,posterRange} from './night-express.mjs?v=swaps-1';
 import {homeCopy} from './passport-home-copy.js?v=1';
 
@@ -85,7 +85,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  }
  host.append(switcher,...Object.values(panels));
  selectBoard('weekly');
- const brief=mountBriefing(host,{profile,edit,community,performancePanel,selectBoard,refresh:()=>{last=0;refresh();},showTrain:next=>{
+ const brief=mountBriefing(host,{profile,edit,community,performancePanel,selectBoard,refresh:()=>{last=0;refresh(true);},showTrain:next=>{
   if(next){selected=next.item.week;day=next.day;full=false;drawTrains();}
   selectBoard('trains',true);
  }});
@@ -190,7 +190,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   }
   trains.append(lanes);
  }
- function retry(){return button('home-retry',posterLabels(lang)[9],()=>{last=0;refresh();});}
+ function retry(){return button('home-retry',posterLabels(lang)[9],()=>{last=0;refresh(true);});}
  function drawScores(){
   const c=homeCopy(lang),labels=posterLabels(lang);
   brief.results(lang,board);
@@ -233,7 +233,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   if(!response.ok)throw Error();
   return response.json();
  }
- async function refresh(){
+ async function refresh(force=false){
   if(!active()||document.hidden||pending)return;
   if(!token||token!==getMemberToken()){host.replaceChildren();return;}
   refreshNotices();
@@ -244,7 +244,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   const requestDay=stamp;
   const valid=()=>token===getMemberToken()&&requestDay===stamp;
   try{await Promise.all([
-   read('member-trains').then(data=>{if(valid())performancePanel?.schedule(data);return homeWeeks(data,week)}).catch(()=>false).then(data=>{
+   readMemberTrains(token,force===true).then(data=>{if(valid())performancePanel?.schedule(data);return homeWeeks(data,week)}).catch(()=>false).then(data=>{
     if(!valid())return;
     if(JSON.stringify(data)!==JSON.stringify(schedules)){schedules=data;drawTrains();}
    }),
@@ -257,8 +257,9 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
     return {...home,meteoriteStandings,storms:Array.isArray(published)?published.filter(s=>s?.published===true&&!s.provisional):[]};
    }).catch(()=>false).then(data=>{
     if(!valid())return;
-    performancePanel?.notify(data);
-    if(JSON.stringify(data)!==JSON.stringify(board)){board=data;drawScores();}
+    if(JSON.stringify(data)!==JSON.stringify(board)){
+     board=data;performancePanel?.notify(data);drawScores();
+    }
    })
   ]);}
   finally{

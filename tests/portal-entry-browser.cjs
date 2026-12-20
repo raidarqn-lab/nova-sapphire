@@ -59,7 +59,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    access.resolve();
    if(scenario==='normal'||scenario==='slow'){
     await Promise.race([loading.promise,page.waitForTimeout(5000).then(()=>{throw Error('No content request');})]);
-    assert(await screen.isVisible());
+    // The secondary request is still blocked. Navigation must work now.
+    await screen.waitFor({state:'hidden',timeout:1200});
+    assert.equal(calls.includes('member-absence-list'),false);
+    if(scenario==='slow'){
+     await page.locator('.brief-menu').click();
+     await page.locator('.view-tabs [data-view=absences]').click();
+     await page.locator('#absences').waitFor();
+     await page.locator('.view-tabs [data-view=home]').click();
+    }
    }
    if(scenario!=='slow')content.resolve();
    await screen.waitFor({state:'hidden'});
@@ -70,6 +78,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.equal(await concealed.isVisible(),false);
    assert.deepEqual(documents,[target]);
    assert.equal(calls.filter(c=>c==='member-intake-get').length,1);
+   if(scenario==='slow')assert.equal(calls.filter(c=>c==='member-trains').length,1);
    assert.deepEqual(errors,[]);
    console.log(scenario,'passed');
    await page.close();

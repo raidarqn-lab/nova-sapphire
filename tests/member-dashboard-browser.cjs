@@ -35,7 +35,7 @@ const home={week:'2026-12-07',vs:rows.slice(0,5),donations:[],personal:{},meteor
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
  const page=await browser.newPage({viewport:{width:1440,height:1040},reducedMotion:'reduce',serviceWorkers:'block',colorScheme:'light'});
- const errors=[],logs=[];
+ const errors=[],logs=[],scripts=[];
  const at=s=>page.locator(s),click=s=>at(s).click(),preview=async name=>{
   if(process.env.PD_PREVIEW)await page.screenshot({path:path.join(process.env.PD_PREVIEW,name+'.png')});
  };
@@ -45,6 +45,8 @@ const home={week:'2026-12-07',vs:rows.slice(0,5),donations:[],personal:{},meteor
  await page.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url());
   if(url.origin==='https://passport.test'){
+   if(req.isNavigationRequest())scripts.length=0;
+   if(req.resourceType()==='script')scripts.push(url.pathname);
    const file=path.resolve(root,'.'+url.pathname);
    if(!file.startsWith(root+'/')||!fs.existsSync(file))return route.abort();
    if(file.endsWith('.css'))return route.fulfill({contentType:'text/css',body:fs.readFileSync(file,'utf8').replace(/@import[^;]*?url\([^)]*\);/g,'')});
@@ -62,8 +64,11 @@ const home={week:'2026-12-07',vs:rows.slice(0,5),donations:[],personal:{},meteor
   }[action];
   return json?route.fulfill({json}):route.abort();
  });
+ let appDownloads=0;
+ page.on('request',req=>{if(new URL(req.url()).pathname==='/intake.js')appDownloads++});
  await page.goto('https://passport.test/index.html?lang=en');
  await at('#submit').waitFor();
+ assert.equal(appDownloads,0);
  assert.equal(await at('.md-profile').count(),0);
  await click('.md-theme');await preview('login-dark');await click('.md-theme');
  await at('[name=username]').fill('test');await at('[name=password]').fill('example1234');
@@ -71,6 +76,10 @@ const home={week:'2026-12-07',vs:rows.slice(0,5),donations:[],personal:{},meteor
  await at('#nova-entry').waitFor({state:'hidden'});await at('.md-score-vs').waitFor();
  await page.evaluate(()=>document.fonts.ready);
  assert(!logs.some(r=>r.view==='passport-events'));
+ assert.equal(appDownloads,1);
+ assert(scripts.includes('/intake.js'));
+ assert.deepEqual(scripts.filter((file,i)=>scripts.indexOf(file)!==i),[]);
+ assert(!scripts.some(file=>['/member-events.js','/member-trains.js','/member-bosses.js'].includes(file)));
  assert.match(await at('.md-stats').innerText(),/182,345,120/);
  assert.match(await at('.md-score-vs').innerText(),/3,234,004,123/);
  assert.match(await at('.md-event-desert').innerText(),/Sub/);
@@ -160,6 +169,8 @@ const home={week:'2026-12-07',vs:rows.slice(0,5),donations:[],personal:{},meteor
  await at('.passport-trains .train-mobile').waitFor();
  await viewOnly('.passport-trains');
  assert.equal(await at('.passport-trains canvas').count(),0);
+ assert.equal(logs.filter(r=>r.action==='member-trains').length,1);
+ assert.equal(logs.filter(r=>r.view==='passport-events').length,1);
  for(const [hash,section,content] of [['#weekly','weekly','.md-bars'],['#events','performance','.me-board'],['#trains','trains','.mt-ticket']]){
   await page.goto('https://passport.test/index.html?lang=en'+hash);
   await at('#performance[data-section='+section+'] '+content).first().waitFor();
