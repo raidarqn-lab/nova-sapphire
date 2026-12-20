@@ -1,12 +1,12 @@
 import {mountAnnouncements} from './passport-announcements.js?v=board-1';
-import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=progress-1';
-import {meteoriteSection,meteorLabels} from './passport-meteorite.js?v=1';
+import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=dashboard-1';
+import {copy as performanceText} from './performance-copy.js';
 import {openingLink} from './war-opening.js';
 import {discordLink} from './passport-discord.js?v=1';
-import {stormSection} from './passport-storms.js?v=weekly-1';
+import {stormSection,stormLabels} from './passport-storms.js?v=dashboard-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
-import {serverMonday,publishedWeeks} from './passport-trains.js?v=swaps-1';
+import {serverMonday,publishedWeeks} from './passport-trains.js?v=member-view-1';
 import {memberPoster,posterText,posterLabels,posterRange} from './night-express.mjs?v=swaps-1';
 import {homeCopy} from './passport-home-copy.js?v=1';
 
@@ -37,22 +37,20 @@ export function roundEntries(board,n){
  return (board.meteoriteRounds??board.meteorite).filter(entry=>entry.round===n)
   .sort((a,b)=>b.date.localeCompare(a.date)||a.rank-b.rank);
 }
-function scoreRow(entry,lang,showDate=false){
+function scoreRow(entry,lang){
  const line=el('li'),score=el('bdi','score-value',entry.score.toLocaleString(lang));
  line.append(el('bdi','place','#'+entry.rank.toLocaleString(lang)),el('bdi','score-name',entry.name),score);
- if(showDate)line.append(el('small','round',localized(entry.date,lang,{day:'numeric',month:'short'})));
  return line;
 }
 
 export function mountHome(host,{locale,edit,profile,performancePanel}){
  const trains=el('section','home-trains'),leaders=el('section','home-leaders');
  const community=el('div','home-community');
- const panels={weekly:leaders,meteor:el('section','home-meteor'),trains,storms:el('section','event-board')};
+ const panels={weekly:leaders,trains,storms:el('section','event-board')};
  const switcher=el('div','board-switch');
  switcher.setAttribute('role','group');
 
- // Build large off-screen panels on first use. The compact summaries always
- // use the current board, including personal Meteorite placement.
+ // Build large off-screen panels on first use.
  const deferred=new Map();
  function openPanel(key){
   const render=deferred.get(key);
@@ -91,7 +89,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   if(next){selected=next.item.week;day=next.day;full=false;drawTrains();}
   selectBoard('trains',true);
  }});
- const token=getMemberToken(),meteorState={};
+ const token=getMemberToken();
  let notices=null,noticePending=false,noticeTime=0;
  let offers=[],shopLoader;
  function refreshShop(){
@@ -118,13 +116,13 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    if(token===getMemberToken()){drawNotices(notices,lang);refreshShop();}
   }
  }
- let lang=locale(),stamp='',week='',day=0,selected='',full=false,round=0;
+ let lang=locale(),stamp='',week='',day=0,selected='',full=false;
  let schedules=null,board=null,last=0,pending=false;
  const active=()=>!host.hidden&&!host.closest('[hidden]');
  const refreshClock=()=>{
   const now=new Date(),date=serverDate(now);
   if(date===stamp)return false;
-  stamp=date;week=serverMonday(now);selected='';full=false;round=0;last=0;
+  stamp=date;week=serverMonday(now);selected='';full=false;last=0;
   schedules=board=null;
   return true;
  };
@@ -198,9 +196,9 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   brief.results(lang,board);
   const dashboard=briefCopy(lang);
   switcher.setAttribute('aria-label',c[0]);
-  [c[8],labels[0],dashboard[2],dashboard[8]].forEach((title,i)=>switcher.children[i].textContent=title);
+  [c[8],dashboard[2],stormLabels(lang)[0]].forEach((title,i)=>switcher.children[i].textContent=title);
   deferred.clear();
-  for(const panel of [leaders,panels.meteor,panels.storms]){
+  for(const panel of [leaders,panels.storms]){
    panel.replaceChildren();
    if(!board)panel.append(board===false?retry():el('p','home-notice','…'));
   }
@@ -211,72 +209,24 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    const b=button('',text,()=>selectMetric(key));
    b.dataset.selectMetric=key;b.setAttribute('aria-controls','weekly-'+key);tools.append(b);
   }
-  for(const [metric,title] of [['vs',c[9]],['donations',labels[3]],['meteorite',labels[0]]]){
-   const event=metric==='meteorite',entries=board[metric];
-   if(event&&(!entries.length||Array.isArray(board.meteoriteStandings)))continue;
-   const card=el('section','score-board');
+  for(const [metric,title] of [['vs',c[9]],['donations',labels[3]]]){
+   const entries=board[metric],card=el('section','score-board');
    card.dataset.metric=metric;
-   if(event){
-    const heading=el('h3','score-heading');
-    heading.append(art('046-desert-sun.svg',''),el('span',null,title),el('small',null,c[13]));
-    card.append(heading);mountRounds(card,labels,c);
-   }else{
-    card.id='weekly-'+metric;card.setAttribute('aria-label',title);
-    const mine=personalScore(board,metric);
-    if(mine){
-     const summary=el('p','weekly-mine',meteorLabels(lang)[3]+' · #'+mine.rank.toLocaleString(lang));
-     summary.append(el('bdi',null,mine.score.toLocaleString(lang)));
-     card.append(summary);
-    }
-    if(!entries.length)card.append(el('p','home-notice',c[10]));
-    const list=el('ol','scores');
-    list.append(...entries.map(entry=>scoreRow(entry,lang)));
-    card.prepend(list);
+   card.id='weekly-'+metric;card.setAttribute('aria-label',title);
+   const mine=personalScore(board,metric);
+   if(mine){
+    const summary=el('p','weekly-mine',performanceText(lang)[13]+' · #'+mine.rank.toLocaleString(lang));
+    summary.append(el('bdi',null,mine.score.toLocaleString(lang)));
+    card.append(summary);
    }
-   (event?panels.meteor:grid).append(card);
+   if(!entries.length)card.append(el('p','home-notice',c[10]));
+   const list=el('ol','scores');
+   list.append(...entries.map(entry=>scoreRow(entry,lang)));
+   card.prepend(list);grid.append(card);
   }
   leaders.append(tools,grid);selectMetric(metricView);
-  if(board.meteoriteStandings?.length)deferred.set('meteor',()=>meteoriteSection(board.meteoriteStandings,lang,meteorState));
-  else if(!panels.meteor.childElementCount)panels.meteor.append(el('p','home-notice',c[10]));
-  deferred.set('storms',()=>stormSection(board.storms||[],lang));
+  deferred.set('storms',()=>stormSection(board.storms,lang,performanceText(lang)[13],mode=>performancePanel?.open(mode)));
   for(const key of deferred.keys())if(!panels[key].hidden)openPanel(key);
- }
- function mountRounds(card,labels,c){
-  const tabs=el('div','round-tabs');
-  tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',labels[0]);
-  card.classList.add('meteor-board');
-  const entries=[roundEntries(board,1),roundEntries(board,2)];
-  const dates=new Set(entries.flat().map(e=>e.date));
-  if(dates.size===1)card.querySelector('h3 small').append(' · '+localized([...dates][0],lang,{day:'numeric',month:'short'}));
-  if(!round||!entries[round-1].length)round=entries[0].length?1:2;
-  card.append(tabs);
-  const controls=entries.map((group,index)=>{
-   const n=index+1,id='meteor-round-'+n;
-   const tab=button('',labels[1]+' '+n.toLocaleString(lang),()=>activate(n));
-   tab.append(el('bdi',null,group.length.toLocaleString(lang)));
-   tab.id=id;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',id+'-list');
-   tab.onkeydown=e=>{
-    const next={ArrowRight:3-n,ArrowLeft:3-n,Home:1,End:2}[e.key];
-    if(next){e.preventDefault();activate(next);controls[next-1].tab.focus({preventScroll:true});}
-   };
-   const panel=el('div','round-scroll');
-   panel.id=id+'-list';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',id);panel.tabIndex=0;
-   if(!group.length)panel.append(el('p','home-notice',c[10]));
-   else{
-    const list=el('ol','scores');
-    list.append(...group.map(entry=>scoreRow(entry,lang,dates.size>1)));panel.append(list);
-   }
-   tabs.append(tab);card.append(panel);
-   return {tab,panel};
-  });
-  function activate(n){
-   round=n;
-   controls.forEach(({tab,panel},i)=>{
-    const selected=i===n-1;
-    tab.tabIndex=selected?0:-1;tab.setAttribute('aria-selected',String(selected));panel.hidden=!selected;
-   });
-  }
-  activate(round);
  }
  async function read(action){
   const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify(action==='member-leaderboards'?{action,view:'passport-home'}:{action}),cache:'no-store',signal:AbortSignal.timeout(18000)});
@@ -294,7 +244,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   const requestDay=stamp;
   const valid=()=>token===getMemberToken()&&requestDay===stamp;
   try{await Promise.all([
-   read('member-trains').then(data=>homeWeeks(data,week)).catch(()=>false).then(data=>{
+   read('member-trains').then(data=>{if(valid())performancePanel?.schedule(data);return homeWeeks(data,week)}).catch(()=>false).then(data=>{
     if(!valid())return;
     if(JSON.stringify(data)!==JSON.stringify(schedules)){schedules=data;drawTrains();}
    }),
@@ -302,7 +252,9 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
     if(!home||![week,shift(week,-7)].includes(home.week)||![home.vs,home.donations,home.meteorite].every(Array.isArray))throw Error();
     // Older responses can contain working drafts. Only explicit publications
     // belong on the weekly card or in the searchable team lists.
-    return {...home,storms:Array.isArray(home.storms)?home.storms.filter(s=>s?.published===true):[]};
+    const meteoriteStandings=home.meteoriteStandings??[1,2].flatMap(n=>roundEntries(home,n).map(row=>({...row,board:'player'})));
+    const published=home.performance?.storms??home.storms;
+    return {...home,meteoriteStandings,storms:Array.isArray(published)?published.filter(s=>s?.published===true&&!s.provisional):[]};
    }).catch(()=>false).then(data=>{
     if(!valid())return;
     performancePanel?.notify(data);
@@ -318,7 +270,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
  setInterval(refresh,60000);
  document.getElementById('home-edit').onclick=edit;
- return ()=>{
+ function paint(){
   lang=locale();
   const c=homeCopy(lang);
   for(const [i,key] of ['home','details','journal','rules'].entries())document.querySelector('.view-tabs [data-view="'+key+'"] span').textContent=c[i];
@@ -329,9 +281,16 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    discord.setAttribute('aria-label',discord.querySelector('strong').textContent);
    community.lang=lang;community.replaceChildren(discord);
    host.querySelector('.war-opening')?.remove();
-   host.querySelector('.brief-greeting').after(openingLink(lang));
+   host.querySelector('.brief-side').append(openingLink(lang));
   }
   if(!active()){brief.menuState(false);return;}
   refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();return refresh();
+ }
+ paint.showWeek=()=>{
+  full=true;
+  drawTrains();
+  selectBoard('trains',true);
+  trains.scrollIntoView({block:'start'});
  };
+ return paint;
 }

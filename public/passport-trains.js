@@ -17,9 +17,8 @@ export function chooseWeek(weeks,current,selected){
  return weeks.find(w=>w.week===selected)||weeks.find(w=>w.week===current)||weeks.filter(w=>w.week>current).at(-1)||weeks[0];
 }
 const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
-// On a phone the full print image is too small to read. Use the same rows as
-// reflowable text and keep the full resolution poster for the download.
-function phoneSchedule({head,rows,mixed},renderer){
+// Render the schedule as responsive text on all member screens.
+function memberSchedule({head,rows,mixed},renderer){
  const table=el('div');table.className='train-mobile';table.dir='ltr';
  const line=(tag,left,right)=>{
   const pair=el('div');
@@ -73,18 +72,15 @@ export function mountPassportTrains(host){
   if(!week){host.textContent=labels[8];previous='';return;}
   const key=JSON.stringify([lang,records.map(w=>w.week),week]);
   if(key===previous)return;
-  const toolbar=el('div'),title=el('h3',labels[6]),pick=el('select'),download=el('a',labels[7]);
+  const toolbar=el('div'),title=el('h3',labels[6]),pick=el('select');
   pick.setAttribute('aria-label',labels[6]);
   for(const w of records){
    const option=el('option',renderer.posterRange(w.week,lang));option.value=w.week;pick.append(option);
   }
   pick.value=week.week;pick.onchange=()=>{selected=pick.value;paint();host.querySelector('select')?.focus({preventScroll:true});};
   const promo=renderer.memberPoster(week.week,week.rows,lang);
-  const canvas=renderer.renderNightExpress(promo);
-  download.download='NvSP-Trains-'+week.week+'-'+lang+'.png';
-  download.href=canvas.toDataURL('image/png');
-  toolbar.append(title,pick,download);
-  host.lang=lang;host.dir=lang==='ar'?'rtl':'ltr';host.replaceChildren(toolbar,canvas,phoneSchedule(renderer.posterText(promo),renderer));previous=key;
+  toolbar.append(title,pick);
+  host.lang=lang;host.dir=lang==='ar'?'rtl':'ltr';host.replaceChildren(toolbar,memberSchedule(renderer.posterText(promo),renderer));previous=key;
  }
  const check=()=>{if(visible())refresh();};
  window.addEventListener('focus',check);document.addEventListener('visibilitychange',check);
