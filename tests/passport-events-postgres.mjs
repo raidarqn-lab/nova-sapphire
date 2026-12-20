@@ -114,4 +114,6 @@ assert.equal((await get(b)).performance.reviewDue,true);
 await db.exec("update passport_reviews set reviewed_at=now()-interval '30 days';");
 assert.equal((await get(a)).performance.reviewDue,true);
 console.log('Access, private journeys, gifts, signups, personal results, ranking ties and review clock passed.');
+const {testDashboard}=await import('./passport-dashboard-fixture.mjs');
+await testDashboard({db,a,b,get,brief});
 } catch(e){console.error(e.message?.slice(0,250),e.where?.slice(0,180),e.position,e.internalQuery?.slice(0,180));process.exitCode=1}finally{await db.close()}
