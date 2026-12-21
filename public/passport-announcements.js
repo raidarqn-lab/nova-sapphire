@@ -161,7 +161,7 @@ export function mountAnnouncements(brief,retry,onHeadline=()=>{}){
     filters.append(b);
    }
   }
-  function showStory(item){
+  function showStory(item,selectedByReader=false){
    selected=item.id;
    for(const b of rail.children)b.setAttribute('aria-pressed',String(b.dataset.id===selected));
    const message=el('div','notice-message'),content=el('div','notice-copy'),meta=el('div','notice-byline');
@@ -183,6 +183,7 @@ export function mountAnnouncements(brief,retry,onHeadline=()=>{}){
     content.append(expiry);
    }
    message.append(cover(item),content);
+   if(selectedByReader)message.classList.add('selected');
    story.replaceChildren(message);
   }
   function showList(){
@@ -199,7 +200,7 @@ export function mountAnnouncements(brief,retry,onHeadline=()=>{}){
     row.append(cover(item,true),info);
     row.onclick=()=>{
      if(selected===item.id)return;
-     showStory(item);
+     showStory(item,true);
      if(story.getBoundingClientRect().top<80)story.scrollIntoView({block:'start'});
     };
     rail.append(row);

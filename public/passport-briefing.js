@@ -1,3 +1,5 @@
+import {arrive} from './content-flow.js?v=1';
+import {helpText} from './passport-help-copy.js?v=zh-1';
 import {insightCopy} from './passport-insights-copy.js';
 import {announcementLabels} from './passport-announcements.js?v=board-1';
 import {copy as performanceText} from './performance-copy.js';
@@ -149,14 +151,16 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
  }
  // Focus and visibility events can arrive together. The home controller
  // replaces snapshots only on change, so comparisons stay local to this view.
- let ticketState={};
+ const usingTicket=()=>!ticket.hidden&&(ticket.matches(':focus,:active')||
+  (matchMedia('(hover:hover)').matches&&ticket.matches(':hover')));
+ let ticketState={},pendingSeason=false;
  function departure(lang,schedules){
   const c=briefCopy(lang),p=posterLabels(lang),next=nextTrain(schedules);
   if(ticketState.lang===lang&&ticketState.schedules===schedules&&ticketState.at===next?.at&&ticketState.minutes===next?.minutes)return;
   ticketState={lang,schedules,at:next?.at,minutes:next?.minutes};
   const text=el('span','ticket-copy'),kicker=el('span','ticket-next');
 
-  let duration='',title=c[12],subtitle=schedules===null?'…':schedules===false?p[9]:schedules.length?p[6]:p[8],name='';
+  let duration='',title=c[12],subtitle=schedules===null?helpText(lang,21):schedules===false?p[9]:schedules.length?p[6]:p[8],name='';
   if(next){
    const {day,slot,item,minutes}=next;
    const {head,rows}=posterText(memberPoster(item.week,item.rows,lang));
@@ -178,8 +182,10 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   const scene=el('span','ticket-scene');scene.setAttribute('aria-hidden','true');
   scene.append(el('span','ticket-engine'));
   ticket.replaceChildren(scene,text);
+  if(schedules)arrive('departure',at,detail);
   ticket.onclick=schedules===false?retryTrain:()=>showTrain(next);
-  if(!next&&Array.isArray(schedules)){
+  pendingSeason=!next&&Array.isArray(schedules)&&usingTicket();
+  if(!next&&Array.isArray(schedules)&&!pendingSeason){
    const season=document.querySelector('.season-prep');
    kicker.textContent='NvSP  ·  1616';
    at.textContent=season.textContent;
@@ -187,7 +193,23 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
    ticket.onclick=()=>season.click();
   }
  }
+ // A late notice must not swap the action under a finger, pointer or keyboard focus.
+ let pendingNews;
+ function releaseTicket(){
+  if(usingTicket())return;
+  if(pendingSeason){
+   const {lang,schedules}=ticketState;
+   ticketState={};departure(lang,schedules);
+  }
+  if(pendingNews)news(...pendingNews);
+ }
+ ticket.addEventListener('pointerleave',releaseTicket);
+ ticket.addEventListener('blur',releaseTicket);
  function news(lang,post,open){
+  pendingNews=null;
+  if(post&&usingTicket()){
+   pendingNews=[lang,post,open];return;
+  }
   bulletin.hidden=!post;ticket.hidden=!!post;
   bulletin.replaceChildren();
   if(!post)return;
@@ -207,6 +229,7 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   if(sub.textContent)text.append(sub);
   const link=el('span','ticket-link',c.read);link.append(el('i','nv-pulse'));text.append(link);
   bulletin.dataset.priority=post.priority||0;bulletin.append(scene,text);bulletin.onclick=open;
+  arrive('headline',title,sub);
  }
  function results(lang,board,selected,staleAt){
   growth.textContent=homeCopy(lang)[2]+' ↗';

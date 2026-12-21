@@ -1,3 +1,4 @@
+import {arrive} from './content-flow.js?v=1';
 import {readLabels,lastUpdate} from './brief-status.js';
 import {loadError} from './weekly-pulse-copy.js';
 import {dayTip} from './passport-day.js';
@@ -64,7 +65,10 @@ export function mountOverview({weekly,summary,side,greeting,profile,open,navigat
    return field;
   }));
   const perf=board?.performance,progress=perf?.progress,d=insightCopy(lang);
-  renderWeeklyPulse(summary,{performance:perf||null,lang,selected,openWeek:(week,kind)=>open(kind,'week',week)});
+  const loading=board===null?el('div','nv-loading',readLabels(lang)[0]):null;
+  loading?.setAttribute('role','status');
+  renderWeeklyPulse(summary,{performance:perf||null,lang,selected,loading,openWeek:(week,kind)=>open(kind,'week',week)});
+  if(board)arrive('weekly',summary.querySelector('.wp-values'));
   const squads=savedSquads(member),peer=peers(progress);
   const first=squads.find(s=>s.slot===1);
   title(growth,homeCopy(lang)[2],first?d.firstPower+' · '+t(first.type):null);
@@ -87,17 +91,12 @@ export function mountOverview({weekly,summary,side,greeting,profile,open,navigat
   alliance.hidden=!latest;
   title(journey,d.journey);journey.append(el('small','',d.records+' · '+d.season+' · '+p[2]));
   // Keep the weekly column in place while other sections finish loading.
-  if(!board||staleAt){
+  if(board===false||staleAt){
    summary.hidden=false;
    const alert=el('div','nv-score-error');
    alert.setAttribute('role','status');
-   if(board===null){
-    alert.classList.add('nv-loading');
-    alert.append(el('span','',readLabels(lang)[0]));
-   }else{
-    const message=staleAt?lastUpdate(lang,staleAt):loadError[lang]||loadError.en;
-    alert.append(el('span','',message),button(p[30],refresh,'nv-retry'));
-   }
+   const message=staleAt?lastUpdate(lang,staleAt):loadError[lang]||loadError.en;
+   alert.append(el('span','',message),button(p[30],refresh,'nv-retry'));
    summary.prepend(alert);
   }
   const serverDay=perf?.today||new Date(Date.now()-7200000).toISOString().slice(0,10);
@@ -126,6 +125,7 @@ export function mountOverview({weekly,summary,side,greeting,profile,open,navigat
    return eventCard(kind,s[1+i],lines,()=>open(kind,slot||team?'lineup':'signup'));
   });
   weekly.replaceChildren(...[plan,train,...storms].filter(Boolean));
+  if(board)arrive('assignments',train,...storms,alliance);
   if(hadFocus)topic.focus({preventScroll:true});
  };
 }

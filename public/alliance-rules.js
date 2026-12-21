@@ -1,3 +1,5 @@
+import {helpText} from './passport-help-copy.js?v=zh-1';
+import {arrive} from './content-flow.js?v=1';
 import {showRotationDiagram} from './train-rotation-diagram.js?v=stacked-2';
 import {showRuleGroups} from './rule-groups.js?v=1';
 import {discordLink} from './passport-discord.js?v=1';
@@ -209,7 +211,8 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
   for(const [id,entry] of chapters)if(entry.link.getAttribute('aria-expanded')==='true')expanded.add(id);
   chapters.clear();
   if(active==='general'?!general:!guides?.[lang]?.[active]){
-   const p=el('p',error?ui[11]:'…');p.setAttribute('role','status');body.append(p);
+   const p=el('p',error?ui[11]:helpText(lang,21),error?'':'nv-waiting');
+   p.setAttribute('role','status');body.append(p);
    if(error){const retry=el('button',ui[12]);retry.type='button';retry.onclick=()=>load();body.append(retry);}
    return;
   }
@@ -274,6 +277,7 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
   body.append(layout);
   const back=el('a','↑ '+ui[4],'rule-back');back.href='#rules-'+active;
   body.append(back);
+  arrive('rules-'+active,body);
  }
  async function load(force=true){
   if(request)return request;if(!force&&Date.now()-lastLoad<30000)return;

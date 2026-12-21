@@ -14,6 +14,8 @@
 
 ## Portal updates
 
+Once your account is verified, use the menu right away. Sections appear as they’re ready. The Daily brief keeps space for the featured action and weekly graph while they load. Turn on reduced motion in your device settings to skip the entrances.
+
 Home loads weekly results and train schedules independently. A temporary failure gets one automatic retry. If a refresh still fails, check the time of the last successful update and use **Try again** in the affected section. If the first sign-in check is interrupted, retry from the same screen.
 
 Announcements have a permanent home and a featured spot on the daily brief. Personal comparisons use up to six completed weeks. Two weeks fill the chart, a single reading appears as a bar and gaps stay visible. Verified leaders can use their own chart when entering through the Hub. Hold charts are private to the linked player. The shared weekly list contains names and overall VS and donation amounts. The Portal updates guide is available in all 11 Passport languages.
@@ -146,4 +148,4 @@ Build with `node scripts/build-pages.js` and run `node tests/alliance-chat-brows
 
 Home limits concurrent reads to two per page. Private results stay in the current session and are cleared on access loss. Sign-out, alerts and saves bypass the queue. Never replay a save or a sign-in callback.
 
-Run `npm test` for queue and application checks. For the offline recovery suite, use Node 24, Playwright with Chromium and PGlite. Set `PLAYWRIGHT_MODULE`, `CHROME_BIN` and `PGLITE_MODULE` if installed outside the project, then run `npm run test:recovery`. This builds Pages, intercepts requests in the browser and compares brief and expanded results in an in-memory database.
+Run `npm test` for queue and application checks. For the offline recovery suite, use Node 24, Playwright with Chromium and PGlite. Set `PLAYWRIGHT_MODULE`, `CHROME_BIN` and `PGLITE_MODULE` if installed outside the project, then run `npm run test:recovery`. This builds Pages, intercepts requests in the browser, checks loading transitions and keyboard focus, and compares brief and expanded results in an in-memory database.

@@ -230,13 +230,52 @@
 /* Keep retry actions in their own card, in the same place in both editions. */
 #home .nv-pulse-host>.nv-score-error{min-height:104px;margin-block-end:8px}
 #home .nv-pulse-host>.nv-score-error:only-child{min-height:154px;margin:0}
-#home .nv-pulse-host>.nv-loading{justify-content:start;align-items:center;color:var(--md-muted)}
-#home .nv-pulse-host>.nv-loading::before{
- content:'';width:13px;height:13px;flex:none;border-radius:50%;border:2px solid var(--md-border);
- border-inline-start-color:var(--md-accent);border-block-end-color:var(--md-accent)}
-@media(prefers-reduced-motion:no-preference){
- #home .nv-pulse-host>.nv-loading::before{animation:result-arrival 1s ease-out 1}
- @keyframes result-arrival{to{transform:rotate(360deg)}}
+/* Keep the actual chart heading and space for its controls and graph. The
+   quiet rules are placeholders, never scores, a forecast or live progress. */
+#home .wp-pending .nv-loading{
+ display:grid;align-content:start;gap:20px;margin:0 var(--pad);padding-block:22px;
+ min-height:clamp(379px,calc(270px + 19cqw),398px);color:var(--md-muted);
+ font:600 15px/1.35 var(--nv-text)
+}
+#home .wp-pending .nv-loading::before{
+ content:'';grid-row:2;border-radius:5px;height:16px;width:22%;background:var(--soft)
+}
+#home .wp-pending .nv-loading::after{
+ content:'';height:clamp(92px,19cqw,122px);margin:9px 8%;
+ border-block:1px dashed var(--hair);border-block-end-style:solid;
+ background:linear-gradient(var(--hair),var(--hair)) center/100% 1px no-repeat
+}
+@media screen{
+ /* Keep the footer below short loading messages and the surrounding controls still. */
+ html[data-theme] body.passport-page[data-passport-view] main{min-height:calc(100svh - 165px)}
+ /* A chapter link scrolls to its target as soon as the guide is ready. */
+ main:has(#rules:not([hidden]) .nv-waiting)+.site-foot:not(:focus-within){visibility:hidden}
+ #workspace .nv-loading-heading{margin:4px 0 12px;text-align:start;color:var(--md-ink);font:400 clamp(21px,2vw,29px)/1.2 var(--head)}
+ #workspace .nv-waiting{
+  display:grid;gap:22px;margin:0;padding:20px;border:1px solid var(--md-border);border-radius:14px;
+  background:var(--md-surface);color:var(--md-muted);font:600 15px/1.35 var(--nv-text)
+ }
+ #workspace .nv-waiting::after{
+  content:'';width:min(72%,32rem);height:10px;background:var(--md-soft);border-radius:8px;
+  box-shadow:0 26px var(--md-soft),0 52px var(--md-soft);margin-block-end:55px
+ }
+ html[data-theme] #home .brief.md .nv-today{min-height:198px}
+ html[data-theme] #home .brief.md .nv-today .ticket-copy{height:100%;grid-template-rows:auto auto 1fr auto}
+ html[data-theme] #home .brief.md .nv-today .ticket-link{grid-row:4;align-self:end}
+ #home .nv-today .ticket-detail{align-self:start}
+}
+@media screen and (max-width:860px){
+ html[data-theme] #home .brief.md .nv-today{min-height:178px}
+}
+@media screen and (max-width:360px){
+ html[data-theme] #home .brief.md .nv-today{min-height:208px}
+ html[data-theme] #home .brief.md .nv-today .ticket-copy:not(.scheduled){max-width:67%}
+ #home .brief-nav button{padding-inline:0}
+ #home .match-overview bdi{min-block-size:2lh}
+ :lang(de) #home .brief-nav{grid-template-columns:1fr 1.25fr 1fr 1fr .9fr}
+}
+@container(max-width:337px){
+ #home .wp-pending .nv-loading{min-height:406px}
 }
 #home .brief.md .match-overview button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
 #home .match-overview button[aria-busy=true],#home .nv-retry[aria-disabled=true]{cursor:progress}

@@ -1,5 +1,7 @@
+import {arrive} from './content-flow.js?v=1';
 import {checked,memberRead,transient,scoreAccess,scoreDate,denied} from './passport-reads.js';
 import {readLabels,updateNotice} from './brief-status.js';
+import {insightCopy} from './passport-insights-copy.js';
 import {pulseCopy} from './weekly-pulse-copy.js';
 import {pulseWeeks} from './weekly-pulse-model.js';
 import {drawMemberWeeks} from './member-weeks.js';
@@ -62,7 +64,9 @@ export function drawPerformance(host,data,lang,pick={},openSchedule,openChart){
    },'nv-your-week');
    top.append(link);
   }
-  return drawMemberWeeks(card,data,lang,state,labels);
+  drawMemberWeeks(card,data,lang,state,labels);
+  arrive('report-weekly',card);
+  return;
  }
  nav.setAttribute('role','group');nav.setAttribute('aria-label',heading.textContent);
  const repaint=()=>drawPerformance(host,data,lang,state,openSchedule);
@@ -86,6 +90,7 @@ export function drawPerformance(host,data,lang,pick={},openSchedule,openChart){
   return renderer.then(draw=>{
    if(!card.isConnected||host.hidden)return;
    card.replaceChildren();draw(card,data,lang,state,{openSchedule});
+   arrive('report-'+current,card);
   }).catch(()=>{
    if(card.isConnected)card.replaceChildren(el('p','perf-note',c[44]),btn(c[30],repaint));
   });
@@ -105,6 +110,7 @@ export function drawPerformance(host,data,lang,pick={},openSchedule,openChart){
  });
  sub.append(range);
  card.append(sub);
+ arrive('report-'+current,card);
  const empty=()=>card.append(el('p','perf-note',c[16]));
  const series=seriesFor(reports,current,scope,state.days,data.today);
  if(!series.length){empty();return}
@@ -262,7 +268,10 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
   if(panel!==host){
    const current=()=>valid()&&drawId===sequence&&!panel.hidden;
    import('./passport-insights.js').then(({drawInsights})=>{
-    if(current()){drawInsights(panel,combined,profile(),locale(),open,navigate);status(panel);}
+    if(current()){
+     drawInsights(panel,combined,profile(),locale(),open,navigate);status(panel);
+     arrive(panel.id,panel.querySelector('h1'),panel.querySelector('.nv-sheets'));
+    }
    }).catch(()=>{if(current())panel.replaceChildren(btn(copy(locale())[30],paint))});
   }else{drawPerformance(host,combined,locale(),choice,openSchedule,openChart);status(panel);}
  }
@@ -280,8 +289,10 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
   if(panel===host)reportRenderer(choice.kind)?.catch(()=>{});
   if(data)draw();
   else{
-   const note=el('p','perf-note',readLabels(lang)[1]);note.setAttribute('role','status');
-   panel.replaceChildren(note);
+   const title=panel===host?sectionNames(lang)[sectionFor(choice.kind)]:insightCopy(lang)[panel.id];
+   const heading=el('h2','nv-loading-heading',title);
+   const note=el('p','nv-waiting',readLabels(lang)[1]);note.setAttribute('role','status');
+   panel.replaceChildren(heading,note);
   }
   if(pending)return;
   pending=true;

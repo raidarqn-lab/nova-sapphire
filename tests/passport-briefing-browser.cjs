@@ -192,6 +192,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.equal(await at('.wp-mine').innerText(),'52,400,000');
  assert.match(await at('.wp-when').innerText(),/Nov 30/);
  assert.equal(await at('#home .brief-event,#home .war-opening,#home .member-notices,#home .nv-announce:visible').count(),0);
+ // The first frame of a bar growing from its baseline has zero height.
+ await at('.wp-chart.wp-single .wp-stick.score').waitFor();
  assert.equal(await at('.wp-chart.wp-single .wp-stick.score:visible').count(),1);
  assert.equal(await at('.wp-chart path[stroke]').count(),0,'One week cannot form a trend');
  if(process.env.PD_PREVIEW)await page.screenshot({path:process.env.PD_PREVIEW+'-sparse.png'});
