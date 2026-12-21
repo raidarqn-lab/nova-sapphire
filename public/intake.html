@@ -1,6 +1,16 @@
 <!doctype html>
 <html lang="en" data-nova-pending><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>NvSP · Player Passport</title>
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://dycbjythqwumyzseskfh.supabase.co https://portal.join1616.com/member-guides.json; img-src 'self' data: blob: https://dycbjythqwumyzseskfh.supabase.co">
+<script>
+  // Choose the same theme as sign-in before styles, images or application
+  // modules arrive. The full theme control takes over when it mounts.
+  {
+    let saved;
+    try{saved=localStorage.getItem('nvsp-theme')}catch{}
+    const dark=saved?saved==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme=dark?'dark':'light';
+  }
+</script>
 <link rel="preload" as="image" href="./assets/nova-blue.png" fetchpriority="high">
   <script type="importmap">
   {"imports":{
@@ -38,7 +48,9 @@
   </script>
   <style>
     /* The first paint happens before session checks and mobile navigation setup. */
-    html[data-nova-pending]{overflow:hidden}
+    html[data-nova-pending]{overflow:hidden;background:var(--md-bg,#f5f3ed)}
+    html[data-nova-pending][data-theme=dark]{color-scheme:dark;background:var(--md-bg,#101d2f)}
+    html[data-nova-pending] #nova-entry{background:var(--md-bg,#f5f3ed)}
     html[data-nova-pending] body>:not(#nova-entry){visibility:hidden!important}
     #nova-entry{position:fixed;inset:0;z-index:2147483646;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--portal-surface,#fffdf7);color:var(--portal-accent,#07565b);visibility:hidden;opacity:0;pointer-events:none}
     html[data-nova-pending] #nova-entry{visibility:visible;opacity:1;pointer-events:auto}

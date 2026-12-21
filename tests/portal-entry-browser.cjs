@@ -12,6 +12,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    page.on('pageerror',e=>errors.push(e.message));
    const scripts=Promise.withResolvers(),access=Promise.withResolvers(),content=Promise.withResolvers();
    const requested=Promise.withResolvers(),loading=Promise.withResolvers();
+   const system=scenario==='deep'||scenario==='slow'?'dark':'light';
+   const saved=scenario==='normal'?'dark':scenario==='deep'?'light':null;
+   await page.emulateMedia({colorScheme:system});
+   if(saved)await page.addInitScript(theme=>localStorage.setItem('nvsp-theme',theme),saved);
    await page.addInitScript(()=>sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:'test-only'})));
    const root=path.resolve('dist');
    await page.routeWebSocket('**/*',socket=>{errors.push('Unexpected socket');return socket.close()});
@@ -43,6 +47,12 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const target='/intake.html';
    await page.goto('https://portal.test'+target+(scenario==='deep'?'#absences':''),{waitUntil:'commit'});
    await screen.waitFor();
+   // Keep intake.js blocked. The very first frame already needs the user's
+   // theme, including when it differs from the device's preference.
+   const surface=()=>screen.evaluate(n=>getComputedStyle(n).backgroundColor);
+   const firstColor=await surface();
+   assert.equal(await page.locator('html').getAttribute('data-theme'),saved||system);
+   assert.equal(firstColor,await page.locator('html').evaluate(n=>getComputedStyle(n).backgroundColor));
    const label=screen.getByRole('status');
    assert(await label.isVisible());
    assert.equal(await label.innerText(),'Loading…');
@@ -57,6 +67,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    scripts.resolve();
    await Promise.race([requested.promise,page.waitForTimeout(5000).then(()=>{throw Error('No access request');})]);
    assert(await screen.isVisible());
+   assert.equal(await surface(),firstColor,'splash changed color while the session was checked');
    assert.equal(await hidden.isVisible(),false);
    access.resolve();
    if(scenario==='normal'||scenario==='slow'){
