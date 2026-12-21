@@ -11,7 +11,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const errors=[];
  page.on('pageerror',e=>{if(!errors.length)console.log(e.stack);errors.push(e.message)});
  await page.addInitScript(()=>sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:'test-only'})));
- let tries=0;
+ let tries=0,withChat=false;
  await page.routeWebSocket('**/*',socket=>{errors.push('Unexpected socket');return socket.close()});
  await page.route('**/*',async r=>{
  const req=r.request(),url=new URL(req.url());
@@ -26,7 +26,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   if(action==='member-intake-get')json={playerName:'Sage',current:{profession:'Engineer',totalHeroPower:130000000,squads:[],updatedAt:new Date().toISOString()}};
   if(action==='member-leaderboards')json={home:{week:'2026-12-07',vs:[],donations:[],personal:{},storms:[],meteorite:[]}};
   // Chat previews and portal notices are independent consumers of member-content.
-  if(action==='member-content'&&kind==='nvsp-announcements')return r.fulfill({json:{allowed:false}});
+  if(action==='member-content'&&kind==='nvsp-announcements')return r.fulfill({json:withChat?
+   {allowed:true,canManage:false,labels:[],pins:[],more:false,posts:[{ref:'sky',sent:Date.now(),name:'Sky',labels:[],text:'The train is ready.'}]}:
+   {allowed:false}});
   if(action==='member-content' && ++tries<=2)return r.fulfill({status:503,json:{error:'Unavailable'}});
   if(action==='member-content')json=[
     {id:'2',kind:'announcement',title:'Weekly awards',body:'Look at this week’s winners.',payload:{announcementCategory:'rewards'},status:'published'},
@@ -98,6 +100,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await preview.press('Enter');
  await box.waitFor();
  assert.equal(tries,3,'Reopening announcements must reuse the existing read');
+ withChat=true;await page.reload();
+ await page.locator('#announcements .chat-text').waitFor();
+ await box.locator('.notice-toggle').waitFor();
+ assert.equal(await box.locator('.notice-story').isVisible(),false);
+ assert.match(await page.locator('#nv-nav .nv-brand').textContent(),/NOVASAPPHIRE/);
+ await box.locator('.notice-toggle').press('Enter');
+ await box.locator('.notice-story').waitFor();
+ await page.locator('.view-tabs [data-view=home]').click();
+ await page.locator('.nv-news-title').click();
+ assert(await box.locator('.notice-story').isVisible());
  assert.deepEqual(errors,[]);
  console.log('Reader passed');
  }finally{await browser.close();}

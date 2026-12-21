@@ -37,7 +37,7 @@ export function addMemberPages(){
  return lang=>{
   const names=insightCopy(lang);
   for(const id of extraRoutes){
-   nav.querySelector('[data-view='+id+'] span').textContent=names[id];
+   nav.querySelector('button[data-view='+id+'] span').textContent=names[id];
    document.getElementById(id).setAttribute('aria-label',names[id]);
   }
  };
