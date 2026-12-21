@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="334" height="284" viewBox="0 0 334 284" fill="none" stroke="#709789" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65">
+<svg xmlns="http://www.w3.org/2000/svg" width="334" height="284" viewBox="0 0 334 284" fill="none" stroke="#71849a" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65">
  <defs>
-  <path id="star" d="m0-7 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+  <path id="star" d="M0-10 2-3 7-7 3-2 10 0 3 2 7 7 2 3 0 10-2 3-7 7-3 2-10 0-3-2-7-7-2-3Z"/>
   <path id="plus" d="M-3 0h6M0-3v6"/>
   <g id="stars"><use href="#star"/><use href="#plus" x="10" y="-9"/><circle cx="-8" cy="9" r="1"/></g>
   <path id="curl" stroke-dasharray="3 5" d="M0 0c-3 21 29 32 26 12C24-5-7 27 26 42"/>
  </defs>
- <g opacity=".22">
+ <g opacity=".16">
   <g transform="translate(12 15) rotate(-13 16 12)">
    <path d="M2 1h28q4 0 4 4v15q0 4-4 4H16l-8 7v-7H3q-4 0-4-4V5q0-4 3-4Z"/>
    <path d="M8 9h17M8 15h10"/>

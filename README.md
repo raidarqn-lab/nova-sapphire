@@ -14,7 +14,7 @@
 
 ## Portal updates
 
-**December 21, 2026** · [Announcements](https://nova.join1616.com/intake.html#announcements) now groups messages by server date. Green bubbles mark pinned posts. Open **Shared notices** above the conversation to read the full notice or filter by topic.
+**December 21, 2026** · [Announcements](https://nova.join1616.com/intake.html#announcements) now shows a conversation in the Frontier and Sapphire themes. Date dividers follow server time, and a pin marks highlighted messages. Open **Shared notices** above the conversation to read the full notice or filter by topic.
 
 **December 21, 2026** · Scroll through announcements on the Daily brief. Open a message and return Home to pick up where you left off.
 

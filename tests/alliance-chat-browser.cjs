@@ -153,7 +153,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    assert.equal(await reader.isVisible(),true);
    assert.equal(await expand.evaluate(e=>e===document.activeElement),true);
    await page.keyboard.press('Tab');
-   assert.equal(await box.locator('.chat-filter button').first().evaluate(e=>e===document.activeElement),true);
+   const activeFilter=box.locator('.chat-filter button[aria-pressed=true]');
+   assert(await activeFilter.evaluate(e=>{
+    const css=getComputedStyle(e);
+    return e.matches(':focus-visible')&&css.outlineStyle!=='none'&&css.outlineColor!==css.backgroundColor;
+   }),'Keyboard focus must remain visible on the selected filter');
    await page.keyboard.press('Escape');await rows.nth(2).waitFor({state:'detached'});
    assert.equal(await expand.evaluate(e=>e===document.activeElement),true);
    await rows.nth(1).press('Space');await rows.nth(24).waitFor();

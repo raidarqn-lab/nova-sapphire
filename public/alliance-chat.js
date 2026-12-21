@@ -21,8 +21,8 @@ const words={
  'zh-TW':'第5賽季備戰|聯盟公告|全部|置頂|所有標籤|複製|已複製|更早的訊息|收起|展開|暫無訊息|重試|相片暫時無法使用|已編輯|聯盟成員'
 };
 const searchLabels={
- en:'Search loaded messages',fr:'Rechercher dans les messages chargés',es:'Buscar en los mensajes cargados',
- pt:'Pesquisar nas mensagens carregadas',de:'Geladene Nachrichten durchsuchen',id:'Cari di pesan yang dimuat',
+ en:'Search loaded messages',fr:'Chercher dans les messages chargés',es:'Buscar en mensajes cargados',
+ pt:'Buscar nas mensagens carregadas',de:'Geladene Nachrichten suchen',id:'Cari di pesan yang dimuat',
  vi:'Tìm trong tin nhắn đã tải',ar:'بحث في الرسائل المحمّلة',ko:'불러온 메시지 검색',
  'zh-CN':'搜索已加载的消息','zh-TW':'搜尋已載入的訊息'
 };
