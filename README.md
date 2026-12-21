@@ -140,6 +140,8 @@ Conductor history is durable versioned data in `conductorWeeks`, keyed by the Mo
 
 Signed-in NvSP members can open **All messages**, filter by **Pinned** or label and copy a post with its line breaks. Private and R4/R5-only posts stay out of this view.
 
+The coffee factory announcement opens the [Season 5 upgrade guide](https://join1616.com/S5/coffee-factories/) in the selected language. The link stays visible when the text is shortened. Copy still copies only the message. Opening the guide keeps your place in the feed.
+
 The expanded announcement feed shows a Frontier tank patrol in daylight or a Sapphire helicopter over a shielded base at night. The compact preview keeps the focus on message text. Only the selected SVG is requested. The CSS keeps the scene at the lower edge and the text on solid bubbles. The [paired gallery illustrations](https://join1616.com/Sapphire/#directory/nova/scenes) are separate, full-frame editions.
 
 Build with `node scripts/build-pages.js` and run `node tests/alliance-chat-browser.cjs` using the local Playwright and Chrome paths. The fixture intercepts requests and exercises both themes, labels, pins, copy and pagination.

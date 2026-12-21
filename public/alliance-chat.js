@@ -45,6 +45,37 @@ function el(tag,cls,text){
 function btn(text,run){
  const b=el('button','',text);b.type='button';b.onclick=run;return b;
 }
+// A fixed Academy destination for one approved post. No member text, raw
+// reference or profile data is included in the link or the public guide.
+const factoryLabels={
+ "en": "Coffee factories · Upgrade order",
+ "de": "Kaffeefabriken · Ausbaureihenfolge",
+ "ar": "مصانع القهوة · ترتيب الترقية",
+ "ko": "커피 공장 · 업그레이드 순서",
+ "es": "Fábricas de café · Orden de mejora",
+ "pt": "Fábricas de café · Ordem de melhoria",
+ "fr": "Usines de café · Ordre des améliorations",
+ "vi": "Xưởng cà phê · Thứ tự nâng cấp",
+ "zh-CN": "咖啡工厂 · 升级顺序",
+ "zh-TW": "咖啡工廠 · 升級順序",
+ "id": "Pabrik kopi · Urutan peningkatan"
+};
+const factoryMatch='c36d01af7d62931292bac757813dcdee16febcac2d2d86a4fcce4b0dc445551f';
+async function withAcademyGuide(post){
+ const row={...post,factoryGuide:false};
+ if(typeof post.ref!=='string'||!/^[a-f0-9]{64}$/.test(post.ref)||!globalThis.crypto?.subtle)return row;
+ try{
+  const data=new TextEncoder().encode('academy:'+post.ref);
+  const digest=await crypto.subtle.digest('SHA-256',data);
+  row.factoryGuide=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')===factoryMatch;
+ }catch{} // A missing supplement must not interrupt the message feed.
+ return row;
+}
+function localizeGuide(guide,lang){
+ const code=Object.hasOwn(factoryLabels,lang)?lang:'en';
+ guide.textContent=factoryLabels[code];
+ guide.href='https://join1616.com/S5/coffee-factories/?lang='+code;
+}
 function message(post,w,lang){
  const article=el('article','chat-row'),face=el('span','chat-avatar',avatarInitials(post.name));
  face.setAttribute('aria-hidden','true');
@@ -67,6 +98,13 @@ function message(post,w,lang){
  bubble.append(head);
  for(const label of post.labels)bubble.append(el('bdi','chat-tag',label));
  bubble.append(body);
+ if(post.factoryGuide){
+  const guide=el('a','chat-guide');
+  localizeGuide(guide,lang);
+  guide.target='_blank';guide.rel='noopener noreferrer';
+  guide.referrerPolicy='no-referrer';
+  bubble.append(guide);
+ }
  if(post.photos)foot.append(el('span','',w[12]+' · '+post.photos));
  if(post.text){
   const copy=btn(w[5],async()=>{
@@ -142,6 +180,7 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
  title.append(expand);strip.append(title,previews);box.append(strip,reader);
  brief.append(box);
  function paint(){
+  for(const guide of feed.querySelectorAll('.chat-guide'))localizeGuide(guide,lang);
   w=(words[lang]||words.en).split('|');season.textContent=w[0];
   search.placeholder=searchLabels[lang]||searchLabels.en;search.setAttribute('aria-label',search.placeholder);
   box.setAttribute('aria-label',w[1]);expand.textContent=w[1];
@@ -222,7 +261,10 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
     if(token!==getMemberToken()){clear();return}
     if(data?.allowed===false){clear();paint();notice(membership[lang]||membership.en);return}
     if(data?.allowed!==true||data.canManage!==false||!Array.isArray(data.posts)||data.posts.some(p=>p.private!==undefined))throw Error();
-    rows.push(...data.posts);before=rows.at(-1)?.ref;
+    const page=await Promise.all(data.posts.map(withAcademyGuide));
+    if(id!==generation)return;
+    if(token!==getMemberToken()){clear();return}
+    rows.push(...page);before=rows.at(-1)?.ref;
    }while(data.more&&data.posts.length&&rows.length<(open?limit:2));
    const key=JSON.stringify([lang,pinned,label,data.more,data.pins,data.labels,rows.map(({portrait,...p})=>p)]);
    filterKey=scope;loadedAt=Date.now();updateNotice(box);
