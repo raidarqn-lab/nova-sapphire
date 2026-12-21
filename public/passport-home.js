@@ -1,3 +1,4 @@
+import {arrive,settlePage} from './content-flow.js?v=1';
 import {checked,memberRead,transient,scoreAccess,scoreDate,denied} from './passport-reads.js';
 import {readLabels,updateNotice} from './brief-status.js';
 import {mountAllianceChat} from './alliance-chat.js?v=weekly-1';
@@ -53,8 +54,13 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   if(!render)return;
   panels[key].replaceChildren(render());
   deferred.delete(key);
+  showBoard(key);
+ }
+ function showBoard(key){
+  arrive('board-'+key,panels[key].querySelector('.train-lanes,.storm-pair'));
  }
  function selectBoard(key,focus=false){
+  if(host.dataset.board&&host.dataset.board!==key)settlePage();
   openPanel(key);
   switcher.hidden=key==='weekly';
   host.dataset.board=key;
@@ -63,6 +69,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    node.hidden=id!==key;
    switcher.querySelector('[aria-controls="'+node.id+'"]').setAttribute('aria-pressed',String(!node.hidden));
   }
+  if(key!=='weekly')showBoard(key);
   if(focus){
    const node=key==='storms'?panels.storms.querySelector('.home-storms')||panels.storms:panels[key];
    node.tabIndex=-1;node.focus({preventScroll:true});
@@ -105,9 +112,13 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   }).catch(()=>{shopLoader=null;});
  }
  const drawNotices=mountAnnouncements(newsroom,()=>refreshNotices(true),post=>{portalPost=post;describeNews()});
+ function paintNews(){
+  drawNotices(notices,lang);refreshShop();
+  arrive('notices',newsroom.querySelector('.notice-feed'));
+ }
  async function refreshNotices(force=false){
   if(noticePending || !token || token!==getMemberToken())return;
-  drawNotices(notices,lang);refreshShop();
+  paintNews();
   const status=()=>updateNotice(newsroom,lang,noticeStale&&noticeUpdated,()=>refreshNotices(true),posterLabels(lang)[9],noticePending);
   status();
   if(!force && Date.now()-noticeTime<90000)return;
@@ -124,7 +135,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   }
   finally{
    noticePending=false;noticeTime=Date.now();
-   if(token===getMemberToken()){drawNotices(notices,lang);refreshShop();status();}
+   if(token===getMemberToken()){paintNews();status();}
   }
  }
  let lang=locale(),stamp='',week='',day=0,selected='',full=false;
@@ -212,6 +223,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    lanes.append(line);
   }
   trains.append(lanes);
+  showBoard('trains');
   trainNotice();
  }
  function retry(){return button('home-retry',posterLabels(lang)[9],()=>loadSchedule(true));}
@@ -348,7 +360,9 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   }
   if(!active()){chartRequest=null;brief.menuState(false);return;}
   selectBoard('weekly');describeNews();
-  refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();return refresh();
+  refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();
+  arrive('brief',host.querySelector('.nv-today'),host.querySelector('.nv-assignments'),host.querySelector('.nv-main-row'));
+  return refresh();
  }
  paint.chooseWeek=(week,kind)=>{chartRequest={week,kind}};
  paint.closeMenu=()=>brief.menuState(false);

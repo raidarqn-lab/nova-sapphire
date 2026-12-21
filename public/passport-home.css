@@ -123,7 +123,7 @@
  .train-overview button{padding:5px 2px}
 }
 @media(prefers-reduced-motion:no-preference){
- #home:not([hidden]),.train-lanes,#rail-note ul{animation:passport-arrive .18s ease-out}
+ #rail-note ul{animation:passport-arrive .18s ease-out}
  @keyframes passport-arrive{from{opacity:.65;transform:translateY(-4px)}to{opacity:1;transform:none}}
 }
 

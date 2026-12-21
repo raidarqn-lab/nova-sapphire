@@ -1,0 +1,109 @@
+// Exercise the built Pages entry. Gate each reply and capture real Web Animations.
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve('dist');
+const performanceData={today:'2026-12-17',reports:[],trains:[],storms:[],weeks:[
+ {week:'2026-12-14',vs:{score:0,partial:true},donations:{score:null,partial:true}},
+ {week:'2026-12-07',vs:{score:43421000},donations:{score:12500}},
+ {week:'2026-11-30',vs:{score:35800000},donations:{score:24680}}
+]};
+async function verify(browser,width,reduced){
+ const touch=width<500;
+ const page=await browser.newPage({viewport:{width,height:touch?844:960},isMobile:touch,hasTouch:touch,
+  colorScheme:touch?'dark':'light',serviceWorkers:'block',reducedMotion:reduced?'reduce':'no-preference'});
+ const errors=[],scores=Promise.withResolvers(),news=Promise.withResolvers(),train=Promise.withResolvers();
+ page.on('pageerror',e=>errors.push(e.message));
+ page.setDefaultTimeout(6000);
+ await page.clock.setFixedTime(new Date('2026-12-17T07:18:00Z'));
+ await page.addInitScript(()=>{
+  sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:'test-only'}));
+  window.entrances=[];
+  const animate=Element.prototype.animate;
+  Element.prototype.animate=function(frames,options){
+   const animation=animate.call(this,frames,options);
+   if(animation.id.startsWith('nova-enter-')){
+    const controls='a,button,input,select,textarea,summary,[tabindex]';
+    if((this.matches(controls)||this.querySelector(controls))&&frames.some(f=>f.translate))throw Error('Moving control');
+    window.entrances.push([animation.id,options.delay,options.duration]);
+   }
+   return animation;
+  };
+ });
+ await page.routeWebSocket('**/*',socket=>{errors.push('Unexpected socket');return socket.close()});
+ await page.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(url.origin==='https://brief.test'){
+   const file=path.resolve(root,'.'+url.pathname);
+   if(file.startsWith(root+path.sep)&&fs.existsSync(file))return route.fulfill({path:file});
+  }
+  if(url.hostname!=='dycbjythqwumyzseskfh.supabase.co'||req.method()!=='POST')return route.abort();
+  const {action,kind,view}=req.postDataJSON();
+  let json;
+  if(action==='member-intake-get')json={playerName:'Juniper Sky',current:{profession:'Engineer',hqLevel:34,professionLevel:100,giftLevel:29,individualPower:345890012,kills:6527112,totalHeroPower:104308721,updatedAt:'2026-12-16T01:00:00Z',squads:[]}};
+  else if(action==='member-trains'){await train.promise;json=[{week:'2026-12-14',rows:[{day:3,slot:2,currentName:'Sage'}]}]}
+  else if(action==='member-leaderboards'){
+   await scores.promise;
+   json=view==='passport-home'?{home:{week:'2026-12-14',performance:performanceData}}:{performance:performanceData};
+  }else if(action==='member-win-win-get')json={matches:[],pair:null};
+  else if(action==='member-content'&&kind)json={allowed:true,canManage:false,posts:[],pins:[],labels:[],more:false};
+  else if(action==='member-content'){
+   await news.promise;
+   json=[{id:'post',kind:'announcement',title:'Weekly train assignments',body:'Please review the train schedule.',status:'published'}];
+  }else return route.fulfill({status:403,json:{error:'Guide unavailable'}});
+  return route.fulfill({json});
+ });
+ const at=s=>page.locator(s),openView=name=>at(touch?'[data-destination='+name+']':'#nv-nav [data-view='+name+']');
+ const activate=async target=>touch?target.tap():target.press('Enter');
+ const history=()=>page.evaluate(()=>window.entrances);
+ const bounds=()=>page.evaluate(()=>Object.fromEntries(['.nv-today','.nv-assignments','.nv-pulse-host','.nv-growth','.site-foot'].map(s=>{
+  const r=document.querySelector(s).getBoundingClientRect();return [s,[Math.round(r.top+scrollY),Math.round(r.height)]];
+ })));
+ try{
+  await page.goto('https://brief.test/index.html?lang=en');
+  await at('#nova-entry').waitFor({state:'hidden'});
+  await page.evaluate(()=>document.fonts.ready);
+  await page.waitForTimeout(340);
+  const initial=await history(),waiting=await bounds();
+  const schedule=at('.nv-today .brief-ticket:not(.nv-announce)');
+  await schedule.focus();
+  train.resolve();scores.resolve();
+  await at('.wp-mine').waitFor();
+  await at('.match-overview button[aria-busy=false]').waitFor();
+  news.resolve();
+  await at('#nv-nav .nv-has-news').waitFor({state:'attached'});
+  assert(await schedule.evaluate(node=>node===document.activeElement&&!node.hidden),'A late announcement replaced the focused schedule');
+  await at('.nv-schedule').focus();
+  await at('.nv-today .nv-announce').waitFor();
+  await page.waitForTimeout(340);
+  const ready=await bounds();
+  for(const item of ['.nv-assignments','.nv-pulse-host'])assert(Math.abs(waiting[item][0]-ready[item][0])<=2,JSON.stringify({waiting,ready}));
+  assert(Math.abs(waiting['.nv-growth'][0]-ready['.nv-growth'][0])<36,JSON.stringify({waiting,ready}));
+  if(!reduced){
+   assert.deepEqual(initial.filter(([name])=>name==='nova-enter-brief').map(([,delay])=>delay),[0,40,80]);
+   assert((await history()).some(([name])=>name==='nova-enter-weekly'));
+  }
+  const shown=await history();
+  await activate(at('.wp-pick [data-kind=donations]').first());
+  assert.equal(await at('.wp-mine').innerText(),'12,500');
+  assert.deepEqual(await history(),shown);
+  await activate(openView('weekly'));
+  await at('#performance[data-section=weekly] .nv-contributions').waitFor();
+  await activate(at('#nv-nav [data-view=home]'));
+  await at('.wp-mine').waitFor();
+  assert.equal(await at('#home').evaluate(node=>getComputedStyle(node).animationName),'none');
+  assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.id.startsWith('nova-enter-report-')).length),0);
+  assert.equal(await at('.wp-mine').innerText(),'12,500');
+  assert.deepEqual((await history()).filter(([name])=>!name.startsWith('nova-enter-report-')),shown);
+  if(reduced)assert.deepEqual(await history(),[]);
+  else assert((await history()).some(([id])=>id==='nova-enter-report-weekly'));
+  assert.deepEqual(errors,[]);
+  console.log(width,reduced?'reduced':'standard',JSON.stringify({waiting,ready,entries:await history()}));
+ }finally{train.resolve();scores.resolve();news.resolve();await page.close()}
+}
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,
+  args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND','--disable-sync','--disable-component-update']});
+ try{
+  for(const [width,reduced] of [[390,false],[1440,false],[390,true]])await verify(browser,width,reduced);
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

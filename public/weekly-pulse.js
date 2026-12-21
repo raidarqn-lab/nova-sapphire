@@ -255,7 +255,7 @@ function comparison(card,completed,ctx,openWeek){
  paint();
 }
 
-export function renderWeeklyPulse(container,{performance,lang='en',selected,openWeek}){
+export function renderWeeklyPulse(container,{performance,lang='en',selected,openWeek,loading}){
  const {completed,running}=pulseWeeks(performance);
  const state=instances.get(container)||{id:'weekly-pulse-'+(++serial),kind:'vs',days:true,liveDays:true,shown:new Set()};
  instances.set(container,state);
@@ -270,7 +270,13 @@ export function renderWeeklyPulse(container,{performance,lang='en',selected,open
  container.replaceChildren();
  const usable=key=>w=>w[key].score!==null||w[key].median!==null;
  const available=completed.length>0;
- container.hidden=!available&&!running;
+ container.hidden=!available&&!running&&!loading;
+ if(loading){
+  const card=el('div','wp-card wp-pending');
+  card.append(header(state.id,pulseCopy(lang)),loading);
+  container.append(card);
+  return;
+ }
  if(container.hidden)return;
  if(window.IntersectionObserver)state.observer=new IntersectionObserver((entries,observer)=>{
   if(observer!==state.observer)return;

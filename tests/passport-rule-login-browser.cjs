@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
  const page=await browser.newPage({serviceWorkers:'block',viewport:{width:390,height:844}});page.setDefaultTimeout(6000);
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const errors=[],guide=Promise.withResolvers();page.on('pageerror',e=>errors.push(e.message));
  await page.routeWebSocket('**/*',socket=>socket.close());
  await page.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url());
@@ -12,7 +12,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const file=path.resolve('public','.'+url.pathname);
    return file.startsWith(path.resolve('public')+'/')&&fs.existsSync(file)?route.fulfill({path:file}):route.abort();
   }
-  if(url.pathname.endsWith('/member-guides.json'))await new Promise(done=>setTimeout(done,260));
+  if(url.pathname.endsWith('/member-guides.json'))await guide.promise;
   if(url.pathname.endsWith('/member-guides.json'))return route.fulfill({path:path.resolve('tests/member-guides.fixture.json')});
   if(request.method()!=='POST')return route.abort();
   const {action}=request.postDataJSON();
@@ -26,7 +26,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert.match(page.url(),/login.html\?lang=es#rules-pvp-6$/);
  await page.locator('[name=password]').fill('test-only-000');
  await page.locator('#submit').click();
+ await page.locator('#rules .nv-waiting').waitFor();
+ assert.equal(await page.locator('.site-foot').isVisible(),false,'The footer flashed before the linked chapter arrived');
+ guide.resolve();
  await page.locator('#rules:not([hidden]) #rules-pvp-6').waitFor();
+ await page.locator('.site-foot').waitFor();
  await page.waitForFunction(()=>{
   const chapter=document.getElementById('rules-pvp-6'),top=chapter?.getBoundingClientRect().top;
   return chapter?.contains(document.activeElement)&&top>=0&&top<innerHeight;

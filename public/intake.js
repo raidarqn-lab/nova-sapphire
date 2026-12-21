@@ -1,3 +1,4 @@
+import {arrive,settlePage} from './content-flow.js?v=1';
 import {checked,memberRead,transient} from './passport-reads.js';
 import {readLabels} from './brief-status.js';
 import {insightCopy,extraRoute,extraRoutes,addMemberPages} from './passport-insights-copy.js';
@@ -60,6 +61,7 @@ let pairRequest=0,pairBusy=false;
 const paintMatches=mountMatches($('home').querySelector('.brief-info'),{openDetails:()=>showDestination({target:'buddy'}),retry:refreshPair});
 function paintPair(){
  paintMatches(pairData,pairFailed,pairBusy);
+ if(pairData&&!pairBusy)arrive('partner',document.querySelector('.match-overview bdi'));
  details?.paintPair(pairData,pairFailed);
 }
 async function refreshPair(){
@@ -90,6 +92,7 @@ function openDetails(){
  if(openingDetails)return openingDetails;
  const host=$('details'),notice=document.createElement('p');
  notice.setAttribute('role','status');
+ notice.className='nv-waiting';
  notice.textContent=helpText(locale(),21);
  host.replaceChildren(notice);
  host.setAttribute('aria-busy','true');
@@ -124,6 +127,7 @@ function openDetails(){
   retry.type='button';
   retry.textContent=posterLabels(locale())[9];
   retry.onclick=()=>openDetails();
+  notice.className='';
   notice.textContent=t('error');
   host.replaceChildren(notice,retry);
   return null;
@@ -181,6 +185,7 @@ document.addEventListener('visibilitychange',checkSession);
 let absenceRead;
 function view(name,draw=true){
  if(name==='password')return showDestination({kind:'field',target:'password'});
+ if($('workspace').dataset.view!==name)settlePage();
  ++navigation;
  const hash=location.hash;
  if((name!=='rules'&&hash.startsWith('#rules-'))||(name!=='absences'&&hash==='#absences')){
@@ -198,8 +203,16 @@ function view(name,draw=true){
  else if(sectionRoute(location.hash)||extraRoute(location.hash))history.replaceState(null,'',location.pathname+location.search);
  if(draw)paintHome();
  performancePanel.paint();
- if(name==='absences'&&!absenceRead)absenceRead=absences.load();
- if(name==='details')return openDetails();
+ if(name==='journal')arrive('growth',$('growth'));
+ if(name==='absences'){
+  arrive('absences',$('absences').querySelector('.absence-postcard'),$('absences').querySelector('.absence-card>section'));
+  absenceRead??=absences.load();
+  absenceRead.then(ok=>{if(ok)arrive('absence-history',$('absences').querySelector('.member-absence-list'))});
+ }
+ if(name==='details')return openDetails().then(editor=>{
+  if(editor)arrive('details',$('details').querySelector('.passport-cover'),$('buddy'),$('details-squads'));
+  return editor;
+ });
 }
 function restoreAbsences(){
  if(location.hash!=='#absences'||$('workspace').hidden)return;

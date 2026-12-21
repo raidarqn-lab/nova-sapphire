@@ -1,0 +1,13 @@
+/* Standalone pages. The sign-in fields and language controls stay put. */
+@media screen and (prefers-reduced-motion:no-preference){
+ .access-shell .ticket-head,.access-shell .station,.rail-heading>div,
+ main>.hero,main>.apply>div,main>.body-grid h2,main>.set,main>#status{
+  transition:opacity 240ms cubic-bezier(.22,.72,.24,1),translate 240ms cubic-bezier(.22,.72,.24,1)
+ }
+ .access-shell .station,main>.apply>div,main>.set{transition-delay:40ms}
+ main>.body-grid h2{transition-delay:80ms}
+ @starting-style {
+  .access-shell .ticket-head,.access-shell .station,.rail-heading>div,
+  main>.hero,main>.apply>div,main>.body-grid h2,main>.set,main>#status{opacity:.48;translate:0 4px}
+ }
+}

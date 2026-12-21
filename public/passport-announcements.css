@@ -102,6 +102,6 @@
 }
 @media(prefers-reduced-motion:no-preference){
  .member-notices :is(button,.notice-chevron){transition:background-color .2s,border-color .2s,transform .25s}
- .notice-message{animation:dispatch-in .25s ease-out}
+ .notice-message.selected{animation:dispatch-in .25s ease-out}
  @keyframes dispatch-in{from{opacity:.35;transform:translateY(5px)}}
 }

@@ -1,3 +1,4 @@
+import {arrive} from './content-flow.js?v=1';
 import {checked,memberRead,transient} from './passport-reads.js';
 import {updateNotice} from './brief-status.js';
 import {announcementLabels} from './passport-announcements.js?v=board-1';
@@ -184,6 +185,7 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
   feed.append(...rendered.map(r=>r.article));
   for(const r of rendered)r.measure();
   searchLoaded();feed.scrollTop=scroll;
+  arrive('messages',feed);
  }
  function clear(){
   updateNotice(box);filterKey=loadedAt=null;
