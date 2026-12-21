@@ -108,7 +108,8 @@ async function checkMonday(page,views,slowTrain){
  const pulse=page.locator('#home .weekly-pulse'),again=page.locator('#home .nv-retry');
  if(slowTrain){
   await again.waitFor();
-  assert.equal(await pulse.isVisible(),false);
+  assert.equal(await pulse.locator('.wp-card').count(),0);
+  assert.equal(await pulse.isVisible(),true,'Keep the column for recovery');
   // The unrelated timetable has not replied. One retry should suffice.
   try{await again.press('Enter')}finally{slowTrain.resolve()}
  }
@@ -140,7 +141,7 @@ async function checkMonday(page,views,slowTrain){
  assert.equal(await pulse.locator('.wp-hold:visible').count(),0);
  await dates.last().press('Enter');
  assert.equal(await pulse.locator('.wp-hold .wp-col:visible').count(),6);
- assert.deepEqual(views,Array(slowTrain?2:1).fill('passport-home'));
+ assert.deepEqual(views,Array(slowTrain?3:1).fill('passport-home'));
  await weeklyOnly(page);
 }
 
@@ -213,7 +214,7 @@ async function run(browser,width,theme,{handoff=false,monday=false,retry=false}=
     return slowTrain.promise.then(()=>route.fulfill({json:[]}));
    }
    if(monday&&body.action==='member-leaderboards'&&body.view==='passport-home'){
-    if(retry&&views.length===1)return route.fulfill({status:503,json:{error:'Unavailable'}});
+    if(retry&&views.length<=2)return route.fulfill({status:503,json:{error:'Unavailable'}});
     // In this fixture the service has already verified the viewer's identity.
     return route.fulfill({json:mondayHome(retry)});
    }

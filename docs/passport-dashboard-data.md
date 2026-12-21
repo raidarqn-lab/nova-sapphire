@@ -29,6 +29,18 @@ The dashboard is for on-screen viewing. It provides no file downloads, data shar
 
 **My journey** links personal records to their original event, date or train role. Saved seasons use their own roster date and up to four numeric score fields. Storm assignments describe published seats, not attendance. **Alliance** shows duel days won only with six paired daily finals. It groups Storm outcomes by team only when the record identifies that team. Same-HQ medians require at least five members. Collective growth compares the same five or more players with matching first-squad types on either side of the 30-day cutoff.
 
+## Faster weekly reads
+
+Home builds event reminders for the signed-in player over the current and two preceding server days. It still ranks an eligible event before selecting that player's result. An expanded request, including one from a leadership handoff, computes the archive once and reuses it for reminders. A normal home request with event reminders disabled skips the event archive entirely. Each request resolves the viewer again. No scheduled refresh, shared cache or additional browser call is required.
+
+The three weekly queries use the existing unique publication key instead of sorting the same evidence to remove duplicates. A correction replaces the reading for that player, metric, period type and date. Publication state, complete-day requirements, weekly precedence, personal Hold access and sample thresholds still apply. Restore the original deduplication logic **before** changing the unique publication key or the batch primary key.
+
+Apply `20261221173815_passport_bounded_reads.sql` after the leadership and week-order fixes. Save the six original definitions named in its revision check with `pg_get_functiondef` before applying it. A different revision or a missing uniqueness guarantee stops the migration. Afterward, check both the regular home view and expanded reports, including the same-account Hold graph. Verify the two new private overloads have no direct client or service-role execution grants.
+
+For a rollback, first confirm there were no intervening definition or permission changes. Restore the six saved functions with their original signatures using `CREATE OR REPLACE` in one transaction. Then drop only the unused `passport_event_boards(text,text,date,boolean)` and `passport_dashboard_codes(text,date,boolean)` overloads in that order before committing. Keep the original grants and indexes. The migration does not write scores or change the public API.
+
+Run `node tests/passport-loading-postgres.mjs` with the same local PGlite setup as the other PostgreSQL suites. It compares complete responses from the original and revised functions for two members, a leadership handoff and an unlinked viewer. The fixture includes 40,605 scores over 100 players, old and current events, ties, corrections, a rejected publication and a recorded zero. It checks temporary writes, duplicate rejection, access changes, archive call counts, replay and rollback. Timings only measure these offline SQL projections.
+
 ## Private progress release
 
 After the weekly contributions release, apply `20261221113000_passport_season_context.sql`, then `20261221114000_passport_private_progress.sql` and publish the client. The second migration checks the current membership function revision before extending it. Both keep the existing session dispatcher. They reuse the home and archive requests and introduce no background jobs. The archive alone includes season history. The private fields live under `performance.progress` and `performance.season`.

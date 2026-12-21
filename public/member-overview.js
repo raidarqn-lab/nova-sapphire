@@ -1,3 +1,4 @@
+import {readLabels,lastUpdate} from './brief-status.js';
 import {loadError} from './weekly-pulse-copy.js';
 import {dayTip} from './passport-day.js';
 import {renderWeeklyPulse} from './weekly-pulse.js';
@@ -49,7 +50,7 @@ export function mountOverview({weekly,summary,side,greeting,profile,open,navigat
  };
  const panel=el('div','md-profile'),stats=el('dl','md-stats');
  greeting.before(panel);panel.append(greeting,stats);
- return function draw(lang,board,titles,selected){
+ return function draw(lang,board,titles,selected,staleAt){
   const p=copy(lang),c=dashboardCopy(lang),s=stormLabels(lang);
   const member=profile(),snapshot=profileStats(member,board?.performance);
   const profession=greeting.querySelector('h2 span');
@@ -85,12 +86,19 @@ export function mountOverview({weekly,summary,side,greeting,profile,open,navigat
   }
   alliance.hidden=!latest;
   title(journey,d.journey);journey.append(el('small','',d.records+' · '+d.season+' · '+p[2]));
-  side.querySelector('.nv-score-error')?.remove();
-  if(board===false){
+  // Keep the weekly column in place while other sections finish loading.
+  if(!board||staleAt){
+   summary.hidden=false;
    const alert=el('div','nv-score-error');
    alert.setAttribute('role','status');
-   alert.append(el('span','',loadError[lang]||loadError.en),button(p[30],refresh,'nv-retry'));
-   side.prepend(alert);
+   if(board===null){
+    alert.classList.add('nv-loading');
+    alert.append(el('span','',readLabels(lang)[0]));
+   }else{
+    const message=staleAt?lastUpdate(lang,staleAt):loadError[lang]||loadError.en;
+    alert.append(el('span','',message),button(p[30],refresh,'nv-retry'));
+   }
+   summary.prepend(alert);
   }
   const serverDay=perf?.today||new Date(Date.now()-7200000).toISOString().slice(0,10);
   const day=(new Date(serverDay+'T12:00Z').getUTCDay()+6)%7;

@@ -4,17 +4,20 @@
 <link rel="preload" as="image" href="./assets/nova-blue.png" fetchpriority="high">
   <script type="importmap">
   {"imports":{
+    "./member-session.js?v=manual-20261023":"./member-session.js?v=reads-1",
+    "./passport-trains.js?v=loading-1":"./passport-trains.js?v=reads-1",
+    "./alliance-rules.js?v=loading-1":"./alliance-rules.js?v=reads-1",
     "./weekly-pulse.js":"./weekly-pulse.js?v=2",
     "./weekly-pulse-model.js":"./weekly-pulse-model.js?v=2",
     "./weekly-pulse-copy.js":"./weekly-pulse-copy.js?v=2",
-    "./alliance-chat.js?v=weekly-1":"./alliance-chat.js?v=progress-2",
-    "./passport-win-win.js?v=entry-1":"./passport-win-win.js?v=progress-2",
+    "./alliance-chat.js?v=weekly-1":"./alliance-chat.js?v=reads-1",
+    "./passport-win-win.js?v=entry-1":"./passport-win-win.js?v=reads-1",
     "./member-week-model.js":"./member-week-model.js?v=weekly-1",
     "./night-express.mjs?v=swaps-1":"./night-express.mjs?v=weekly-1",
     "./performance-model.js?v=week-comparison-1":"./performance-model.js?v=weekly-1",
     "./passport-announcements.js?v=board-1":"./passport-announcements.js?v=progress-2",
-    "./nova-shell.js?v=redesign-1":"./nova-shell.js?v=progress-2",
-    "./passport-home.js?v=alliance-2":"./passport-home.js?v=progress-2",
+    "./nova-shell.js?v=redesign-1":"./nova-shell.js?v=reads-1",
+    "./passport-home.js?v=alliance-2":"./passport-home.js?v=reads-1",
     "./passport-summary.js?v=zh-1":"./passport-summary.js?v=loading-1",
     "./intake-i18n.js?v=zh-1":"./intake-i18n.js?v=languages-1221",
     "./intake-i18n.js?v=stacked-2":"./intake-i18n.js?v=languages-1221",
@@ -22,14 +25,14 @@
     "./night-express.mjs?v=leadership-1":"./night-express.mjs?v=weekly-1",
     "./passport-search.js":"./passport-search.js?v=zh-1",
     "./passport-storms.js?v=lineups-1":"./passport-storms.js?v=dashboard-1",
-    "./passport-briefing.js?v=entry-1":"./passport-briefing.js?v=progress-2",
+    "./passport-briefing.js?v=entry-1":"./passport-briefing.js?v=reads-1",
     "./thp-copy.js":"./thp-copy.js?v=1",
-    "./member-overview.js":"./member-overview.js?v=progress-2",
+    "./member-overview.js":"./member-overview.js?v=reads-1",
     "./performance-controls-copy.js":"./performance-controls-copy.js?v=redesign-1",
     "./squad-history.js?v=id-1":"./squad-history.js?v=redesign-2",
     "./member-weeks.js":"./member-weeks.js?v=weekly-1",
-    "./passport-performance.js?v=loading-1":"./passport-performance.js?v=progress-2",
-    "./passport-briefing.js?v=dashboard-1":"./passport-briefing.js?v=progress-2"
+    "./passport-performance.js?v=loading-1":"./passport-performance.js?v=reads-1",
+    "./passport-briefing.js?v=dashboard-1":"./passport-briefing.js?v=reads-1"
   }}
   </script>
   <style>
@@ -54,14 +57,14 @@
 <link rel="stylesheet" href="./intake.css?v=stacked-2"><link rel="stylesheet" href="./discord-contact.css?v=discord-panel-1"><script type="module">
   import {getMemberSession} from './member-session.js?v=manual-20261023';
   import {locale} from './passport-language.js?v=zh-1';
-  if(getMemberSession())import('./intake.js?v=progress-2');
+  if(getMemberSession())import('./intake.js?v=reads-1');
   else{
     const hash=/^#(weekly|events|trains|announcements|journey|alliance|rules-(general|train|pvp)(-\d+)?)$/.test(location.hash)?location.hash:'';
     location.replace('./login.html?lang='+locale()+hash);
   }
 </script><link rel="stylesheet" href="./power-check.css?v=2"><link rel="stylesheet" href="./base-collection.css?v=names-1"><link rel="stylesheet" href="./passport-help.css?v=coupon-guide-2"><link rel="stylesheet" href="./passport-field-guide.css?v=member-view-1"><link rel="stylesheet" href="./passport-home.css?v=redesign-1"><link rel="stylesheet" href="./passport-briefing.css?v=opening-1"><link rel="stylesheet" href="./passport-announcements.css?v=board-1"><link rel="stylesheet" href="./project-credit.css"><link rel="stylesheet" href="./member-dashboard.css?v=redesign-1"><link rel="stylesheet" href="./member-events.css?v=1"><link rel="stylesheet" href="./member-trains.css?v=1"><link rel="stylesheet" href="./member-bosses.css?v=1"><link rel="stylesheet" href="./alliance-chat.css?v=progress-2"><link rel="stylesheet" href="./passport-performance.css?v=weekly-1">
 <link rel="stylesheet" href="./nova-shell.css?v=progress-2">
-<link rel="stylesheet" href="./nova-brief.css?v=weekly-1">
+<link rel="stylesheet" href="./nova-brief.css?v=reads-1">
 <link rel="stylesheet" href="./nova-pages.css?v=redesign-2">
 <link rel="stylesheet" href="./weekly-pulse.css?v=2">
 <link rel="stylesheet" href="./passport-insights.css?v=2"></head>
@@ -84,6 +87,7 @@
  </div>
  <div class="header-actions"><label class="language"><span data-i18n="language">Language</span><select id="language"></select></label><button id="signout" type="button"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v16h5m0-8h12m-5-5 5 5-5 5"/></svg><span data-i18n="signout">Sign Out</span></button></div></header>
 <main><section class="welcome"><p class="eyebrow" data-i18n="home">A place to call home</p><h1 data-i18n="passport">Your frontier passport.</h1><p data-i18n="tagline">Your squads, your progress, your people.</p></section><p id="status" role="status" aria-live="polite" data-i18n="checking">Checking member access…</p>
+<button type="button" id="entry-retry" hidden></button>
 <section id="workspace" hidden class="passport-layout">
 <div class="passport-content"><nav class="view-tabs"><button type="button" data-view="home" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg><span>Home</span></button><button type="button" data-view="weekly" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3v18h18M8 17v-5m5 5V7m5 10V4"/></svg><span>Weekly</span></button><button type="button" data-view="performance" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 6H2q0 7 5 7M18 6h4q0 7-5 7M12 15v5M7 21h10"/></svg><span>Events</span></button><button type="button" data-view="trains" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM4 11h16M12 4v7m-5 3h1m8 0h1M8 18l-3 4m11-4 3 4"/></svg><span>Trains</span></button><button type="button" data-view="details" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9" r="2.5"/><path d="M8 17c0-4 8-4 8 0"/></svg><span data-i18n="details">My Details</span></button><button type="button" data-view="journal" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 14l4-4 4 2 4-6"/></svg><span data-i18n="journal">The Growth Journal</span></button><button type="button" data-view="rules" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16M12 5C8 2 4 3 3 4v15c3-1 6-1 9 2 3-3 6-3 9-2V4c-1-1-5-2-9 1Z"/></svg><span data-nav-rules>Alliance Rules</span></button><button type="button" data-view="absences" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h3m3 0h3"/></svg><span data-i18n="absences">Report Vacation/Absence</span></button><a href="https://join1616.com/S5" class="season-prep" target="_blank" rel="noopener noreferrer">Season 5 prep</a></nav><section id="performance" hidden></section><section id="home" hidden></section><section id="details" hidden>
 

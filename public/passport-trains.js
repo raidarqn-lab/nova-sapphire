@@ -1,3 +1,4 @@
+import {memberRead,checked} from './passport-reads.js';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
 import {languages} from './passport-language.js?v=zh-1';
@@ -19,14 +20,14 @@ export async function readMemberTrains(token,force=false){
   if(schedule.pending||(!force&&Date.now()-schedule.loaded<45000))return schedule.promise;
  }
  const entry=schedule={token,week,pending:true};
- entry.promise=(async()=>{
+ entry.promise=memberRead(token,async()=>{
    const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify({action:'member-trains'}),signal:AbortSignal.timeout(18000),cache:'no-store'});
-   if(!response.ok)throw Error();
+   checked(response);
    const rows=await response.json();
    if(token!==getMemberToken()||week!==serverMonday()||!Array.isArray(rows))throw Error();
    entry.loaded=Date.now();entry.pending=false;
    return rows;
- })().catch(error=>{if(schedule===entry)schedule=null;throw error;});
+ },{priority:force?3:1,current:()=>week===serverMonday()}).catch(error=>{if(schedule===entry)schedule=null;throw error;});
  return entry.promise;
 }
 

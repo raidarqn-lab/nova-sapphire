@@ -1,3 +1,5 @@
+import {checked,memberRead,transient,scoreAccess,scoreDate,denied} from './passport-reads.js';
+import {readLabels,updateNotice} from './brief-status.js';
 import {mountAllianceChat} from './alliance-chat.js?v=weekly-1';
 import {mountAnnouncements} from './passport-announcements.js?v=board-1';
 import {mountBriefing,briefCopy} from './passport-briefing.js?v=dashboard-1';
@@ -75,7 +77,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  }
  host.append(switcher,...Object.values(panels));
  selectBoard('weekly');
- const brief=mountBriefing(host,{profile,edit,community,performancePanel,selectBoard,refresh:()=>loadScores(),showTrain:next=>{
+ const brief=mountBriefing(host,{profile,edit,community,performancePanel,selectBoard,refresh:()=>loadScores(true),retryTrain:()=>loadSchedule(true),showTrain:next=>{
   if(next){selected=next.item.week;day=next.day;full=false;drawTrains();}
   selectBoard('trains',true);
  }});
@@ -93,7 +95,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   newsButton.classList.toggle('nv-has-news',!!lead);
  }
  const token=getMemberToken();
- let notices=null,noticePending=false,noticeTime=0;
+ let notices=null,noticePending=false,noticeTime=0,noticeUpdated=0,noticeStale=false;
  let offers=[],shopLoader;
  function refreshShop(){
   if(!shopLoader&&!offers.length)return;
@@ -106,28 +108,45 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  async function refreshNotices(force=false){
   if(noticePending || !token || token!==getMemberToken())return;
   drawNotices(notices,lang);refreshShop();
+  const status=()=>updateNotice(newsroom,lang,noticeStale&&noticeUpdated,()=>refreshNotices(true),posterLabels(lang)[9],noticePending);
+  status();
   if(!force && Date.now()-noticeTime<90000)return;
-  noticePending=true;
+  noticePending=true;status();
   try{
-   const data=await read('member-content');
+   const data=await read('member-content',force||!newsroom.hidden?3:0);
    if(!Array.isArray(data))throw Error();
    notices=data.filter(item=>item?.kind==='announcement');
    offers=data.filter(item=>item?.kind==='event'&&item.payload?.shopEvent===true);
-  }catch{notices=false;offers=[];}
+   noticeUpdated=Date.now();noticeStale=false;
+  }catch(error){
+   noticeStale=transient(error)&&Array.isArray(notices);
+   if(!noticeStale){notices=false;offers=[];}
+  }
   finally{
    noticePending=false;noticeTime=Date.now();
-   if(token===getMemberToken()){drawNotices(notices,lang);refreshShop();}
+   if(token===getMemberToken()){drawNotices(notices,lang);refreshShop();status();}
   }
  }
  let lang=locale(),stamp='',week='',day=0,selected='',full=false;
- let schedules=null,board=null,last=0,pending=false,scoreDay,chartRequest;
+ let schedules=null,board=null,scoreDay,trainDay,chartRequest;
+ let scoreRevision=0,reportDate='';
+ scoreAccess.addEventListener('denied',()=>{
+  ++scoreRevision;scoreTime=Date.now();scoreDay=null;
+  board=false;stale=false;chartRequest=null;drawScores();
+ });
+ let scoreTime=0,trainTime=0,scoreUpdated=0,trainUpdated=0,stale=false,trainStale=false;
  const active=()=>!host.hidden&&!host.closest('[hidden]');
  const chat=mountAllianceChat(newsroom,token,()=>active()||!newsroom.hidden,post=>{chatPost=post;describeNews()});
  const refreshClock=()=>{
   const now=new Date(),date=serverDate(now);
-  if(date===stamp)return false;
-  stamp=date;week=serverMonday(now);selected='';full=false;last=0;
-  schedules=board=null;
+  const newScores=scoreDate()!==reportDate;
+  if(newScores){
+   reportDate=scoreDate();scoreTime=0;board=null;stale=false;
+   performancePanel?.notify(null);
+  }
+  if(date===stamp)return newScores;
+  stamp=date;week=serverMonday(now);selected='';full=false;trainTime=0;trainStale=false;
+  schedules=null;
   return true;
  };
  function drawTrains(){
@@ -193,12 +212,17 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    lanes.append(line);
   }
   trains.append(lanes);
+  trainNotice();
  }
- function retry(){return button('home-retry',posterLabels(lang)[9],()=>{last=0;refresh(true);});}
+ function retry(){return button('home-retry',posterLabels(lang)[9],()=>loadSchedule(true));}
+ function trainNotice(){
+  const show=container=>updateNotice(container,lang,trainStale&&trainUpdated,()=>loadSchedule(true),posterLabels(lang)[9],trainDay===stamp,briefCopy(lang)[12]);
+  show(trains);show(host.querySelector('.nv-assignments'));
+ }
  function drawScores(){
   const c=homeCopy(lang),labels=posterLabels(lang);
   const selected=active()&&board?chartRequest:null;
-  brief.results(lang,board,selected);
+  brief.results(lang,board,selected,stale?scoreUpdated:0);
   if(selected){
    chartRequest=null;
    const chart=overview.querySelector('.weekly-pulse:not([hidden])');
@@ -213,28 +237,30 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   [c[0],dashboard[2],stormLabels(lang)[0]].forEach((title,i)=>switcher.children[i].textContent=title);
   deferred.clear();panels.storms.replaceChildren();
   if(!board){
-   panels.storms.append(board===false?retry():el('p','home-notice','…'));
+   panels.storms.append(board===false?button('home-retry',posterLabels(lang)[9],()=>loadScores(true)):el('p','home-notice',readLabels(lang)[0]));
    return;
   }
   deferred.set('storms',()=>stormSection(board.storms,lang,performanceText(lang)[13],mode=>performancePanel?.open(mode)));
   for(const key of deferred.keys())if(!panels[key].hidden)openPanel(key);
  }
- async function read(action){
+ function read(action,priority,current){
+  return memberRead(token,async()=>{
   const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify(action==='member-leaderboards'?{action,view:'passport-home'}:{action}),cache:'no-store',signal:AbortSignal.timeout(18000)});
-  if(!response.ok)throw Error();
-  return response.json();
+  return checked(response).json();
+  },{priority,current});
  }
  // The timetable and scores can finish in either order. A score retry must
  // work immediately, even when the original schedule request is still running.
- async function loadScores(){
-  const requestDay=stamp;
+ async function loadScores(force=false){
+  const requestDay=reportDate,revision=scoreRevision;
   if(scoreDay===requestDay||!token||token!==getMemberToken())return;
   scoreDay=requestDay;
   const retry=host.querySelector('.nv-retry');
-  if(retry)retry.disabled=true;
-  let data=false;
+  const focused=retry===document.activeElement;
+  if(retry){retry.setAttribute('aria-disabled','true');retry.textContent=readLabels(lang)[1];}
+  let data=false,keep=false;
   try{
-   const {home}=await read('member-leaderboards');
+   const {home}=await read('member-leaderboards',force?3:2,()=>requestDay===reportDate&&revision===scoreRevision);
    const perf=home?.performance;
    const legacy=[week,shift(week,-7)].includes(home?.week)&&[home?.vs,home?.donations,home?.meteorite].every(Array.isArray);
    // A modern private response is independent of the discontinued leader
@@ -246,43 +272,62 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    const meteoriteStandings=Array.isArray(home.meteoriteStandings)?home.meteoriteStandings:
     [1,2].flatMap(n=>roundEntries({meteorite:rounds},n).map(row=>({...row,board:'player'})));
    data={...home,meteoriteStandings,storms:published.filter(s=>s?.published===true&&!s.provisional)};
-  }catch{
-   data=false;
+  }catch(error){
+   if(denied(error)){scoreAccess.dispatchEvent(new Event('denied'));return;}
+   keep=!!board&&transient(error)&&(!board.performance?.today||board.performance.today===requestDay);
+   if(keep)data=board;
   }finally{
-   if(scoreDay===requestDay)scoreDay=null;
-   if(retry)retry.disabled=false;
+   if(revision===scoreRevision&&scoreDay===requestDay)scoreDay=null;
   }
-  if(token!==getMemberToken()||requestDay!==stamp)return;
-  if(JSON.stringify(data)!==JSON.stringify(board)){
-   board=data;performancePanel?.notify(data);drawScores();
+  if(token!==getMemberToken()||requestDay!==reportDate||scoreDate()!==reportDate||revision!==scoreRevision)return;
+  scoreTime=Date.now();
+  if(!keep){
+   if(data)scoreUpdated=scoreTime;
+   performancePanel?.notify(data);
+  }
+  if(stale!==keep||retry||JSON.stringify(data)!==JSON.stringify(board)){
+   const refocus=focused&&retry===document.activeElement;
+   stale=keep;
+   board=data;drawScores();
+   if(refocus){
+    const target=host.querySelector('.nv-retry,.wp-pick [aria-pressed=true]')||host.querySelector('.nv-schedule');
+    target?.focus({preventScroll:true});
+   }
   }
  }
- async function refresh(force=false){
+ async function loadSchedule(force=false){
+  const requestDay=stamp;
+  if(trainDay===requestDay||!token||token!==getMemberToken())return;
+  trainDay=requestDay;trainNotice();
+  let data=false,keep=false;
+  try{
+   const rows=await readMemberTrains(token,force);
+   if(requestDay!==stamp||token!==getMemberToken()||serverDate()!==stamp)return;
+   data=homeWeeks(rows,week);
+   performancePanel?.schedule(rows);
+   trainUpdated=Date.now();
+  }catch(error){
+   keep=Array.isArray(schedules)&&transient(error);
+   if(keep)data=schedules;
+  }finally{if(trainDay===requestDay)trainDay=null;}
+  if(requestDay!==stamp||token!==getMemberToken()||serverDate()!==stamp)return;
+  trainTime=Date.now();trainStale=keep;
+  if(!keep&&data===false)performancePanel?.schedule([]);
+  if(JSON.stringify(data)!==JSON.stringify(schedules)){schedules=data;drawTrains();}
+  trainNotice();
+ }
+ function refresh(){
   if(document.hidden)return;
-  if(!token||token!==getMemberToken()){host.replaceChildren();newsroom.replaceChildren();return;}
+  if(!token||token!==getMemberToken()){document.dispatchEvent(new Event('passport-expired'));return;}
   if(!newsroom.hidden){chat(lang);refreshNotices();return}
   if(!active())return;
-  chat(lang);
-  if(pending)return;
-  refreshNotices();
   if(refreshClock()){brief.greet(lang,stamp);drawTrains();drawScores();}
   else brief.departure(lang,schedules);
-  if(Date.now()-last<90000)return;
-  pending=true;
-  const requestDay=stamp;
-  const valid=()=>token===getMemberToken()&&requestDay===stamp;
-  try{await Promise.all([
-   readMemberTrains(token,force===true).then(data=>{if(valid())performancePanel?.schedule(data);return homeWeeks(data,week)}).catch(()=>false).then(data=>{
-    if(!valid())return;
-    if(JSON.stringify(data)!==JSON.stringify(schedules)){schedules=data;drawTrains();}
-   }),
-   loadScores()
-  ]);}
-  finally{
-   pending=false;
-   if(requestDay!==stamp)refresh();
-   else last=Date.now();
-  }
+  // Start the weekly card and timetable first. Neither owns the other's
+  // refresh deadline, so an unresponsive section cannot block its neighbour.
+  if(Date.now()-scoreTime>=90000)loadScores();
+  if(Date.now()-trainTime>=90000)loadSchedule();
+  chat(lang);refreshNotices();
  }
  window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
  setInterval(refresh,60000);

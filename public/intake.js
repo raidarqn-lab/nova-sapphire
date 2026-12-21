@@ -1,3 +1,5 @@
+import {checked,memberRead,transient} from './passport-reads.js';
+import {readLabels} from './brief-status.js';
 import {insightCopy,extraRoute,extraRoutes,addMemberPages} from './passport-insights-copy.js';
 import {mountShell} from './nova-shell.js?v=redesign-1';
 import {sections,sectionRoute,absenceTab} from './member-sections.js';
@@ -46,30 +48,39 @@ const paintHome=mountHome($('home'),{locale,performancePanel,profile:()=>record,
  window.scrollTo(0,0);
 }});
 const paintShell=mountShell(performancePanel);
-const rules=mountAllianceRules($('rules'),locale,{mountPassportTrains,onNavigate:()=>view('rules'),
+const rules=mountAllianceRules($('rules'),locale,{mountPassportTrains,defer:true,
+ // These published guides have no member credentials. A denial here
+ // belongs to Rules and says nothing about the signed-in account.
+ fetcher:(url,options)=>memberRead(session.token,async()=>{
+  const response=await fetch(url,{...options,signal:AbortSignal.timeout(10000)});
+  return transient(response)?checked(response):response;
+ },{priority:$('rules').hidden?-2:2}),onNavigate:()=>view('rules'),
  trainLanguage:()=>posterFollowsUI?locale():record?.current?.preferredLanguage||record?.preferredLanguage||locale()});
-let pairRequest=0;
+let pairRequest=0,pairBusy=false;
 const paintMatches=mountMatches($('home').querySelector('.brief-info'),{openDetails:()=>showDestination({target:'buddy'}),retry:refreshPair});
 function paintPair(){
- paintMatches(pairData,pairFailed);
+ paintMatches(pairData,pairFailed,pairBusy);
  details?.paintPair(pairData,pairFailed);
 }
 async function refreshPair(){
+ if(pairBusy)return;
  const request=++pairRequest;
- pairData=null;pairFailed=false;paintPair();
+ pairBusy=true;pairFailed=false;paintPair();
  try{
-  const data=await call('member-win-win-get');
+  const data=await memberRead(session.token,()=>call('member-win-win-get'),{
+   current:()=>request===pairRequest,priority:1
+  });
   if(request!==pairRequest)return;
   pairData=data;
  }catch{
   if(request!==pairRequest)return;
-  pairFailed=true;
+  pairData=null;pairFailed=true;
  }
- paintPair();
+ pairBusy=false;paintPair();
 }
 let dig=null,details=null,openingDetails=null,leaving=false;
 function onPairSaved(result){
- ++pairRequest;
+ ++pairRequest;pairBusy=false;
  pairData=result;
  pairFailed=false;
  paintPair();
@@ -151,6 +162,22 @@ $('rules').addEventListener('rules-ready',()=>search.refresh());
 function message(key,error=false){statusKey=key;statusError=error;status.textContent=key?t(key):'';status.classList.toggle('error',error);}
 function showError(error){statusKey=null;statusError=true;status.textContent=errorText(error);status.classList.add('error');}
 const login=(hash='')=>location.replace('./login.html?lang='+locale()+hash);
+// Never leave the previous account on screen after expiry, including
+// a return from the back/forward cache. Do not sign out a replacement session.
+function expire(){
+ if(leaving)return;
+ leaving=true;
+ $('workspace').hidden=true;
+ document.body.hidden=true;
+ login();
+}
+function checkSession(){
+ if(session&&session.token!==getMemberSession()?.token)expire();
+}
+document.addEventListener('passport-expired',expire);
+window.addEventListener('pageshow',checkSession);
+window.addEventListener('focus',checkSession);
+document.addEventListener('visibilitychange',checkSession);
 let absenceRead;
 function view(name,draw=true){
  if(name==='password')return showDestination({kind:'field',target:'password'});
@@ -207,7 +234,9 @@ function paint(){
  paintPair();if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');search.paint();return homeReady;}
 mountLanguage(()=>{posterFollowsUI=true;paint();});paint();
 async function load(initial=false){
- record=await call('member-intake-get');
+ record=await memberRead(session.token,()=>call('member-intake-get'),{
+  priority:3,retrying:()=>{if(initial)$('nova-entry').querySelector('[role=status]').textContent=readLabels(locale())[3]}
+ });
  details?.fill(record.current);$('workspace').hidden=false;
  rules.restore();restoreAbsences();if(sectionRoute(location.hash)||extraRoute(location.hash))view(sectionRoute(location.hash)||extraRoute(location.hash),false);
  if(!$('workspace').dataset.view)view('home',false);
@@ -217,6 +246,7 @@ async function load(initial=false){
  message(record.temporaryPassword?'tempPassword':'');
  paint();
  const pairReady=refreshPair();
+ if(initial)rules.preload();
  if(!initial)return pairReady;
  // The member record is authorized and painted. Cards handle loading and
  // retries independently, including when the user immediately switches tabs.
@@ -248,24 +278,35 @@ async function remindStale(){
  return true;
 }
 if(!session)login(ruleRoute(location.hash)||sectionRoute(location.hash)||extraRoute(location.hash)?location.hash:'');
-else finishDigLink().then(async linked=>{
- await load(true);
- if(linked!==null&&record.dig){
-  await showDestination({kind:'field',target:'dig-alerts'});
-  if(!linked)dig?.failed();
+else{
+ const retry=$('entry-retry'),label=$('nova-entry').querySelector('[role=status]');
+ // A Discord callback is single use. Only repeat the profile read.
+ const link=finishDigLink();
+ function start(){
+  retry.hidden=true;
+  label.textContent=helpText(locale(),21);
+  document.documentElement.setAttribute('data-nova-pending','');
+  return link.then(async linked=>{
+    await load(true);
+    if(linked!==null&&record.dig){
+     await showDestination({kind:'field',target:'dig-alerts'});
+     if(!linked)dig?.failed();
+    }
+   }).catch(error=>{
+    showError(error);$('workspace').hidden=true;
+    retry.textContent=posterLabels(locale())[9];retry.hidden=false;
+   })
+   .finally(()=>document.documentElement.removeAttribute('data-nova-pending'))
+   .then(async()=>{
+    // Do not interrupt Discord callbacks, a deep link or a member already editing.
+    if($('workspace').hidden||location.hash||$('workspace').dataset.view!=='home')return;
+    if(await remindStale())return;
+    if(!record?.discord)return;
+    const id=session.accountId||session.playerRef||record.playerName;
+    const guide=record.dig&&id?createDigGuide(id,locale(),digLabel()):null;
+    contact.ask(guide,()=>showDestination({kind:'field',target:'dig-alerts'}));
+   });
  }
-}).catch(error=>{showError(error);$('workspace').hidden=true;})
- .finally(()=>document.documentElement.removeAttribute('data-nova-pending'))
- .then(async()=>{
-  // Do not interrupt Discord callbacks, a deep link or a member already editing.
-  if($('workspace').hidden||location.hash||$('workspace').dataset.view!=='home')return;
-  if(await remindStale())return;
-  if(!record?.discord)return;
-  const id=session.accountId||session.playerRef||record.playerName;
-  const guide=record.dig&&id?createDigGuide(id,locale(),digLabel()):null;
-  contact.ask(guide,()=>showDestination({kind:'field',target:'dig-alerts'}));
- });
-
-
-
-
+ retry.onclick=start;
+ start();
+}

@@ -163,7 +163,7 @@ function chapter(section,topic,i,ui){
  return {card,link,content,reveal};
 }
 
-export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=locale,mountPassportTrains,publicTrainOnly=false}={}){
+export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=locale,mountPassportTrains,publicTrainOnly=false,defer=false,fetcher=fetch}={}){
  let general=null,guides=null,error=false,lastLoad=0,active=publicTrainOnly?'train':ruleRoute(location.hash)?.topic||'general',request=null;
  const tabs=el('nav',undefined,'guide-tabs'),body=el('div',undefined,'guide-body');
  const trains=el('section',undefined,'passport-trains');
@@ -278,7 +278,7 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
  async function load(force=true){
   if(request)return request;if(!force&&Date.now()-lastLoad<30000)return;
   const previous=JSON.stringify({general,guides,error});
-  request=loadPublishedRules(fetch,{trainOnly:publicTrainOnly}).then(data=>{general=data.general;guides=guideCopy(data.guides,data.settings);error=(!publicTrainOnly&&!general)||!data.guides||!data.settings;}).finally(()=>{
+  request=loadPublishedRules(fetcher,{trainOnly:publicTrainOnly}).then(data=>{general=data.general;guides=guideCopy(data.guides,data.settings);error=(!publicTrainOnly&&!general)||!data.guides||!data.settings;}).finally(()=>{
    request=null;lastLoad=Date.now();
    if(previous!==JSON.stringify({general,guides,error})){paint();root.dispatchEvent(new Event('rules-ready'));}
   });return request;
@@ -286,7 +286,12 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
  function restore(){
   const route=ruleRoute(location.hash);
   if(!route||(publicTrainOnly&&route.topic!=='train'))return;
-  active=route.topic;onNavigate();paint();load(false);requestAnimationFrame(scrollToRoute);
+  active=route.topic;onNavigate();paint();
+  const hash=location.hash,focus=document.activeElement;
+  load(false).then(()=>requestAnimationFrame(()=>{
+   if(location.hash!==hash||root.closest('[hidden]'))return;
+   if(document.activeElement===focus||document.activeElement===document.body)scrollToRoute();
+  }));
  }
  root.addEventListener('click',event=>{
   const a=event.target.closest('a[href^="#rules-"]');
@@ -300,6 +305,6 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
  window.addEventListener('focus',refreshVisible);
  document.addEventListener('visibilitychange',refreshVisible);
  setInterval(refreshVisible,60000);
- paint();load().then(()=>requestAnimationFrame(scrollToRoute));
- return {paint,restore,searchEntries:()=>ruleSearchEntries(general,locale(),guides),open(){onNavigate();if(!ruleRoute(location.hash))location.hash='rules-'+active;else restore();}};
+ paint();if(!defer)load().then(()=>requestAnimationFrame(scrollToRoute));
+ return {paint,restore,preload:()=>load(false),searchEntries:()=>ruleSearchEntries(general,locale(),guides),open(){onNavigate();if(!ruleRoute(location.hash))location.hash='rules-'+active;else restore();}};
 }

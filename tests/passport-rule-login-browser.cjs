@@ -1,16 +1,18 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
- const page=await browser.newPage();page.setDefaultTimeout(6000);
+ const page=await browser.newPage({serviceWorkers:'block',viewport:{width:390,height:844}});page.setDefaultTimeout(6000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.route('**/*',route=>{
+ await page.routeWebSocket('**/*',socket=>socket.close());
+ await page.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url());
   if(url.hostname==='passport.test'){
    const file=path.resolve('public','.'+url.pathname);
    return file.startsWith(path.resolve('public')+'/')&&fs.existsSync(file)?route.fulfill({path:file}):route.abort();
   }
+  if(url.pathname.endsWith('/member-guides.json'))await new Promise(done=>setTimeout(done,260));
   if(url.pathname.endsWith('/member-guides.json'))return route.fulfill({path:path.resolve('tests/member-guides.fixture.json')});
   if(request.method()!=='POST')return route.abort();
   const {action}=request.postDataJSON();
@@ -25,6 +27,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.locator('[name=password]').fill('test-only-000');
  await page.locator('#submit').click();
  await page.locator('#rules:not([hidden]) #rules-pvp-6').waitFor();
+ await page.waitForFunction(()=>{
+  const chapter=document.getElementById('rules-pvp-6'),top=chapter?.getBoundingClientRect().top;
+  return chapter?.contains(document.activeElement)&&top>=0&&top<innerHeight;
+ });
  assert.match(page.url(),/intake.html\?lang=es#rules-pvp-6$/);
  assert.deepEqual(errors,[]);
  console.log('PASS Passport keeps the rules section and language through sign-in');

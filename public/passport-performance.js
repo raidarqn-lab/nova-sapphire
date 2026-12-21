@@ -1,3 +1,5 @@
+import {checked,memberRead,transient,scoreAccess,scoreDate,denied} from './passport-reads.js';
+import {readLabels,updateNotice} from './brief-status.js';
 import {pulseCopy} from './weekly-pulse-copy.js';
 import {pulseWeeks} from './weekly-pulse-model.js';
 import {drawMemberWeeks} from './member-weeks.js';
@@ -238,7 +240,20 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
  function valid(){return token&&token===getMemberToken()}
  const target=()=>['journey','alliance'].includes(document.body.dataset.passportView)?
   document.getElementById(document.body.dataset.passportView):host;
- let sequence=0;
+ let sequence=0,stale=false,revision=0,lastDay='';
+ function clearScores(){
+  ++revision;++sequence;data=board=null;stamp=0;stale=false;pending=false;
+  notice.hidden=true;notice.replaceChildren();
+  for(const id of ['performance','journey','alliance'])document.getElementById(id)?.replaceChildren();
+ }
+ scoreAccess.addEventListener('denied',()=>{
+  clearScores();
+  const c=copy(locale());
+  if(valid()&&!target().hidden)target().replaceChildren(el('p','perf-note',c[44]),btn(c[30],paint));
+ });
+ function status(panel){
+  updateNotice(panel,locale(),stale&&stamp,paint,copy(locale())[30],pending);
+ }
  function draw(){
   const panel=target(),drawId=++sequence;
   if(!valid()||panel.hidden)return;
@@ -247,9 +262,9 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
   if(panel!==host){
    const current=()=>valid()&&drawId===sequence&&!panel.hidden;
    import('./passport-insights.js').then(({drawInsights})=>{
-    if(current())drawInsights(panel,combined,profile(),locale(),open,navigate);
+    if(current()){drawInsights(panel,combined,profile(),locale(),open,navigate);status(panel);}
    }).catch(()=>{if(current())panel.replaceChildren(btn(copy(locale())[30],paint))});
-  }else drawPerformance(host,combined,locale(),choice,openSchedule,openChart);
+  }else{drawPerformance(host,combined,locale(),choice,openSchedule,openChart);status(panel);}
  }
  async function paint(){
   const lang=locale(),c=copy(lang);
@@ -259,25 +274,51 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
   remind();
   const panel=target();
   if(panel.hidden||!valid())return;
+  if(data&&lastDay!==scoreDate())clearScores();
   if(data&&Date.now()-stamp<90000){draw();return}
   // Overlap the module download with the shared authenticated data request.
   if(panel===host)reportRenderer(choice.kind)?.catch(()=>{});
-  panel.replaceChildren(el('p','perf-note','…'));
+  if(data)draw();
+  else{
+   const note=el('p','perf-note',readLabels(lang)[1]);note.setAttribute('role','status');
+   panel.replaceChildren(note);
+  }
   if(pending)return;
   pending=true;
+  const version=revision,today=scoreDate();
+  status(panel);
   try{
-   const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},
+   const json=await memberRead(token,async()=>{
+    const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},
     body:JSON.stringify({action:'member-leaderboards',view:'passport-events'}),signal:AbortSignal.timeout(20000),cache:'no-store'});
-   if(!response.ok)throw Error();
-   const json=await response.json(),incoming=json.performance||json.home?.performance;
+    return checked(response).json();
+   },{priority:3,current:()=>version===revision});
+   if(version!==revision)return;
+   if(today!==scoreDate())throw Error('Server day changed');
+   const incoming=json.performance||json.home?.performance;
    if(!valid()||!Array.isArray(incoming?.reports)||!Array.isArray(incoming.trains))throw Error();
-   data=incoming;stamp=Date.now();draw();
+   data=incoming;lastDay=today;stamp=Date.now();stale=false;draw();
    if(choice.kind==='trains'&&!schedules.length&&!data.trainLog){
     const schedule=await readMemberTrains(token).catch(()=>null);
-    if(valid()&&Array.isArray(schedule)){schedules=schedule;if(choice.kind==='trains')draw()}
+    if(version===revision&&valid()&&Array.isArray(schedule)){schedules=schedule;if(choice.kind==='trains')draw()}
    }
-  }catch{if(valid()&&!target().hidden)target().replaceChildren(el('p','perf-note',c[44]),btn(c[30],paint))}
-  finally{pending=false}
+  }catch(error){
+   if(version!==revision)return;
+   if(denied(error)){scoreAccess.dispatchEvent(new Event('denied'));return;}
+   ++sequence;
+   stale=!!data&&valid()&&transient(error)&&lastDay===scoreDate()&&(!data.today||data.today===lastDay);
+   if(!stale){
+    data=null;stamp=0;
+    for(const id of ['performance','journey','alliance'])document.getElementById(id)?.replaceChildren();
+    const c=copy(locale());
+    if(valid()&&!target().hidden)target().replaceChildren(el('p','perf-note',c[44]),btn(c[30],paint));
+   }
+  }finally{
+   if(version===revision){
+    pending=false;
+    if(valid()&&!target().hidden)status(target());
+   }
+  }
  }
  function remind(){
   if(!valid()||document.hidden||!board||document.body.dataset.passportView!=='home'){notice.hidden=true;return}
@@ -309,7 +350,7 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
   // A compact Home response must not evict a still-current detail read.
   const full=home?.performance;
   if(Array.isArray(full?.reports)&&Array.isArray(full.trains)&&!pending){
-   data=full;stamp=Date.now();
+   data=full;lastDay=scoreDate();stamp=Date.now();stale=false;
   }
   remind();
  },reviewed:()=>{if(board?.performance)board.performance.reviewDue=false;remind()}};
