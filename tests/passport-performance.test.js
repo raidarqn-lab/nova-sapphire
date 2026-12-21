@@ -125,3 +125,18 @@ test('weekly search normalizes names and sorting keeps zero before unavailable s
  assert.deepEqual(names({query:' ＣＥＤ ' }),['Cedar']);
  assert.deepEqual(source.map(r=>r.name),['Cedar','Aspen','Iris']);
 });
+
+test('Weekly keeps the current and requested dates, including before publication',()=>{
+ const reports=[report('contributions',[{name:'Aspen',vs:100}])];
+ const dates=contributionWeeks(reports,'2026-11-30','2026-12-21');
+ assert.deepEqual(dates.map(w=>w.day),['2026-12-21',day,'2026-11-30']);
+ assert.deepEqual(dates[0].rows,[]);
+ assert.deepEqual(dates[2].rows,[]);
+});
+
+test('Weekly never labels two conflicting identities as the signed-in player',()=>{
+ const duplicate=report('contributions',[{name:'Sky',vs:0,mine:true},{name:'Sky',donations:5,mine:true}]);
+ assert.deepEqual(contributionWeeks([duplicate])[0].rows,[
+  {name:'Sky',vs:0,donations:null,mine:false},{name:'Sky',vs:null,donations:5,mine:false}
+ ]);
+});

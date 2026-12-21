@@ -2,8 +2,7 @@ import {arrive,settlePage,selectContent} from './content-flow.js?v=1';
 import {checked,memberRead,transient,scoreAccess,scoreDate,denied} from './passport-reads.js';
 import {readLabels,updateNotice} from './brief-status.js';
 import {insightCopy} from './passport-insights-copy.js';
-import {pulseCopy} from './weekly-pulse-copy.js';
-import {pulseWeeks} from './weekly-pulse-model.js';
+import {t as memberText} from './intake-i18n.js?v=stacked-2';
 import {drawMemberWeeks} from './member-weeks.js';
 import {revealScores} from './performance-series.js';
 import {dashboardCopy} from './member-copy-dashboard.js';
@@ -44,30 +43,22 @@ function reportRenderer(kind){
  if(kind==='trains')return import('./member-trains.js').then(m=>m.drawMemberTrains);
  if(['meteorite','desert','canyon'].includes(kind))return import('./member-events.js').then(m=>m.drawMemberEvents);
 }
-export function drawPerformance(host,data,lang,pick={},openSchedule,openChart,enter=arrive){
+export function drawPerformance(host,data,lang,pick={},openSchedule,openChart,enter=arrive,stamp){
  const c=copy(lang),t=controlsCopy(lang),labels=labelSet(lang,c),state=pick;
  const format=n=>n==null?'—':n.toLocaleString(lang,{maximumFractionDigits:1});
- const card=el('div','perf-card'),top=el('div','perf-top'),nav=el('div','perf-kinds');
  const current=state.kind=sectionFor(state.kind)?state.kind:'canyon';
  const group=sectionFor(current);
  host.dataset.section=group;
  host.classList.add('md');
- const heading=el('h2',null,group==='weekly'?briefCopy(lang)[5]:group==='trains'?labels.trains:c[0]);top.append(heading);
- card.classList.add('md-detail');
  if(group==='weekly'){
-  host.replaceChildren(top,card);
-  const dates=pulseWeeks(data).completed;
-  if(openChart&&dates.length){
-   const link=btn(pulseCopy(lang).title+'  →',()=>{
-    const metric=['vs','donations'].includes(state.sort)?state.sort:state.kind;
-    openChart(state.week,metric);
-   },'nv-your-week');
-   top.append(link);
-  }
-  drawMemberWeeks(card,data,lang,state,labels);
-  arrive('report-weekly',card);
+  const root=drawMemberWeeks(host,data,lang,state,{title:briefCopy(lang)[5],labels,openChart,stamp,
+   loading:data?null:readLabels(lang)[0]});
+  if(root)arrive('report-weekly',root);
   return;
  }
+ const card=el('div','perf-card'),top=el('div','perf-top'),nav=el('div','perf-kinds');
+ const heading=el('h2',null,group==='trains'?labels.trains:c[0]);top.append(heading);
+ card.classList.add('md-detail');
  nav.setAttribute('role','group');nav.setAttribute('aria-label',heading.textContent);
  const repaint=()=>drawPerformance(host,data,lang,state,openSchedule);
  for(const key of sections[group].kinds){
@@ -243,7 +234,12 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
  function open(kind,scope,week,selection={}){
   const group=sectionFor(kind);
   if(!group)return;
-  choices[group]={kind,scope,week,...selection};navigate(group);
+  const prior=choices[group];
+  const roundTrip=group==='weekly'&&week&&week===prior.week&&
+   prior.metric===kind&&document.body.dataset.passportView==='home';
+  if(roundTrip)prior.fromChart=true;
+  else choices[group]={kind,scope,week,...selection};
+  navigate(group);
  }
  function valid(){return token&&token===getMemberToken()}
  const target=()=>['journey','alliance'].includes(document.body.dataset.passportView)?
@@ -256,11 +252,11 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
  }
  scoreAccess.addEventListener('denied',()=>{
   clearScores();
-  const c=copy(locale());
-  if(valid()&&!target().hidden)target().replaceChildren(el('p','perf-note',c[44]),btn(c[30],paint));
+  if(valid()&&!target().hidden)target().replaceChildren(el('p','perf-note',memberText('notMember')));
  });
  function status(panel){
-  updateNotice(panel,locale(),stale&&stamp,paint,copy(locale())[30],pending);
+  const retry=()=>paint({refresh:panel===host&&sectionFor(choice.kind)==='weekly'});
+  updateNotice(panel,locale(),stale&&stamp,retry,copy(locale())[30],pending);
  }
  function draw(){
   const panel=target(),drawId=++sequence;
@@ -275,9 +271,15 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
      arrive(panel.id,panel.querySelector('h1'),panel.querySelector('.nv-sheets'));
     }
    }).catch(()=>{if(current())panel.replaceChildren(btn(copy(locale())[30],paint))});
-  }else{drawPerformance(host,combined,locale(),choice,openSchedule,openChart);status(panel);}
+  }else{drawPerformance(host,combined,locale(),choice,openSchedule,openChart,arrive,stamp);status(panel);}
  }
- async function paint(){
+ // The existing Home clock supplies day changes and tab returns. An open
+ // Weekly view only revalidates on return or reset, never on every tick.
+ function refreshWeekly(returned){
+  if(document.hidden||host.hidden||!valid()||!data||pending||sectionFor(choice.kind)!=='weekly')return;
+  if(lastDay!==scoreDate()||returned&&!stale&&Date.now()-stamp>=90000)paint({refresh:true});
+ }
+ async function paint({refresh=false}={}){
   const lang=locale(),c=copy(lang);
   for(const [name,label] of Object.entries(sectionNames(lang))){
    document.querySelector('.view-tabs [data-view='+name+'] span').textContent=label;
@@ -289,8 +291,10 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
   if(data&&Date.now()-stamp<90000){draw();return}
   // Overlap the module download with the shared authenticated data request.
   if(panel===host)reportRenderer(choice.kind)?.catch(()=>{});
-  if(data)draw();
-  else{
+  if(data){if(!refresh)draw()}
+  else if(panel===host&&sectionFor(choice.kind)==='weekly'){
+   drawPerformance(host,null,lang,choice,openSchedule,openChart);
+  }else{
    const title=panel===host?sectionNames(lang)[sectionFor(choice.kind)]:insightCopy(lang)[panel.id];
    const heading=el('h2','nv-loading-heading',title);
    const note=el('p','nv-waiting',readLabels(lang)[1]);note.setAttribute('role','status');
@@ -324,7 +328,7 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
     data=null;stamp=0;
     for(const id of ['performance','journey','alliance'])document.getElementById(id)?.replaceChildren();
     const c=copy(locale());
-    if(valid()&&!target().hidden)target().replaceChildren(el('p','perf-note',c[44]),btn(c[30],paint));
+    if(valid()&&!target().hidden)target().replaceChildren(el('p','perf-note',c[44]),btn(c[30],paint,'nv-report-retry'));
    }
   }finally{
    if(version===revision){
@@ -358,7 +362,7 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
  }
  document.addEventListener('visibilitychange',remind);
  window.addEventListener('storage',remind);
- return {paint,open,select,schedule:rows=>{if(Array.isArray(rows))schedules=rows},notify:home=>{
+ return {paint,open,select,refreshWeekly,schedule:rows=>{if(Array.isArray(rows))schedules=rows},notify:home=>{
   board=home;
   // Leader handoffs can already include the full authorized report.
   // A compact Home response must not evict a still-current detail read.

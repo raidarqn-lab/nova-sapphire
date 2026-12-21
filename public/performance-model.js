@@ -75,11 +75,13 @@ function isMonday(day){
  return date.getUTCDay()===1&&date.toISOString().slice(0,10)===day;
 }
 
-export function contributionWeeks(reports=[],requestedWeek){
+export function contributionWeeks(reports=[],requestedWeek,currentWeek){
  const weeks=new Map();
  // A personal Home total can precede publication of the shared weekly list.
  // Keep that week selected and show the empty state until totals are available.
- if(isMonday(requestedWeek))weeks.set(requestedWeek,{day:requestedWeek,vs:[],donations:[]});
+ for(const day of [currentWeek,requestedWeek]){
+  if(isMonday(day))weeks.set(day,{day,vs:[],donations:[]});
+ }
  for(const report of reports){
   const {day,kind,scope,rows}=report;
   if(scope!=='week'||!isContribution(kind)||!Array.isArray(rows))continue;
@@ -89,9 +91,12 @@ export function contributionWeeks(reports=[],requestedWeek){
   if(kind==='contributions')week.contributions=rows.map(contribution);
   else week[kind].push(...rows);
  }
- return Array.from(weeks.values(),week=>({
-  day:week.day,rows:(week.contributions??joinLegacy(week)).filter(r=>typeof r.name==='string'&&r.name.trim()&&(r.vs!==null||r.donations!==null))
- })).sort((a,b)=>b.day.localeCompare(a.day));
+ return Array.from(weeks.values(),week=>{
+  const rows=(week.contributions??joinLegacy(week)).filter(r=>typeof r.name==='string'&&r.name.trim()&&(r.vs!==null||r.donations!==null));
+  // Conflicting legacy identities must never become a personal total or jump target.
+  if(rows.filter(r=>r.mine).length>1)for(const row of rows)row.mine=false;
+  return {day:week.day,rows};
+ }).sort((a,b)=>b.day.localeCompare(a.day));
 }
 
 export function contributionRows(rows,{sort='vs',descending=true,query=''},lang){

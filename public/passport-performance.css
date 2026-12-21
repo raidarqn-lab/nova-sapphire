@@ -170,23 +170,92 @@
  #performance.md .perf-search input{flex-basis:145px}
 }
 
-/* One date and a single row for both weekly contributions. */
-#performance.md[data-section=weekly] .perf-card{padding:clamp(12px,2.2cqi,22px)}
-.nv-contributions{min-width:0}
-.nv-week-tools{
- display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;
+/* Weekly uses one report date for the personal totals and the shared list. */
+#performance.md[data-section=weekly]{padding-bottom:0;--week-pad:clamp(12px,2cqi,24px)}
+#performance.md[data-section=weekly] [hidden]{display:none!important}
+#performance.md[data-section=weekly] :is(.nv-phase,.nv-your-week)[hidden]{display:flex!important;visibility:hidden}
+@media (max-width:480px){
+ html:lang(fr) body.passport-page[data-passport-view=performance]:not(.brief-open) #nv-nav{grid-template-columns:1fr 1fr 1.35fr .9fr}
+ html:lang(de) body.passport-page[data-passport-view=performance]:not(.brief-open) #nv-nav{grid-template-columns:1fr 1.35fr 1fr 1fr}
 }
-#performance.md .nv-week-tools .nv-period{flex:1 1 185px;color:var(--md-accent);font-weight:600}
-#performance.md .nv-week-tools .nv-query{flex:2 1 210px}
-#performance.md .nv-week-tools button{min-height:42px}
-#performance.md .nv-week-tools .nv-jump{background:var(--md-selected);color:var(--md-accent);border-color:var(--md-border)}
+#performance.md[data-section=weekly] .perf-card{padding:0}
+.nv-week-heading,.nv-week-dates,.nv-week-tools,.nv-total,.nv-week-foot{display:flex;align-items:center;gap:10px;min-width:0}
+.nv-week-heading{flex-wrap:wrap;gap:6px 16px}
+.nv-phase{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--nv-warm);font-weight:600}
+.nv-phase:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.nv-week-icon,.nv-week-icon svg{display:block;flex:none;width:20px;height:20px}
+[dir=rtl] .nv-week-dates svg{transform:scaleX(-1)}
+.nv-week-dates{gap:5px}
+#performance.md .nv-week-dates button,#performance.md .nv-week-tools button{
+ min-height:44px;display:inline-flex;justify-content:center;align-items:center;gap:7px;color:var(--md-accent)
+}
+#performance.md .nv-week-dates button,#performance.md .nv-week-tools .nv-clear{padding:0;flex:none;width:44px}
+#performance.md .nv-week-dates [aria-disabled=true]{color:var(--md-muted);cursor:default;opacity:.6;border-color:transparent;background:transparent}
+#performance.md .nv-week-dates .nv-period{
+ width:clamp(224px,24cqi,275px);min-height:44px;color:var(--md-accent);font:650 16px/1.2 var(--nv-text)
+}
+.nv-week-summary{
+ display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;gap:clamp(18px,3.4cqi,54px);
+ min-height:116px;border-radius:16px;border:1px solid var(--md-border);box-shadow:var(--md-shadow);
+ padding:20px var(--week-pad);margin-bottom:16px;
+ background:linear-gradient(115deg,var(--md-surface),var(--md-soft) 60%,var(--md-selected));
+}
+.nv-week-summary:before{
+ content:'';position:absolute;inset-block:0;inset-inline-end:0;z-index:-1;width:52%;
+ background:var(--nv-land) center 67%/cover no-repeat;mask-image:linear-gradient(90deg,transparent,#000 74%)
+}
+[data-theme=dark] .nv-week-summary:before{background-position:center 76%}
+[dir=rtl] .nv-week-summary:before{transform:scaleX(-1)}
+.nv-total{gap:clamp(10px,1.4cqi,20px);line-height:1.25;font-size:16px;font-weight:600;color:var(--md-muted)}
+.nv-total+.nv-total{border-inline-start:1px solid var(--md-border);padding-inline-start:clamp(18px,3.4cqi,54px)}
+.nv-total bdi{display:block;font-size:clamp(24px,2.8cqi,34px);font-weight:700;letter-spacing:-.015em;color:var(--md-ink)}
+.nv-total:before{
+ content:'';flex:none;width:clamp(48px,6cqi,76px);aspect-ratio:1;background:center/contain no-repeat;
+ filter:drop-shadow(0 3px 2px #1b252818)
+}
+.nv-total-vs:before{background-image:url(assets/frontier/alliance-duel-vs.svg)}
+.nv-total-donations:before{background-image:url(assets/frontier/events/alliance-donations-small.webp)}
+[data-theme=dark] .nv-total-vs:before{background-image:url(assets/weekly/alliance-duel-vs.webp)}
+[data-theme=dark] .nv-total-donations:before{background-image:url(assets/weekly/event-alliance-donations.webp)}
+#performance.md[data-section=weekly] .nv-your-week{
+ position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+ min-height:44px;padding:9px 22px 9px 16px;border:0;color:var(--md-surface);background:var(--md-accent);
+ font:650 16px/1.25 var(--nv-text);clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%)
+}
+[dir=rtl] #performance.md[data-section=weekly] .nv-your-week{padding-inline:16px 22px;clip-path:polygon(11px 0,100% 0,100% 100%,11px 100%,0 50%)}
+#performance.md[data-section=weekly] .nv-your-week:is(:hover,:focus-visible){background:var(--md-ink);outline:2px solid var(--md-surface);outline-offset:-5px}
+@media(prefers-reduced-motion:no-preference){
+ .nv-your-week:is(:hover,:focus-visible) .md-arrow{animation:week-point .44s ease-out}
+ [dir=rtl] .nv-your-week{--step:-4px}
+ @keyframes week-point{50%{translate:var(--step,4px)}}
+}
+.nv-week-tools{padding:14px var(--week-pad)}
+#performance.md .nv-week-tools h3{display:flex;align-items:center;gap:9px;font:700 20px/1.2 var(--nv-text);color:var(--md-ink)}
+.nv-list-count{background:var(--md-soft);border-radius:8px;font-size:14px;color:var(--md-muted);padding:4px 8px;white-space:nowrap}
+.nv-find{display:flex;align-items:center;position:relative;width:clamp(220px,30cqi,380px);min-width:0}
+.nv-find .nv-week-icon{position:absolute;inset-inline-start:13px;pointer-events:none;color:var(--md-muted)}
+#performance.md .nv-week-tools .nv-query{width:100%;min-height:44px;padding-inline-start:42px;font-size:16px}
+#performance.md .nv-week-tools .nv-jump{background:var(--md-selected);font-weight:650}
 #performance.md .nv-week-tools .nv-jump:enabled:hover{border-color:var(--perf-line)}
-#performance.md .nv-week-tools .nv-clear{border-color:transparent;color:var(--md-accent)}
-#performance.md .nv-week-tools .nv-clear:disabled{color:var(--md-muted);opacity:.75;background:transparent}
+#performance.md .nv-week-tools button:disabled{color:var(--md-muted);background:var(--md-soft);border-color:transparent}
+.nv-week-foot{justify-content:space-between;flex-wrap:wrap;padding:10px var(--week-pad);font:500 14px/1.3 var(--nv-text);color:var(--md-muted)}
 .nv-week-scroll{
- border:1px solid var(--md-border);border-radius:12px;min-width:0;
- max-height:clamp(330px,65svh,780px);overflow:auto;scroll-padding-top:62px;
- scrollbar-color:var(--md-border) transparent;scrollbar-width:thin;
+ --list-height:clamp(302px,100svh - 410px,780px);border-block:1px solid var(--md-border);min-width:0;max-height:var(--list-height);
+ overflow:auto;scroll-padding-block-start:56px;scrollbar-color:var(--md-border) transparent;scrollbar-width:thin
+}
+.nv-week-status{position:absolute;white-space:nowrap;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.nv-week-pending .nv-week-tools,.nv-week-pending .nv-total:before{visibility:hidden}
+.nv-week-pending .perf-card{position:relative}
+.nv-week-pending .perf-card:before{
+ content:'';position:absolute;inset:15px var(--week-pad) auto;height:42px;
+ background:linear-gradient(90deg,var(--md-soft) 16%,transparent 16% 57%,var(--md-soft) 57%);border-radius:10px
+}
+.nv-week-pending .nv-total bdi{background:var(--md-border);opacity:.5;height:1em;width:4em;margin-block:.125em;border-radius:6px}
+.nv-week-pending .nv-week-scroll{
+ height:var(--list-height);margin-block-end:38px;
+ background:linear-gradient(var(--md-soft) 48px,transparent 48px),
+ repeating-linear-gradient(0deg,transparent 0 47px,var(--md-border) 47px 48px),
+ linear-gradient(to right,var(--md-soft) 14%,transparent 14% 52%,var(--md-soft) 52% 62%,transparent 62% 86%,var(--md-soft) 86%) center 62px/94% 20px no-repeat
 }
 .nv-contributions table{
  width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
@@ -200,7 +269,7 @@
 .nv-contributions thead th[aria-sort]{background:var(--md-selected);box-shadow:inset 0 -2px var(--perf-line)}
 #performance.md .nv-contributions .nv-sort{
  display:flex;gap:9px;align-items:center;text-align:start;justify-content:start;
- width:100%;min-height:48px;padding:10px clamp(8px,2cqi,22px);
+ width:100%;min-height:48px;padding:10px var(--week-pad);
  color:var(--md-muted);background:transparent;border:0;border-radius:0;
 }
 #performance.md .nv-contributions th+th .nv-sort{text-align:end;justify-content:end}
@@ -214,11 +283,13 @@
 #performance.md .nv-contributions [aria-sort] .nv-sort:after{opacity:1}
 #performance.md .nv-contributions [aria-sort=ascending] .nv-sort:after{transform:rotate(225deg);margin-bottom:-3px}
 .nv-contributions tbody :is(td,th){
- padding:13px clamp(8px,2cqi,22px);line-height:1.35;overflow-wrap:anywhere;
+ padding:12px var(--week-pad);line-height:1.35;overflow-wrap:anywhere;
  border-bottom:1px solid color-mix(in srgb,var(--md-border) 75%,transparent);
 }
 .nv-contributions tbody tr:last-child :is(td,th){border-bottom:0}
 .nv-contributions td{text-align:end}
+@container performance (min-width:691px){.nv-contributions tbody td{padding-inline-end:calc(var(--week-pad) + 15px)}}
+.nv-contributions td[aria-label]{color:var(--md-muted)}
 .nv-contributions tbody tr:hover{background:var(--md-soft)}
 .nv-contributions .mine{color:var(--md-accent);background:linear-gradient(110deg,var(--md-selected),color-mix(in srgb,var(--md-selected) 68%,var(--md-surface)));font-weight:700}
 .nv-contributions .mine th{border-inline-start:3px solid var(--perf-line)}
@@ -229,13 +300,29 @@
 #performance.md .nv-contributions .mine:focus{outline:2px solid var(--perf-line);outline-offset:-2px}
 .nv-contributions .perf-note{padding:12px 0;text-align:center}
 @container performance (max-width:690px){
- #performance.md .nv-week-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
- #performance.md .nv-week-tools :is(input,select){width:100%}
+ .nv-week-heading,.nv-week-dates{width:100%;justify-content:space-between}
+ #performance.md .nv-week-dates .nv-period{flex:1;width:0;white-space:normal}
+ .nv-week-tools{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;reading-flow:grid-rows;gap:8px;padding:10px var(--week-pad)}
+ #performance.md .nv-week-tools h3{font-size:17px;flex-wrap:wrap;gap:4px 8px}
+ .nv-find{grid-column:1/-1;grid-row:2;width:100%}
+ .nv-week-pending .perf-card:before{inset-block-start:10px;height:96px;mask-image:linear-gradient(#000 44px,transparent 44px 52px,#000 52px)}
+ .nv-week-summary{display:grid;grid-template-columns:1.12fr 1fr;gap:12px;padding:14px var(--week-pad);margin-bottom:12px}
+ .nv-week-summary:before{inset-block-start:38%;width:62%;mask-image:linear-gradient(90deg,transparent,#000 80%),linear-gradient(transparent,#000 62%);mask-composite:intersect}
+ .nv-total+.nv-total{padding-inline-start:12px}
+ .nv-total{font-size:15px;gap:8px}
+ .nv-total:before{width:40px}
+ .nv-total bdi{font-size:22px}
+ #performance.md[data-section=weekly] .nv-your-week{grid-column:1/-1;justify-self:start}
+ .nv-week-scroll{--list-height:clamp(298px,100svh - 540px,620px)}
  .nv-contributions tbody :is(td,th){font-size:15px;padding:12px 8px}
  .nv-contributions th:first-child{width:35%}
 }
 @container performance (max-width:475px){
- #performance.md .nv-week-tools :is(input,select){grid-column:1/-1}
+ .nv-total{font-size:14px;gap:7px;overflow-wrap:anywhere}
+ .nv-total:before{width:clamp(28px,9cqi,40px)}
+ .nv-total bdi{font-size:clamp(17px,5.6cqi,22px)}
+ #performance.md .nv-week-tools .nv-jump{padding-inline:8px;font-size:14px;max-width:42cqi}
+ .nv-week-foot{font-size:13px;gap:4px 6px}
  #performance.md .nv-contributions .nv-sort{gap:6px;padding-inline:6px;font-size:14px;min-height:44px}
  #performance.md .nv-contributions .nv-sort:after{width:5px;height:5px}
  .nv-contributions tbody :is(td,th){padding:12px 6px;font-size:14px}
@@ -243,7 +330,11 @@
  .nv-contributions .nv-me{display:block;width:fit-content;margin:4px 0 0;font-size:12px}
 }
 @container performance (max-width:340px){
- #performance.md[data-section=weekly] .perf-card{padding:10px}
+ #performance.md .nv-week-dates .nv-period{font-size:14px;padding-inline:7px;gap:4px}
+ .nv-total:before,.nv-jump .nv-week-icon{display:none}
+ .nv-week-summary{gap:9px}
+ #performance.md .nv-week-tools h3{font-size:15px;gap:4px;line-height:18px}
+ .nv-week-tools .nv-list-count{padding-block:2px}
  #performance.md .nv-contributions .nv-sort{font-size:13px;padding-inline:4px}
  .nv-contributions tbody :is(td,th){font-size:13px;padding-inline:4px}
 }
