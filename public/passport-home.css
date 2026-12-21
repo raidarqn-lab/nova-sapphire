@@ -13,35 +13,10 @@
 #home *{min-width:0}
 #home button{font-weight:600;line-height:1.2;min-height:42px}
 #home h2,#home h3,#home p{margin:0}
-.home-trains,.score-board{overflow:hidden;border-radius:14px;border:1px solid var(--brass);background:var(--ivory)}
-.home-trains{background:var(--teal);border-color:var(--teal);color:var(--ivory)}
-.departure{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 28px;background:var(--ivory);color:var(--ink);border-block-end:3px solid var(--gold)}
-.departure-copy{padding:14px 0}
-.engraving{width:min(32%,316px);aspect-ratio:2;object-fit:contain}
+.score-board{overflow:hidden;border-radius:14px;border:1px solid var(--brass);background:var(--ivory)}
 .home-kicker,.home-range{font-size:16px;font-weight:600;color:var(--brown)}
 #home h2{font:400 clamp(21px,2.2vw,29px)/1.3 var(--head);color:var(--teal);letter-spacing:0}
-#home .departure h2{margin-block:5px 13px;text-wrap:balance}
-.game-day{display:block;font:600 19px/1.25 FrontierText,sans-serif;color:var(--brown)}
-@media(min-width:761px){.game-day{display:inline-block;padding-inline-start:13px;margin-inline-start:13px;border-inline-start:2px solid var(--brass)}}
-.train-actions,.home-row,.seat-time,.score-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.train-actions button{color:var(--teal);background:transparent;border-color:var(--brass)}
-.train-actions .week-toggle{color:var(--ivory);background:var(--teal);border-color:var(--teal)}
-.train-actions button:hover{background:var(--gold);color:var(--ink)}
-.rail-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding:12px 20px}
-.rail-days button{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px 2px;background:#fff8e811;border-color:#fff8e840;color:var(--ivory)}
-.rail-days button:hover,.rail-days button[aria-current=date]{border-color:var(--gold)}
-.rail-days button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
-.rail-days button:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
-.rail-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #fff8e84d}
-.whole-week .rail-pair{grid-template-columns:minmax(150px,.7fr) 1fr 1fr;align-items:center}
-#home .rail-pair h3{color:var(--ivory);font-size:18px;line-height:1.28;padding:12px 20px}
-.rail-seat{padding:14px 24px 18px}
-.rail-seat+.rail-seat{border-inline-start:1px solid #fff8e84d}
-.seat-time{font-weight:600;line-height:1.25}
-.seat-time bdi{background:var(--gold);padding:2px 8px;border-radius:5px;color:var(--ink);font-variant-numeric:tabular-nums}
-.rail-seat+.rail-seat .seat-time bdi{background:var(--ivory);color:var(--teal)}
-.seat-name{display:block;font-size:23px;font-weight:600;line-height:1.2;margin-block:7px 2px}
-.seat-reason{font-size:16px}
+.home-row,.score-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .home-row{margin:26px 0 12px;justify-content:space-between}
 .home-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
 .score-heading{padding:12px 16px;font-size:20px;line-height:1.15;color:var(--teal)}
@@ -62,36 +37,16 @@
 }
 @media(max-width:760px){
  .passport-page .view-tabs button{font-size:15px}
- .departure{padding:12px 16px;gap:8px}
- .engraving{width:34%}
- .rail-days{gap:4px;padding:10px}
- .rail-days button{flex-direction:column;gap:2px;font-size:14px}
- .rail-seat{padding:12px}
- .whole-week .rail-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
- #home .rail-pair h3{grid-column:1/-1;background:var(--ivory);color:var(--teal);padding:9px 12px;font-size:16px}
- .seat-name{font-size:19px}
- .seat-time,.seat-reason{font-size:15px}
- .seat-time{align-items:start;flex-direction:column;gap:5px}
 }
 @media(max-width:560px){
  .passport-page main{padding:12px}
  .passport-page .view-tabs{padding:4px;gap:2px;margin-bottom:12px}
  .passport-page .view-tabs button{flex-direction:column;gap:4px;text-align:center;line-height:1.1;padding:7px 3px;font-size:14px}
- .departure{display:grid;grid-template-columns:1fr 42%;padding:14px}
- .departure-copy{display:contents}
- .home-kicker,.train-actions{grid-column:1/-1}
- .train-actions{grid-row:3}
- #home .departure h2{margin:0;font-size:20px}
- .engraving{width:100%;grid-area:2/2/3/3}
- .rail-days{padding:8px 5px;gap:3px}
- .rail-days button{font-size:13px}
  .home-row{margin-top:20px;gap:2px}
  .home-boards{grid-template-columns:1fr}
- .seat-time span{min-height:2.5em}
 }
 @media(max-width:380px){
  .passport-page .top{padding-inline:10px;gap:6px}
- .rail-seat{padding:10px 8px}
 }
 
 /* Train field guide. Keep the description in flow, clear of adjacent cells. */

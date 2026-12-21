@@ -107,18 +107,10 @@
 #home .meteor-head{padding-block:6px}
 #home .meteor-head:before{width:20px;height:20px}
 #home .meteor-tools,#home .meteor-personal{padding-block:6px}
-#home .home-range,#home .home-kicker,#home .game-day,#home .seat-reason,#home .storm-date,#home .storm-end{font-size:13px}
+#home .home-range,#home .home-kicker,#home .storm-date,#home .storm-end{font-size:13px}
 #home .storm-banner{padding:8px 12px}
 #home .storm-banner img{height:52px}
-#home .departure{display:flex;padding:8px 12px}
-#home .departure-copy{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:0}
-#home .engraving{display:none}
-#home .train-actions{margin-inline-start:auto}
-#home .rail-seat{padding:9px 12px}
-#home .seat-name{font-size:16px;margin-top:4px}
-#home .seat-time{font-size:13px}
-#home .rail-days{padding:6px;gap:2px}
-#home .home-trains h3,#home .storm-top h4{font-size:15px}
+#home .storm-top h4{font-size:15px}
 @media(min-width:801px){
  .passport-page[data-passport-view=home] .top{padding-block:6px}
  .passport-page[data-passport-view=home] .top :is(#home-edit,#player,#cover-profession){display:none}

@@ -121,20 +121,15 @@
 @media screen{
  #home .brief.md{reading-flow:grid-rows}
  #workspace #details .save-bar :is(small,p,span){color:var(--md-muted)}
- #workspace #journal summary,.passport-page .nv-updates summary{
+ #workspace #journal summary{
   display:flex;align-items:center;justify-content:space-between;gap:14px;list-style:none;
   font:600 16px/1.35 var(--nv-text);min-height:44px;color:var(--md-accent);cursor:pointer
  }
- #workspace #journal summary:after,.passport-page .nv-updates summary:after{
+ #workspace #journal summary:after:after{
   content:'';width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)
  }
- .passport-page details.nv-updates[open]>summary:after{transform:rotate(225deg)}
  #workspace #journal details[open]>summary:after{transform:rotate(225deg)}
  html[data-theme] .passport-page .site-foot{display:flex;align-items:center;flex-direction:column;gap:2px;padding:10px 12px 22px}
- .passport-page .nv-updates{max-width:680px;padding:0 16px;text-align:start}
- .passport-page .nv-updates[open]{background:var(--md-surface);border:1px solid var(--md-border);border-radius:14px}
- .passport-page .nv-updates summary{font-size:14px}
- .passport-page .nv-updates p{margin:0 0 14px;font:400 15px/1.45 var(--nv-text);color:var(--md-ink)}
 }
 /* The native list remains available in browsers without a styleable picker. */
 @supports (appearance:base-select){
