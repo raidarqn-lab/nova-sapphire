@@ -113,3 +113,13 @@
 #announcements .chat-matches{font:600 14px/1.25 var(--nv-text);color:var(--md-muted)}
 #announcements .alliance-chat .chat-feed .chat-row[hidden]{display:none}
 @media(max-width:720px){#announcements .alliance-chat .chat-filter .chat-search{max-width:none}}
+
+#announcements .alliance-chat .chat-guide{
+ display:inline-flex;align-items:center;gap:10px;min-height:44px;max-width:100%;
+ padding:9px 13px;margin-block:5px;border-radius:9px;
+ color:var(--md-accent);background:var(--md-selected);border:1px solid var(--md-border);
+ font:650 15px/1.3 var(--nv-text,FrontierText,sans-serif);text-decoration:none
+}
+#announcements .chat-guide:after{content:'↗';font-size:18px}
+#announcements .chat-guide:dir(rtl):after{content:'↖'}
+#announcements .chat-guide:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px;border-color:currentColor}

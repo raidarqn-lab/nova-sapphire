@@ -19,12 +19,20 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   const posts=Array.from({length:41},(_,i)=>({ref:String(i),name:i%2?'Summer Rain':'Moss',sent:Date.UTC(2026,11,20,14)-i*7200000,
    text:i===0?'A quick reminder for tonight 🌙\nPlease check your shields before reset.':i===1?'See you at the rally point!':'<b>Text</b> '+('M'.repeat(500)),
    labels:i===2?['CS/DS']:[],pinned:i===1||i===4,photos:i===1?1:0}));
+  // Keep the real announcement and reference out of test fixtures.
+  posts[0].ref='a'.repeat(64);
+  posts[6]={...posts[0],ref:'b'.repeat(64),sent:posts[6].sent};
+  const digest=require('node:crypto').createHash('sha256').update('academy:'+posts[0].ref).digest('hex');
   await page.routeWebSocket('**/*',socket=>{unexpected.push('socket');return socket.close()});
   await page.route('**/*',async route=>{
    const req=route.request(),url=new URL(req.url());
    if(url.origin==='https://passport.test'){
     const file=path.resolve('dist',url.pathname==='/'?'index.html':'.'+url.pathname);
     if(!file.startsWith(path.resolve('dist')+path.sep)||!fs.existsSync(file))return route.abort();
+    if(file.endsWith('/alliance-chat.js')){
+     const source=fs.readFileSync(file,'utf8');
+     return route.fulfill({contentType:'text/javascript',body:source.replace(/const factoryMatch='[a-f0-9]{64}'/,"const factoryMatch='"+digest+"'")});
+    }
     return route.fulfill({path:file});
    }
    if(url.hostname==='portal.join1616.com'||url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com')return route.abort();
@@ -77,6 +85,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    }
    await rows.nth(24).waitFor();
    assert.equal(await page.locator('.view-tabs .season-prep').getAttribute('href'),'https://join1616.com/S5');
+   const guide=rows.first().locator('.chat-guide');
+   assert.equal(await box.locator('.chat-guide').count(),1);
+   assert.equal(await guide.getAttribute('href'),'https://join1616.com/S5/coffee-factories/?lang=en');
+   assert.match(await guide.getAttribute('rel'),/noreferrer/);
+   assert.equal(await rows.first().locator('.chat-text').textContent(),posts[0].text);
    const expand=box.locator('.chat-expand'),reader=box.locator('#alliance-reader');
    assert.equal(await expand.getAttribute('aria-expanded'),'true');
    if(width!==390)assert.equal(await rows.nth(1).evaluate(e=>e===document.activeElement),true);
