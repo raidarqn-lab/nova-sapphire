@@ -132,7 +132,9 @@ test('Weekly entry, chart round trip, publication gaps, refresh and revocation',
  status=503;const firstFailure=reads;
  await page.reload();await at('.nv-report-retry').waitFor();assert.equal(reads,firstFailure+2);
  status=200;data={today:'2026-12-28',reports:[],trains:[],weeks:[]};
- await at('.nv-report-retry').press('Enter');await period.waitFor();await focus(period);
+ gate=Promise.withResolvers();
+ await at('.nv-report-retry').press('Enter');await at('.nv-week-pending').waitFor();
+ gate.resolve();await at('.nv-contributions .perf-note').waitFor();await focus(period);
  assert.equal(reads,firstFailure+3);
  await page.reload();await at('.nv-contributions .perf-note').waitFor();
  assert.equal(await at('.nv-your-week').isVisible(),false);
