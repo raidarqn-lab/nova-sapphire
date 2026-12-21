@@ -113,3 +113,11 @@ The default Today view and upcoming capture list roll forward automatically at r
 Weekly periods begin Sunday 19:00 Pacific (Monday 00:00 server). Week labels and weekly sections refresh at that boundary while the page is open. The supplied roster and sample rankings/standouts belong only to the server week beginning 2026-09-21; later weeks show an awaiting-update state until new content is added.
 
 Conductor history is durable versioned data in `conductorWeeks`, keyed by the Monday server date (for example `2026-09-21`). Add each new roster under a new key; do not overwrite previous weeks. Previous/next/current-week controls browse those records. No roster is invented for a missing week. The initial saved history is 21–27 September 2026; officer roster editing is not yet implemented.
+
+## Alliance announcements on the member homepage
+
+Signed-in NvSP members can open **All messages**, filter by **Pinned** or label and copy a post with its line breaks. Private and R4/R5-only posts stay out of this view.
+
+The existing theme switch picks a Frontier tank patrol in daylight or a Sapphire helicopter over a shielded base at night. Only the selected SVG is requested. The CSS keeps the scene at the lower edge and the text on solid bubbles. The [paired gallery illustrations](https://join1616.com/Sapphire/#directory/nova/scenes) are separate, full-frame editions.
+
+Build with `node scripts/build-pages.js` and run `node tests/alliance-chat-browser.cjs` using the local Playwright and Chrome paths. The fixture intercepts requests and exercises both themes, labels, pins, copy and pagination.

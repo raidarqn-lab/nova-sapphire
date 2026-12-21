@@ -62,6 +62,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    await rows.nth(1).waitFor();
    assert.equal(await page.locator('.view-tabs .season-prep').getAttribute('href'),'https://join1616.com/S5');
    assert.equal(await rows.count(),2);
+   const scene=()=>box.locator('.chat-feed').evaluate(el=>getComputedStyle(el).backgroundImage);
+   const toggle=()=>page.locator('button.md-theme').evaluate(el=>el.click());
+   assert.match(await scene(),/alliance-sky[.]svg/);
+   await toggle();
+   assert.match(await scene(),/alliance-night[.]svg/);
+   await toggle();
+   assert.match(await scene(),/alliance-sky[.]svg/);
    if(process.env.NOTICE_SHOTS)await page.screenshot({path:path.join(process.env.NOTICE_SHOTS,'members-'+width+'.png')});
    await rows.first().locator('.chat-copy').click();assert.equal(await page.evaluate(()=>window.copied),posts[0].text);
    await box.locator('.chat-filter button').last().click();await rows.first().getByText(posts[1].name).waitFor();
