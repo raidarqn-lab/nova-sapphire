@@ -208,9 +208,9 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   const link=el('span','ticket-link',c.read);link.append(el('i','nv-pulse'));text.append(link);
   bulletin.dataset.priority=post.priority||0;bulletin.append(scene,text);bulletin.onclick=open;
  }
- function results(lang,board){
+ function results(lang,board,selected){
   growth.textContent=homeCopy(lang)[2]+' ↗';
-  overview(lang,board,briefCopy(lang));
+  overview(lang,board,briefCopy(lang),selected);
  }
  return {greet,departure,news,results,menuState};
 }

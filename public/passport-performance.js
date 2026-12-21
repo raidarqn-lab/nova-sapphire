@@ -1,3 +1,5 @@
+import {pulseCopy} from './weekly-pulse-copy.js';
+import {pulseWeeks} from './weekly-pulse-model.js';
 import {drawMemberWeeks} from './member-weeks.js';
 import {revealScores} from './performance-series.js';
 import {dashboardCopy} from './member-copy-dashboard.js';
@@ -38,7 +40,7 @@ function reportRenderer(kind){
  if(kind==='trains')return import('./member-trains.js').then(m=>m.drawMemberTrains);
  if(['meteorite','desert','canyon'].includes(kind))return import('./member-events.js').then(m=>m.drawMemberEvents);
 }
-export function drawPerformance(host,data,lang,pick={},openSchedule){
+export function drawPerformance(host,data,lang,pick={},openSchedule,openChart){
  const c=copy(lang),t=controlsCopy(lang),labels=labelSet(lang,c),state=pick;
  const format=n=>n==null?'—':n.toLocaleString(lang,{maximumFractionDigits:1});
  const card=el('div','perf-card'),top=el('div','perf-top'),nav=el('div','perf-kinds');
@@ -50,6 +52,14 @@ export function drawPerformance(host,data,lang,pick={},openSchedule){
  card.classList.add('md-detail');
  if(group==='weekly'){
   host.replaceChildren(top,card);
+  const dates=pulseWeeks(data).completed;
+  if(openChart&&dates.length){
+   const link=btn(pulseCopy(lang).title+'  →',()=>{
+    const metric=['vs','donations'].includes(state.sort)?state.sort:state.kind;
+    openChart(state.week,metric);
+   },'nv-your-week');
+   top.append(link);
+  }
   return drawMemberWeeks(card,data,lang,state,labels);
  }
  nav.setAttribute('role','group');nav.setAttribute('aria-label',heading.textContent);
@@ -215,7 +225,7 @@ export function drawPerformance(host,data,lang,pick={},openSchedule){
  query.oninput=renderRows;renderRows();
 }
 
-export function mountPerformance({host,locale,id,navigate,openSchedule,profile}){
+export function mountPerformance({host,locale,id,navigate,openSchedule,profile,openChart}){
  const choices=Object.fromEntries(Object.entries(sections).map(([name,{kinds}])=>[name,{kind:kinds[0]}]));
  let board,data,schedules=[],stamp=0,pending=false,choice=choices.performance,last='',muted=new Set();
  const token=getMemberToken(),notice=el('aside','perf-toast');notice.hidden=true;notice.setAttribute('role','status');
@@ -239,7 +249,7 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile})
    import('./passport-insights.js').then(({drawInsights})=>{
     if(current())drawInsights(panel,combined,profile(),locale(),open,navigate);
    }).catch(()=>{if(current())panel.replaceChildren(btn(copy(locale())[30],paint))});
-  }else drawPerformance(host,combined,locale(),choice,openSchedule);
+  }else drawPerformance(host,combined,locale(),choice,openSchedule,openChart);
  }
  async function paint(){
   const lang=locale(),c=copy(lang);

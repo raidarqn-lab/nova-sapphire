@@ -39,6 +39,7 @@ const paintPages=addMemberPages();
 const performancePanel=mountPerformance({host:$('performance'),locale,profile:()=>record,
  id:()=>session?.accountId||session?.playerRef||record?.playerName,
  navigate:name=>{view(name);window.scrollTo(0,0)},
+ openChart:(week,kind)=>{paintHome.chooseWeek(week,kind);view('home')},
  openSchedule:()=>{view('home');paintHome.showWeek()}});
 const paintHome=mountHome($('home'),{locale,performancePanel,profile:()=>record,edit:()=>{
  view('details');document.querySelector('.view-tabs [data-view="details"]').focus({preventScroll:true});

@@ -75,7 +75,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  }
  host.append(switcher,...Object.values(panels));
  selectBoard('weekly');
- const brief=mountBriefing(host,{profile,edit,community,performancePanel,selectBoard,refresh:()=>{last=0;refresh(true);},showTrain:next=>{
+ const brief=mountBriefing(host,{profile,edit,community,performancePanel,selectBoard,refresh:()=>loadScores(),showTrain:next=>{
   if(next){selected=next.item.week;day=next.day;full=false;drawTrains();}
   selectBoard('trains',true);
  }});
@@ -120,7 +120,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   }
  }
  let lang=locale(),stamp='',week='',day=0,selected='',full=false;
- let schedules=null,board=null,last=0,pending=false;
+ let schedules=null,board=null,last=0,pending=false,scoreDay,chartRequest;
  const active=()=>!host.hidden&&!host.closest('[hidden]');
  const chat=mountAllianceChat(newsroom,token,()=>active()||!newsroom.hidden,post=>{chatPost=post;describeNews()});
  const refreshClock=()=>{
@@ -197,7 +197,17 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  function retry(){return button('home-retry',posterLabels(lang)[9],()=>{last=0;refresh(true);});}
  function drawScores(){
   const c=homeCopy(lang),labels=posterLabels(lang);
-  brief.results(lang,board);
+  const selected=active()&&board?chartRequest:null;
+  brief.results(lang,board,selected);
+  if(selected){
+   chartRequest=null;
+   const chart=overview.querySelector('.weekly-pulse:not([hidden])');
+   if(chart){
+    const target=chart.querySelector('.wp-pick [aria-pressed=true]')||chart.querySelector('.wp-toggle');
+    target?.focus({preventScroll:true});
+    chart.scrollIntoView({block:'start'});
+   }
+  }
   const dashboard=briefCopy(lang);
   switcher.setAttribute('aria-label',c[0]);
   [c[0],dashboard[2],stormLabels(lang)[0]].forEach((title,i)=>switcher.children[i].textContent=title);
@@ -213,6 +223,39 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify(action==='member-leaderboards'?{action,view:'passport-home'}:{action}),cache:'no-store',signal:AbortSignal.timeout(18000)});
   if(!response.ok)throw Error();
   return response.json();
+ }
+ // The timetable and scores can finish in either order. A score retry must
+ // work immediately, even when the original schedule request is still running.
+ async function loadScores(){
+  const requestDay=stamp;
+  if(scoreDay===requestDay||!token||token!==getMemberToken())return;
+  scoreDay=requestDay;
+  const retry=host.querySelector('.nv-retry');
+  if(retry)retry.disabled=true;
+  let data=false;
+  try{
+   const {home}=await read('member-leaderboards');
+   const perf=home?.performance;
+   const legacy=[week,shift(week,-7)].includes(home?.week)&&[home?.vs,home?.donations,home?.meteorite].every(Array.isArray);
+   // A modern private response is independent of the discontinued leader
+   // strip. Never require unrelated Meteorite data for a valid score chart.
+   if(!legacy&&!Array.isArray(perf?.weeks)&&!Array.isArray(perf?.progress?.weeks))throw Error();
+   const list=x=>Array.isArray(x)?x:[];
+   const published=list(perf?.storms??home.storms);
+   const rounds=list(home.meteoriteRounds??home.meteorite);
+   const meteoriteStandings=Array.isArray(home.meteoriteStandings)?home.meteoriteStandings:
+    [1,2].flatMap(n=>roundEntries({meteorite:rounds},n).map(row=>({...row,board:'player'})));
+   data={...home,meteoriteStandings,storms:published.filter(s=>s?.published===true&&!s.provisional)};
+  }catch{
+   data=false;
+  }finally{
+   if(scoreDay===requestDay)scoreDay=null;
+   if(retry)retry.disabled=false;
+  }
+  if(token!==getMemberToken()||requestDay!==stamp)return;
+  if(JSON.stringify(data)!==JSON.stringify(board)){
+   board=data;performancePanel?.notify(data);drawScores();
+  }
  }
  async function refresh(force=false){
   if(document.hidden)return;
@@ -233,19 +276,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
     if(!valid())return;
     if(JSON.stringify(data)!==JSON.stringify(schedules)){schedules=data;drawTrains();}
    }),
-   read('member-leaderboards').then(({home})=>{
-    if(!home||![week,shift(week,-7)].includes(home.week)||![home.vs,home.donations,home.meteorite].every(Array.isArray))throw Error();
-    // Older responses can contain working drafts. Only explicit publications
-    // belong on the weekly card or in the searchable team lists.
-    const meteoriteStandings=home.meteoriteStandings??[1,2].flatMap(n=>roundEntries(home,n).map(row=>({...row,board:'player'})));
-    const published=home.performance?.storms??home.storms;
-    return {...home,meteoriteStandings,storms:Array.isArray(published)?published.filter(s=>s?.published===true&&!s.provisional):[]};
-   }).catch(()=>false).then(data=>{
-    if(!valid())return;
-    if(JSON.stringify(data)!==JSON.stringify(board)){
-     board=data;performancePanel?.notify(data);drawScores();
-    }
-   })
+   loadScores()
   ]);}
   finally{
    pending=false;
@@ -270,10 +301,11 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   if(!newsroom.hidden){
    brief.menuState(false);chat(lang);chat.enter();refreshNotices();return;
   }
-  if(!active()){brief.menuState(false);return;}
+  if(!active()){chartRequest=null;brief.menuState(false);return;}
   selectBoard('weekly');describeNews();
   refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();return refresh();
  }
+ paint.chooseWeek=(week,kind)=>{chartRequest={week,kind}};
  paint.closeMenu=()=>brief.menuState(false);
  paint.showWeek=()=>{
   full=true;

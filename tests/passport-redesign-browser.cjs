@@ -84,6 +84,66 @@ const posts=['Please check your shields before reset.','Check your team and arri
  .map((text,i)=>({ref:String(i+1),name:i?'Moss':'Lark',sent:Date.UTC(2026,11,16,19-i),text,
   labels:i?['CS/DS']:[],pinned:false,photos:0}));
 
+// At Monday reset, only two of the six completed weeks have readings.
+// The private projection is independent of the old leader and Meteorite arrays.
+function mondayHome(onlyProgress){
+ const completed=weeks.slice(0,6).map(({week},i)=>({
+  week,mode:i===0?'hold':i===1?'win':null,
+  vs:i===0?{score:81200000,median:74300000,count:92,total:6834700000}:
+    i===1?{score:87900000,median:77100000,count:93,total:7085000000}:null,
+  donations:i<2?{score:36300-i*300,median:28100+i*330,count:96,total:2693800-i*20000}:null,
+  hold:i===0?{days:readings(week,[11100000,10300000,11700000,9900000,20400000,17800000])}:null,
+  matchup:null
+ }));
+ const personal=completed.slice(0,2).map(({week,vs,donations})=>({
+  week,vs:{score:vs.score,partial:false},donations:{score:donations.score,partial:false}
+ }));
+ personal.unshift({week:'2026-12-21',vs:{score:1423000,partial:true},donations:{score:0,partial:true}});
+ const progress={weeks:completed,hold:null,growth:null,squads:null};
+ if(onlyProgress)return {home:{performance:{today:'2026-12-21',progress}}};
+ return {home:{week:'2026-12-14',performance:{today:'2026-12-21',trains:[],storms:[],signups:[],weeks:personal,progress}}};
+}
+
+async function checkMonday(page,views,slowTrain){
+ const pulse=page.locator('#home .weekly-pulse'),again=page.locator('#home .nv-retry');
+ if(slowTrain){
+  await again.waitFor();
+  assert.equal(await pulse.isVisible(),false);
+  // The unrelated timetable has not replied. One retry should suffice.
+  try{await again.press('Enter')}finally{slowTrain.resolve()}
+ }
+ await pulse.locator('.wp-line').waitFor();
+ assert.equal(await again.count(),0);
+ assert.equal(await pulse.locator('.wp-mine').innerText(),'81,200,000');
+ assert.equal(await pulse.locator('.wp-median').innerText(),'74,300,000');
+ if(!slowTrain){
+  const partial=pulse.locator('.wp-running');
+  await partial.locator('.wp-toggle').press('Enter');
+  assert.deepEqual(await partial.locator('.wp-values bdi').allTextContents(),['1,423,000','0']);
+  assert.equal(await pulse.locator('.wp-mine').innerText(),'81,200,000');
+ }
+ const dates=pulse.locator('.wp-weeks button');
+ assert.deepEqual(await dates.evaluateAll(buttons=>buttons.map(b=>b.dataset.week)),['2026-12-07','2026-12-14']);
+ assert.equal(await dates.last().getAttribute('aria-pressed'),'true');
+ assert.match(await dates.last().innerText(),/Hold/);
+ assert.match(await dates.first().innerText(),/Win/);
+ for(const kind of ['score','median']){
+  const points=pulse.locator('.wp-line .wp-dot.'+kind);
+  const x=await points.evaluateAll(nodes=>nodes.map(n=>parseFloat(n.style.left)));
+  assert(x.length===2&&x[0]<15&&x[1]>85,'Two real weeks should span the chart');
+ }
+ assert.equal(await pulse.locator('.wp-hold .wp-col').count(),6);
+ assert.equal(await pulse.locator('.wp-hold .wp-bar').count(),6);
+ assert.equal(await pulse.locator('.wp-hold .wp-cap').count(),4);
+ await dates.first().press('Enter');
+ assert.equal(await pulse.locator('.wp-mine').innerText(),'87,900,000');
+ assert.equal(await pulse.locator('.wp-hold:visible').count(),0);
+ await dates.last().press('Enter');
+ assert.equal(await pulse.locator('.wp-hold .wp-col:visible').count(),6);
+ assert.deepEqual(views,Array(slowTrain?2:1).fill('passport-home'));
+ await weeklyOnly(page);
+}
+
 function response({action,view,kind},linked){
  switch(action){
   case 'member-intake-get':return {playerName,
@@ -119,12 +179,14 @@ async function weeklyOnly(page){
  assert.equal(await page.locator('#home .perf-toast:visible').count(),0);
 }
 
-async function run(browser,width,theme,linked=true){
+async function run(browser,width,theme,{handoff=false,monday=false,retry=false}={}){
  const label=theme+'-'+width;
- const token=(linked?'':'lm_')+'a'.repeat(64);
+ const token=(handoff?'lm_':'')+'a'.repeat(64);
  const context=await browser.newContext({viewport:{width,height:width===390?844:1000},hasTouch:width===390,
   serviceWorkers:'block',colorScheme:theme,reducedMotion:'reduce',timezoneId:'America/Toronto'});
  const errors=[],views=[];
+ const slowTrain=retry?Promise.withResolvers():null;
+ let trainReads=0;
  await context.routeWebSocket('**/*',socket=>{errors.push('Unexpected socket');return socket.close()});
  await context.route('**/*',route=>{
   const req=route.request(),url=new URL(req.url());
@@ -146,7 +208,16 @@ async function run(browser,width,theme,linked=true){
    const body=req.postDataJSON();
    if(req.headers()['x-nova-session']!=='Bearer '+token)errors.push('Session missing on '+body.action);
    if(body.action==='member-leaderboards')views.push(body.view);
-   const json=response(body,linked);
+   if(body.action==='member-trains'&&slowTrain){
+    trainReads++;
+    return slowTrain.promise.then(()=>route.fulfill({json:[]}));
+   }
+   if(monday&&body.action==='member-leaderboards'&&body.view==='passport-home'){
+    if(retry&&views.length===1)return route.fulfill({status:503,json:{error:'Unavailable'}});
+    // In this fixture the service has already verified the viewer's identity.
+    return route.fulfill({json:mondayHome(retry)});
+   }
+   const json=response(body,!handoff);
    if(json!==undefined)return route.fulfill({json});
    errors.push('Unexpected action '+body.action+' '+body.view);
   }
@@ -156,7 +227,7 @@ async function run(browser,width,theme,linked=true){
  const page=await context.newPage(),at=selector=>page.locator(selector);
  page.setDefaultTimeout(5000);
  page.on('pageerror',error=>errors.push(error.message));
- await page.clock.setFixedTime(new Date('2026-12-17T07:18:00Z'));
+ await page.clock.setFixedTime(new Date(monday?'2026-12-21T09:45:00Z':'2026-12-17T07:18:00Z'));
  await page.addInitScript(value=>sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:value})),token);
  const ready=()=>page.evaluate(async()=>{
   await document.fonts.ready;
@@ -179,6 +250,19 @@ async function run(browser,width,theme,linked=true){
  try{
   await page.goto('https://passport.test/index.html?lang=en');
   await at('#nova-entry').waitFor({state:'hidden'});
+  if(monday){
+   await checkMonday(page,views,slowTrain);
+   if(retry)assert.equal(trainReads,1,'A graph retry must not reload the timetable');
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   await check('monday');
+   if(process.env.QA_PREVIEW){
+    await at('#home .weekly-pulse').evaluate(n=>n.scrollIntoView({block:'start',behavior:'instant'}));
+    await ready();
+    await page.screenshot({path:path.join(process.env.QA_PREVIEW,'monday-progress-'+label+'.png')});
+   }
+   console.log(label,'Monday graph passed',retry?'after retry':'on first read');
+   return;
+  }
   const pulse=at('#home .weekly-pulse');
   await pulse.locator('.wp-mine').waitFor();
   await at('#home .nv-announce').waitFor();
@@ -197,7 +281,7 @@ async function run(browser,width,theme,linked=true){
   assert(await at('.nv-today').isVisible());
   assert(await at('.nv-growth').isVisible());
   await weeklyOnly(page);
-  if(!linked){
+  if(handoff){
    // A leadership handoff and old server data must never fabricate medians,
    // daily scores or limits from raw reports and strategy fields.
    assert.equal(await pulse.locator('.wp-median:visible,.wp-count:visible,.wp-col').count(),0);
@@ -339,6 +423,7 @@ async function run(browser,width,theme,linked=true){
   await activate(tip.locator('summary'));
   assert.match(await tip.locator('p').innerText(),/Hero Advancement/);
   await activate(tip.locator('summary'));
+  await activate(date(2));
   if(width===390)await menu.tap();
   const edit=at('#nv-nav .nv-fav-editor');
   await activate(edit.locator('summary'));
@@ -350,7 +435,25 @@ async function run(browser,width,theme,linked=true){
   await slots.first().selectOption('vs');
   await slots.nth(1).selectOption('donations');
   await activate(edit.locator('summary'));
-  if(width===390)await menu.tap();
+  for(const [link,kind] of [['[data-shortcut=vs]','vs'],['[data-view=weekly]','donations']]){
+   await activate(at('#nv-nav '+link));
+   await mine.waitFor();
+   if(kind==='vs')assert.equal(await sorted.locator('button').getAttribute('data-kind'),'vs');
+   else await activate(table.locator('[data-kind=donations]'));
+   await period.selectOption(weeks[1].week);
+   await weeklyOnly(page);
+   await activate(at('#performance .nv-your-week'));
+   await pulse.waitFor();
+   await page.waitForFunction(()=>{
+    const rect=document.querySelector('#home .wp-chart')?.getBoundingClientRect();
+    return rect?.height>0&&rect.top>=0&&rect.bottom<=innerHeight;
+   });
+   assert.equal(await pick(kind).getAttribute('aria-pressed'),'true');
+   assert.equal(await date(1).getAttribute('aria-pressed'),'true');
+   assert.equal(await pulse.locator('.wp-mine').innerText(),kind==='vs'?'81,200,000':'36,300');
+   if(width===390&&kind==='vs')await menu.tap();
+  }
+  assert.deepEqual(views,['passport-home','passport-events'],'Returning to the graph must reuse loaded reports');
   await activate(at('#home .nv-announce'));
   await at('#announcements .chat-row').nth(1).waitFor();
   assert.equal(new URL(page.url()).hash,'#announcements');
@@ -474,6 +577,7 @@ async function run(browser,width,theme,linked=true){
   assert.deepEqual(errors,[]);
   console.log(label,{homeMs,weeklyMs});
  }finally{
+  slowTrain?.resolve();
   if(errors.length)console.error(label,errors);
   await context.close();
  }
@@ -484,6 +588,10 @@ async function run(browser,width,theme,linked=true){
   args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
   for(const theme of ['light','dark'])for(const width of [1440,390])await run(browser,width,theme);
-  await run(browser,390,'dark',false);
+  await run(browser,390,'dark',{handoff:true});
+  for(const theme of ['light','dark'])for(const width of [1440,390]){
+   const handoff=theme==='dark';
+   await run(browser,width,theme,{monday:true,handoff,retry:width===390});
+  }
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

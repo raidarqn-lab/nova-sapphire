@@ -1,18 +1,33 @@
 /* The parent grid owns the width. Values and date buttons share one scale. */
-.weekly-pulse{container-type:inline-size;min-width:0}
+.weekly-pulse{container-type:inline-size;min-width:0;--wp-glow:#f9efd7;--wp-sky:#dbe8de}
+[data-theme=dark] .weekly-pulse{--wp-glow:#173550;--wp-sky:#224561}
 :is(#home,.weekly-pulse) .wp-card{
  --paper:var(--md-surface);--ink:var(--md-ink);--mute:var(--md-muted);--hair:var(--md-border);
- --me:var(--md-accent);--them:var(--nv-warm);--pad:clamp(11px,3.2cqw,19px);
+ --me:var(--md-accent);--them:var(--nv-warm);--pad:15px;
  --soft:var(--md-soft);--active:var(--md-selected);
  font:400 15px/1.22 var(--nv-text);font-variant-numeric:tabular-nums;
  border:1px solid var(--hair);border-radius:14px;box-shadow:var(--md-shadow);
  color:var(--ink);background:var(--paper);min-width:0
 }
 :is(#home,.weekly-pulse) .wp-card [hidden],#home .weekly-pulse[hidden]{display:none}
-.wp-head{display:flex;align-items:center;justify-content:space-between;gap:5px 9px;flex-wrap:wrap;padding:14px var(--pad) 0}
+@supports (width:1cqw){
+ :is(#home,.weekly-pulse) .wp-card{--pad:clamp(11px,3.2cqw,19px)}
+}
+.wp-head{
+ position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;
+ align-items:start;gap:4px;padding:12px var(--pad);border-bottom:1px solid var(--hair);
+ border-radius:13px 13px 0 0;
+ background:linear-gradient(105deg,var(--paper) 20%,var(--wp-glow) 70%,var(--wp-sky))
+}
+.wp-head>svg{
+ position:absolute;inset-block-end:0;inset-inline-end:0;width:47%;height:100%;z-index:-1;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 36%);
+ mask-image:linear-gradient(90deg,transparent,#000 36%)
+}
+[dir=rtl] .wp-head>svg{transform:scaleX(-1)}
 :is(#home,.weekly-pulse) .wp-card .wp-head h2{
- order:-1;margin:0;text-align:start;color:var(--ink);
- font:400 clamp(17px,3.8cqw,22px)/1.25 var(--nv-display);letter-spacing:-.018em;text-transform:none
+ max-width:66%;margin:0;text-align:start;color:var(--ink);text-wrap:balance;font:400 20px/1.25 var(--nv-display);
+ font-size:clamp(17px,3.8cqw,23px);letter-spacing:-.018em;text-transform:none
 }
 [data-theme=dark] :is(#home,.weekly-pulse) .wp-card .wp-head h2{letter-spacing:.012em;font-size:clamp(20px,4cqw,25px)}
 :is(#home,.weekly-pulse) .wp-card .wp-kicker{display:flex;gap:8px;align-items:center;font:600 12px/1.1 var(--nv-text);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
@@ -29,20 +44,27 @@
 :is(#home,.weekly-pulse) .wp-card .wp-key{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--mute);font-size:15px}
 :is(#home,.weekly-pulse) .wp-card .wp-key:before{content:"";width:23px;flex:none;border-top:3px solid var(--me)}
 :is(#home,.weekly-pulse) .wp-card .wp-values>div+div .wp-key:before{border-top:3px dashed var(--them)}
-.wp-chart{position:relative;margin:18px var(--pad) 10px;height:clamp(92px,19cqw,122px);isolation:isolate;cursor:pointer}
+.wp-chart{position:relative;margin:18px var(--pad) 10px;height:112px;height:clamp(92px,19cqw,122px);isolation:isolate;cursor:pointer}
 .wp-line,.wp-line svg,.wp-axis{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .wp-line{pointer-events:auto}
+.wp-chart.wp-single{height:74px}
+.wp-stick{
+ position:absolute;bottom:0;transform:translateX(-50%);width:4%;max-width:20px;
+ border-radius:4px 4px 0 0;background:linear-gradient(0deg,transparent,var(--me));opacity:.8
+}
+.wp-stick.median{background:linear-gradient(0deg,transparent,var(--them))}
+.wp-single .wp-stick{width:14%;max-width:52px}
 .wp-axis{margin-left:8.33%;width:83.33%;border-bottom:1px solid var(--hair)}
 .wp-axis span{position:absolute;inset:auto 0 auto 0;text-align:start;font-size:11px;color:var(--mute);
- border-top:1px dashed var(--hair);height:0;line-height:0;text-indent:-8cqw}
+ border-top:1px dashed var(--hair);height:0;line-height:0;text-indent:-24px;text-indent:-8cqw}
 .wp-axis span:nth-child(2){top:50%}
 .wp-axis span:last-child{top:100%;border:0}
 .wp-cursor{position:absolute;height:100%;border-inline-start:1px dashed var(--me);opacity:.4}
 .wp-dot{position:absolute;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;color:var(--me);border:1.6px solid currentColor;background:var(--paper)}
 .wp-dot.median{color:var(--them)}
 .wp-dot.selected{width:11px;height:11px;background:currentColor;border-color:var(--paper)}
-:is(#home,.weekly-pulse) .wp-card .wp-weeks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:0 var(--pad) 9px;padding:0;gap:0}
-:is(#home,.weekly-pulse) .wp-card .wp-weeks button{padding:5px 1px;font-size:14px;font-weight:500;min-height:36px}
+:is(#home,.weekly-pulse) .wp-card .wp-weeks{display:flex;align-items:stretch;justify-content:space-between;margin:0 var(--pad) 9px;padding:0;gap:0}
+:is(#home,.weekly-pulse) .wp-card .wp-weeks button{flex:0 0 16.666667%;padding:5px 1px;font-size:14px;font-weight:500;min-height:36px}
 :is(#home,.weekly-pulse) .wp-card .wp-weeks small{display:block;color:var(--mute);font:600 12px/1.15 var(--nv-text);margin-top:2px}
 :is(#home,.weekly-pulse) .wp-card .wp-weeks small:empty{display:none}
 :is(#home,.weekly-pulse) .wp-card .wp-weeks .wp-hold-label{color:var(--them)}
@@ -75,15 +97,12 @@
 .wp-open svg{width:100%;height:100%}
 .wp-count{flex:1 1 170px}
 @container(min-width:456px){
- .wp-card:has(.wp-tools){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
- .wp-card>*{grid-column:1/-1}
- .wp-card:has(.wp-tools) .wp-head{grid-column:1;flex-direction:column;align-items:start;gap:3px}
- :is(#home,.weekly-pulse) .wp-card .wp-head h2{order:0}
- :is(#home,.weekly-pulse) .wp-card .wp-tools{grid-column:2;flex-direction:column;align-items:end;gap:4px;margin-inline-start:0}
  :is(#home,.weekly-pulse) .wp-card .wp-when{font-size:14px}
  :is(#home,.weekly-pulse) .wp-card>.wp-values{margin-top:6px}
 }
 @container(max-width:455px){
+ .wp-head>svg{width:39%}
+ .wp-head{padding-block:10px}
 :is(#home,.weekly-pulse) .wp-card .wp-tools{margin-top:12px;gap:9px}
 :is(#home,.weekly-pulse) .wp-card .wp-pick{width:100%}
 :is(#home,.weekly-pulse) .wp-card .wp-pick button{flex:1}
@@ -111,9 +130,8 @@
  :is(#home,.weekly-pulse) .wp-card button{min-height:44px}
 }
 @media(prefers-reduced-motion:no-preference){
- .wp-line.waiting,.wp-days.waiting .wp-bar{opacity:0}
- .wp-line.play{animation:wp-trace .9s ease-out both}
- .wp-days.play .wp-bar{transform-origin:50% 100%;animation:wp-rise .8s cubic-bezier(.22,.6,.25,1) both}
+ .wp-line.play:not(.wp-bands){animation:wp-trace .9s ease-out both}
+ .wp-days.play .wp-bar,.wp-line.play .wp-stick{transform-origin:50% 100%;animation:wp-rise .8s cubic-bezier(.22,.6,.25,1) both}
 }
 @keyframes wp-rise{from{transform:translateX(-50%) scaleY(0)}to{transform:translateX(-50%) scaleY(1)}}
 @keyframes wp-trace{from{clip-path:inset(-10px 101% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}

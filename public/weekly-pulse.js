@@ -1,15 +1,29 @@
 import {pulseCopy} from './weekly-pulse-copy.js';
-import {pulseWeeks,holdRange} from './weekly-pulse-model.js';
+import {pulseWeeks,holdRange,pulseIndex,pulsePosition} from './weekly-pulse-model.js';
 import {button,el,format,icon} from './member-ui.js';
 import {curvePath} from './performance-series.js';
 import {posterRange} from './night-express.mjs?v=swaps-1';
 
 const instances=new WeakMap();
 let serial=0;
-function header(c){
+function header(id,c){
  const node=el('div','wp-head');
  node.innerHTML=`<div class="wp-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="12" rx="3"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v4"/></svg></div>
-   <h2></h2>`;
+   <h2></h2>
+   <svg viewBox="0 0 280 84" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <defs>
+     <linearGradient id="${id}-sky" x2="0" y2="1"><stop stop-color="var(--them)" stop-opacity=".48"/><stop offset="1" stop-color="var(--them)" stop-opacity=".07"/></linearGradient>
+     <pattern id="${id}-hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><path d="M0 0V3" stroke="var(--ink)" stroke-opacity=".3" stroke-width=".65"/></pattern>
+    </defs>
+    <circle cx="174" cy="42" r="27" fill="url(#${id}-sky)"/>
+    <path d="M61 37h121m-65-2h51m12 9h69m-104-18h43m-4 1h33" stroke="var(--paper)" opacity=".63" stroke-width="1.4"/>
+    <path d="M0 71L45 53l18 4 27-13 17-1 9-11 6 5 9-5 9 9 5 12 24 6 17-7 10-10 8 2 6-5 15 4 14-7 41-20V84H0Z" fill="var(--them)" opacity=".16"/>
+    <path d="M0 75l84-19 33 8 29-6 20 7 19-3 10-11 10-1 6-10 3-14 11-1 3-5 19 2 5 23 14 7 14-1v33H0Z" fill="var(--me)" opacity=".28"/>
+    <path d="M212 41l4-13 10-2 3-5 18 1 4 23-10-5-8-12-4 17-8 8-23 6z" fill="url(#${id}-hatch)"/>
+    <path d="M0 74l78-6 46 6 42-3 36 2 13-7 15 1 28-14 22 5v26H0Z" fill="var(--me)" opacity=".44"/>
+    <path d="M35 82Q96 65 154 76T280 61V84H35Z" fill="var(--ink)" opacity=".54"/>
+    <g fill="none" stroke="var(--ink)" opacity=".65" stroke-linecap="round"><path d="M253 72V36m0 14q-7 0-7-6v-3m7 19q8 0 8-9v-6" stroke-width="3.4"/><path d="M273 71V51m0 11q-5 0-5-7m5 5q4 0 4-8" stroke-width="2"/><path d="M125 23l5 2 4-3m-24 7 4 1 3-2" stroke-width="1"/></g>
+   </svg>`;
  node.firstChild.append(c.private);
  node.querySelector('h2').textContent=c.title;
  return node;
@@ -23,19 +37,30 @@ function reveal(state,node,key){
   state.shown.add(key);return;
  }
  node.dataset.motion=key;
- node.classList.add('waiting');
+ // Show the finished graphic if a viewport callback is delayed or unavailable.
  state.observer.observe(node);
+}
+function weeklyPath(points){
+ // With only two observations, ease between the exact endpoints. The control
+ // points stay inside their bounds and don't imply another peak or reading.
+ if(points.length!==2)return curvePath(points);
+ const [a,b]=points,d=(b.x-a.x)*.39;
+ return 'M'+a.x+' '+a.y+' C'+(a.x+d)+' '+a.y+' '+(b.x-d)+' '+b.y+' '+b.x+' '+b.y;
 }
 function chart(target,records,state,compact){
  const values=records.map(w=>w[state.kind]),n=values.length;
- const peak=Math.max(...values.flatMap(v=>[v.score,v.median]).filter(Number.isFinite));
- // Keep sparse weeks selectable, but do not plot a trend from a lone reading.
- target.hidden=!['score','median'].some(k=>values.filter(v=>v[k]!==null).length>=2);
- const pending=target.querySelector('.waiting');
+ const amounts=values.flatMap(v=>[v.score,v.median]).filter(Number.isFinite);
+ const pending=target.querySelector('[data-motion]');
  if(pending)state.observer?.unobserve(pending);
  target.replaceChildren();
+ target.hidden=!amounts.length;
  if(target.hidden)return;
- const unit=10**Math.floor(Math.log10(peak||1)),top=Math.ceil((peak||1)/unit)*unit;
+ const peak=Math.max(...amounts,1),unit=10**Math.floor(Math.log10(peak));
+ const top=Math.ceil(peak/unit)*unit;
+ // For isolated weeks use compact bars with a true zero baseline, never a
+ // connecting line over missing weeks. No false dates when only one exists.
+ const bars=!['score','median'].some(k=>values.some((v,i)=>i&&v[k]!==null&&values[i-1][k]!==null));
+ target.classList.toggle('wp-single',n===1);
  const axis=el('div','wp-axis'),layer=el('div','wp-line');
  const svg=(tag,attrs,parent)=>{
   const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -46,7 +71,9 @@ function chart(target,records,state,compact){
  const fill=state.id+'-fill',gradient=svg('linearGradient',{id:fill,x2:0,y2:1},paper);
  for(const [offset,opacity] of [[0,.24],[1,.005]])svg('stop',{offset,'stop-color':'var(--me)','stop-opacity':opacity},gradient);
  for(const v of [top,top/2,0])axis.append(el('span','',compact(v)));
- const cursor=el('i','wp-cursor'),x=i=>100*(i+.5)/n;
+ const cursor=el('i','wp-cursor'),x=i=>pulsePosition(i,n);
+ layer.classList.toggle('wp-bands',bars);
+ cursor.hidden=n===1;
  cursor.style.left=x(state.selected)+'%';
  target.append(axis,cursor,layer);
  for(const key of ['score','median']){
@@ -55,7 +82,13 @@ function chart(target,records,state,compact){
    const point=value[key];
    if(point===null){run=null;return}
    if(!run){run=[];runs.push(run)}
-   const pos={x:x(i),y:100*(1-point/top)};
+   const pair=bars&&value.score!==null&&value.median!==null;
+   const shift=pair?(n===1?25:2.5)*(key==='score'?-1:1):0;
+   const pos={x:x(i)+shift,y:100*(1-point/top)};
+   if(bars){
+    const bar=el('i','wp-stick '+key);
+    bar.style.left=pos.x+'%';bar.style.height=100-pos.y+'%';layer.append(bar);
+   }
    run.push(pos);
    const dot=el('i','wp-dot '+key+(i===state.selected?' selected':''));
    dot.style.left=pos.x+'%';dot.style.top=pos.y+'%';
@@ -63,7 +96,7 @@ function chart(target,records,state,compact){
   });
   for(const run of runs){
    if(run.length<2)continue;
-   const d=curvePath(run);
+   const d=weeklyPath(run);
    if(key==='score')svg('path',{d:d+' V100 H'+run[0].x+' Z',fill:'url(#'+fill+')'},paper);
    svg('path',{d,fill:'none',stroke:key==='score'?'var(--me)':'var(--them)',
     'stroke-linecap':'round','stroke-width':key==='score'?2.7:2,'stroke-dasharray':key==='score'?'none':'5 5',
@@ -87,7 +120,7 @@ function disclosure(container,id,label,description,expanded,change){
 
 function daily(container,days,ctx,live=false){
  const {state,c,compact,lang}=ctx;
- const pending=container.querySelector('.waiting');
+ const pending=container.querySelector('[data-motion]');
  if(pending)state.observer?.unobserve(pending);
  container.hidden=!days;
  container.replaceChildren();
@@ -142,7 +175,8 @@ function daily(container,days,ctx,live=false){
 function runningPanel(card,running,ctx,only){
  const {state,c,lang}=ctx;
  const container=el('div','wp-running');
- const panel=disclosure(container,state.id+'-partial',c.partial,el('span','wp-current',posterRange(running.week,lang)),state.running??only,v=>state.running=v);
+ const title=running.hold?c.partial+' · '+c.hold:c.partial;
+ const panel=disclosure(container,state.id+'-partial',title,el('span','wp-current',posterRange(running.week,lang)),state.running??only,v=>state.running=v);
  const values=el('div','wp-values');
  for(const metric of ['vs','donations']){
   const field=el('div');
@@ -190,7 +224,7 @@ function comparison(card,completed,ctx,openWeek){
  });
  chartBox.onclick=e=>{
   const rect=chartBox.getBoundingClientRect();
-  const i=Math.floor((e.clientX-rect.left)*completed.length/rect.width);
+  const i=pulseIndex((e.clientX-rect.left)/rect.width,completed.length);
   if(completed[i])select(i);
  };
  function paint(){
@@ -221,27 +255,31 @@ function comparison(card,completed,ctx,openWeek){
  paint();
 }
 
-export function renderWeeklyPulse(container,{performance,lang='en',openWeek}){
+export function renderWeeklyPulse(container,{performance,lang='en',selected,openWeek}){
  const {completed,running}=pulseWeeks(performance);
  const state=instances.get(container)||{id:'weekly-pulse-'+(++serial),kind:'vs',days:true,liveDays:true,shown:new Set()};
  instances.set(container,state);
+ if(selected){
+  state.kind=selected.kind==='donations'?'donations':'vs';
+  state.week=selected.week;
+ }
  const active=container.contains(document.activeElement)?document.activeElement:null;
  const focus=active&&(active.dataset.kind||active.dataset.week||active.dataset.day||active.getAttribute('aria-controls')||active.className);
  state.observer?.disconnect();
  container.classList.add('weekly-pulse');
  container.replaceChildren();
- const usable=key=>w=>w[key].score!==null||w[key].median!==null||key==='vs'&&w.hold;
- const populated=w=>usable('vs')(w)||usable('donations')(w);
- const available=completed.some(populated);
+ const usable=key=>w=>w[key].score!==null||w[key].median!==null;
+ const available=completed.length>0;
  container.hidden=!available&&!running;
  if(container.hidden)return;
- if(window.IntersectionObserver)state.observer=new IntersectionObserver(entries=>{
+ if(window.IntersectionObserver)state.observer=new IntersectionObserver((entries,observer)=>{
+  if(observer!==state.observer)return;
   for(const {isIntersecting,target} of entries){
    if(!isIntersecting||!container.contains(target))continue;
    state.observer.unobserve(target);
    const key=target.dataset.motion;
    if(!state.shown.has(key))target.classList.add('play');
-   state.shown.add(key);target.classList.remove('waiting');
+   state.shown.add(key);delete target.dataset.motion;
   }
  });
  const c=pulseCopy(lang);
@@ -250,13 +288,17 @@ export function renderWeeklyPulse(container,{performance,lang='en',openWeek}){
  const compact=n=>n>=1e9?numeric(n/1e9)+'B':n>=1e6?numeric(n/1e6)+'M':n>=1e3?numeric(n/1e3)+'k':numeric(n);
  const ctx={state,c,compact,lang},card=el('div','wp-card');
  card.setAttribute('role','region');card.setAttribute('aria-label',c.title);
- card.append(header(c));container.append(card);
+ card.append(header(state.id,c));container.append(card);
  if(available){
+  if(!completed.some(usable(state.kind))){
+   const other=state.kind==='vs'?'donations':'vs';
+   if(completed.some(usable(other)))state.kind=other;
+  }
   state.selected=completed.findIndex(w=>w.week===state.week);
   if(state.selected===-1){
-   state.week=null;state.selected=completed.findLastIndex(populated);
+   state.week=null;state.selected=completed.findLastIndex(usable(state.kind));
+   if(state.selected===-1)state.selected=completed.length-1;
   }
-  if(!completed.some(usable(state.kind)))state.kind=state.kind==='vs'?'donations':'vs';
   comparison(card,completed,ctx,openWeek);
  }
  if(running)runningPanel(card,running,ctx,!available);

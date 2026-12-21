@@ -25,43 +25,60 @@ function holdDays(week,plan){
  });
  return days.some(d=>d.max!==null||d.score!==null)?days:null;
 }
-function reading(metric,comparison){
- const count=comparison&&Number.isSafeInteger(metric?.count)&&metric.count>0?metric.count:null;
- return {score:metric?.partial?null:score(metric?.score),count,median:count>=3?score(metric.median):null};
+function reading(report,own){
+ const count=Number.isSafeInteger(report?.count)&&report.count>0?report.count:null;
+ // Only verified progress carries a median. Never pull another player's
+ // results, counts or limits from personal summaries or older reports.
+ const fallback=own?.partial?null:score(own?.score);
+ return {score:report?.partial?null:score(report?.score)??fallback,
+  count,median:count>=3?score(report.median):null};
+}
+
+function serverMonday(today){
+ const d=new Date(today);
+ if(!Number.isFinite(+d)||iso(d)!==today)return null;
+ return iso(+d-(d.getUTCDay()+6)%7*day);
 }
 export function pulseWeeks(performance){
- const {progress,weeks=[]}=performance||{};
- const personal=[...unique(weeks,'week').values()].filter(w=>monday(w?.week))
-  .sort((a,b)=>b.week.localeCompare(a.week));
- const current=personal[0];
- const partial=current&&metrics.some(key=>current[key]?.partial===true);
- const compare=Array.isArray(progress?.weeks);
- const records=new Map();
- for(const w of compare?unique(progress.weeks,'week').values():personal){
-  if(!monday(w?.week)||(!compare&&metrics.some(key=>w[key]?.partial)))continue;
-  const vs=reading(w.vs,compare),donations=reading(w.donations,compare);
-  const hold=compare&&w.mode!=='win'?holdDays(w.week,w.hold):null;
-  const mode=hold?'hold':compare&&['hold','win'].includes(w.mode)?w.mode:null;
-  records.set(w.week,{week:w.week,vs,donations,hold,mode});
- }
- const dates=[...records.keys()].sort(),latest=dates.at(-1);
- // Calendar positions stay fixed across switches. No interpolated values
- // across missing dates or empty samples.
- const completed=[];
- for(let i=0;latest&&i<6;i++){
-  const week=iso(Date.parse(latest)-i*day*7);
-  if(week<dates[0])break;
-  completed.unshift(records.get(week)||{week,vs:reading(),donations:reading()});
- }
- const active=current&&performance?.today>=current.week&&performance.today<iso(Date.parse(current.week)+day*7);
- const runningWeek=monday(progress?.hold?.week)?progress.hold.week:partial||active?current.week:null;
+ const {progress,weeks=[],today}=performance||{};
+ const personal=unique(weeks,'week'),published=unique(progress?.weeks,'week');
+ const dates=[...new Set([...personal.keys(),...published.keys()])].filter(monday).sort();
+ // The server day is authoritative. Older snapshots can instead supply an
+ // explicit current Hold or a partial flag on their newest personal week.
+ const newest=dates.at(-1),live=progress?.hold;
+ const current=serverMonday(today)??(monday(live?.week)?live.week:
+  metrics.some(k=>personal.get(newest)?.[k]?.partial===true)?newest:null);
  let running=null;
- if(runningWeek&&(!latest||runningWeek>latest)){
-  const row=current?.week===runningWeek?current:null;
-  const vs=score(row?.vs?.score),donations=score(row?.donations?.score),hold=holdDays(runningWeek,progress?.hold);
-  if(vs!==null||donations!==null||hold)running={week:runningWeek,vs,donations,hold};
+ if(current){
+  const row=personal.get(current);
+  const vs=score(row?.vs?.score),donations=score(row?.donations?.score);
+  const hold=live?.week===current?holdDays(current,live):null;
+  if(vs!==null||donations!==null||hold)running={week:current,vs,donations,hold};
  }
- return {completed,running};
+ // Keep calendar gaps between observations but don't spend four of six
+ // positions on the empty Mondays before the first publication.
+ const end=current?Date.parse(current)-7*day:Date.parse(newest);
+ const completed=[];
+ for(let i=5;i>=0&&Number.isFinite(end);i--){
+  const week=iso(end-i*7*day),w=published.get(week),own=personal.get(week);
+  const vs=reading(w?.vs,own?.vs),donations=reading(w?.donations,own?.donations);
+  const hold=w?.mode!=='win'?holdDays(week,w?.hold):null;
+  const mode=hold?'hold':['hold','win'].includes(w?.mode)?w.mode:null;
+  completed.push({week,vs,donations,hold,mode});
+ }
+ const measured=w=>metrics.some(key=>w[key].score!==null||w[key].median!==null)||w.hold?.some(d=>d.score!==null);
+ const first=completed.findIndex(measured);
+ if(first<0)return {completed:completed.filter(w=>w.hold),running};
+ const last=completed.findLastIndex(w=>measured(w)||w.hold);
+ return {completed:completed.slice(first,last+1),running};
+}
+
+// The two endpoints line up with the first and last possible labels, whether
+// two Mondays or all six have been published. Treat a single date separately.
+export const pulsePosition=(i,n)=>n===1?50:100*(1+10*i/(n-1))/12;
+export function pulseIndex(fraction,n){
+ if(n<2)return 0;
+ return Math.max(0,Math.min(n-1,Math.round((fraction*12-1)*(n-1)/10)));
 }
 
 export function holdRange(days){

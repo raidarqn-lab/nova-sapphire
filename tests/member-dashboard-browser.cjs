@@ -38,7 +38,9 @@ const performance={...shared,weeks,meteoriteStandings,reports:[
  {role:'passenger',date:'2026-12-13',time:'06:00',carriage:3,upcoming:false,mine:true}]};
 const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})),donations:[],personal:{vs:weeks[0].vs,donations:weeks[0].donations},meteorite:[],storms,
  meteoriteStandings:meteoriteStandings.filter(r=>r.date==='2026-12-16'),
- performance:{...shared,weeks:weeks.slice(0,4).map((w,i)=>i===1?{...w,donations:{score:null}}:w)}};
+ // Legacy reads may lack a current-week partial flag. A past incomplete donation
+ // must not suppress the completed VS result from the same calendar week.
+ performance:{...shared,weeks:weeks.slice(0,5).map((w,i)=>i===2?{...w,donations:{score:11000,partial:true}}:w)}};
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
@@ -95,17 +97,19 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  assert(await at('.md-stats').isVisible());
  assert.match(await at('.md-stats').innerText(),/182,345,120/);
  await click('.nv-fold');
- assert.equal(await at('.wp-mine').innerText(),weeks[0].vs.score.toLocaleString('en'));
+ assert.equal(await at('.wp-mine').innerText(),weeks[1].vs.score.toLocaleString('en'));
+ assert.equal(await at('.wp-weeks [data-week="'+week+'"]').count(),0);
+ assert.deepEqual(await at('.wp-running .wp-values bdi').allTextContents(),[weeks[0].vs.score.toLocaleString('en'),'36,600']);
  assert.equal(await at('.wp-dot.score').count(),4);
  assert.equal(await at('.weekly-pulse .wp-median').isVisible(),false);
  await click('.wp-pick [data-kind=donations]');
  assert.equal(await at('.wp-dot.score').count(),3);
  assert.equal(await at('.wp-line path[stroke]').count(),1,'A missing week must break the trend');
- await click('.wp-weeks [data-week="'+weeks[1].week+'"]');
+ await click('.wp-weeks [data-week="'+weeks[2].week+'"]');
  assert.equal(await at('.wp-mine').innerText(),'—');
- await click('.wp-weeks [data-week="'+week+'"]');
  await click('.wp-pick [data-kind=vs]');
- assert.equal(await at('.wp-mine').innerText(),weeks[0].vs.score.toLocaleString('en'));
+ assert.equal(await at('.wp-mine').innerText(),weeks[2].vs.score.toLocaleString('en'));
+ await click('.wp-weeks [data-week="'+weeks[1].week+'"]');
  assert.equal(await at('#home .brief-event,#home .war-opening,#home .member-notices:visible').count(),0);
  assert(await at('.nv-lineups').isVisible());
  assert(await at('.nv-schedule').isVisible());
@@ -157,6 +161,8 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  await table.locator('tbody tr.mine').waitFor();await preview('vs-dark');
  assert.equal(await at('.view-tabs [data-view=home]').innerText(),'Home');
  assert.equal(await at('#performance :is(select.nv-period,.nv-period select) option').count(),weeks.length);
+ assert.equal(await at('#performance select.nv-period').inputValue(),weeks[1].week);
+ await at('#performance select.nv-period').selectOption(week);
  const cells=async selector=>table.locator('tbody tr').filter({hasText:selector}).locator('td,th').allTextContents();
  assert.deepEqual(await cells('Aspen'),['Aspen','90,400,000','—']);
  assert.deepEqual(await cells('Orion'),['Orion','87,387,900','0']);

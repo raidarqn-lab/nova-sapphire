@@ -1,3 +1,4 @@
+import {loadError} from './weekly-pulse-copy.js';
 import {dayTip} from './passport-day.js';
 import {renderWeeklyPulse} from './weekly-pulse.js';
 import {insightCopy} from './passport-insights-copy.js';
@@ -48,7 +49,7 @@ export function mountOverview({weekly,summary,side,greeting,profile,open,navigat
  };
  const panel=el('div','md-profile'),stats=el('dl','md-stats');
  greeting.before(panel);panel.append(greeting,stats);
- return function draw(lang,board,titles){
+ return function draw(lang,board,titles,selected){
   const p=copy(lang),c=dashboardCopy(lang),s=stormLabels(lang);
   const member=profile(),snapshot=profileStats(member,board?.performance);
   const profession=greeting.querySelector('h2 span');
@@ -62,7 +63,7 @@ export function mountOverview({weekly,summary,side,greeting,profile,open,navigat
    return field;
   }));
   const perf=board?.performance,progress=perf?.progress,d=insightCopy(lang);
-  renderWeeklyPulse(summary,{performance:perf||null,lang,openWeek:(week,kind)=>open(kind,'week',week)});
+  renderWeeklyPulse(summary,{performance:perf||null,lang,selected,openWeek:(week,kind)=>open(kind,'week',week)});
   const squads=savedSquads(member),peer=peers(progress);
   const first=squads.find(s=>s.slot===1);
   title(growth,homeCopy(lang)[2],first?d.firstPower+' · '+t(first.type):null);
@@ -84,8 +85,13 @@ export function mountOverview({weekly,summary,side,greeting,profile,open,navigat
   }
   alliance.hidden=!latest;
   title(journey,d.journey);journey.append(el('small','',d.records+' · '+d.season+' · '+p[2]));
-  side.querySelector('.nv-retry')?.remove();
-  if(board===false)side.prepend(button(p[30],refresh,'nv-retry'));
+  side.querySelector('.nv-score-error')?.remove();
+  if(board===false){
+   const alert=el('div','nv-score-error');
+   alert.setAttribute('role','status');
+   alert.append(el('span','',loadError[lang]||loadError.en),button(p[30],refresh,'nv-retry'));
+   side.prepend(alert);
+  }
   const serverDay=perf?.today||new Date(Date.now()-7200000).toISOString().slice(0,10);
   const day=(new Date(serverDay+'T12:00Z').getUTCDay()+6)%7;
   const monday=new Date(Date.parse(serverDay)-86400000*day).toISOString().slice(0,10);

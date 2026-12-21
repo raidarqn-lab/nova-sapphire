@@ -47,7 +47,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     {mode:'canyon',date:'2026-12-11',time:'18:00',team:'B',provisional:true,signups:[{name:'PrivateDraft',seat:'starter'}]},
     {mode:'desert',date:'2026-12-13',time:'20:00',team:'A',published:true,signups:[{name:'Moon',seat:'starter'},{name:'Star',seat:'sub'}]}
    ]}};
-   json.home.performance={today:'2026-12-12',weeks:[{week:'2026-12-07',vs:{score:52400000},donations:{score:23650}}],trains:[],settings:{}};
+   json.home.performance={today:'2026-12-12',weeks:[{week:'2026-11-30',vs:{score:52400000},donations:{score:23650}}],trains:[],settings:{}};
    if(state==='first-day'){
     json.home.performance={today:'2026-12-07',weeks:[{week:'2026-12-07',vs:null,donations:{score:0,partial:true}}]};
    }
@@ -192,7 +192,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.equal(await at('.wp-mine').innerText(),'52,400,000');
  assert.match(await at('.wp-when').innerText(),/Nov 30/);
  assert.equal(await at('#home .brief-event,#home .war-opening,#home .member-notices,#home .nv-announce:visible').count(),0);
- assert.equal(await at('.wp-chart:visible').count(),0);
+ assert.equal(await at('.wp-chart.wp-single .wp-stick.score:visible').count(),1);
+ assert.equal(await at('.wp-chart path[stroke]').count(),0,'One week cannot form a trend');
  if(process.env.PD_PREVIEW)await page.screenshot({path:process.env.PD_PREVIEW+'-sparse.png'});
  if(process.env.QA_PREVIEW){
   for(const width of [390,1440]){

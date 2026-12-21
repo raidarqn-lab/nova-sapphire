@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pulseWeeks,holdRange} from '../public/weekly-pulse-model.js';
+import {pulseWeeks,holdRange,pulseIndex,pulsePosition} from '../public/weekly-pulse-model.js';
 import {pulseCopy} from '../public/weekly-pulse-copy.js';
 import {dashboardLanguages} from '../public/member-copy-dashboard.js';
 
@@ -14,8 +14,8 @@ test('use the same completed calendar for both metrics, leaving holes where evid
   progress:{weeks:records},
   weeks:[{week:monday,donations:{score:80,partial:true},vs:{score:0,partial:true}}]
  });
- assert.equal(completed.length,6);
- assert.equal(completed[0].week,'2026-11-02');
+ assert.equal(completed.length,3);
+ assert.equal(completed[0].week,'2026-11-23');
  assert.equal(completed.at(-2).week,'2026-11-30');
  assert.equal(completed.at(-2).vs.score,null);
  assert.deepEqual(completed.at(-1).vs,{score:0,median:62500000,count:93});
@@ -54,7 +54,7 @@ test('only explicitly authorized Hold dates and actual daily caps are displayed'
  assert.equal(holdRange(result.map((d,i)=>i===2?{...d,max:9000000}:d)),null);
  assert.deepEqual(holdRange(running.hold),{first:0,last:0,max:10000000});
  assert.equal(running.hold[1].known,false);
- assert.equal(pulseWeeks({progress:{weeks:[{week:last,mode:'win',hold}]}}).completed[0].hold,null);
+ assert.equal(pulseWeeks({progress:{weeks:[{week:last,mode:'win',hold,vs:{score:0}}]}}).completed[0].hold,null);
 });
 
 test('invalid and conflicting dates stay out of the comparison',()=>{
@@ -63,6 +63,51 @@ test('invalid and conflicting dates stay out of the comparison',()=>{
  assert.deepEqual(pulseWeeks({progress:payload}),{completed:[],running:null});
  const daily={day:monday,score:120,max:140};
  assert.equal(pulseWeeks({progress:{hold:{week:monday,days:[daily,daily]}}}).running,null);
+});
+
+test('Monday shows both real dates over the full width and keeps the current Hold separate',()=>{
+ const today='2026-12-21';
+ const weeks=Array.from({length:6},(_,i)=>({
+  week:new Date(Date.parse(today)-(i+1)*604800000).toISOString().slice(0,10),
+  mode:i===0?'hold':'win',vs:i<2?{score:80000000,median:79000000,count:86}:null,
+  donations:i<2?{score:33550,median:25000,count:87}:null
+ }));
+ weeks[0].hold={days:[{day:monday,score:10000000,max:cap}]};
+ const progress={weeks,hold:{week:today,days:[{day:today,score:0,max:cap}]}};
+ const {completed,running}=pulseWeeks({today,progress,weeks:[{week:today,vs:{score:0},donations:{score:250}}]});
+ assert.deepEqual(completed.map(w=>w.week),[last,monday]);
+ assert.equal(completed[1].hold[0].score,10000000);
+ assert.equal(running.hold[0].score,0);
+ assert.equal(running.donations,250);
+ assert.equal(running.week,today);
+ assert.ok(pulsePosition(1,2)-pulsePosition(0,2)>80);
+ for(let n=1;n<=6;n++){
+  for(let i=0;i<n;i++)assert.equal(pulseIndex(pulsePosition(i,n)/100,n),i);
+  assert.equal(pulseIndex(-1,n),0);
+  assert.equal(pulseIndex(2,n),n-1);
+ }
+});
+
+test('an incomplete metric leaves the other reading intact and does not turn an old week into the current one',()=>{
+ const past={week:last,vs:{score:30000000},donations:{score:15000,partial:true}};
+ for(const progress of [undefined,{weeks:[]},{weeks:[{week:last,vs:null,donations:null}]}]){
+  const {completed,running}=pulseWeeks({today:monday,progress,weeks:[past]});
+  assert.equal(completed.length,1);
+  assert.equal(completed[0].vs.score,30000000);
+  assert.equal(completed[0].donations.score,null);
+  assert.equal(running,null);
+ }
+ const only=pulseWeeks({today:monday,weeks:[{week:monday,donations:{score:0}}]});
+ assert.deepEqual(only.completed,[]);
+ assert.equal(only.running.donations,0);
+});
+
+test('an explicitly partial comparison cannot be replaced with a stale complete amount',()=>{
+ const own={week:last,vs:{score:51000000},donations:{score:0}};
+ const progress={weeks:[{week:last,vs:{score:6000,partial:true},donations:{score:null,median:13000,count:90}}]};
+ const {completed}=pulseWeeks({today:monday,progress,weeks:[own]});
+ assert.equal(completed[0].vs.score,null);
+ assert.deepEqual(completed[0].donations,{score:0,median:13000,count:90});
 });
 
 test('the panel is localized in every supported dashboard language',()=>{

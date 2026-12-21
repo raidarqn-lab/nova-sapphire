@@ -8,17 +8,17 @@
 1. On **Home**, choose **Read message** on the featured notice. Open **Announcements** at any time from the sidebar or **More** on your phone. Switch topics for published notices. Use **Pinned**, a label or search to narrow the alliance messages already loaded. **Older messages** extends the search.
 2. In **For you**, expand today's VS theme for a planning tip, check assignments in local time or open **Train schedule** and **This week’s lineups**. Expand **Favourites** to choose two shortcuts on this device.
 3. In **Your week in NvSP**, switch between **VS points** and **Donations** and select a week. Check your total, the alliance median and how many results are included. Expand **Daily VS** on a Hold week to see your own points and any confirmed caps. **Partial week** keeps ongoing results separate.
-4. Choose **View week** to see both weekly contributions. Search by name, sort by amount or choose **Show my row**. A dash means the amount is unavailable. Zero is a recorded amount.
+4. Choose **View week** to see both weekly contributions. Search by name, sort by amount or choose **Show my row**. **Your week in NvSP** returns to the private chart for recent weeks. A dash means the amount is unavailable. Zero is a recorded amount.
 5. Open **My journey** for saved squad changes, personal bests, season scores, assignments and train history. Select a result for the underlying report. **Alliance** has recorded weekly totals, duel days won and confirmed event outcomes.
 6. Choose **Player stats** for a quick check or your portrait to edit **Player Details**. Expand a section, make your changes and choose **Update My Passport**. Open **Growth** for the full history.
 
 ## Portal updates
 
-Announcements have a permanent home and a featured spot on the daily brief. Personal comparisons cover six completed weeks. Hold charts are private to the linked player. The shared weekly list contains names and overall VS and donation amounts. The Portal updates guide is available in all 11 Passport languages.
+Announcements have a permanent home and a featured spot on the daily brief. Personal comparisons use up to six completed weeks. Two weeks fill the chart, a single reading appears as a bar and gaps stay visible. Verified leaders can use their own chart when entering through the Hub. Hold charts are private to the linked player. The shared weekly list contains names and overall VS and donation amounts. The Portal updates guide is available in all 11 Passport languages.
 
 ## Publishing Player Passport
 
-GitHub Pages builds the site from `public/` with `node scripts/build-pages.js`. The build creates `dist/index.html` from `public/intake.html`. The `Publish website` workflow tests and publishes pushes to `main`. See [member views, data, rollout and recovery](docs/passport-dashboard-data.md) for the two private database changes.
+GitHub Pages builds the site from `public/` with `node scripts/build-pages.js`. The build creates `dist/index.html` from `public/intake.html`. The `Publish website` workflow tests and publishes pushes to `main`. See [member views, data, rollout and recovery](docs/passport-dashboard-data.md) for the private database changes.
 
 The following sections describe the original Node application, which has its own local preview and invitation system.
 

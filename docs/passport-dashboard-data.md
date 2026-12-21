@@ -1,6 +1,6 @@
 # Passport dashboard data
 
-The Passport continues to call the session-protected `member-leaderboards` action. Home uses `passport-home`. The archive uses `passport-events`. The leader handoff also supports an expanded home response. No request needs a player key or game ID. The new helpers use the linked account or staff identity resolved inside the existing SQL handler. They have no direct client execution grants.
+The Passport continues to call the session-protected `member-leaderboards` action. Home uses `passport-home`. The archive uses `passport-events`. The leader handoff also supports an expanded home response. No request needs a player key or game ID. The helpers use the linked account or verified personal leadership identity resolved inside the existing SQL handler. They have no direct client execution grants.
 
 ## Member navigation and privacy
 
@@ -23,9 +23,9 @@ The dashboard is for on-screen viewing. It provides no file downloads, data shar
 
 ## Reading the daily brief
 
-**Your week in NvSP** keeps the six completed calendar weeks aligned across VS and donations. Select a date for the exact scores and sample size. Missing weeks break the line. A single point uses a compact reading. A submitted weekly amount takes precedence over a reconstruction from all six VS days or seven donation days. The median and combined total require three recorded weekly results for that metric. **Partial week** contains the viewer’s current readings separately.
+**Your week in NvSP** aligns up to six completed calendar weeks across VS and donations. Select a date for the exact scores and sample size. Missing weeks break the line. Two readings span the available width. Single and isolated readings use bars. A missing or partial amount for one metric leaves the other intact. A submitted weekly amount takes precedence over a reconstruction from all six VS days or seven donation days. The median and combined total require three recorded weekly results for that metric. **Partial week** contains the viewer’s current readings separately.
 
-**Daily VS** is a private detail on confirmed Hold weeks. A diamond marks that day's saved maximum. Select a day for the precise amount. No maximum is inferred from an absent setting, another week or a Win plan. The signed-in account must resolve to a unique current player and UID. Staff handoffs and the shared table have no daily breakdown. **View week** opens **Weekly** with the week and sort metric selected. Search, sort or choose **Show my row** to inspect the published amounts.
+**Daily VS** is a private detail on confirmed Hold weeks. A diamond marks that day's saved maximum. Select a day for the precise amount. No maximum is inferred from an absent setting, another week or a Win plan. The signed-in account must resolve to a unique current player and UID. For a leadership handoff, the server requires an active authorized identity mapped to that same current player. Manual and roster credentials require a single active, matching membership as well. Unlinked, conflicting and revoked identities receive no private progress. The shared table has no daily breakdown. **View week** opens **Weekly** with the week and sort metric selected. Search, sort or choose **Show my row** to inspect the published amounts. Choose **Your week in NvSP** to go back to the chart. For recent weeks it preserves the selected date and score metric. If the score request fails, **Retry** reloads the scores independently of the train schedule.
 
 **My journey** links personal records to their original event, date or train role. Saved seasons use their own roster date and up to four numeric score fields. Storm assignments describe published seats, not attendance. **Alliance** shows duel days won only with six paired daily finals. It groups Storm outcomes by team only when the record identifies that team. Same-HQ medians require at least five members. Collective growth compares the same five or more players with matching first-squad types on either side of the 30-day cutoff.
 
@@ -36,6 +36,12 @@ After the weekly contributions release, apply `20261221113000_passport_season_co
 To roll back, republish the previous weekly client. Restore the exact previous `passport_performance(uuid,text,boolean)` body from `20261221103701_passport_weekly_contributions.sql` after checking for intervening edits. Keep all grants restricted. Once unused, remove the three internal helpers in dependency order, private progress before squad and season context. Run the weekly privacy tests again. Source scores, profiles and strategies are unchanged.
 
 Run `node tests/private-progress-postgres.mjs` with the local PGlite module for identity, duplicate, sparse, cap, publication, access and query plan checks. The representative fixture has 100 players, 40,600 scores and 4,900 history rows. Inspect the date-indexed score read and bounded history lookups, temporary writes, response size and four queued requests. Run the browser suites for announcements, alliance chat, the redesign, the daily brief, member dashboard and sign-in after building.
+
+### Leadership and graph recovery
+
+Apply `20261221120000_passport_week_order.sql` and `20261221120500_passport_verified_self.sql` after private progress. The first qualifies the period sort columns in the existing score dispatcher. The second checks whether the verified leader has a unique personal mapping before returning their own comparison. No client supplies an email or player key for this decision. Neither patch creates a job or a separate network read. Keep the period sort repair if reverting the chart UI. To revoke handoff access, restore the account-only predicate from `20261221114000_passport_private_progress.sql` after checking for newer changes, then retire the unused `passport_verified_leader(text,text)` function. Confirm the grants and rerun the sign-in and identity checks.
+
+Run the weekly contributions and private progress PostgreSQL fixtures, then the redesign browser suite. The dispatcher regression recreates the review-draft variable and verifies the formerly ambiguous branch. The browser fixture uses a Monday rollover with two real reporting periods, a delayed train response, a failed first score request, a single retry, current partial results and the return path from Weekly. Check both phone and desktop.
 
 ## Weekly contributions release
 
