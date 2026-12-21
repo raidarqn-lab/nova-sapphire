@@ -6,6 +6,7 @@ const db=new PGlite(),a='00000000-0000-0000-0000-000000000001',b='00000000-0000-
 const read=file=>readFileSync(new URL('../supabase/migrations/'+file,import.meta.url),'utf8');
 const prior=read('20261221103701_passport_weekly_contributions.sql');
 const sql=read('20261221114000_passport_private_progress.sql');
+const verifiedSql=read('20261221120500_passport_verified_self.sql');
 const get=async expression=>(await db.query('select '+expression+' as result')).rows[0].result;
 const home=(account=a,expanded=false)=>get(`passport_performance('${account}',null,${expanded})`);
 const progress=(key='p',day='2026-12-23')=>get(`passport_private_progress('${key}','2026-12-21','${day}')`);
@@ -35,6 +36,12 @@ try{
  insert into member_links values ('${a}','p',true),('${b}','q',true);
  create table admin_identities(email text,player_key text);
  insert into admin_identities values('lead@test.invalid','p');
+ create table hub_staff(email text,role text,status text,alliances jsonb);
+ create table manual_accounts(account_id uuid primary key,player_key text,leader_email text,account_type text,active boolean);
+ create table roster_leadership_access(account_id uuid,player_key text,email text,eligible boolean);
+ create table roster_eligible_fixture(account_id uuid primary key);
+ create function roster_leader_eligible(account uuid) returns boolean language sql stable set search_path='' as $$
+  select exists(select from nova_evidence_private.roster_eligible_fixture where account_id=account)$$;
  create table member_intake_history(player_key text,actor text,saved_at timestamptz,revision bigint,data jsonb);
  create index member_intake_history_player on member_intake_history(player_key,saved_at);
  create table passport_reviews(player_key text,reviewed_at timestamptz);
@@ -78,8 +85,13 @@ try{
  assert.equal(await get("to_regprocedure('passport_squad_context(text)')"),null);
  const performanceSql=prior.slice(prior.indexOf('create or replace function nova_evidence_private.passport_performance'),prior.indexOf('-- Award copy'));
  await db.exec(performanceSql);
+ await assert.rejects(db.exec(verifiedSql),/Review Passport self access/);
+ await db.exec('rollback');
+ assert.equal(await get("to_regprocedure('passport_verified_leader(text,text)')"),null);
  await db.exec(sql);
  await db.exec(sql);
+ await db.exec(verifiedSql);
+ await db.exec(verifiedSql);
  await freezeDay();
  const idle=await home();
  assert.equal(idle.progress.weeks.length,6);
@@ -91,6 +103,7 @@ try{
  assert.ok(!('season' in await home(a,true)));
  await testAccess();
  await testWeekly();
+ await testVerifiedSelf();
  await testContext();
  await testBudget(performanceSql);
  console.log('Private Passport, closed weeks, daily Hold, shared protections, squads, finals and bounded reads passed.');
@@ -108,7 +121,7 @@ async function testAccess(){
  await db.exec(read('20261221113000_passport_season_context.sql'));
  const privs=(await db.query(`select proname from pg_proc
   where pronamespace='nova_evidence_private'::regnamespace
-  and proname in ('passport_private_progress','passport_squad_context','passport_performance','passport_season_context')
+  and proname in ('passport_private_progress','passport_squad_context','passport_performance','passport_season_context','passport_verified_leader')
   and (prosecdef or has_function_privilege('anon',oid,'execute') or has_function_privilege('authenticated',oid,'execute')
    or has_function_privilege('service_role',oid,'execute') or provolatile<>'s' or proconfig is null)`)).rows;
  assert.deepEqual(privs,[]);
@@ -328,4 +341,87 @@ async function testBudget(performanceSql){
  assert.deepEqual(await progress(),p);
  console.log('PGlite 100 players, 40,600 scores, 10,000 unrelated profiles, 4,900 snapshots',
   {baselineMs,homeMs,comparisonMs,otherMs,burstMs,addedBytes:JSON.stringify(privateData).length});
+}
+
+async function testVerifiedSelf(){
+ // The real handoff discards accountId and view. It invokes the expanded
+ // projection with the verified email alone. Do not use supplied player IDs.
+ const lead='lead@test.invalid',owner='owner@test.invalid',direct='dual@test.invalid';
+ const roster='roster-'+a+'@members.join1616.invalid';
+ const asLeader=(email,expanded=true)=>get(`passport_performance(null,'${email}',${expanded})`);
+ const denied=async(email,reason)=>{
+  const page=await asLeader(email);
+  assert.ok(!('progress' in page || 'season' in page),reason);
+ };
+ const check=async(email,mutation)=>{
+  await db.exec('savepoint bad_link;'+mutation);
+  await denied(email,mutation);
+  await db.exec('rollback to bad_link;release savepoint bad_link');
+ };
+ await db.exec(`begin;
+  update duel_week_strategy set mode='hold' where week='2026-12-21';
+  insert into hub_staff values ('${lead}','r4','active','["NvSP"]'),('${owner}','master','active','[]'),
+   ('${roster}','r4','active','["NvSP"]'),('${direct}','r4','active','["NvSP"]'),
+   ('generic@test.invalid','master','active','[]'),('unlinked@test.invalid','r4','active','["NvSP"]');
+  insert into admin_identities values ('${owner}','q'),('${roster}','p'),('${direct}','q'),
+   ('generic@test.invalid',null);`);
+ const p=await home(a,true),q=await home(b,true);
+ await denied('generic@test.invalid','Generic principal');
+ await denied('unlinked@test.invalid','Missing identity');
+ await denied(roster,'Unmapped generated principal');
+ const first=await asLeader(lead);
+ assert.deepEqual(first.progress,p.progress);
+ assert.deepEqual(first.season,p.season);
+ assert.deepEqual(first.reports,p.reports);
+ assert.equal(first.progress.hold.days[1].score,null);
+ assert.doesNotMatch(JSON.stringify(first),/992222|882222|staff-only|@test/);
+ const second=await asLeader(owner);
+ assert.deepEqual(second.progress,q.progress);
+ assert.deepEqual(second.season,q.season);
+ assert.equal(second.progress.hold.days[1].score,882222);
+ assert.equal((await asLeader(lead,false)).season,undefined);
+ for(const id of [a,b]){
+  const mixed=await get(`passport_performance('${id}','${lead}',true)`);
+  assert.ok(!('progress' in mixed || 'season' in mixed));
+ }
+ for(const statement of [
+  `update hub_staff set status='revoked' where email='${lead}'`,
+  `update hub_staff set alliances='["Other"]' where email='${lead}'`,
+  `insert into hub_staff values(upper('${lead}'),'master','active','[]')`,
+  `insert into admin_identities values('${lead}','q')`,
+  `insert into admin_identities values(upper('${lead}'),'p')`,
+  `delete from admin_identities where email='${lead}'`,
+  `update transfer_private.portal_records set payload=payload||'{"alliance":"Other"}' where key='p'`,
+  `update transfer_private.portal_records set payload=payload-'sourceUid' where key='p'`,
+  `update transfer_private.portal_records set payload=payload||'{"sourceUid":"100"}' where key='q'`
+ ])await check(lead,statement);
+ await db.exec(`
+  insert into manual_accounts values ('${a}','p',null,'standard',true),('${b}','q','${direct}','standard',true);
+  insert into roster_leadership_access values ('${a}','p','${roster}',true);
+  insert into roster_eligible_fixture values ('${a}');`);
+ assert.deepEqual((await asLeader(roster)).progress,p.progress);
+ assert.deepEqual((await asLeader(direct)).progress,q.progress);
+ // A different account for the same player must not hijack the SSO mapping.
+ assert.deepEqual((await asLeader(lead)).progress,p.progress);
+ for(const statement of [
+  'delete from roster_eligible_fixture',
+  'update roster_leadership_access set eligible=false',
+  "update roster_leadership_access set player_key='q'",
+  "update admin_identities set player_key='q' where email='"+roster+"'",
+  `update manual_accounts set active=false where account_id='${a}'`,
+  `update manual_accounts set leader_email='${lead}' where account_id='${a}'`,
+  `update member_links set player_key='q' where account_id='${a}'`
+ ])await check(roster,statement);
+ for(const statement of [
+  `update manual_accounts set active=false where account_id='${b}'`,
+  `update manual_accounts set player_key='p' where account_id='${b}'`,
+  `update manual_accounts set player_key=null where account_id='${b}'`,
+  `update manual_accounts set account_type='leadership_report' where account_id='${b}'`,
+  `update manual_accounts set leader_email='${direct}' where account_id='${a}'`,
+  `update member_links set active=false where account_id='${b}'`,
+  `insert into member_links values ('${b}','p',true)`,
+  `insert into roster_leadership_access values ('${a}','p','${direct}',true)`
+ ])await check(direct,statement);
+ await db.exec('rollback');
+ await denied(lead,'No authorisation cached after rollback');
 }
