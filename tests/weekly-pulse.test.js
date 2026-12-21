@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pulseWeeks,holdRange,pulseIndex,pulsePosition} from '../public/weekly-pulse-model.js';
+import {pulseWeeks,pulseSelection,holdRange,pulseIndex,pulsePosition} from '../public/weekly-pulse-model.js';
 import {pulseCopy} from '../public/weekly-pulse-copy.js';
 import {dashboardLanguages} from '../public/member-copy-dashboard.js';
 
@@ -95,7 +95,7 @@ test('an incomplete metric leaves the other reading intact and does not turn an 
   assert.equal(completed.length,1);
   assert.equal(completed[0].vs.score,30000000);
   assert.equal(completed[0].donations.score,null);
-  assert.equal(running,null);
+  assert.deepEqual(running,{week:monday,vs:null,donations:null,hold:null});
  }
  const only=pulseWeeks({today:monday,weeks:[{week:monday,donations:{score:0}}]});
  assert.deepEqual(only.completed,[]);
@@ -110,11 +110,67 @@ test('an explicitly partial comparison cannot be replaced with a stale complete 
  assert.deepEqual(completed[0].donations,{score:0,median:13000,count:90});
 });
 
+test('the selected server week starts empty on Monday and remains current on Sunday',()=>{
+ const history=[row(last,99000000)];
+ for(const today of [monday,'2026-12-20']){
+  const calendar=pulseWeeks({today,weeks:history});
+  const current=pulseSelection(calendar);
+  assert.equal(current.week,monday);
+  assert.equal(current.current,true);
+  assert.equal(current.vs.score,null);
+  assert.equal(current.vs.median,null);
+  assert.equal(current.donations.score,null);
+  assert.equal(current.next,null);
+  const previous=pulseSelection(calendar,current.previous);
+  assert.equal(previous.week,last);
+  assert.equal(previous.vs.score,99000000);
+  assert.equal(previous.previous,null);
+  assert.deepEqual(pulseSelection(calendar,previous.next),current);
+ }
+ assert.equal(pulseSelection(pulseWeeks(null)),null);
+});
+
+test('calendar steps cross unpublished weeks without inventing a zero or a peer comparison',()=>{
+ const live={week:monday,vs:{score:0,partial:true},donations:null};
+ const weeks=[row('2026-11-23',30900000)];
+ const calendar=pulseWeeks({today:monday,weeks:[live],progress:{weeks}});
+ const now=pulseSelection(calendar);
+ assert.equal(now.vs.score,0);
+ assert.equal(now.donations.score,null);
+ assert.equal(now.vs.median,null);
+ assert.equal(now.index,-1);
+ const gap=pulseSelection(calendar,now.previous);
+ assert.equal(gap.week,last);
+ assert.equal(gap.vs.score,null);
+ assert.equal(gap.previous,'2026-11-30');
+ const older=pulseSelection(calendar,'2026-11-23');
+ assert.equal(older.index,0);
+ assert.equal(older.vs.median,62500000);
+ assert.equal(older.next,'2026-11-30');
+ assert.equal(pulseSelection(calendar,'2030-01-01').week,monday);
+});
+
+test('a selected Hold graph belongs to its own week and cannot come from legacy rows',()=>{
+ const own={day:monday,score:0,max:cap};
+ const weeks=[{week:monday,hold:{days:[own]},mode:'hold'},row(last,22000000)];
+ const progress={hold:{week:last,days:[own]},weeks:[{week:last,mode:'hold',hold:{days:[{...own,day:last,max:12000000}]}}]};
+ const calendar=pulseWeeks({today:monday,weeks,progress});
+ assert.equal(pulseSelection(calendar).hold,null);
+ assert.equal(pulseSelection(calendar,last).hold[0].max,12000000);
+ const current=pulseWeeks({today:monday,weeks,progress:{...progress,hold:{week:monday,days:[own]}}});
+ assert.equal(pulseSelection(current).hold[0].max,cap);
+ assert.equal(pulseSelection(current,last).hold[0].max,12000000);
+});
+
 test('the panel is localized in every supported dashboard language',()=>{
  for(const lang of dashboardLanguages){
   const c=pulseCopy(lang);
   assert.ok(Object.values(c).every(Boolean),lang);
   assert.match(c.recorded,/\{n\}/);
   assert.match(c.limit,/\{n\}/);
+  assert.notEqual(c.previous,c.next);
+  if(lang!=='en')for(const key of ['previous','next','history','partial','empty']){
+   assert.notEqual(c[key],pulseCopy('en')[key],lang+' '+key);
+  }
  }
 });

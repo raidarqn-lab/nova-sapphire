@@ -82,13 +82,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  }));
  await page.evaluate(()=>document.fonts.ready);
  const at=selector=>page.locator(selector),click=async selector=>at(selector).click();
- const back=at('[aria-controls=dashboard-weekly]'),stats=at('.md-stats'),fold=at('.nv-fold'),growth=at('.nv-growth');
+ const back=at('[aria-controls=dashboard-weekly]'),stats=at('.md-stats'),fold=at('.nv-fold'),growth=at('.brief-heading button');
  async function showStats(){
   if(await fold.getAttribute('aria-expanded')==='false')await fold.press('Enter');
   assert.equal(await fold.getAttribute('aria-expanded'),'true');
   assert(await stats.isVisible());
   assert(await growth.isVisible());
  }
+ await at('.wp-mine').waitFor();
+ assert.equal(await at('.wp-mine').innerText(),'—');
+ assert.match(await at('.wp-when').innerText(),/Dec 7/);
+ await at('.wp-prev').press('Enter');
  for(const width of [390,1250,320,801]){
   await page.setViewportSize({width,height:width>800?790:810});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -109,7 +113,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert(await at('.nv-today').evaluate(n=>n.getBoundingClientRect().top<innerHeight-54));
   assert(await at('.nv-title').evaluate(n=>n.offsetHeight<=parseFloat(getComputedStyle(n).lineHeight)*2+1));
   assert.equal(await stats.isVisible(),false);
-  assert(await growth.isVisible());
+  assert.equal(await growth.isVisible(),false);
   assert.equal(await fold.getAttribute('aria-expanded'),'false');
   await showStats();
   assert.match(await stats.innerText(),/130,000,000/);
@@ -184,11 +188,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  // A partial current week must not borrow last week's VS or hide real donations.
  state='sparse';await page.reload();
  await at('#nova-entry').waitFor({state:'hidden'});
- const current=at('.wp-running');
- await current.locator('.wp-toggle').press('Enter');
- assert.deepEqual(await current.locator('.wp-values bdi').allTextContents(),['—','2,000']);
- assert.match(await current.locator('.wp-current').innerText(),/Dec 7.*13/);
- assert.doesNotMatch(await current.textContent(),/52,400,000|23,650|#\d|%/);
+ const current=at('.weekly-pulse');
+ await at('.wp-current').waitFor();
+ assert.match(await at('.wp-when').innerText(),/Dec 7.*13/);
+ assert.equal(await at('.wp-mine').innerText(),'—');
+ await click('.wp-pick [data-kind=donations]');
+ assert.equal(await at('.wp-mine').innerText(),'2,000');
+ await click('.wp-pick [data-kind=vs]');
+ await click('.wp-prev');
  assert.equal(await at('.wp-mine').innerText(),'52,400,000');
  assert.match(await at('.wp-when').innerText(),/Nov 30/);
  assert.equal(await at('#home .brief-event,#home .war-opening,#home .member-notices,#home .nv-announce:visible').count(),0);
@@ -212,8 +219,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  }
  state='first-day';await page.reload();
  await current.locator('.wp-values').waitFor();
- assert.deepEqual(await current.locator('.wp-values bdi').allTextContents(),['—','0']);
- assert.equal(await at('.wp-chart,.wp-open,.wp-pick,.wp-weeks').count(),0);
+ assert.equal(await at('.wp-mine').innerText(),'—');
+ await click('.wp-pick [data-kind=donations]');
+ assert.equal(await at('.wp-mine').innerText(),'0');
+ assert.equal(await at('.wp-chart:visible,.wp-weeks:visible').count(),0);
+ assert.equal(await at('.wp-prev').getAttribute('aria-disabled'),'true');
  state='empty';await page.reload();await at('.nv-schedule').waitFor();
  assert.equal(await at('.brief-rank').count(),0);
  assert.equal(await at('.weekly-pulse').isVisible(),false);

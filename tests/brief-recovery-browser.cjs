@@ -66,6 +66,8 @@ const scores={home:{performance:{today:'2026-12-21',weeks:[
  await page.waitForTimeout(700);
  console.log('First load',JSON.stringify(calls),'peak',peak);
  assert(peak<=2,'More than two simultaneous Daily brief reads');
+ await at('.wp-mine').filter({hasText:/^0$/}).waitFor();
+ await at('.wp-prev').tap();
  await page.getByText('43,421,000',{exact:true}).first().waitFor();
  assert.equal(count('member-leaderboards'),2);
  const partner=at('.match-overview button');
@@ -100,6 +102,8 @@ const scores={home:{performance:{today:'2026-12-21',weeks:[
  mode='outage';await open();await at('#entry-retry').waitFor();
  assert.equal(count('member-intake-get'),2);
  mode='updated';await at('#entry-retry').tap();await at('.brief-info').waitFor();
+ await at('.wp-mine').filter({hasText:/^0$/}).waitFor();
+ await at('.wp-prev').tap();
  await page.getByText('43,421,000',{exact:true}).first().waitFor();
  await partner.getByText('No partner assigned yet').waitFor();
  trainFail=true;await refresh(25);

@@ -234,7 +234,7 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
   reader.removeAttribute('aria-busy');
  }
  function notice(text){
-  failed=true;box.classList.remove('open');
+  failed=true;onHeadline(false);box.classList.remove('open');
   title.textContent=w[1];bar.hidden=more.hidden=previews.hidden=true;
   const status=el('p','chat-empty',text);status.setAttribute('role','status');
   feed.replaceChildren(status,btn(w[11],()=>load()));
@@ -279,7 +279,7 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
    failed=false;
    if(!pinned&&!label){
     headline=rows.find(p=>p.pinned&&p.text?.trim())||rows.find(p=>p.text?.trim());
-    onHeadline(headline?{title:headline.text,name:headline.name,date:headline.sent,pinned:headline.pinned?w[3]:''}:null);
+    onHeadline(headline?{title:headline.text,name:headline.name==='Alliance member'?w[14]:headline.name,date:headline.sent,pinned:headline.pinned?w[3]:''}:null);
    }
    posts=rows;hasMore=Boolean(data.more&&data.posts.length);
    draw();last=key;

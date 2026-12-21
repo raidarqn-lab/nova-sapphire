@@ -5,16 +5,16 @@
 
 ## Player Passport
 
-1. On **Home**, choose **Read message** on the featured notice. Open **Announcements** at any time from the sidebar or **More** on your phone. Switch topics for published notices. Use **Pinned**, a label or search to narrow the alliance messages already loaded. **Older messages** extends the search.
-2. In **For you**, expand today's VS theme for a planning tip, check assignments in local time or open **Train schedule** and **This week’s lineups**. Expand **Favourites** to choose two shortcuts on this device.
-3. In **Your week in NvSP**, switch between **VS points** and **Donations** and select a week. Check your total, the alliance median and how many results are included. Expand **Daily VS** on a Hold week to see your own points and any confirmed caps. **Partial week** keeps ongoing results separate.
-4. Choose **View week** to see both weekly contributions. Search by name, sort by amount or choose **Show my row**. **Your week in NvSP** returns to the private chart for recent weeks. A dash means the amount is unavailable. Zero is a recorded amount.
-5. Open **My journey** for saved squad changes, personal bests, season scores, assignments and train history. Select a result for the underlying report. **Alliance** has recorded weekly totals, duel days won and confirmed event outcomes.
+1. On **Home**, check the next departure and conductor, then choose **Train schedule**. Open a message bubble to read its full announcement. Choose **Announcements** for the archive, pins, topics and search. **Older messages** extends the search.
+2. In **Your week in NvSP**, use the arrows beside the date to go back a week or return to this week. Switch between **VS points** and **Donations** without changing dates. A dash means the amount is unavailable. Zero is a recorded amount. The graph compares completed weeks. Expand **Daily VS** on a Hold week for your own points and confirmed caps.
+3. Choose **View week** to check published totals. Search by name, sort by amount or choose **Show my row**. **Your week in NvSP** returns to the private chart.
+4. Switch between **Canyon Storm** and **Desert Storm** to check registration and published assignments. **View full lineup** opens the dated roster. Open the latest Code Boss or Rampage Boss card to check the server time and NvSP counts where available.
+5. In **For you**, expand today’s VS theme, check your Win Win partner or open **This week’s lineups**. Find **Growth**, **Alliance** and **My journey** in the menu, under **More** on phones. Expand **Favourites** to choose two shortcuts on this device.
 6. Choose **Player stats** for a quick check or your portrait to edit **Player Details**. Expand a section, make your changes and choose **Update My Passport**. Open **Growth** for the full history.
 
 ## Portal updates
 
-Once your account is verified, use the menu right away. On the Daily brief, you can open the train schedule while announcements load. A notice waits until you leave a focused schedule link before it takes that spot. Returning to a page brings the content back with a short fade. Your weekly graph draws once per metric and keeps its selected week. Turn on reduced motion in your device settings to skip the entrances.
+Once your account is verified, use the menu right away. On the Daily brief, the conductor and messages load independently. The current week opens first. Use the date arrows to compare weeks, the Storm switch to check your team and the latest boss card to see how many NvSP members reached the server top 100. Returning to a page brings the content back with a short fade. Your weekly graph draws once per metric and keeps its selected week. Turn on reduced motion in your device settings to skip the entrances.
 
 Home loads weekly results and train schedules independently. A temporary failure gets one automatic retry. If a refresh still fails, check the time of the last successful update and use **Try again** in the affected section. If the first sign-in check is interrupted, retry from the same screen.
 

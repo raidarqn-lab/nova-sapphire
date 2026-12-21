@@ -341,9 +341,10 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
   if(!visible){notice.hidden=true;return}
   if(!notice.isConnected){
    const home=document.getElementById('home');
-   home?.insertBefore(notice,home.querySelector(':scope > .board-switch'));
+   home?.querySelector('.nv-assignments')?.append(notice);
   }
   const a=visible;
+  notice.toggleAttribute('data-train',!!a.train);
   const fingerprint=a.id+lang;
   if(last===fingerprint&&!notice.hidden)return;
   last=fingerprint;

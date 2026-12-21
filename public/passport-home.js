@@ -91,19 +91,13 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  overview.append(host.querySelector('.brief'));
  const newsroom=document.getElementById('announcements');
  const newsButton=document.querySelector('[data-view=announcements]');
- let portalPost=null,chatPost,headlineTimer,showSchedule=false;
+ let portalPost,chatPost;
  function describeNews(){
-  // A portal notice takes precedence. Until it is known, keep the existing
-  // Schedule action live without showing a provisional headline or departure.
-  const lead=notices===null?null:portalPost||chatPost;
-  const pending=!showSchedule&&(notices===null||(!portalPost&&chatPost===undefined));
-  if(!pending)clearTimeout(headlineTimer);
-  brief.news(lang,lead,()=>{
-   const portal=!!portalPost;
-   newsButton.click();
-   if(portal)drawNotices.read?.();else chat.read();
-  },pending);
-  newsButton.classList.toggle('nv-has-news',!!lead);
+  const posts=[];
+  if(portalPost)posts.push({post:portalPost,open:()=>{newsButton.click();drawNotices.read?.()}});
+  if(chatPost)posts.push({post:chatPost,open:()=>{newsButton.click();chat.read()}});
+  brief.news(lang,posts,notices===null||chatPost===undefined,notices===false||chatPost===false);
+  newsButton.classList.toggle('nv-has-news',posts.length>0);
  }
  const token=getMemberToken();
  let notices=null,noticePending=false,noticeTime=0,noticeUpdated=0,noticeStale=false;
@@ -166,11 +160,6 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  };
  function drawTrains(){
   const c=homeCopy(lang),labels=posterLabels(lang);
-  // A slow notice service must not withhold a known train. The live link
-  // works throughout this short window, including when its user has focus.
-  if(schedules!==null&&!headlineTimer&&(notices===null||(!portalPost&&chatPost===undefined))){
-   headlineTimer=setTimeout(()=>{showSchedule=true;describeNews()},1500);
-  }
   brief.departure(lang,schedules);
   trains.replaceChildren();
   if(!schedules?.length){
@@ -370,7 +359,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   if(!active()){chartRequest=null;brief.menuState(false);return;}
   selectBoard('weekly');describeNews();
   refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();
-  arrive('brief',host.querySelector('.nv-today'),host.querySelector('.nv-assignments'),host.querySelector('.nv-main-row'));
+  arrive('brief',host.querySelector('.nv-today'),host.querySelector('.nv-news'),host.querySelector('.nv-main-row'));
   return refresh();
  }
  paint.chooseWeek=(week,kind)=>{chartRequest={week,kind}};

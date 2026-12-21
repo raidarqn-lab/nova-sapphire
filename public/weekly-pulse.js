@@ -1,5 +1,5 @@
 import {pulseCopy} from './weekly-pulse-copy.js';
-import {pulseWeeks,holdRange,pulseIndex,pulsePosition} from './weekly-pulse-model.js';
+import {pulseWeeks,pulseSelection,holdRange,pulseIndex,pulsePosition} from './weekly-pulse-model.js';
 import {button,el,format,icon} from './member-ui.js';
 import {curvePath} from './performance-series.js';
 import {posterRange} from './night-express.mjs?v=swaps-1';
@@ -72,8 +72,8 @@ function chart(target,records,state,compact){
  for(const v of [top,top/2,0])axis.append(el('span','',compact(v)));
  const cursor=el('i','wp-cursor'),x=i=>pulsePosition(i,n);
  layer.classList.toggle('wp-bands',bars);
- cursor.hidden=n===1;
- cursor.style.left=x(state.selected)+'%';
+ cursor.hidden=n===1||state.selected<0;
+ if(!cursor.hidden)cursor.style.left=x(state.selected)+'%';
  target.append(axis,cursor,layer);
  for(const key of ['score','median']){
   const runs=[];let run;
@@ -90,7 +90,7 @@ function chart(target,records,state,compact){
    }
    run.push(pos);
    const dot=el('i','wp-dot '+key+(i===state.selected?' selected':''));
-   dot.style.left=pos.x+'%';dot.style.top=pos.y+'%';
+   dot.dataset.index=i;dot.style.left=pos.x+'%';dot.style.top=pos.y+'%';
    layer.append(dot);
   });
   for(const run of runs){
@@ -171,85 +171,108 @@ function daily(container,days,ctx,live=false){
  reveal(state,grid,'hold');
 }
 
-function runningPanel(card,running,ctx,only){
- const {state,c,lang}=ctx;
- const container=el('div','wp-running');
- const title=running.hold?c.partial+' · '+c.hold:c.partial;
- const panel=disclosure(container,state.id+'-partial',title,el('span','wp-current',posterRange(running.week,lang)),state.running??only,v=>state.running=v);
- const values=el('div','wp-values');
- for(const metric of ['vs','donations']){
-  const field=el('div');
-  field.append(el('span','',c[metric]),el('bdi','',format(running[metric],lang)));
-  values.append(field);
- }
- const hold=el('div','wp-hold');
- panel.append(values,hold);card.append(container);
- daily(hold,running.hold,ctx,true);
-}
-function comparison(card,completed,ctx,openWeek){
- const {state,c,lang,compact}=ctx;
- const tools=el('div','wp-tools'),pick=el('div','wp-pick'),when=el('span','wp-when');
+function comparison(card,calendar,ctx,openWeek){
+ const {state,c,lang,compact}=ctx,{completed,running}=calendar;
+ const tools=el('div','wp-tools'),pick=el('div','wp-pick');
+ const period=el('div','wp-period'),when=el('bdi','wp-when');
+ const previous=button(null,()=>select(selection.previous),'wp-prev');
+ const next=button(null,()=>select(selection.next),'wp-next');
  const values=el('div','wp-values'),mine=el('bdi','wp-mine'),median=el('bdi','wp-median');
+ const status=el('div','wp-current'),phase=el('strong'),empty=el('span','',c.empty);
  const chartBox=el('div','wp-chart'),weeks=el('div','wp-weeks');
+ const legend=el('div','wp-legend'),peerKey=el('span','wp-key',c.median);
  const hold=el('div','wp-hold'),end=el('div','wp-foot'),count=el('span','wp-count');
- const report=button(c.report,()=>openWeek(completed[state.selected].week,state.kind),'wp-open');
+ const report=button(c.report,()=>openWeek(selection.week,state.kind),'wp-open');
+ let selection,plotted;
  report.append(icon('arrow'));
  values.setAttribute('aria-live','polite');values.setAttribute('aria-atomic','true');
  chartBox.dir=weeks.dir='ltr';chartBox.setAttribute('aria-hidden','true');
  pick.setAttribute('role','group');pick.setAttribute('aria-label',c.title);
- weeks.hidden=completed.length<2;
- weeks.setAttribute('role','group');weeks.setAttribute('aria-label',c.report);
+ period.setAttribute('role','group');period.setAttribute('aria-label',c.report);
+ previous.setAttribute('aria-label',c.previous);next.setAttribute('aria-label',c.next);
+ when.setAttribute('aria-live','polite');
+ period.append(previous,when,next);
+ period.onkeydown=event=>{
+  const rtl=period.matches(':dir(rtl)');
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+   event.preventDefault();
+   select((event.key==='ArrowLeft')!==rtl?selection.previous:selection.next);
+  }
+ };
+ weeks.hidden=!completed.length;
+ weeks.setAttribute('role','group');weeks.setAttribute('aria-label',c.history);
  for(const [label,value] of [[c.you,mine],[c.median,median]]){
   const field=el('div');field.append(el('span','wp-key',label),value);values.append(field);
  }
- tools.append(pick,when);end.append(count,report);
- card.append(tools,values,chartBox,weeks,hold,end);
+ status.append(phase,empty);values.append(status);
+ legend.append(el('span','',c.history),peerKey);
+ tools.append(pick,period);end.append(count,report);
+ card.append(tools,values,legend,chartBox,weeks,hold,end);
  for(const kind of ['vs','donations']){
   const pickMetric=button(c[kind],()=>{
    if(kind!==state.kind){state.kind=kind;paint()}
   });
   pickMetric.dataset.kind=kind;pick.append(pickMetric);
  }
- function select(i){
-  if(i===state.selected)return;
-  state.selected=i;state.week=completed[i].week;paint();
+ function select(week){
+  if(!week||week===selection.week)return;
+  // The live selection follows a server rollover. An explicit past week
+  // stays pinned through refreshed data, metric changes and navigation.
+  state.week=week===running?.week?null:week;paint();
  }
  const short=new Intl.DateTimeFormat(lang,{timeZone:'UTC',month:'short',day:'numeric'});
- completed.forEach(({week},i)=>{
-  const b=button(null,()=>select(i));
+ for(const {week} of completed){
+  const b=button(null,()=>select(week));
   b.dataset.week=week;
   b.append(el('bdi','',short.format(new Date(week))),el('small'));
   weeks.append(b);
- });
+ }
  chartBox.onclick=e=>{
   const rect=chartBox.getBoundingClientRect();
   const i=pulseIndex((e.clientX-rect.left)/rect.width,completed.length);
-  if(completed[i])select(i);
+  select(completed[i]?.week);
  };
  function paint(){
-  const {kind,selected}=state,w=completed[selected],v=w[kind];
-  const peers=completed.some(item=>item[kind].count!==null);
+  selection=pulseSelection(calendar,state.week);
+  const {kind}=state,w=selection,v=w[kind];
+  state.selected=w.index;
+  const peers=completed.some(item=>item[kind].median!==null);
   for(const b of pick.children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
   when.textContent=posterRange(w.week,lang);
+  // Keep keyboard focus on the arrow that reached a boundary.
+  previous.setAttribute('aria-disabled',String(!w.previous));
+  next.setAttribute('aria-disabled',String(!w.next));
   mine.textContent=format(v.score,lang);median.textContent=format(v.median,lang);
-  median.parentNode.hidden=!peers;
-  count.hidden=!peers;
+  median.parentNode.hidden=w.current||!peers;
+  phase.textContent=w.current?(w.hold&&kind==='vs'?c.partial+' · '+c.hold:c.partial):'';
+  empty.hidden=v.score!==null;
+  status.hidden=!w.current&&(v.score!==null||peers);
+  count.hidden=w.current||!peers;
   count.textContent=v.median!==null?c.recorded.replace('{n}',format(v.count,lang)):
-   v.count?c.sample+' · '+format(v.count,lang):c.missing;
+   v.count>=3?c.sample+' · '+format(v.count,lang):c.missing;
   report.setAttribute('aria-label',[c.report,c[kind],when.textContent].join(' · '));
-  report.hidden=typeof openWeek!=='function'||!['vs','donations'].some(key=>w[key].count||w[key].score!==null);
+  report.hidden=typeof openWeek!=='function'||!['vs','donations'].some(key=>w[key].count>=3||w[key].score!==null);
   end.hidden=count.hidden&&report.hidden;
   for(const [i,b] of [...weeks.children].entries()){
    const row=completed[i],mode=kind==='vs'&&row.mode;
-   b.setAttribute('aria-pressed',String(i===selected));
+   b.setAttribute('aria-pressed',String(i===w.index));
    b.lastChild.textContent=mode?c[mode]:'';
    b.lastChild.classList.toggle('wp-hold-label',mode==='hold');
    const label=[posterRange(row.week,lang),mode&&c[mode],c[kind],c.you+' '+format(row[kind].score,lang),
     peers&&c.median+' '+format(row[kind].median,lang)].filter(Boolean).join(' · ');
    b.setAttribute('aria-label',label);b.title=label;
   }
-  chart(chartBox,completed,state,compact);
-  daily(hold,kind==='vs'&&w.hold,ctx);
+  if(plotted!==kind){
+   chart(chartBox,completed,state,compact);plotted=kind;
+  }else if(!chartBox.hidden){
+   // Update the marker without replacing a trace that's already drawing.
+   const cursor=chartBox.querySelector('.wp-cursor');
+   cursor.hidden=completed.length===1||w.index<0;
+   if(!cursor.hidden)cursor.style.left=pulsePosition(w.index,completed.length)+'%';
+   for(const dot of chartBox.querySelectorAll('.wp-dot'))dot.classList.toggle('selected',+dot.dataset.index===w.index);
+  }
+  legend.hidden=!completed.length;peerKey.hidden=!peers;
+  daily(hold,kind==='vs'&&w.hold,ctx,w.current);
  }
  paint();
 }
@@ -267,7 +290,6 @@ export function renderWeeklyPulse(container,{performance,lang='en',selected,open
  state.observer?.disconnect();
  container.classList.add('weekly-pulse');
  container.replaceChildren();
- const usable=key=>w=>w[key].score!==null||w[key].median!==null;
  const available=completed.length>0;
  container.hidden=!available&&!running&&!loading;
  if(loading){
@@ -294,19 +316,7 @@ export function renderWeeklyPulse(container,{performance,lang='en',selected,open
  const ctx={state,c,compact,lang},card=el('div','wp-card');
  card.setAttribute('role','region');card.setAttribute('aria-label',c.title);
  card.append(header(state.id,c));container.append(card);
- if(available){
-  if(!completed.some(usable(state.kind))){
-   const other=state.kind==='vs'?'donations':'vs';
-   if(completed.some(usable(other)))state.kind=other;
-  }
-  state.selected=completed.findIndex(w=>w.week===state.week);
-  if(state.selected===-1){
-   state.week=null;state.selected=completed.findLastIndex(usable(state.kind));
-   if(state.selected===-1)state.selected=completed.length-1;
-  }
-  comparison(card,completed,ctx,openWeek);
- }
- if(running)runningPanel(card,running,ctx,!available);
+ comparison(card,{completed,running},ctx,openWeek);
  if(focus){
   const previous=[...card.querySelectorAll('button')].find(b=>
    [b.dataset.kind,b.dataset.week,b.dataset.day,b.getAttribute('aria-controls'),b.className].includes(focus));
