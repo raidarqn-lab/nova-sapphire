@@ -1,3 +1,4 @@
+import {mountAllianceChat} from './alliance-chat.js?v=1';
 import {mountAnnouncements} from './passport-announcements.js?v=board-1';
 import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=dashboard-1';
 import {copy as performanceText} from './performance-copy.js';
@@ -119,6 +120,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  let lang=locale(),stamp='',week='',day=0,selected='',full=false;
  let schedules=null,board=null,last=0,pending=false;
  const active=()=>!host.hidden&&!host.closest('[hidden]');
+ const chat=mountAllianceChat(host.querySelector('.brief'),token,active);
  const refreshClock=()=>{
   const now=new Date(),date=serverDate(now);
   if(date===stamp)return false;
@@ -236,7 +238,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  async function refresh(force=false){
   if(!active()||document.hidden||pending)return;
   if(!token||token!==getMemberToken()){host.replaceChildren();return;}
-  refreshNotices();
+  chat(lang);refreshNotices();
   if(refreshClock()){brief.greet(lang,stamp);drawTrains();drawScores();}
   else{brief.departure(lang,schedules);brief.upcoming(lang,board);}
   if(Date.now()-last<90000)return;

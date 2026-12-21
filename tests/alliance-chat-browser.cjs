@@ -1,0 +1,65 @@
+// Run after scripts/build-pages.js. No external requests may pass through.
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,
+  args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
+ try{
+ for(const width of [1270,390,800,320]){
+  const page=await browser.newPage({viewport:{width,height:960},serviceWorkers:'block',reducedMotion:'reduce'});
+  const errors=[],unexpected=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(5000);
+  await page.addInitScript(()=>{
+   sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:'test-only'}));
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t;}}});
+  });
+  const posts=Array.from({length:41},(_,i)=>({ref:String(i),name:i%2?'Summer Rain':'Moss',sent:Date.UTC(2026,11,20,14)-i*7200000,
+   text:i===0?'A quick reminder for tonight 🌙\nPlease check your shields before reset.':i===1?'See you at the rally point!':'<b>Text</b> '+('M'.repeat(500)),
+   labels:i===2?['CS/DS']:[],pinned:i===1||i===4,photos:i===1?1:0}));
+  await page.route('**/*',async route=>{
+   const req=route.request(),url=new URL(req.url());
+   if(url.origin==='https://passport.test'){
+    const file=path.resolve('dist','.'+url.pathname);
+    if(!file.startsWith(path.resolve('dist')+path.sep)||!fs.existsSync(file))return route.abort();
+    return route.fulfill({path:file});
+   }
+   if(url.hostname==='portal.join1616.com'||url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com')return route.abort();
+   if(url.hostname!=='dycbjythqwumyzseskfh.supabase.co'){unexpected.push(url.hostname);return route.abort();}
+   if(req.method()!=='POST')return route.fulfill({json:{}});
+   const {action,kind,pinned,label,before}=req.postDataJSON();
+   let json={};
+   if(action==='member-intake-get')json={playerName:'Sage',current:{profession:'Engineer',totalHeroPower:130000000,squads:[],updatedAt:new Date().toISOString()}};
+   if(action==='member-leaderboards')json={home:{week:'2026-12-07',vs:[],donations:[],personal:{},storms:[],meteorite:[]}};
+   if(action==='member-content'||action==='member-trains')json=[];
+   if(action==='member-absence-list')json={records:[]};
+   if(kind==='nvsp-announcements'){
+    assert.equal(action,'member-content');assert.equal(req.headers()['x-nova-session'],'Bearer test-only');
+    const matching=posts.filter(p=>(!pinned||p.pinned)&&(!label||p.labels.includes(label)));
+    const from=before?matching.findIndex(p=>p.ref===before)+1:0;
+    json={allowed:true,canManage:false,total:posts.length,labels:['CS/DS'],pins:posts.filter(p=>p.pinned).map(p=>p.ref),posts:matching.slice(from,from+25),more:from+25<matching.length};
+   }
+   return route.fulfill({json});
+  });
+  try{
+   await page.goto('https://passport.test/intake.html');
+   const box=page.locator('.alliance-chat'),rows=box.locator('.chat-row');
+   await rows.nth(1).waitFor();
+   assert.equal(await page.locator('.view-tabs .season-prep').getAttribute('href'),'https://join1616.com/S5');
+   assert.equal(await rows.count(),2);
+   if(process.env.NOTICE_SHOTS)await page.screenshot({path:path.join(process.env.NOTICE_SHOTS,'members-'+width+'.png')});
+   await rows.first().locator('.chat-copy').click();assert.equal(await page.evaluate(()=>window.copied),posts[0].text);
+   await box.locator('.chat-filter button').last().click();await rows.first().getByText(posts[1].name).waitFor();
+   assert.equal(await rows.count(),2);
+   await box.locator('.chat-filter button').first().click();await rows.nth(24).waitFor();
+   await box.locator('.chat-more').click();await rows.nth(40).waitFor();
+   await box.locator('select').selectOption('CS/DS');await rows.nth(1).waitFor({state:'detached'});
+   assert.equal(await rows.count(),1);assert.equal(await rows.locator('.chat-text b').count(),0);
+   assert.equal(await box.evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
+   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+   console.log('Member chat, menu link, pinned, labels, copy and 41 posts passed at',width);
+  }catch(e){console.log(errors,unexpected);throw e;}
+  finally{await page.close();}
+ }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

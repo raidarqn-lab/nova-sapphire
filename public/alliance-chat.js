@@ -1,0 +1,140 @@
+import {avatarInitials} from './passport-summary.js?v=zh-1';
+import {getMemberToken} from './member-session.js?v=manual-20261023';
+import {bountyConnection} from './nova-bounty-config.js';
+
+const words={
+ en:'Season 5 prep|Alliance announcements|All messages|Pinned|All labels|Copy|Copied|Older messages|Show less|Read more|No messages here yet|Try again|Photos unavailable|Edited|Alliance member',
+ es:'Preparación T5|Anuncios de la alianza|Todos|Fijados|Todas las etiquetas|Copiar|Copiado|Mensajes anteriores|Ver menos|Leer más|Aún no hay mensajes|Reintentar|Fotos no disponibles|Editado|Miembro de la alianza',
+ fr:'Préparation S5|Annonces de l’alliance|Tous|Épinglés|Toutes les étiquettes|Copier|Copié|Messages précédents|Réduire|Lire la suite|Aucun message|Réessayer|Photos indisponibles|Modifié|Membre de l’alliance',
+ pt:'Preparação T5|Avisos da aliança|Todos|Fixados|Todos os marcadores|Copiar|Copiado|Mensagens antigas|Ver menos|Ler mais|Ainda não há mensagens|Tentar novamente|Fotos indisponíveis|Editado|Membro da aliança',
+ de:'Saison 5 vorbereiten|Allianzankündigungen|Alle|Angeheftet|Alle Labels|Kopieren|Kopiert|Ältere Nachrichten|Weniger|Weiterlesen|Noch keine Nachrichten|Erneut versuchen|Fotos nicht verfügbar|Bearbeitet|Allianzmitglied',
+ ar:'الاستعداد للموسم 5|إعلانات التحالف|الكل|المثبتة|كل التصنيفات|نسخ|تم النسخ|رسائل أقدم|عرض أقل|قراءة المزيد|لا توجد رسائل بعد|إعادة المحاولة|الصور غير متاحة|معدّلة|عضو التحالف',
+ ko:'시즌 5 준비|연맹 공지|전체|고정|모든 라벨|복사|복사됨|이전 메시지|간략히|더 읽기|아직 메시지가 없습니다|다시 시도|사진을 사용할 수 없습니다|수정됨|연맹원',
+ id:'Persiapan Musim 5|Pengumuman aliansi|Semua|Disematkan|Semua label|Salin|Disalin|Pesan lama|Tampilkan lebih sedikit|Baca lagi|Belum ada pesan|Coba lagi|Foto tidak tersedia|Diedit|Anggota aliansi',
+ vi:'Chuẩn bị Mùa 5|Thông báo liên minh|Tất cả|Đã ghim|Tất cả nhãn|Sao chép|Đã chép|Tin cũ hơn|Thu gọn|Đọc thêm|Chưa có tin nhắn|Thử lại|Ảnh không có sẵn|Đã sửa|Thành viên liên minh',
+ 'zh-CN':'第5赛季备战|联盟公告|全部|置顶|所有标签|复制|已复制|更早的消息|收起|展开|暂无消息|重试|照片暂不可用|已编辑|联盟成员',
+ 'zh-TW':'第5賽季備戰|聯盟公告|全部|置頂|所有標籤|複製|已複製|更早的訊息|收起|展開|暫無訊息|重試|相片暫時無法使用|已編輯|聯盟成員'
+};
+function el(tag,cls,text){
+ const node=document.createElement(tag);node.className=cls;
+ if(text!=null)node.textContent=text;return node;
+}
+function btn(text,run){
+ const b=el('button','',text);b.type='button';b.onclick=run;return b;
+}
+function message(post,w,lang){
+ const article=el('article','chat-row'),face=el('span','chat-avatar',avatarInitials(post.name));
+ face.setAttribute('aria-hidden','true');
+ // Only accept signed copies in Nova's own private portrait bucket.
+ const base=new URL(bountyConnection.endpoint).origin+'/storage/v1/object/sign/nova-player-photos/game/';
+ if(typeof post.portrait==='string'&&post.portrait.startsWith(base)&&/^[a-f0-9-]{36}\?token=[A-Za-z0-9._-]+$/.test(post.portrait.slice(base.length))){
+  const img=el('img','');img.alt='';img.referrerPolicy='no-referrer';img.loading='lazy';
+  img.onerror=()=>img.remove();img.src=post.portrait;face.append(img);
+ }
+ const bubble=el('div','chat-bubble'),head=el('div','chat-head'),foot=el('div','chat-foot');
+ const body=el('div','chat-text',post.text);body.dir='auto';body.translate=false;
+ const name=el('bdi','',post.name==='Alliance member'?w[14]:post.name);name.translate=false;
+ head.append(name);
+ if(post.pinned)head.append(el('span','chat-tag',w[3]));
+ if(post.edited)head.append(el('small','',w[13]));
+ const date=new Date(post.sent),time=el('time','',date.toLocaleString(lang,{
+  timeZone:'Etc/GMT+2',month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+ }));
+ time.dateTime=date.toISOString();head.append(time);
+ bubble.append(head);
+ for(const label of post.labels)bubble.append(el('bdi','chat-tag',label));
+ bubble.append(body);
+ if(post.photos)foot.append(el('span','',w[12]+' · '+post.photos));
+ if(post.text){
+  const copy=btn(w[5],async()=>{
+   try{
+    await navigator.clipboard.writeText(post.text);copy.textContent=w[6];
+    setTimeout(()=>copy.textContent=w[5],1800);
+   }catch{
+    body.classList.remove('clamp');
+    const r=document.createRange(),s=window.getSelection();
+    r.selectNodeContents(body);s.removeAllRanges();s.addRange(r);
+   }
+  });
+  copy.className='chat-copy';copy.setAttribute('aria-live','polite');foot.append(copy);
+ }
+ bubble.append(foot);article.append(face,bubble);
+ return {article,measure(){
+  body.classList.add('clamp');
+  if(body.scrollHeight<=body.clientHeight+1)return;
+  const expand=btn(w[9],()=>{
+   const clipped=body.classList.toggle('clamp');
+   expand.setAttribute('aria-expanded',String(!clipped));expand.textContent=clipped?w[9]:w[8];
+  });
+  expand.setAttribute('aria-expanded','false');foot.prepend(expand);
+ }};
+}
+
+export function mountAllianceChat(brief,token,active){
+ const box=el('section','alliance-chat'),top=el('div','chat-tools'),title=el('h2',''),bar=el('div','chat-filter');
+ const feed=el('div','chat-feed'),more=btn('',()=>{limit+=25;load();});
+ const season=document.querySelector('.season-prep');
+ let lang='en',w,latest=0,generation=0,pinned=false,limit=2,last='',label='';
+ const all=btn('',()=>filter(false)),pin=btn('',()=>filter(true)),labels=el('select','');
+ const expand=btn('',()=>{limit=limit===2?25:2;paint();load();});
+ function filter(value){pinned=value;limit=25;paint();load();}
+ labels.onchange=()=>{label=labels.value;filter(pinned);};
+ more.className='chat-more';expand.className='chat-expand';
+ bar.append(all,pin,labels);top.append(title,bar);
+ box.hidden=true;box.append(top,feed,more,expand);brief.querySelector('.md-profile').after(box);
+ function paint(){
+  w=(words[lang]||words.en).split('|');season.textContent=w[0];
+  title.textContent=w[1];box.setAttribute('aria-label',w[1]);
+  all.textContent=w[2];pin.textContent=w[3];labels.setAttribute('aria-label',w[4]);more.textContent=w[7];
+  all.setAttribute('aria-pressed',String(!pinned));pin.setAttribute('aria-pressed',String(pinned));
+  expand.setAttribute('aria-expanded',String(limit>2));box.classList.toggle('open',limit>2);
+ }
+ function clear(){
+  generation++;box.hidden=true;feed.replaceChildren();labels.replaceChildren();label=last='';latest=0;
+ }
+ async function load(){
+  if(!token||token!==getMemberToken()){clear();return;}
+  if(!active()||document.hidden)return;
+  latest=Date.now();
+  const id=++generation,rows=[];
+  try{
+   let data,before;
+   do{
+    const res=await fetch(bountyConnection.endpoint,{method:'POST',redirect:'error',cache:'no-store',credentials:'omit',
+     headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},
+     body:JSON.stringify({action:'member-content',kind:'nvsp-announcements',pinned,label,before}),signal:AbortSignal.timeout(15000)});
+    if(!res.ok)throw Error();
+    data=await res.json();
+    if(id!==generation)return;
+    if(token!==getMemberToken()||data?.allowed===false){clear();return;}
+    if(data?.allowed!==true||data.canManage!==false||!Array.isArray(data.posts)||data.posts.some(p=>p.private!==undefined))throw Error();
+    rows.push(...data.posts);before=rows.at(-1)?.ref;
+   }while(data.more&&data.posts.length&&rows.length<limit);
+   const displayed=rows.slice(0,limit),key=JSON.stringify([lang,pinned,label,limit,data.total,data.pins,data.labels,displayed.map(({portrait,...p})=>p)]);
+   if(key===last)return;
+   const old=feed.scrollTop;
+   pin.textContent=w[3]+' · '+data.pins.length;
+   const empty=el('option','',w[4]);empty.value='';
+   labels.replaceChildren(empty,...data.labels.map(l=>el('option','',l)));
+   if(label&&!data.labels.includes(label)){label='';return load();}
+   labels.hidden=!data.labels.length;labels.value=label;
+   const rendered=displayed.map(p=>message(p,w,lang));
+   feed.replaceChildren(...rendered.map(r=>r.article));
+   if(!displayed.length)feed.append(el('p','chat-empty',w[10]));
+   box.hidden=false;more.hidden=limit===2||!data.more;
+   expand.hidden=limit===2&&rows.length<=2&&!data.more;
+   expand.textContent=limit===2?w[2]+' · '+data.total+'  ›':w[8];
+   for(const r of rendered)r.measure();
+   feed.scrollTop=old;last=key;
+  }catch{
+   if(id!==generation)return;
+   clear();box.hidden=false;more.hidden=expand.hidden=true;
+   feed.append(btn(w[11],load));
+  }
+ }
+ return function update(locale){
+  const changed=lang!==locale;lang=locale;
+  if(changed||!w)paint();
+  if(changed||Date.now()-latest>25000)load();
+ };
+}
