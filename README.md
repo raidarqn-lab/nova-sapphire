@@ -5,18 +5,20 @@
 
 ## Player Passport
 
-1. Start on **Home**. The departure time and conductor are on the train ticket. **For you** lists Storm assignments and your Win Win partner. Open **Player stats** to check your record, or choose your portrait to edit it. On a phone, **More** opens search, language, appearance and shortcuts.
-2. Open **Schedule** for train records, or choose an event to review its sign-up or published lineup. Check the date, team and seat together.
-3. Open **Weekly**, **VS points** or **Donations**. Pick the week. Sort by name or either contribution, search for a player, or choose **Show my row**. A dash means the amount is unavailable. Zero is a recorded amount.
-4. Open **Player Details** to update your record. Expand a section to edit it and save with **Update My Passport**. Open **Growth** to compare saved entries or expand the full history.
+1. On **Home**, choose **Read message** on the featured notice. Open **Announcements** at any time from the sidebar or **More** on your phone. Switch topics for published notices. Use **Pinned**, a label or search to narrow the alliance messages already loaded. **Older messages** extends the search.
+2. In **For you**, expand today's VS theme for a planning tip, check assignments in local time or open **Train schedule** and **This week’s lineups**. Expand **Favourites** to choose two shortcuts on this device.
+3. In **Your week in NvSP**, switch between **VS points** and **Donations** and select a week. Check your total, the alliance median and how many results are included. Expand **Daily VS** on a Hold week to see your own points and any confirmed caps. **Partial week** keeps ongoing results separate.
+4. Choose **View week** to see both weekly contributions. Search by name, sort by amount or choose **Show my row**. A dash means the amount is unavailable. Zero is a recorded amount.
+5. Open **My journey** for saved squad changes, personal bests, season scores, assignments and train history. Select a result for the underlying report. **Alliance** has recorded weekly totals, duel days won and confirmed event outcomes.
+6. Choose **Player stats** for a quick check or your portrait to edit **Player Details**. Expand a section, make your changes and choose **Update My Passport**. Open **Growth** for the full history.
 
 ## Portal updates
 
-The daily brief opens the train schedule and Storm lineups directly. Expand alliance announcements to read or filter messages. Personal charts cover consecutive completed weeks. Shared results show weekly VS and donation totals together. Portal updates are available in all 11 Passport languages.
+Announcements have a permanent home and a featured spot on the daily brief. Personal comparisons cover six completed weeks. Hold charts are private to the linked player. The shared weekly list contains names and overall VS and donation amounts. The Portal updates guide is available in all 11 Passport languages.
 
 ## Publishing Player Passport
 
-GitHub Pages builds the current site from `public/` with `node scripts/build-pages.js`. The build creates `dist/index.html` from `public/intake.html`. The `Publish website` workflow tests and publishes the result on pushes to `main`. See [member views, data and checks](docs/passport-dashboard-data.md). To roll back this interface release, revert its commit and let Pages republish. This release has no database migration.
+GitHub Pages builds the site from `public/` with `node scripts/build-pages.js`. The build creates `dist/index.html` from `public/intake.html`. The `Publish website` workflow tests and publishes pushes to `main`. See [member views, data, rollout and recovery](docs/passport-dashboard-data.md) for the two private database changes.
 
 The following sections describe the original Node application, which has its own local preview and invitation system.
 

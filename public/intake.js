@@ -1,3 +1,4 @@
+import {insightCopy,extraRoute,extraRoutes,addMemberPages} from './passport-insights-copy.js';
 import {mountShell} from './nova-shell.js?v=redesign-1';
 import {sections,sectionRoute,absenceTab} from './member-sections.js';
 import {overviewSearch} from './member-overview.js';
@@ -34,7 +35,8 @@ const playerAvatar=mountPassportAvatar($('player-avatar'));
 const session=getMemberSession(),call=(action,body={})=>memberAuth(action,body,session?.token||'');
 const contact=mountContact({profile:()=>record,call});
 let posterFollowsUI=false;
-const performancePanel=mountPerformance({host:$('performance'),locale,
+const paintPages=addMemberPages();
+const performancePanel=mountPerformance({host:$('performance'),locale,profile:()=>record,
  id:()=>session?.accountId||session?.playerRef||record?.playerName,
  navigate:name=>{view(name);window.scrollTo(0,0)},
  openSchedule:()=>{view('home');paintHome.showWeek()}});
@@ -125,6 +127,7 @@ const search=mountPassportSearch($('passport-search-root'),{locale,entries:()=>{
  if(record?.dig)items.push({title:digLabel(),text:'Discord @dig',context:c[6],kind:'field',target:'dig-alerts'});
  if(record?.discord)items.push({title:contactCopy[locale()][2],text:'Discord',context:c[6],kind:'field',target:'discord-info'});
  items.push(...overviewSearch(locale()));
+ for(const target of extraRoutes)items.push({target,kind:'view',title:insightCopy(locale())[target],context:'NvSP',text:target});
  items.push({title:eventCopy(locale())[0],text:'',kind:'view',context:'NvSP',target:'performance'});
  items.push(...detailSearchEntries(c[6]));
  for(const [target,key] of [['buddy','buddyTitle'],['journal','journal'],['absences','absences'],['password','account']])items.push({title:t(key),text:target==='buddy'?t('professionSummary')+' Win Win '+t('waitingHelp'):target==='password'?t('password')+' '+t('username'):'',context:c[6],kind:'view',target});return items;
@@ -156,13 +159,15 @@ function view(name,draw=true){
   history.replaceState(null,'',location.pathname+location.search);
  }
  const section=sections[name];
+ if(name!=='home')paintHome.closeMenu();
  if(section)performancePanel.select(name);
  const panel=section?'performance':name;
  document.body.dataset.passportView=panel;$('workspace').dataset.view=name;
- for(const key of ['home','performance','details','journal','rules','absences'])$(key).hidden=key!==panel;
+ for(const key of ['home','performance','details','journal','rules','absences',...extraRoutes])$(key).hidden=key!==panel;
  document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));
- if(section)history.replaceState(null,'',location.pathname+location.search+section.hash);
- else if(sectionRoute(location.hash))history.replaceState(null,'',location.pathname+location.search);
+ if(extraRoutes.includes(name))history.replaceState(null,'',location.pathname+location.search+'#'+name);
+ else if(section)history.replaceState(null,'',location.pathname+location.search+section.hash);
+ else if(sectionRoute(location.hash)||extraRoute(location.hash))history.replaceState(null,'',location.pathname+location.search);
  if(draw)paintHome();
  performancePanel.paint();
  if(name==='absences'&&!absenceRead)absenceRead=absences.load();
@@ -175,7 +180,7 @@ function restoreAbsences(){
  heading.tabIndex=-1;heading.focus({preventScroll:true});
  window.scrollTo(0,0);
 }
-window.addEventListener('hashchange',()=>{if(sectionRoute(location.hash)&&record)view(sectionRoute(location.hash));else restoreAbsences()});
+window.addEventListener('hashchange',()=>{if(record&&(sectionRoute(location.hash)||extraRoute(location.hash)))view(sectionRoute(location.hash)||extraRoute(location.hash));else restoreAbsences()});
 document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.onclick=()=>{
  if(b.dataset.view==='home'&&document.body.classList.contains('brief-open'))document.querySelector('.brief-menu').click();
  if(b.dataset.view==='rules')rules.open();else view(b.dataset.view);
@@ -185,7 +190,7 @@ $('signout').onclick=()=>{if((details?.dirty||contact.dirty||absences.dirty)&&!c
 function paint(){
  translate();
  const discordHeading=$('dc-title');if(discordHeading)discordHeading.lastChild.textContent=detailsText(locale(),'discord');
- paintClocks();paintShell(locale());
+ paintClocks();paintShell(locale());paintPages(locale());
  const homeReady=paintHome();performancePanel.paint();
  rules.paint();
  details?.paint();
@@ -203,7 +208,7 @@ mountLanguage(()=>{posterFollowsUI=true;paint();});paint();
 async function load(initial=false){
  record=await call('member-intake-get');
  details?.fill(record.current);$('workspace').hidden=false;
- rules.restore();restoreAbsences();if(sectionRoute(location.hash))view(sectionRoute(location.hash),false);
+ rules.restore();restoreAbsences();if(sectionRoute(location.hash)||extraRoute(location.hash))view(sectionRoute(location.hash)||extraRoute(location.hash),false);
  if(!$('workspace').dataset.view)view('home',false);
  $('password-form').hidden=!record.canChangePassword;
  $('username-form').hidden=!record.canChangePassword;
@@ -241,7 +246,7 @@ async function remindStale(){
  dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();update.focus();
  return true;
 }
-if(!session)login(ruleRoute(location.hash)||sectionRoute(location.hash)?location.hash:'');
+if(!session)login(ruleRoute(location.hash)||sectionRoute(location.hash)||extraRoute(location.hash)?location.hash:'');
 else finishDigLink().then(async linked=>{
  await load(true);
  if(linked!==null&&record.dig){

@@ -8,19 +8,34 @@ The public sign-in screen contains no member results. A signed-in member can ope
 
 | Link | Member view |
 | --- | --- |
+| `#announcements` | Published notices by topic and alliance messages with pins, labels and search |
+| `#journey` | Personal bests, squad growth, event records, saved seasons and train roles |
+| `#alliance` | Recorded weekly totals, complete duel days, collective squad change and Storm results |
 | `#weekly` | One selected week with player names, VS totals and donation totals |
 | `#events` | Canyon and Desert Storm sign-ups, confirmed teams and scores, boss damage, other event standings and the Meteorite archive |
 | `#trains` | Confirmed rotations, personal rides and alliance history |
 
-Select **Schedule** on the train ticket or **This week’s lineups** in **For you** to check published records. Select **Weekly leaders** to return. Individual Storm rows open their event details. Use the arrow beside alliance announcements to read and filter messages. An empty unfiltered feed takes no space.
+Open **Read message** on Home to go directly to the featured notice. The first active published notice in editorial order leads, followed by a pinned or recent text message from the loaded feed when no notice is active. The navigation dot indicates available content. It does not track read receipts. Topic, audience, expiry and permissions apply to the reader and preview. Search checks loaded messages, names and labels locally. Load older messages to extend it. With no news, Home offers the next published train or season preparation. **Announcements** stays in navigation.
+
+Open **Train schedule** or **This week’s lineups** from **For you**. Select an assignment to review its source. The daily VS heading reveals a short planning prompt. Check the live event screen for timing. The prompts use the [Alliance Duel guide](https://www.lastwartutorial.com/duel-vs/) and [Arms Race guide](https://www.lastwartutorial.com/arms-race/). Expanding **Favourites** lets members change two local shortcuts.
 
 The dashboard is for on-screen viewing. It provides no file downloads, data sharing or bulk copy commands. The private views and the timetable are excluded from browser print layouts. Sharing the public train rules sends only the public rules URL. A browser can still capture visible information, so access control and data minimization belong in the server projections.
 
 ## Reading the daily brief
 
-**Your contributions** labels the week for the signed-in player. A partial week can change. Curves show three to six consecutive completed weeks ending at the last available full period. Each metric stops at the first gap. The other metric can still have a curve. Weekly leaders have a separate publication date.
+**Your week in NvSP** keeps the six completed calendar weeks aligned across VS and donations. Select a date for the exact scores and sample size. Missing weeks break the line. A single point uses a compact reading. A submitted weekly amount takes precedence over a reconstruction from all six VS days or seven donation days. The median and combined total require three recorded weekly results for that metric. **Partial week** contains the viewer’s current readings separately.
 
-Open a personal score to load **Weekly** on demand with that week selected. An unpublished week stays selected and shows no shared results. Choose another week, search by name, sort by either amount, or select **Show my row**. Clear the filters to restore the list.
+**Daily VS** is a private detail on confirmed Hold weeks. A diamond marks that day's saved maximum. Select a day for the precise amount. No maximum is inferred from an absent setting, another week or a Win plan. The signed-in account must resolve to a unique current player and UID. Staff handoffs and the shared table have no daily breakdown. **View week** opens **Weekly** with the week and sort metric selected. Search, sort or choose **Show my row** to inspect the published amounts.
+
+**My journey** links personal records to their original event, date or train role. Saved seasons use their own roster date and up to four numeric score fields. Storm assignments describe published seats, not attendance. **Alliance** shows duel days won only with six paired daily finals. It groups Storm outcomes by team only when the record identifies that team. Same-HQ medians require at least five members. Collective growth compares the same five or more players with matching first-squad types on either side of the 30-day cutoff.
+
+## Private progress release
+
+After the weekly contributions release, apply `20261221113000_passport_season_context.sql`, then `20261221114000_passport_private_progress.sql` and publish the client. The second migration checks the current membership function revision before extending it. Both keep the existing session dispatcher. They reuse the home and archive requests and introduce no background jobs. The archive alone includes season history. The private fields live under `performance.progress` and `performance.season`.
+
+To roll back, republish the previous weekly client. Restore the exact previous `passport_performance(uuid,text,boolean)` body from `20261221103701_passport_weekly_contributions.sql` after checking for intervening edits. Keep all grants restricted. Once unused, remove the three internal helpers in dependency order, private progress before squad and season context. Run the weekly privacy tests again. Source scores, profiles and strategies are unchanged.
+
+Run `node tests/private-progress-postgres.mjs` with the local PGlite module for identity, duplicate, sparse, cap, publication, access and query plan checks. The representative fixture has 100 players, 40,600 scores and 4,900 history rows. Inspect the date-indexed score read and bounded history lookups, temporary writes, response size and four queued requests. Run the browser suites for announcements, alliance chat, the redesign, the daily brief, member dashboard and sign-in after building.
 
 ## Weekly contributions release
 

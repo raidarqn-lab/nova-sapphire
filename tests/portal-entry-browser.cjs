@@ -2,10 +2,11 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,
+  args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
   for(const scenario of ['normal','error','deep','slow']){
-   const page=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:390,height:844},reducedMotion:scenario==='deep'?'reduce':'no-preference'});
+   const page=await browser.newPage({isMobile:true,hasTouch:true,serviceWorkers:'block',viewport:{width:390,height:844},reducedMotion:scenario==='deep'?'reduce':'no-preference'});
    page.setDefaultTimeout(5000);
    const documents=[],calls=[],errors=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -13,6 +14,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const requested=Promise.withResolvers(),loading=Promise.withResolvers();
    await page.addInitScript(()=>sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:'test-only'})));
    const root=path.resolve('dist');
+   await page.routeWebSocket('**/*',socket=>{errors.push('Unexpected socket');return socket.close()});
    await page.route('**/*',async route=>{
     const req=route.request(),url=new URL(req.url());
     if(req.isNavigationRequest())documents.push(url.pathname);
@@ -22,7 +24,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      if(url.pathname==='/intake.js')await scripts.promise;
      return route.fulfill({path:file});
     }
-    if(req.method()!=='POST')return route.abort();
+    if(url.hostname!=='dycbjythqwumyzseskfh.supabase.co'||req.method()!=='POST')return route.abort();
     const {action,kind}=req.postDataJSON();
     calls.push(action);
     if(action==='member-intake-get'){
@@ -73,7 +75,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await screen.waitFor({state:'hidden'});
    if(scenario==='slow')content.resolve();
    assert.equal(await page.locator('#nova-entry a').isVisible(),false);
-   await page.locator(scenario==='error'?'#status.error':scenario==='deep'?'#absences':'.brief-ticket').waitFor();
+   await page.locator(scenario==='error'?'#status.error':scenario==='deep'?'#absences':'#home .nv-schedule').waitFor();
    const concealed=scenario==='error'?page.locator('#workspace'):hidden;
    assert.equal(await concealed.isVisible(),false);
    assert.deepEqual(documents,[target]);

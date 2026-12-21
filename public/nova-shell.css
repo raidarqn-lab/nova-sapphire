@@ -101,7 +101,7 @@
 @media screen and (max-width:999px){
  #nv-nav{border-radius:14px;padding:6px;background:var(--md-surface)}
  #nv-nav .nv-favourites{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px;padding-top:4px}
- #nv-nav .nv-favourites strong{display:none}
+
  #nv-nav .nv-favourites :is(button,.season-prep){display:flex;justify-content:center;gap:4px;font-size:13px;padding:6px;line-height:1.15}
 }
 @media screen and (max-width:800px){
@@ -138,12 +138,12 @@
 }
 /* The native list remains available in browsers without a styleable picker. */
 @supports (appearance:base-select){
- html[data-theme] .passport-page :is(.top,#home,#performance) select:not([multiple]),
- html[data-theme] .passport-page :is(.top,#home,#performance) select:not([multiple])::picker(select){appearance:base-select}
- html[data-theme] .passport-page :is(.top,#home,#performance) select:not([multiple]){
+ html[data-theme] .passport-page :is(.top,#home,#performance,#nv-nav,#announcements) select:not([multiple]),
+ html[data-theme] .passport-page :is(.top,#home,#performance,#nv-nav,#announcements) select:not([multiple])::picker(select){appearance:base-select}
+ html[data-theme] .passport-page :is(.top,#home,#performance,#nv-nav,#announcements) select:not([multiple]){
   align-items:center;gap:8px;padding-inline:12px;background-image:none;min-width:0
  }
- html[data-theme] .passport-page :is(.top,#home,#performance) select::picker-icon{
+ html[data-theme] .passport-page :is(.top,#home,#performance,#nv-nav,#announcements) select::picker-icon{
   color:var(--md-accent);font-size:13px
  }
  html[data-theme] .passport-page select::picker(select){
@@ -163,4 +163,13 @@
  #home .perf-toast img[src$="alliance-duel-vs.svg"]{display:none}
  #home .brief.md .md-stats{font-variant-numeric:tabular-nums}
  .passport-page #nv-nav button:focus-visible{outline-offset:-2px}
+}
+@media screen{
+ #nv-nav .nv-fav-editor{min-width:0;grid-column:1/-1}
+ #nv-nav .nv-fav-editor summary{display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:4px 13px;cursor:pointer;list-style:none;color:var(--md-muted);font:650 14px/1.25 var(--nv-text);letter-spacing:.035em}
+ #nv-nav .nv-fav-editor summary::-webkit-details-marker{display:none}
+ #nv-nav .nv-fav-editor summary:after{content:'';border:solid currentColor;border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg);margin-inline-start:8px}
+ #nv-nav .nv-fav-editor[open] summary:after{transform:rotate(225deg)}
+ #nv-nav .nv-fav-editor summary:is(:hover,:focus-visible){color:var(--md-accent);background:var(--md-selected);border-radius:9px}
+ #nv-nav .nv-fav-editor select{display:flex;align-items:center;justify-content:space-between;width:100%;min-width:0;margin:0 0 6px;padding:6px;font:600 15px/1.25 var(--nv-text);min-height:44px;color:var(--md-ink);background:var(--md-surface);border:1px solid var(--md-border)}
 }

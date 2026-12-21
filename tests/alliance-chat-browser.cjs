@@ -19,6 +19,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   const posts=Array.from({length:41},(_,i)=>({ref:String(i),name:i%2?'Summer Rain':'Moss',sent:Date.UTC(2026,11,20,14)-i*7200000,
    text:i===0?'A quick reminder for tonight 🌙\nPlease check your shields before reset.':i===1?'See you at the rally point!':'<b>Text</b> '+('M'.repeat(500)),
    labels:i===2?['CS/DS']:[],pinned:i===1||i===4,photos:i===1?1:0}));
+  await page.routeWebSocket('**/*',socket=>{unexpected.push('socket');return socket.close()});
   await page.route('**/*',async route=>{
    const req=route.request(),url=new URL(req.url());
    if(url.origin==='https://passport.test'){
@@ -51,9 +52,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   });
   try{
    await page.goto(width===1270?'https://passport.test/intake.html':'https://passport.test/');
-   const box=page.locator('.alliance-chat'),rows=box.locator('.chat-row');
+   const box=page.locator('#announcements .alliance-chat'),rows=box.locator('.chat-row');
+   const preview=page.locator('#home .nv-announce');
    await page.locator('#nova-entry').waitFor({state:'hidden'});
+   assert.equal(await page.locator('#home .alliance-chat').count(),0);
    if(width===390){
+    assert.equal(await preview.isVisible(),false);
+    await page.locator('.brief-menu').click();
+    await page.locator('#nv-nav [data-view=announcements]').click();
     const retry=box.locator('.chat-feed>button');
     await box.getByText(/active NvSP/).waitFor();
     assert.equal(await rows.count(),0);
@@ -61,11 +67,21 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
      mode=step;await retry.click();
      if(step!=='ready')await box.getByText('Could not load announcements').waitFor();
     }
+   }else{
+    await preview.waitFor();
+    assert.match(await preview.innerText(),/rally point/i,'The pinned post takes priority over the newer post');
+    const beforeOpen=reads.length;
+    await preview.press('Enter');
+    await box.waitFor();
+    assert.equal(reads.length,beforeOpen,'Navigating from the preview must reuse the same feed');
    }
-   await rows.nth(1).waitFor();
+   await rows.nth(24).waitFor();
    assert.equal(await page.locator('.view-tabs .season-prep').getAttribute('href'),'https://join1616.com/S5');
-   assert.equal(await rows.count(),2);
    const expand=box.locator('.chat-expand'),reader=box.locator('#alliance-reader');
+   assert.equal(await expand.getAttribute('aria-expanded'),'true');
+   if(width!==390)assert.equal(await rows.nth(1).evaluate(e=>e===document.activeElement),true);
+   await expand.press('Enter');await rows.nth(2).waitFor({state:'detached'});
+   assert.equal(await rows.count(),2);
    assert.equal(await expand.getAttribute('aria-expanded'),'false');
    assert.equal(await expand.getAttribute('aria-controls'),'alliance-reader');
    assert.equal(await reader.isVisible(),false);
@@ -76,8 +92,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     return [style.backgroundImage,style.backgroundColor,style.color];
    });
    const toggle=()=>page.locator('button.md-theme').evaluate(el=>el.click());
-   // The illustrated scene is on the train ticket. Check that the feed still
-   // follows the theme, with its original colours restored on the second switch.
+   // Restore the original feed colours on the second theme switch.
    const light=await scene();
    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
    await toggle();
@@ -125,6 +140,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    if(width===1270){
     mode='single';await page.reload();await rows.first().waitFor();
     assert.equal(await rows.count(),1);
+    assert(await reader.isVisible());
+    await expand.click();await reader.waitFor({state:'hidden'});
     await expand.click();await reader.waitFor();
     assert.equal(await rows.count(),1);
     mode='empty';
@@ -133,6 +150,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     await page.locator('#nova-entry').waitFor({state:'hidden'});
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
     assert.equal(await box.isVisible(),false);assert.equal(await rows.count(),0);
+    await page.locator('.view-tabs [data-view=home]').click();
+    assert.equal(await preview.isVisible(),false);
    }
    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
    console.log('Announcement strip, permissions, keyboard, filters, empty states and 41 posts passed at',width);

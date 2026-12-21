@@ -1,3 +1,5 @@
+import {getMemberSession} from './member-session.js?v=manual-20261023';
+import {overviewSearch} from './member-overview.js';
 import {briefCopy} from './passport-briefing.js?v=dashboard-1';
 import {el,button} from './member-ui.js';
 
@@ -16,17 +18,17 @@ const labels={
 };
 
 const updates={
- en:'Open the train schedule or your Storm lineups from the daily brief. Expand alliance announcements to read and filter messages. In Weekly, choose a week to see VS and donation totals together. Search for a player or select Show my row.',
- fr:'Ouvrez les horaires des trains ou les équipes des tempêtes depuis le point du jour. Dépliez les annonces pour lire et filtrer les messages. Dans les résultats hebdomadaires, choisissez une semaine pour voir les totaux VS et les dons. Recherchez un joueur ou retrouvez votre ligne.',
- es:'Abre el horario de trenes o las alineaciones de las tormentas en el resumen del día. Despliega los anuncios para leer y filtrar mensajes. Elige una semana para ver juntos los puntos VS y las donaciones. Busca un jugador o muestra tu fila.',
- pt:'Abra os horários dos trens ou as escalações das tempestades no resumo diário. Expanda os avisos para ler e filtrar as mensagens. Escolha uma semana para ver os totais de VS e doações juntos. Procure um jogador ou mostre sua linha.',
- de:'Öffne im Tagesbrief den Fahrplan oder die Sturmaufstellungen. Klappe die Ankündigungen auf, um Nachrichten zu lesen und zu filtern. Wähle eine Woche für die VS-Punkte und Spenden aus. Suche nach einem Spieler oder zeige deine Zeile an.',
- id:'Buka jadwal kereta atau susunan tim badai dari ringkasan hari ini. Buka pengumuman untuk membaca dan menyaring pesan. Pilih minggu untuk melihat total VS dan donasi. Cari pemain atau tampilkan barismu.',
- vi:'Mở lịch tàu hoặc đội hình Bão từ bản tin hôm nay. Mở rộng thông báo để đọc và lọc tin nhắn. Chọn tuần để xem tổng điểm VS và đóng góp. Tìm người chơi hoặc xem dòng của bạn.',
- ko:'오늘의 요약에서 열차 시간표와 폭풍 팀 편성을 확인하세요. 연맹 공지를 펼쳐 메시지를 읽고 필터링할 수 있습니다. 주를 선택하면 VS 점수와 기부 총액이 함께 표시됩니다. 플레이어를 검색하거나 내 행을 확인하세요.',
- ar:'افتح جدول القطار أو تشكيلات العواصف من الملخص اليومي. وسّع إعلانات التحالف لقراءة الرسائل وتصفيتها. اختر أسبوعًا لعرض مجموع نقاط VS والتبرعات معًا. ابحث عن لاعب أو اعرض صفّك.',
- 'zh-CN':'在每日简报中查看列车时刻表和风暴阵容。展开联盟公告即可查看和筛选消息。选择一周，同时查看该周的 VS 总分和捐献总额。可搜索玩家或定位到自己所在的行。',
- 'zh-TW':'在每日簡報中查看列車時刻表和風暴陣容。展開聯盟公告即可查看和篩選訊息。選擇一週，同時查看該週的 VS 總分與捐獻總額。可搜尋玩家或找到自己所在的列。'
+ en:'Open Announcements to read notices, find pinned messages or search loaded posts. On Home, select a week to compare VS or donations with the alliance median. Only you see your daily VS and caps on Hold weeks. My journey opens your records. Alliance shows confirmed results.',
+ fr:'Ouvrez Annonces pour lire les avis, les messages épinglés ou rechercher un message chargé. Sur l’accueil, comparez vos VS ou dons à la médiane de l’alliance par semaine. Vous seul voyez vos VS quotidiens et plafonds en semaine de réserve. Mon parcours réunit vos records et Alliance les résultats confirmés.',
+ es:'Abre Anuncios para leer avisos, ver mensajes fijados o buscar entre los cargados. En Inicio compara tus VS o donaciones con la mediana semanal. Solo tú ves tus VS diarios y límites en semanas de ahorro. Mi trayectoria reúne tus récords y Alianza los resultados confirmados.',
+ pt:'Abra Avisos para ler comunicados, ver mensagens fixadas ou pesquisar nas carregadas. No início, compare VS ou doações com a mediana semanal. Só você vê seus VS diários e limites nas semanas de economia. Minha trajetória mostra seus recordes e Aliança os resultados confirmados.',
+ de:'Unter Ankündigungen findest du Hinweise, angeheftete Beiträge und eine Suche für geladene Nachrichten. Vergleiche auf der Startseite VS oder Spenden mit dem Wochenmedian. Nur du siehst deine täglichen VS und Obergrenzen in Sparwochen. Mein Weg zeigt Rekorde, Allianz bestätigte Ergebnisse.',
+ id:'Buka Pengumuman untuk membaca pemberitahuan, melihat sematan atau mencari pesan yang dimuat. Di Beranda bandingkan VS atau donasi dengan median mingguan. Hanya kamu yang melihat VS harian dan batasmu saat pekan hemat. Lihat rekor di Perjalananku dan hasil terkonfirmasi di Aliansi.',
+ vi:'Mở Thông báo để đọc tin, xem tin ghim hoặc tìm trong tin đã tải. Tại Trang chủ, so sánh VS hoặc đóng góp với trung vị tuần. Chỉ bạn thấy điểm VS và giới hạn hằng ngày của mình trong tuần tiết kiệm. Xem kỷ lục trong Hành trình của tôi và kết quả đã xác nhận trong Liên minh.',
+ ko:'공지에서 소식과 고정 메시지를 읽고 불러온 메시지를 검색하세요. 홈에서 주간 VS 또는 기부를 연맹 중앙값과 비교하세요. 절약 주간의 내 일일 VS와 상한은 나만 볼 수 있습니다. 나의 여정에서 개인 기록을, 연맹에서 확정된 결과를 확인하세요.',
+ ar:'افتح الإعلانات لقراءة التنبيهات والرسائل المثبتة أو البحث في الرسائل المحمّلة. قارن نقاط VS أو التبرعات بالوسيط الأسبوعي من الرئيسية. أنت وحدك ترى نقاطك اليومية وحدودها في أسابيع التوفير. تجد سجلاتك في رحلتي والنتائج المؤكدة في التحالف.',
+ 'zh-CN':'打开公告阅读通知、查看置顶消息或搜索已加载的消息。在首页选择一周，将 VS 或捐献与联盟中位数比较。储备周的个人每日 VS 和上限仅自己可见。在我的历程中查看个人纪录，在联盟中查看已确认的结果。',
+ 'zh-TW':'開啟公告閱讀通知、查看置頂訊息或搜尋已載入的訊息。在首頁選擇週次，將 VS 或捐獻與聯盟中位數比較。儲備週的個人每日 VS 和上限僅自己可見。在我的歷程查看個人紀錄，在聯盟查看已確認的結果。'
 };
 
 export function mountShell(performance){
@@ -38,13 +40,41 @@ export function mountShell(performance){
  brand.onclick=e=>{e.preventDefault();nav.querySelector('[data-view=home]').click()};
  nav.prepend(brand);
  const group=el('div','nv-favourites');
- const heading=el('strong');
- const favs=['vs','donations'].map(key=>{
-  const b=button('',()=>performance.open(key,'week'));
-  b.dataset.shortcut=key;
-  return b;
+ const editor=el('details','nv-fav-editor'),heading=el('summary');
+ const key=getMemberSession()?.accountId;
+ const store=key&&'nova-favourites-v1:'+key;
+ const defaults=['vs','donations'];
+ const options=new Set(overviewSearch('en').map(row=>row.target));
+ let tools=[...defaults];
+ try{
+  const saved=store&&JSON.parse(localStorage.getItem(store));
+  if(Array.isArray(saved)&&saved.length===2&&new Set(saved).size===2&&saved.every(v=>options.has(v)))tools=saved;
+ }catch{}
+ const favs=defaults.map((_,i)=>button('',()=>{
+  editor.open=false;
+  performance.open(tools[i],defaults.includes(tools[i])?'week':undefined);
+ }));
+ const fields=defaults.map((_,i)=>{
+  const field=el('select');
+  field.onchange=()=>{
+   if(tools[1-i]===field.value)tools[1-i]=tools[i];
+   tools[i]=field.value;
+   try{if(store)localStorage.setItem(store,JSON.stringify(tools))}catch{}
+   updateTools();
+  };
+  return field;
  });
- group.append(heading,...favs,nav.querySelector('.season-prep'));
+ function updateTools(){
+  fields.forEach((field,i)=>{
+   field.value=favs[i].dataset.shortcut=tools[i];
+   favs[i].textContent=field.selectedOptions[0]?.textContent;
+  });
+ }
+ editor.append(heading,...fields);
+ editor.onkeydown=e=>{
+  if(e.key==='Escape'&&editor.open){e.stopPropagation();editor.open=false;heading.focus()}
+ };
+ group.append(editor,...favs,nav.querySelector('.season-prep'));
  nav.append(group);
  const profile=document.querySelector('.md-profile'),stats=profile.querySelector('.md-stats');
  const title=el('h1','nv-title'),fold=button('',()=>toggle(!stats.hidden),'nv-fold');
@@ -73,6 +103,14 @@ export function mountShell(performance){
   heading.textContent=shortcuts;
   fold.textContent=player;
   const copy=briefCopy(lang);
-  favs.forEach((b,i)=>b.textContent=copy[i+6]);
+  const items=overviewSearch(lang);
+  fields.forEach((field,i)=>{
+   field.setAttribute('aria-label',shortcuts+' '+(i+1).toLocaleString(lang));
+   field.replaceChildren(...items.map(({target,title})=>{
+    const label=defaults.includes(target)?copy[defaults.indexOf(target)+6]:title;
+    return new Option(label,target);
+   }));
+  });
+  updateTools();
  };
 }

@@ -12,6 +12,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  page.on('pageerror',e=>{if(!errors.length)console.log(e.stack);errors.push(e.message)});
  await page.addInitScript(()=>sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:'test-only'})));
  let tries=0;
+ await page.routeWebSocket('**/*',socket=>{errors.push('Unexpected socket');return socket.close()});
  await page.route('**/*',async r=>{
  const req=r.request(),url=new URL(req.url());
  if(url.hostname==='passport.test'){
@@ -19,7 +20,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   if(!file.startsWith(path.resolve('dist')+'/')||!fs.existsSync(file))return r.abort();
   return r.fulfill({path:file});
  }
- if(req.method()==='POST'){
+ if(url.hostname==='dycbjythqwumyzseskfh.supabase.co'&&req.method()==='POST'){
   const {action,kind}=req.postDataJSON();
   let json={};
   if(action==='member-intake-get')json={playerName:'Sage',current:{profession:'Engineer',totalHeroPower:130000000,squads:[],updatedAt:new Date().toISOString()}};
@@ -42,8 +43,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.clock.pauseAt(new Date('2026-12-12T07:18:00Z'));
  await page.goto('https://passport.test/announcements.html');
 
- const box=page.locator('.member-notices');
+ const box=page.locator('#announcements .member-notices');
  await page.waitForURL('**/intake.html#announcements');
+ await page.locator('#announcements').waitFor();
+ assert.equal(await page.locator('#home .member-notices').count(),0);
  await box.locator('.notice-status button').click();
  await box.locator('.notice-toggle').waitFor();
  assert.equal(tries,2);
@@ -78,6 +81,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.equal(await box.locator('.notice-story h3').textContent(),'Weekly awards');
  assert.equal(await box.locator('.notice-post').count(),0);
  assert.equal(await box.locator('.notice-headline').textContent(),'Weekly awards');
+ await page.locator('.view-tabs [data-view=home]').click();
+ const preview=page.locator('#home .nv-announce');
+ assert.match(await preview.innerText(),/Weekly awards/);
+ assert.doesNotMatch(await preview.innerText(),/Secret test|Train schedule/);
+ await preview.press('Enter');
+ await box.waitFor();
+ assert.equal(tries,2,'Reopening announcements must reuse the existing read');
  assert.deepEqual(errors,[]);
  console.log('Reader passed');
  }finally{await browser.close();}

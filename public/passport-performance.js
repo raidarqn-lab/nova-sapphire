@@ -215,22 +215,31 @@ export function drawPerformance(host,data,lang,pick={},openSchedule){
  query.oninput=renderRows;renderRows();
 }
 
-export function mountPerformance({host,locale,id,navigate,openSchedule}){
+export function mountPerformance({host,locale,id,navigate,openSchedule,profile}){
  const choices=Object.fromEntries(Object.entries(sections).map(([name,{kinds}])=>[name,{kind:kinds[0]}]));
  let board,data,schedules=[],stamp=0,pending=false,choice=choices.performance,last='',muted=new Set();
  const token=getMemberToken(),notice=el('aside','perf-toast');notice.hidden=true;notice.setAttribute('role','status');
  function select(name){choice=choices[name]}
- function open(kind,scope,week){
+ function open(kind,scope,week,selection={}){
   const group=sectionFor(kind);
   if(!group)return;
-  choices[group]={kind,scope,week};navigate(group);
+  choices[group]={kind,scope,week,...selection};navigate(group);
  }
  function valid(){return token&&token===getMemberToken()}
+ const target=()=>['journey','alliance'].includes(document.body.dataset.passportView)?
+  document.getElementById(document.body.dataset.passportView):host;
+ let sequence=0;
  function draw(){
-  if(!valid()||host.hidden)return;
+  const panel=target(),drawId=++sequence;
+  if(!valid()||panel.hidden)return;
   const combined={...data,schedules,storms:data.storms??board?.performance?.storms??board?.storms??[],
    meteoriteStandings:data.meteoriteStandings??board?.meteoriteStandings??[]};
-  drawPerformance(host,combined,locale(),choice,openSchedule);
+  if(panel!==host){
+   const current=()=>valid()&&drawId===sequence&&!panel.hidden;
+   import('./passport-insights.js').then(({drawInsights})=>{
+    if(current())drawInsights(panel,combined,profile(),locale(),open,navigate);
+   }).catch(()=>{if(current())panel.replaceChildren(btn(copy(locale())[30],paint))});
+  }else drawPerformance(host,combined,locale(),choice,openSchedule);
  }
  async function paint(){
   const lang=locale(),c=copy(lang);
@@ -238,12 +247,14 @@ export function mountPerformance({host,locale,id,navigate,openSchedule}){
    document.querySelector('.view-tabs [data-view='+name+'] span').textContent=label;
   }
   remind();
-  if(host.hidden||!valid())return;
+  const panel=target();
+  if(panel.hidden||!valid())return;
   if(data&&Date.now()-stamp<90000){draw();return}
   // Overlap the module download with the shared authenticated data request.
-  reportRenderer(choice.kind)?.catch(()=>{});
+  if(panel===host)reportRenderer(choice.kind)?.catch(()=>{});
+  panel.replaceChildren(el('p','perf-note','…'));
   if(pending)return;
-  pending=true;host.replaceChildren(el('p','perf-note','…'));
+  pending=true;
   try{
    const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},
     body:JSON.stringify({action:'member-leaderboards',view:'passport-events'}),signal:AbortSignal.timeout(20000),cache:'no-store'});
@@ -255,7 +266,7 @@ export function mountPerformance({host,locale,id,navigate,openSchedule}){
     const schedule=await readMemberTrains(token).catch(()=>null);
     if(valid()&&Array.isArray(schedule)){schedules=schedule;if(choice.kind==='trains')draw()}
    }
-  }catch{host.replaceChildren(el('p','perf-note',c[44]),btn(c[30],paint))}
+  }catch{if(valid()&&!target().hidden)target().replaceChildren(el('p','perf-note',c[44]),btn(c[30],paint))}
   finally{pending=false}
  }
  function remind(){

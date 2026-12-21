@@ -72,6 +72,7 @@ export function mountMatches(host,{openDetails,retry}){
  return (data,failed)=>{
   const lang=locale(),[heading,search]=matchLabels(lang);
   const pair=data?.pair;
+  card.hidden=!pair?.buddyName&&!failed;
   find('.home-kicker').textContent=t('buddyTitle')+(pair?' · '+t(pair.role==='Engineer'?'War Leader':'Engineer'):'');
   find('bdi').textContent=failed?t('loadingBuddy'):!data?helpText(lang,21):pair?.buddyName||t('waiting');
   button.title=failed?posterLabels(lang)[9]:t('details');

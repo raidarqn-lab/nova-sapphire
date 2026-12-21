@@ -16,6 +16,12 @@ const words={
  'zh-CN':'第5赛季备战|联盟公告|全部|置顶|所有标签|复制|已复制|更早的消息|收起|展开|暂无消息|重试|照片暂不可用|已编辑|联盟成员',
  'zh-TW':'第5賽季備戰|聯盟公告|全部|置頂|所有標籤|複製|已複製|更早的訊息|收起|展開|暫無訊息|重試|相片暫時無法使用|已編輯|聯盟成員'
 };
+const searchLabels={
+ en:'Search loaded messages',fr:'Rechercher dans les messages chargés',es:'Buscar en los mensajes cargados',
+ pt:'Pesquisar nas mensagens carregadas',de:'Geladene Nachrichten durchsuchen',id:'Cari di pesan yang dimuat',
+ vi:'Tìm trong tin nhắn đã tải',ar:'بحث في الرسائل المحمّلة',ko:'불러온 메시지 검색',
+ 'zh-CN':'搜索已加载的消息','zh-TW':'搜尋已載入的訊息'
+};
 const membership={
  en:'Sign in with an active NvSP member or leadership account to read announcements.',
  es:'Inicia sesión con una cuenta activa de miembro o líder de NvSP para ver los anuncios.',
@@ -99,13 +105,13 @@ function preview(post,w,lang,open){
  return item;
 }
 
-export function mountAllianceChat(brief,token,active){
+export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
  const box=el('section','alliance-chat'),strip=el('div','chat-strip'),title=el('h2','');
  const previews=el('div','chat-previews'),reader=el('div','chat-reader');
  const bar=el('div','chat-filter'),feed=el('div','chat-feed');
  const season=document.querySelector('.season-prep');
  let lang='en',w,latest=0,generation=0,pinned=false,limit=25,last='',label='';
- let open=false,posts=[],hasMore=false,scroll=0;
+ let open=false,posts=[],hasMore=false,scroll=0,headline,failed=false;
  const all=btn('',()=>filter(false)),pin=btn('',()=>filter(true)),labels=el('select','');
  const expand=btn('',()=>toggle(!open));
  const more=btn('',()=>{limit+=25;load(true)});
@@ -113,17 +119,34 @@ export function mountAllianceChat(brief,token,active){
  more.className='chat-more';expand.className='chat-expand';
  reader.id='alliance-reader';expand.setAttribute('aria-controls',reader.id);
  reader.hidden=box.hidden=true;
- bar.append(all,pin,labels);reader.append(bar,feed,more);
+ const search=el('input','chat-search'),matches=el('output','chat-matches');
+ search.type='search';search.autocomplete='off';matches.hidden=true;
+ bar.append(all,pin,labels,search,matches);reader.append(bar,feed,more);
+ function searchLoaded(){
+  const term=search.value.trim().toLocaleLowerCase(lang);
+  let count=0;
+  for(const [i,post] of posts.entries()){
+   const row=feed.children[i];if(!row)continue;
+   row.hidden=!!term&&![post.name,post.text,...post.labels].some(v=>v?.toLocaleLowerCase(lang).includes(term));
+   if(!row.hidden)count++;
+  }
+  matches.hidden=!term||!posts.length;
+  matches.textContent=matches.hidden?'':count.toLocaleString(lang)+' / '+posts.length.toLocaleString(lang);
+ }
+ search.oninput=()=>{searchLoaded();feed.scrollTop=0};
+ search.onkeydown=e=>{if(e.key==='Escape'&&search.value){e.stopPropagation();search.value='';search.oninput()}};
+
  title.append(expand);strip.append(title,previews);box.append(strip,reader);
  brief.append(box);
  function paint(){
   w=(words[lang]||words.en).split('|');season.textContent=w[0];
+  search.placeholder=searchLabels[lang]||searchLabels.en;search.setAttribute('aria-label',search.placeholder);
   box.setAttribute('aria-label',w[1]);expand.textContent=w[1];
   all.textContent=w[2];pin.textContent=w[3];labels.setAttribute('aria-label',w[4]);more.textContent=w[7];
   all.setAttribute('aria-pressed',String(!pinned));pin.setAttribute('aria-pressed',String(pinned));
  }
  function filter(value){
-  pinned=value;limit=25;scroll=0;feed.scrollTop=0;paint();load();
+  pinned=value;limit=25;scroll=0;feed.scrollTop=0;paint();return load();
  }
  function toggle(value,index){
   if(token!==getMemberToken()){clear();return}
@@ -146,7 +169,7 @@ export function mountAllianceChat(brief,token,active){
   box.classList.toggle('open',open);
   reader.hidden=!open;previews.hidden=open;
   bar.hidden=false;more.hidden=!open||!hasMore;
-  previews.replaceChildren();feed.replaceChildren();
+  previews.replaceChildren();feed.replaceChildren();matches.hidden=true;
   if(box.hidden)return;
   if(!posts.length){
    (open?feed:previews).append(el('p','chat-empty',w[10]));return;
@@ -158,16 +181,16 @@ export function mountAllianceChat(brief,token,active){
   const rendered=posts.map(post=>message(post,w,lang));
   feed.append(...rendered.map(r=>r.article));
   for(const r of rendered)r.measure();
-  feed.scrollTop=scroll;
+  searchLoaded();feed.scrollTop=scroll;
  }
  function clear(){
-  generation++;box.hidden=true;open=false;scroll=0;posts=[];hasMore=false;
+  headline=null;failed=false;onHeadline(null);generation++;box.hidden=true;open=false;scroll=0;posts=[];hasMore=false;
   feed.replaceChildren();previews.replaceChildren();labels.replaceChildren();
-  label=last='';pinned=false;limit=25;latest=0;
+  label=last=search.value='';matches.hidden=true;pinned=false;limit=25;latest=0;
   reader.removeAttribute('aria-busy');
  }
  function notice(text){
-  box.classList.remove('open');
+  failed=true;box.classList.remove('open');
   title.textContent=w[1];bar.hidden=more.hidden=previews.hidden=true;
   const status=el('p','chat-empty',text);status.setAttribute('role','status');
   feed.replaceChildren(status,btn(w[11],()=>load()));
@@ -202,8 +225,14 @@ export function mountAllianceChat(brief,token,active){
    if(label&&!data.labels.includes(label)){label='';return load()}
    labels.hidden=!data.labels.length;labels.value=label;
    // Reuse the initial page on expand. Fetch older pages only on demand.
+   failed=false;
+   if(!pinned&&!label){
+    headline=rows.find(p=>p.pinned&&p.text?.trim())||rows.find(p=>p.text?.trim());
+    onHeadline(headline?{title:headline.text,name:headline.name,date:headline.sent,pinned:headline.pinned?w[3]:''}:null);
+   }
    posts=rows;hasMore=Boolean(data.more&&data.posts.length);
    draw();last=key;
+   if(!brief.hidden&&!open&&posts.length)toggle(true);
   }catch{
    if(id!==generation)return;
    clear();paint();
@@ -212,10 +241,26 @@ export function mountAllianceChat(brief,token,active){
    if(id===generation){reader.removeAttribute('aria-busy');more.disabled=false}
   }
  }
- return function update(locale){
+ function update(locale){
   const changed=lang!==locale;lang=locale;
   if(changed||!w)paint();
   if(!token||token!==getMemberToken()){clear();return}
   if(changed||Date.now()-latest>25000)load();
+  if(!brief.hidden&&!failed&&!open&&posts.length)toggle(true);
  };
+
+ update.read=async()=>{
+  if(!headline||failed)return;
+  search.value='';
+  if(pinned||label){
+   label=labels.value='';open=true;await filter(false);
+   if(!headline||failed||brief.hidden)return;
+  }
+  toggle(true,posts.indexOf(headline));
+  const row=feed.children[posts.indexOf(headline)];
+  const read=row?.querySelector('button[aria-expanded=false]');
+  if(read)read.click();
+ };
+ update.enter=()=>{if(!failed&&!open&&posts.length)toggle(true)};
+ return update;
 }

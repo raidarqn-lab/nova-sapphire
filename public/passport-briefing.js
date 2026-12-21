@@ -1,3 +1,5 @@
+import {insightCopy} from './passport-insights-copy.js';
+import {announcementLabels} from './passport-announcements.js?v=board-1';
 import {copy as performanceText} from './performance-copy.js';
 import {sectionNames} from './member-sections.js';
 import {posterLabels,memberPoster,posterText} from './night-express.mjs?v=swaps-1';
@@ -87,10 +89,17 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
  const assignments=el('section','nv-assignments'),lineups=action('nv-lineups',()=>selectBoard('storms',true));
  lineups.setAttribute('aria-controls','dashboard-storms');
  const header=el('div','nv-section-head'),label=el('h2');
- header.append(label,lineups);assignments.append(header,weekly,info);
- const summary=el('section','md-summary');
- root.classList.add('md');root.append(greeting,ticket,assignments,summary);host.prepend(root);
- const overview=mountOverview({weekly,summary,greeting,profile,open:(...args)=>performancePanel.open(...args)});
+ const schedule=action('nv-schedule',()=>showTrain(nextTrain(ticketState.schedules)));
+ const shortcuts=el('div','nv-shortcuts');
+ shortcuts.append(schedule,lineups);
+ const today=el('div','nv-today'),row=el('div','nv-main-row'),side=el('div','nv-side');
+ const bulletin=action('nv-announce brief-ticket',()=>{});
+ bulletin.hidden=true;
+ header.append(label);assignments.append(header,weekly,info,shortcuts);
+ const summary=el('section','nv-pulse-host');
+ root.classList.add('md');today.append(bulletin,ticket);row.append(summary,side);
+ root.append(greeting,today,assignments,row);host.prepend(root);
+ const overview=mountOverview({weekly,summary,side,greeting,profile,navigate,refresh,open:(...args)=>performancePanel.open(...args)});
  const tabs=document.querySelector('.view-tabs'),top=document.querySelector('.top');
  const tab=name=>tabs.querySelector('[data-view="'+name+'"]');
  const bar=el('nav','brief-nav'),menu=action('brief-menu',toggleMenu);
@@ -126,7 +135,7 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
  }
  function greet(lang,date){
   const c=briefCopy(lang),h=homeCopy(lang),member=profile();
-  label.textContent=c[3];lineups.textContent=stormLabels(lang)[0]+'  ›';
+  label.textContent=c[3];lineups.textContent=stormLabels(lang)[0]+'  ›';schedule.textContent=c[12]+'  ›';
   const title=el('h2'),current=member?.current;
   title.append(el('bdi',null,member?.playerName));
   title.append(el('span',null,current?.profession?t(current.profession):'—'));
@@ -170,10 +179,38 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   scene.append(el('span','ticket-engine'));
   ticket.replaceChildren(scene,text);
   ticket.onclick=schedules===false?refresh:()=>showTrain(next);
+  if(!next&&Array.isArray(schedules)){
+   const season=document.querySelector('.season-prep');
+   kicker.textContent='NvSP  ·  1616';
+   at.textContent=season.textContent;
+   detail.remove();text.lastChild.firstChild.textContent=c[9];
+   ticket.onclick=()=>season.click();
+  }
+ }
+ function news(lang,post,open){
+  bulletin.hidden=!post;ticket.hidden=!!post;
+  bulletin.replaceChildren();
+  if(!post)return;
+  const a=announcementLabels(lang),c=insightCopy(lang);
+  const scene=el('span','ticket-scene'),text=el('span','ticket-copy'),kicker=el('span','ticket-next');
+  const marker=post.priority?a[post.priority]:post.pinned;
+  if(marker)kicker.append(el('b','',marker));
+  kicker.append(a[0]);
+  if(post.date)kicker.append(el('time','',new Intl.DateTimeFormat(lang,{day:'numeric',month:'short',timeZone:'Etc/GMT+2'}).format(new Date(post.date))));
+  const clip=(s,n)=>{
+   const chars=Array.from((s||'').replace(/\s+/g,' ').trim());
+   return chars.length<=n?chars.join(''):chars.slice(0,n-1).join('')+'…';
+  };
+  const title=el('strong','',clip(post.title,110));title.dir='auto';
+  const sub=el('span','ticket-detail',clip(post.body||post.name,125));
+  sub.dir='auto';text.append(kicker,title);
+  if(sub.textContent)text.append(sub);
+  const link=el('span','ticket-link',c.read);link.append(el('i','nv-pulse'));text.append(link);
+  bulletin.dataset.priority=post.priority||0;bulletin.append(scene,text);bulletin.onclick=open;
  }
  function results(lang,board){
   growth.textContent=homeCopy(lang)[2]+' ↗';
   overview(lang,board,briefCopy(lang));
  }
- return {greet,departure,results,menuState};
+ return {greet,departure,news,results,menuState};
 }

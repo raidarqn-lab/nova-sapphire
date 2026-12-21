@@ -50,6 +50,7 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  page.setDefaultTimeout(4000);
  page.on('pageerror',e=>{console.error(e);errors.push(e.message)});
  await page.clock.setFixedTime(new Date('2026-12-17T07:18:00Z'));
+ await page.routeWebSocket('**/*',socket=>{errors.push('Unexpected socket');return socket.close()});
  await page.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url());
   if(url.origin==='https://passport.test'){
@@ -60,7 +61,7 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
    if(file.endsWith('.css'))return route.fulfill({contentType:'text/css',body:fs.readFileSync(file,'utf8').replace(/@import[^;]*?url\([^)]*\);/g,'')});
    return route.fulfill({path:file});
   }
-  if(req.method()!=='POST')return route.abort();
+  if(url.hostname!=='dycbjythqwumyzseskfh.supabase.co'||req.method()!=='POST')return route.abort();
   const {action,view}=req.postDataJSON();logs.push({action,view});
   const json={
    login:{token:'a'.repeat(64),user:{id:'synthetic',username:'test',playerName},expiresAt:'2027-01-20T07:00:00Z'},
@@ -81,7 +82,7 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  await click('.md-theme');await preview('login-dark');await click('.md-theme');
  await at('[name=username]').fill('test');await at('[name=password]').fill('example1234');
  await click('#submit');
- await at('#nova-entry').waitFor({state:'hidden'});await at('.md-score-vs').waitFor();
+ await at('#nova-entry').waitFor({state:'hidden'});await at('.weekly-pulse .wp-mine').waitFor();
  await page.evaluate(()=>document.fonts.ready);
  assert(!logs.some(r=>r.view==='passport-events'));
  assert.equal(appDownloads,1);
@@ -94,10 +95,20 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  assert(await at('.md-stats').isVisible());
  assert.match(await at('.md-stats').innerText(),/182,345,120/);
  await click('.nv-fold');
- assert((await at('.md-score-vs').innerText()).includes(weeks[0].vs.score.toLocaleString('en')));
- assert.equal(await at('.md-score-vs .nv-trend').count(),1);
- assert.equal(await at('.md-score-donations .nv-trend').count(),0,'A missing week must break the trend');
+ assert.equal(await at('.wp-mine').innerText(),weeks[0].vs.score.toLocaleString('en'));
+ assert.equal(await at('.wp-dot.score').count(),4);
+ assert.equal(await at('.weekly-pulse .wp-median').isVisible(),false);
+ await click('.wp-pick [data-kind=donations]');
+ assert.equal(await at('.wp-dot.score').count(),3);
+ assert.equal(await at('.wp-line path[stroke]').count(),1,'A missing week must break the trend');
+ await click('.wp-weeks [data-week="'+weeks[1].week+'"]');
+ assert.equal(await at('.wp-mine').innerText(),'—');
+ await click('.wp-weeks [data-week="'+week+'"]');
+ await click('.wp-pick [data-kind=vs]');
+ assert.equal(await at('.wp-mine').innerText(),weeks[0].vs.score.toLocaleString('en'));
  assert.equal(await at('#home .brief-event,#home .war-opening,#home .member-notices:visible').count(),0);
+ assert(await at('.nv-lineups').isVisible());
+ assert(await at('.nv-schedule').isVisible());
  assert.match(await at('.md-event-desert').innerText(),/Sub/);
  const screen=async width=>{
   await page.setViewportSize({width,height:width<600?900:1040});
@@ -136,10 +147,10 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  await click('.view-tabs [data-view=home]');
  if(await at('#dashboard-storms').isVisible())await back.click();
  assert.equal(await back.isVisible(),false);
- assert.equal(await at('.md-summary .md-switch,.md-summary table,.md-summary .md-teams').count(),0);
+ assert.equal(await at('.weekly-pulse .md-switch,.weekly-pulse table,.weekly-pulse .md-teams').count(),0);
  await viewOnly('#home');
  assert.equal(await at('[aria-controls=dashboard-meteor],.md-event-meteorite').count(),0);
- await click('.md-score-vs');
+ await click('.weekly-pulse .wp-open');
  assert.equal(await at('.view-tabs [aria-pressed=true]').getAttribute('data-view'),'weekly');
  assert.equal(await at('[data-kind=meteorite],[data-kind=boss]').count(),0);
  const table=at('.nv-contributions');
@@ -162,13 +173,19 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  await viewOnly('#performance');
  await click('.view-tabs [data-view=performance]');
  await at('[data-kind=canyon]').waitFor();
- assert.equal(await at('[data-kind=donations],[data-kind=vs]').count(),0);
+ assert.equal(await at('#performance [data-kind=donations],#performance [data-kind=vs]').count(),0);
  for(const kind of ['boss','rampage']){
   await click('[data-kind='+kind+']');await at('.mb-stats').waitFor();await preview(kind+'-dark');
   await screen(320);await fits(kind);await screen(1440);
  }
  await click('[data-kind=meteorite]');await at('.me-board').waitFor();await preview('meteorite-dark');
  await click('[data-kind=canyon]');await at('.me-board').waitFor();
+ await click('.view-tabs [data-view=journey]');
+ await at('#journey [data-topic=trains] button').filter({hasText:/passenger/i}).click();
+ await at('.mt-stats [data-role=passenger][aria-pressed=true]').waitFor();
+ assert.match(await at('.mt-results').innerText(),/Carriage.*3/i);
+ await click('.mt-clear');
+ assert.equal(await at('.mt-stats [data-role=passenger]').getAttribute('aria-pressed'),'false');
  await click('.view-tabs [data-view=trains]');await at('.mt-ticket').waitFor();await preview('trains-dark');
  await click('.mt-stats [data-role=passenger]');
  assert.match(await at('.mt-results').innerText(),/Carriage.*3/i);
@@ -177,7 +194,9 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  await page.evaluate(()=>document.fonts.ready);
  assert(await at('.whole-week h3').first().evaluate(el=>getComputedStyle(el).color!==getComputedStyle(el.closest('.home-trains')).backgroundColor));
  await back.click();await click('.md-theme');
- await click('.md-event-desert');await at('.me-board').waitFor();await preview('desert-light');
+ await click('.md-event-desert');
+ await at('[data-kind=desert][aria-pressed=true]').waitFor();
+ await at('.me-board').waitFor();await preview('desert-light');
  await screen(390);await preview('desert-mobile');await fits('desert');
  await click('.view-tabs [data-view=home]');
  await screen(320);
@@ -203,6 +222,14 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
   await at('#performance[data-section='+section+'] '+content).first().waitFor();
   assert.equal(await at('.view-tabs [aria-pressed=true]').getAttribute('data-view'),section);
   assert.equal(await at('[download],.md-export').count(),0);
+ }
+ for(const name of ['announcements','journey','alliance']){
+  await page.goto('https://passport.test/index.html?lang=en#'+name);
+  await at('#'+name).waitFor();
+  assert.equal(await at('.view-tabs [aria-pressed=true]').getAttribute('data-view'),name);
+  assert.equal(await at('#home').isVisible(),false);
+  assert.equal(await at('[download],.md-export').count(),0);
+  await fits('deep link '+name);
  }
  assert.deepEqual(errors,[]);console.log('Member Passport integration checks passed');
  }finally{await browser.close()}

@@ -10,12 +10,28 @@ const profile={name:playerName,totalHeroPower:182345120,individualPower:34298655
 const rows=['Aspen','Orion','Quill',playerName,'Harbor','Iris'].map((name,index)=>({
  name,score:90500000-index*3100000,rank:index+1,ref:'ref'+index,mine:name===playerName,tag:'NvSP'
 }));
-const weeks=[85100000,81200000,87900000,85700000,72100000,83400000].map((score,index)=>({
+const weeks=[9950000,81200000,87900000,85700000,72100000,83400000,76300000].map((score,index)=>({
  week:new Date(Date.parse(week)-index*7*86400000).toISOString().slice(0,10),
  vs:{score,rank:index+3,total:3746829934-index*200057,count:98,partial:index===0},
  donations:{score:36600-index*300,rank:index+9,total:2134930-index*2000,count:97,partial:index===0},
  opponent:{tag:index%2?'SOL':'HALO',server:1617,total:3234004123+index*127000000,count:96,partial:index===0}
 }));
+// Only this linked member's private response carries daily values. The
+// rejected legacy payload below deliberately has different amounts.
+const readings=(monday,amounts)=>amounts.map((score,i)=>({
+ day:new Date(Date.parse(monday)+i*86400000).toISOString().slice(0,10),score,max:i<4?12000000:null
+}));
+const progress={
+ weeks:weeks.slice(1).map((w,i)=>({
+  week:w.week,mode:i===0?'hold':i===1?'win':null,
+  vs:{score:w.vs.score,median:[74300000,77100000,68800000,75200000,68400000,73100000][i],count:92,total:7030000000-i*38000000},
+  donations:{score:w.donations.score,median:28100+i*330,count:96,total:3059000-i*15000},
+  hold:i===0?{days:readings(w.week,[11100000,10300000,11700000,9900000,20400000,17800000])}:null
+ })),
+ hold:{week,days:readings(week,[null,0,4350000,5600000])},
+ squads:{hq:35,score:22000000,median:20120000,count:39},
+ growth:{days:30,count:75,before:18700000,after:20600000}
+};
 const storms=['canyon','desert'].map((mode,i)=>({mode,date:i?'2026-12-18':today,team:i?'B':'A',
  published:true,provisional:false,time:'18:00',signups:rows.map(r=>({...r,seat:r.mine&&i?'sub':'starter'}))}));
 // Older payloads contain private daily scores, standings and strategy fields.
@@ -26,25 +42,49 @@ const shared={profile,today,storms,settings:{vs:true,donations:true,topVS:true,t
 const currentRows=rows.map(r=>r.mine?{...r,score:weeks[0].vs.score,rank:3}:
  r.rank===3?{...r,rank:4}:r).sort((a,b)=>a.rank-b.rank);
 const donations=currentRows.map((r,i)=>({...r,score:r.mine?36600:42000-i*2000}));
+// The latest full table must reconcile to the same aggregate shown on Home.
+const peers=Array.from({length:90},(_,i)=>({name:'Scout '+(i+1),ref:'s'+i,mine:false}));
+const fullVS=[...rows,...peers.slice(0,86).map((r,i)=>({...r,score:74300000+(39.5-i)*200000}))];
+const fullDonations=[...donations.map(r=>({...r,score:r.score-300})),
+ ...peers.map((r,i)=>({...r,score:28100+(41.5-i)*200}))];
+const latest=progress.weeks[0];
+for(const [metric,entries] of [[latest.vs,fullVS],[latest.donations,fullDonations]]){
+ const scores=entries.map(e=>e.score).sort((a,b)=>a-b);
+ assert.equal(scores.length,metric.count);
+ assert.equal((scores[scores.length/2-1]+scores[scores.length/2])/2,metric.median);
+ metric.total=scores.reduce((sum,n)=>sum+n,0);
+}
+const duel=latest.hold.days.map(({day},i)=>({day,alliance:1050000000+i*50000000,opponent:1125000000}));
+latest.matchup={tag:'RID',server:1631,days:duel,
+ alliance:duel.reduce((sum,d)=>sum+d.alliance,0),opponent:duel.reduce((sum,d)=>sum+d.opponent,0)};
 const home={week,vs:currentRows.slice(0,5),donations:donations.slice(0,5),
  personal:{vs:weeks[0].vs,donations:weeks[0].donations},meteorite:[],storms,meteoriteStandings:[],
  performance:{...shared,weeks}};
 const reports=[
  {kind:'vs',scope:'week',day:week,rows:currentRows,strategy:{mode:'hold',target:6543210,cap:7654321}},
  {kind:'donations',scope:'week',day:week,rows:[...donations].reverse()},
- {kind:'vs',scope:'week',day:weeks[1].week,rows},
- {kind:'donations',scope:'week',day:weeks[1].week,rows:donations.map(r=>({...r,score:r.score-300}))},
+ {kind:'vs',scope:'week',day:weeks[1].week,rows:fullVS},
+ {kind:'donations',scope:'week',day:weeks[1].week,rows:fullDonations},
+ {kind:'canyon',scope:'alliance',day:'2026-12-03',time:'18:00',team:'A',won:true,
+  rows:[{name:'Aspen',score:1234056},{name:playerName,mine:true,score:608102}]},
+ {kind:'canyon',scope:'alliance',day:'2026-12-10',time:'18:00',team:'A',won:false,
+  rows:[{name:playerName,mine:true,score:578512}]},
+ ...['39','64','87'].flatMap((scope,i)=>[16,9].map(day=>({
+  kind:'boss',scope,day:'2026-12-'+String(day).padStart(2,'0'),time:'18:00',source:'tool',
+  rows:[{score:1503204278+3231000*i-day*12000,rank:3+i,mine:true}]
+ }))),
  ...[203,278,192,178].map((value,i)=>({kind:'vs',scope:'day',day:'2026-12-'+(17-i),
-  rows:currentRows.map(r=>({...r,score:Math.round(r.score*value/851)}))})),
+  rows:currentRows.map(r=>({...r,score:r.name==='Aspen'?value*100000:Math.round(r.score*value/851)}))})),
  {kind:'vs',scope:'day',day:'2026-12-10',rows:rows.map(r=>({...r,score:r.score/5}))},
  {kind:'donations',scope:'day',day:today,rows:[{name:'DayOnly',score:43327,rank:1,mine:true}]}
 ];
 const performance={...shared,weeks,reports,trainLog:[],meteoriteStandings:[]};
+const season=[{season:5,date:'2026-12-11',scores:{mutualAssistance:1825,conquest:34810,defeat:0,cleanUp:975}}];
 const posts=['Please check your shields before reset.','Check your team and arrival time for Desert Storm.','The train schedule has been posted.']
  .map((text,i)=>({ref:String(i+1),name:i?'Moss':'Lark',sent:Date.UTC(2026,11,16,19-i),text,
   labels:i?['CS/DS']:[],pinned:false,photos:0}));
 
-function response({action,view,kind}){
+function response({action,view,kind},linked){
  switch(action){
   case 'member-intake-get':return {playerName,
    current:{...profile,updatedAt:'2026-12-16T01:00:00Z',squads:[{type:'Tank',power:22000000}]},
@@ -53,7 +93,11 @@ function response({action,view,kind}){
     data:{...profile,squads:power==null?[]:[{type:'Tank',power}]}
    }))
   };
-  case 'member-leaderboards':return view==='passport-events'?{performance}:view==='passport-home'?{home}:undefined;
+  case 'member-leaderboards':{
+   const access=data=>linked?{...data,progress}:data;
+   return view==='passport-events'?{performance:access(linked?{...performance,season}:performance)}:
+    view==='passport-home'?{home:{...home,performance:access(home.performance)}}:undefined;
+  }
   case 'member-content':return kind==='nvsp-announcements'?
    {allowed:true,canManage:false,total:posts.length,labels:['CS/DS'],pins:[],posts,more:false}:[];
   case 'member-win-win-get':return {pair:{buddyName:'Pine',role:'Engineer'},matches:[]};
@@ -63,9 +107,11 @@ function response({action,view,kind}){
 }
 
 async function weeklyOnly(page){
- const scope=page.locator('#home .md-summary,#dashboard-weekly,#home .perf-toast,#performance[data-section=weekly]');
- const markup=(await scope.evaluateAll(nodes=>nodes.map(n=>n.outerHTML))).join(' ');
+ const scope=page.locator('#home .perf-toast,#performance[data-section=weekly]');
+ const html=loc=>loc.evaluateAll(nodes=>nodes.map(n=>n.outerHTML).join(' '));
+ const markup=await html(page.locator('#home,#performance[data-section=weekly]'));
  assert.doesNotMatch(markup,/HALO|\bSOL\b|DayOnly|3,?234,?004,?123|3,?746,?829,?934|2,?134,?930|20,?300,?000|43,?327|7,?654,?321|6,?543,?210|12,?345,?678|23,?456,?789/i);
+ assert.doesNotMatch(await html(scope),/11,?100,?000|12,?000,?000|74,?300,?000|28,?100|\bmedian\b|wp-hold/i);
  const text=(await scope.allTextContents()).join(' ');
  assert.doesNotMatch(text,/\b(?:daily|rank(?:ings?)?|opponent|hold|strategy|over|under|cap|status|movement|target|average)\b|#\d|your share|personal best|previous week|your progress|great work|(?:^|\s)[+−-]\d|%/i);
  assert.equal(await scope.locator('.nv-ring,.nv-pair-bars,.perf-chart,.perf-scopes,.perf-stats,.md-track,.brief-rank,.perf-plan,.perf-status,.perf-change,.perf-rank-change').count(),0);
@@ -73,11 +119,10 @@ async function weeklyOnly(page){
  assert.equal(await page.locator('#home .perf-toast:visible').count(),0);
 }
 
-async function run(browser,width,theme){
+async function run(browser,width,theme,linked=true){
  const label=theme+'-'+width;
- // Member sign-in and a leadership handoff must use the same limited views.
- const token=(theme==='dark'?'lm_':'')+'a'.repeat(64);
- const context=await browser.newContext({viewport:{width,height:width===390?844:1000},
+ const token=(linked?'':'lm_')+'a'.repeat(64);
+ const context=await browser.newContext({viewport:{width,height:width===390?844:1000},hasTouch:width===390,
   serviceWorkers:'block',colorScheme:theme,reducedMotion:'reduce',timezoneId:'America/Toronto'});
  const errors=[],views=[];
  await context.routeWebSocket('**/*',socket=>{errors.push('Unexpected socket');return socket.close()});
@@ -101,7 +146,7 @@ async function run(browser,width,theme){
    const body=req.postDataJSON();
    if(req.headers()['x-nova-session']!=='Bearer '+token)errors.push('Session missing on '+body.action);
    if(body.action==='member-leaderboards')views.push(body.view);
-   const json=response(body);
+   const json=response(body,linked);
    if(json!==undefined)return route.fulfill({json});
    errors.push('Unexpected action '+body.action+' '+body.view);
   }
@@ -123,6 +168,10 @@ async function run(browser,width,theme){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,label+' '+view);
   if(process.env.QA_PREVIEW){
    const file=path.join(process.env.QA_PREVIEW,view+'-'+label);
+   // Keep the pointer off navigation so hover cannot mask the selected page.
+   await page.mouse.move(width-1,1);
+   await ready();
+   if(width===390)await page.waitForTimeout(220); // let the native tap highlight fade
    await page.screenshot({path:file+'.png'});
    await page.screenshot({path:file+'-full.png',fullPage:true});
   }
@@ -130,59 +179,109 @@ async function run(browser,width,theme){
  try{
   await page.goto('https://passport.test/index.html?lang=en');
   await at('#nova-entry').waitFor({state:'hidden'});
-  await at('.chat-row').nth(1).waitFor();
-  await at('.md-score-vs').waitFor();
+  const pulse=at('#home .weekly-pulse');
+  await pulse.locator('.wp-mine').waitFor();
+  await at('#home .nv-announce').waitFor();
   const homeMs=await ready();
   assert.equal(await at('html').getAttribute('data-theme'),theme);
   assert.deepEqual(views,['passport-home']);
+  const activate=item=>width===390?item.tap():item.press('Enter');
+  const pick=kind=>pulse.locator('.wp-pick [data-kind='+kind+']');
+  const date=i=>pulse.locator('.wp-weeks [data-week="'+weeks[i].week+'"]');
+  const hold=pulse.locator('.wp-card>.wp-hold');
+  const running=pulse.locator('.wp-running');
+  const report=pulse.locator('.wp-open');
+  assert.equal(await pulse.locator('.wp-mine').innerText(),'81,200,000');
+  assert.equal(await at('#home .alliance-chat,#home .member-notices,#home .brief-event,#home .war-opening,.home-boards .score-board').count(),0);
   assert.equal(await at('.md-stats').isVisible(),false);
-  assert.equal(await at('.brief-heading>button').isVisible(),false);
-  assert.match(await at('.md-score-vs').innerText(),/85,100,000/);
-  assert.match(await at('.md-score-donations').innerText(),/36,600/);
-  assert.match(await at('.md-event-desert').innerText(),/Sub/);
-  for(const key of ['vs','donations']){
-   const trend=at('.md-score-'+key+' .nv-trend');
-   assert(await trend.isVisible());
-   assert.equal(await trend.evaluate(node=>getComputedStyle(node).animationName),'none');
-   const expected=weeks.filter(w=>!w[key].partial).reverse().map(w=>{
-    const date=new Date(w.week+'T12:00Z').toLocaleDateString('en',{timeZone:'UTC',month:'short',day:'numeric'});
-    return date+' · '+w[key].score.toLocaleString('en');
-   });
-   assert.equal(await trend.getAttribute('aria-label'),expected.join(', '));
-   assert.deepEqual(await trend.locator('i').evaluateAll(dots=>dots.map(dot=>dot.title)),expected);
-  }
-  assert.equal(await at('.nv-trend.nv-wait').count(),0);
-  assert.match(await at('.chat-row').first().innerText(),/shields before reset/);
-  assert.equal(await at('.chat-row').count(),2);
-  assert.equal(await at('.chat-filter').isVisible(),false);
+  assert(await at('.nv-today').isVisible());
+  assert(await at('.nv-growth').isVisible());
   await weeklyOnly(page);
-  assert.equal(await at('#home .brief-event,#home .war-opening,#home .member-notices:visible').count(),0);
+  if(!linked){
+   // A leadership handoff and old server data must never fabricate medians,
+   // daily scores or limits from raw reports and strategy fields.
+   assert.equal(await pulse.locator('.wp-median:visible,.wp-count:visible,.wp-col').count(),0);
+   assert.doesNotMatch(await pulse.innerText(),/hold|cap|median|daily|rank|#\d|%/i);
+   await activate(report);
+   await at('#performance[data-section=weekly] .nv-contributions tbody tr.mine').waitFor();
+   await weeklyOnly(page);
+   assert.deepEqual(errors,[]);
+   return;
+  }
+  assert.equal(await pulse.locator('.wp-median').innerText(),'74,300,000');
+  assert.match(await at('.nv-growth').innerText(),/20,120,000/);
+  assert.match(await at('.nv-club').innerText(),/RID/);
+  assert((await at('.nv-club').innerText()).includes(latest.vs.total.toLocaleString('en')));
+  assert((await at('.nv-club').innerText()).includes(latest.donations.total.toLocaleString('en')));
+  assert.match(await pulse.locator('.wp-count').innerText(),/92/);
+  assert.match(await pulse.locator('.wp-when').innerText(),/Dec 7.*13/);
+  assert.equal(await pulse.locator('.wp-line .wp-dot.score').count(),6);
+  assert.equal(await pulse.locator('.wp-line .wp-dot.median').count(),6);
+  assert.equal(await pulse.locator('.waiting,.play').count(),0,'Reduced motion must show finished charts');
+  assert.equal(await date(1).getAttribute('aria-pressed'),'true');
+  const columns=hold.locator('.wp-col');
+  assert.equal(await hold.locator('.wp-toggle').getAttribute('aria-expanded'),'true');
+  assert.equal(await columns.count(),6);
+  assert.equal(await hold.locator('.wp-bar').count(),6);
+  assert.equal(await hold.locator('.wp-cap').count(),4);
+  assert.equal(await running.locator('.wp-toggle').first().getAttribute('aria-expanded'),'false');
   await check('review');
-  await at('.chat-expand').press('Enter');
-  await at('.chat-row').nth(2).waitFor();
-  assert(await at('.chat-filter').isVisible());
-  assert.match(await at('.chat-row').last().innerText(),/train schedule/);
-  await at('.chat-expand').press('Enter');
-  await at('.chat-row').nth(2).waitFor({state:'detached'});
-  assert.equal(await at('.chat-filter').isVisible(),false);
+  if(width===390&&process.env.QA_PREVIEW){
+   await pulse.evaluate(n=>n.scrollIntoView({block:'start',behavior:'instant'}));
+   await ready();
+   await page.screenshot({path:path.join(process.env.QA_PREVIEW,'progress-'+label+'.png')});
+  }
+  await activate(columns.first());
+  assert.match(await hold.locator('.wp-reading').innerText(),/11,100,000.*12,000,000/);
+  await activate(columns.last());
+  assert.match(await hold.locator('.wp-reading').innerText(),/17,800,000.*No cap/);
+  await hold.locator('.wp-toggle').press('Space');
+  assert.equal(await columns.first().isVisible(),false);
+  await activate(running.locator('.wp-toggle').first());
+  assert.deepEqual(await running.locator('.wp-values bdi').allTextContents(),['9,950,000','36,600']);
+  const partial=running.locator('.wp-col');
+  assert.equal(await partial.first().locator('.wp-bar').count(),0,'Missing is not zero');
+  assert.match(await partial.first().getAttribute('aria-label'),/—/);
+  assert.match(await partial.nth(1).getAttribute('aria-label'),/ 0 /);
+  assert.equal(await partial.nth(1).locator('.wp-bar').count(),1);
+  await activate(running.locator('.wp-toggle').first());
+  await activate(date(2));
+  assert.equal(await pulse.locator('.wp-mine').innerText(),'87,900,000');
+  assert.equal(await pulse.locator('.wp-median').innerText(),'77,100,000');
+  assert.equal(await hold.isVisible(),false);
+  await activate(pick('donations'));
+  assert.equal(await pick('donations').getAttribute('aria-pressed'),'true');
+  assert.equal(await date(2).getAttribute('aria-pressed'),'true');
+  assert.equal(await pulse.locator('.wp-mine').innerText(),'36,000');
+  assert.equal(await pulse.locator('.wp-median').innerText(),'28,430');
+  assert.match(await pulse.locator('.wp-count').innerText(),/96/);
+  await activate(date(1));
+  assert.equal(await pulse.locator('.wp-mine').innerText(),'36,300');
+  assert.equal(await hold.isVisible(),false);
+  await activate(pick('vs'));
+  assert.equal(await hold.locator('.wp-toggle').getAttribute('aria-expanded'),'false');
+  await weeklyOnly(page);
+  assert.deepEqual(views,['passport-home'],'Metric and period switches must be local');
   const start=await page.evaluate(()=>window.performance.now());
-  await at('.md-score-vs').click();
+  await activate(report);
   const table=at('#performance[data-section=weekly] .nv-contributions');
   const mine=table.locator('tbody tr.mine');
   await mine.waitFor();
   const weeklyMs=Math.round(await ready()-start);
   assert.deepEqual(views,['passport-home','passport-events']);
   assert.equal(await table.locator('thead th').count(),3);
-  assert.equal(await table.locator('tbody tr').count(),currentRows.length);
+  assert.equal(await table.locator('tbody tr').count(),fullDonations.length);
   assert.equal(await mine.locator('bdi').first().innerText(),playerName);
   const amounts=async()=>(await mine.locator('td,th').allTextContents()).slice(1);
-  assert.deepEqual(await amounts(),['85,100,000','36,600']);
+  assert.deepEqual(await amounts(),['81,200,000','36,300']);
   await weeklyOnly(page);
   await check('weekly');
   const period=at('#performance select.nv-period');
   const query=at('#performance input.nv-query');
   assert.equal(await period.locator('option').count(),2);
-  assert.equal(await period.inputValue(),week);
+  assert.equal(await period.inputValue(),weeks[1].week);
+  await period.selectOption(week);
+  assert.deepEqual(await amounts(),['9,950,000','36,600']);
   const sorted=table.locator('thead [aria-sort]');
   assert.equal(await sorted.locator('button').getAttribute('data-kind'),'vs');
   await table.locator('[data-kind=donations]').press('Enter');
@@ -209,24 +308,125 @@ async function run(browser,width,theme){
   await fold.press('Enter');
   assert(await stats.isVisible());
   assert.match(await stats.innerText(),/182,345,120/);
-  assert(await at('.brief-heading>button').isVisible());
   assert.equal(await fold.getAttribute('aria-expanded'),'true');
   await fold.press('Space');
   assert.equal(await stats.isVisible(),false);
+  assert.equal(await hold.locator('.wp-toggle').getAttribute('aria-expanded'),'false');
+  await activate(pick('donations'));
+  await activate(report);
+  await mine.waitFor();
+  assert.equal(await sorted.locator('button').getAttribute('data-kind'),'donations');
+  assert.equal(await period.inputValue(),weeks[1].week);
+  await weeklyOnly(page);
+  const menu=at('.brief-menu');
   if(width===390){
-   const menu=at('.brief-menu');
-   await menu.click();
-   await at('#nv-nav [data-shortcut=vs]').waitFor();
+   await menu.tap();
+   await at('#nv-nav [data-view=weekly]').waitFor();
    await page.keyboard.press('Escape');
    assert.equal(await menu.getAttribute('aria-expanded'),'false');
    assert.equal(await menu.evaluate(e=>e===document.activeElement),true);
-   await menu.click();
   }
-  await at('#nv-nav [data-shortcut=donations]').click();
+  const view=async name=>{
+   if(width===390)await menu.tap();
+   const link=at('#nv-nav [data-view='+name+']');
+   await activate(link);
+   await at('#'+name).waitFor();
+   assert.equal(await link.getAttribute('aria-pressed'),'true');
+   if(width===390)assert.equal(await menu.getAttribute('aria-expanded'),'false');
+  };
+  await view('home');
+  const tip=at('#home .nv-theme');
+  await activate(tip.locator('summary'));
+  assert.match(await tip.locator('p').innerText(),/Hero Advancement/);
+  await activate(tip.locator('summary'));
+  if(width===390)await menu.tap();
+  const edit=at('#nv-nav .nv-fav-editor');
+  await activate(edit.locator('summary'));
+  const slots=edit.locator('select');
+  await slots.first().selectOption('boss');
+  assert.equal(await at('#nv-nav [data-shortcut=boss]').count(),1);
+  await slots.nth(1).selectOption('boss');
+  assert.equal(await slots.first().inputValue(),'donations');
+  await slots.first().selectOption('vs');
+  await slots.nth(1).selectOption('donations');
+  await activate(edit.locator('summary'));
+  if(width===390)await menu.tap();
+  await activate(at('#home .nv-announce'));
+  await at('#announcements .chat-row').nth(1).waitFor();
+  assert.equal(new URL(page.url()).hash,'#announcements');
+  assert.match(await at('#announcements').innerText(),/shields before reset/);
+  await check('announcements');
+  const searchPosts=at('#announcements .chat-search');
+  await searchPosts.fill('train schedule');
+  const hits=at('#announcements .chat-feed .chat-row:visible');
+  assert.equal(await hits.count(),1);
+  assert.match(await hits.innerText(),/train schedule/);
+  await searchPosts.fill('no-match');
+  assert.equal(await hits.count(),0);
+  assert.equal(await at('.chat-matches').innerText(),'0 / 3');
+  await searchPosts.press('Escape');
+  assert.equal(await hits.count(),3);
+  await searchPosts.fill('Moss');
+  await view('home');
+  await activate(at('#home .nv-announce'));
+  assert.equal(await searchPosts.inputValue(),'');
+  assert.match(await hits.first().innerText(),/shields/);
+  for(const name of ['journey','alliance']){
+   await view(name);
+   const pageRoot=at('#'+name);
+   await pageRoot.locator('.nv-sheet').first().waitFor();
+   await ready();
+   assert.equal(new URL(page.url()).hash,'#'+name);
+   const text=await pageRoot.textContent();
+   assert.doesNotMatch(text,/undefined|NaN|Infinity|DayOnly|3,746,829,934|7,654,321|23,456,789|11,100,000/);
+   if(name==='journey'){
+    assert.match(text,/608,102/);
+    assert.match(text,/1,503,096,278/,'Best Code Boss result can predate the latest');
+    assert.match(text,/20,120,000/);
+    assert.doesNotMatch(text,/1,234,056|RID/);
+    const season=pageRoot.locator('[data-topic=seasons]');
+    assert.deepEqual(await season.locator('bdi').allTextContents(),['1,825','975','34,810','0']);
+    const summary=season.locator('summary');
+    await activate(summary);
+    assert.equal(await season.locator('details[open]').count(),0);
+    await activate(summary);
+   }else{
+    assert.doesNotMatch(text,/1,825|34,810|608,102|Juniper Sky/);
+    assert.match(text,/18,700,000/);
+    assert.match(text,/20,600,000/);
+    const duel=pageRoot.locator('[data-topic=duels] details');
+    assert.match(await duel.locator('summary').innerText(),/RID.*4.*2/);
+    await activate(duel.locator('summary'));
+    assert.equal(await duel.locator('.nv-line').count(),7);
+    const totals=pageRoot.locator('[data-topic=totals] details').first();
+    await activate(totals.locator('summary'));
+    assert.deepEqual(await totals.locator('bdi').allTextContents(),
+     [latest.vs.total.toLocaleString('en'),latest.donations.total.toLocaleString('en')]);
+   }
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   await check(name);
+   await page.emulateMedia({media:'print'});
+   assert.equal(await pageRoot.isVisible(),false);
+   await page.emulateMedia({media:'screen'});
+  }
+  await activate(at('#alliance [data-topic=totals] details[open] button').last());
   await mine.waitFor();
+  assert.equal(await period.inputValue(),weeks[1].week);
   assert.equal(await sorted.locator('button').getAttribute('data-kind'),'donations');
   await weeklyOnly(page);
-  if(width===390)assert.equal(await at('.brief-menu').getAttribute('aria-expanded'),'false');
+  await view('alliance');
+  await at('#alliance [data-topic=totals] details[open]').waitFor();
+  const records=at('#journey [data-topic=records] button');
+  await view('journey');
+  await activate(records.filter({hasText:'Code Boss 64'}));
+  await at('#performance .mb-stats').waitFor();
+  assert.equal(await at('.mb-tools select').first().inputValue(),'2026-12-09');
+  assert.match(await at('.mb-stats').innerText(),/1,506,327,278/);
+  await view('journey');
+  await activate(records.filter({hasText:'Canyon Storm'}));
+  await at('#performance .me-board').waitFor();
+  assert.equal(await at('.me-head select').inputValue(),'1','Best score is on the older date');
+  assert.match(await at('.me-board').innerText(),/608,102/);
   assert.deepEqual(views,['passport-home','passport-events']);
   const checkAnimation=async(selector,name)=>{
    const item=at(selector).first();
@@ -243,15 +443,23 @@ async function run(browser,width,theme){
    await page.emulateMedia({reducedMotion:'no-preference'});
    await page.goto('https://passport.test/intake.html?lang=en');
    await at('#nova-entry').waitFor({state:'hidden'});
-   await at('.md-summary').scrollIntoViewIfNeeded();
-   for(const key of ['vs','donations'])await checkAnimation('.md-score-'+key+' .nv-trend.nv-play','nv-trace');
-   await at('.brief-ticket').hover();
-   await checkAnimation('.nv-pulse','nv-pulse');
+   await at('.nv-announce').hover();
+   await checkAnimation('.nv-announce .nv-pulse','nv-pulse');
+   await pulse.locator('.wp-line').scrollIntoViewIfNeeded();
+   await checkAnimation('.wp-line.play','wp-trace');
+   await hold.locator('.wp-days').scrollIntoViewIfNeeded();
+   await checkAnimation('.wp-card>.wp-hold .wp-days.play .wp-bar','wp-rise');
+   await activate(pick('donations'));
+   await checkAnimation('.wp-line.play','wp-trace');
+   await activate(pick('vs'));
+   await pulse.locator('.wp-line').hover();
+   await ready();
+   await checkAnimation('.wp-line','none');
+   assert.equal(await pulse.locator('.wp-line.waiting,.wp-days.play').count(),0);
    await weeklyOnly(page);
   }
   assert.deepEqual(errors,[]);
-  if(width===390)await at('.brief-menu').click();
-  await at('#nv-nav [data-view=journal]').click();
+  await view('journal');
   await ready();
   await checkAnimation('#journal .nv-history-line',width===1440?'nv-trace':'none');
   assert.equal(await at('.growth-scale bdi').count(),5);
@@ -276,5 +484,6 @@ async function run(browser,width,theme){
   args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
   for(const theme of ['light','dark'])for(const width of [1440,390])await run(browser,width,theme);
+  await run(browser,390,'dark',false);
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

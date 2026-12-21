@@ -37,16 +37,10 @@ export function roundEntries(board,n){
  return (board.meteoriteRounds??board.meteorite).filter(entry=>entry.round===n)
   .sort((a,b)=>b.date.localeCompare(a.date)||a.rank-b.rank);
 }
-function scoreRow(entry,lang){
- const line=el('li'),score=el('bdi','score-value',entry.score.toLocaleString(lang));
- line.append(el('bdi','score-name',entry.name),score);
- return line;
-}
-
 export function mountHome(host,{locale,edit,profile,performancePanel}){
- const trains=el('section','home-trains'),leaders=el('section','home-leaders');
+ const trains=el('section','home-trains'),overview=el('div','nv-overview');
  const community=el('div','home-community');
- const panels={weekly:leaders,trains,storms:el('section','event-board')};
+ const panels={weekly:overview,trains,storms:el('section','event-board')};
  const switcher=el('div','board-switch');
  switcher.setAttribute('role','group');
 
@@ -58,14 +52,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   panels[key].replaceChildren(render());
   deferred.delete(key);
  }
- let metricView='vs';
- function selectMetric(metric){
-  metricView=metric;
-  for(const b of leaders.querySelectorAll('[data-select-metric]'))b.setAttribute('aria-pressed',String(b.dataset.selectMetric===metric));
-  for(const card of leaders.querySelectorAll('[data-metric]'))card.hidden=card.dataset.metric!==metric;
- }
- function selectBoard(key,focus=false,metric){
-  if(metric)selectMetric(metric);
+ function selectBoard(key,focus=false){
   openPanel(key);
   switcher.hidden=key==='weekly';
   host.dataset.board=key;
@@ -92,7 +79,19 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   if(next){selected=next.item.week;day=next.day;full=false;drawTrains();}
   selectBoard('trains',true);
  }});
- host.querySelector('.brief').append(leaders);
+ overview.append(host.querySelector('.brief'));
+ const newsroom=document.getElementById('announcements');
+ const newsButton=document.querySelector('[data-view=announcements]');
+ let portalPost=null,chatPost=null;
+ function describeNews(){
+  const lead=portalPost||chatPost;
+  brief.news(lang,lead,()=>{
+   const portal=!!portalPost;
+   newsButton.click();
+   if(portal)drawNotices.read?.();else chat.read();
+  });
+  newsButton.classList.toggle('nv-has-news',!!lead);
+ }
  const token=getMemberToken();
  let notices=null,noticePending=false,noticeTime=0;
  let offers=[],shopLoader;
@@ -103,7 +102,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    if(token===getMemberToken())draw(offers,lang);
   }).catch(()=>{shopLoader=null;});
  }
- const drawNotices=mountAnnouncements(host.querySelector('.brief'),()=>refreshNotices(true));
+ const drawNotices=mountAnnouncements(newsroom,()=>refreshNotices(true),post=>{portalPost=post;describeNews()});
  async function refreshNotices(force=false){
   if(noticePending || !token || token!==getMemberToken())return;
   drawNotices(notices,lang);refreshShop();
@@ -123,7 +122,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  let lang=locale(),stamp='',week='',day=0,selected='',full=false;
  let schedules=null,board=null,last=0,pending=false;
  const active=()=>!host.hidden&&!host.closest('[hidden]');
- const chat=mountAllianceChat(host.querySelector('.brief'),token,active);
+ const chat=mountAllianceChat(newsroom,token,()=>active()||!newsroom.hidden,post=>{chatPost=post;describeNews()});
  const refreshClock=()=>{
   const now=new Date(),date=serverDate(now);
   if(date===stamp)return false;
@@ -201,34 +200,12 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   brief.results(lang,board);
   const dashboard=briefCopy(lang);
   switcher.setAttribute('aria-label',c[0]);
-  [c[8],dashboard[2],stormLabels(lang)[0]].forEach((title,i)=>switcher.children[i].textContent=title);
-  deferred.clear();
-  for(const panel of [leaders,panels.storms]){
-   panel.replaceChildren();
-   if(!board)panel.append(board===false?retry():el('p','home-notice','…'));
+  [c[0],dashboard[2],stormLabels(lang)[0]].forEach((title,i)=>switcher.children[i].textContent=title);
+  deferred.clear();panels.storms.replaceChildren();
+  if(!board){
+   panels.storms.append(board===false?retry():el('p','home-notice','…'));
+   return;
   }
-  leaders.classList.toggle('nv-empty',!!board&&!board.vs?.length&&!board.donations?.length);
-  if(!board)return;
-  const grid=el('div','home-boards'),tools=el('div','leader-tools');
-  const heading=el('div','nv-board-title');
-  heading.append(el('h2',null,c[8]),el('span',null,posterRange(board.week,lang)));
-  const metrics=el('div','nv-metric-switch');
-  tools.append(heading,metrics);
-  if(!board[metricView]?.length)metricView=board.vs?.length?'vs':board.donations?.length?'donations':'vs';
-  for(const [key,text] of [['vs','VS'],['donations',dashboard[7]]]){
-   const b=button('',text,()=>selectMetric(key));
-   b.dataset.selectMetric=key;b.setAttribute('aria-controls','weekly-'+key);metrics.append(b);
-  }
-  for(const [metric,title] of [['vs',c[9]],['donations',labels[3]]]){
-   const entries=(board[metric]||[]).filter(e=>e.name&&Number.isFinite(e.score)),card=el('section','score-board');
-   card.dataset.metric=metric;
-   card.id='weekly-'+metric;card.setAttribute('aria-label',title);
-   if(!entries.length)card.append(el('p','home-notice',c[10]));
-   const list=el('ul','scores');
-   list.append(...entries.map(entry=>scoreRow(entry,lang)));
-   card.prepend(list);grid.append(card);
-  }
-  leaders.append(tools,grid);selectMetric(metricView);
   deferred.set('storms',()=>stormSection(board.storms,lang,performanceText(lang)[13],mode=>performancePanel?.open(mode)));
   for(const key of deferred.keys())if(!panels[key].hidden)openPanel(key);
  }
@@ -238,8 +215,10 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   return response.json();
  }
  async function refresh(force=false){
-  if(!active()||document.hidden)return;
-  if(!token||token!==getMemberToken()){host.replaceChildren();return;}
+  if(document.hidden)return;
+  if(!token||token!==getMemberToken()){host.replaceChildren();newsroom.replaceChildren();return;}
+  if(!newsroom.hidden){chat(lang);refreshNotices();return}
+  if(!active())return;
   chat(lang);
   if(pending)return;
   refreshNotices();
@@ -288,9 +267,14 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    discord.setAttribute('aria-label',discord.querySelector('strong').textContent);
    community.lang=lang;community.replaceChildren(discord);
   }
+  if(!newsroom.hidden){
+   brief.menuState(false);chat(lang);chat.enter();refreshNotices();return;
+  }
   if(!active()){brief.menuState(false);return;}
+  selectBoard('weekly');describeNews();
   refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();return refresh();
  }
+ paint.closeMenu=()=>brief.menuState(false);
  paint.showWeek=()=>{
   full=true;
   drawTrains();

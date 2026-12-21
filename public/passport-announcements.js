@@ -99,12 +99,12 @@ function priority(item,copy){
  return el('span','level level-'+item.priority,copy[item.priority]);
 }
 
-export function mountAnnouncements(brief,retry){
+export function mountAnnouncements(brief,retry,onHeadline=()=>{}){
  const box=el('div','member-notices');
- box.setAttribute('role','region');box.id='announcements';
- const home=brief.parentElement;
+ box.setAttribute('role','region');box.id='portal-bulletins';
+ const home=brief;
  let previous='',timer,category='',selected,first;
- return function render(rows,lang){
+ function render(rows,lang){
   const copy=announcementLabels(lang);
   const items=rows && memberAnnouncements(rows,lang);
   clearTimeout(timer);
@@ -112,17 +112,17 @@ export function mountAnnouncements(brief,retry){
   if(Number.isFinite(next))timer=setTimeout(()=>{
    if(home.isConnected)render(rows,lang);
   },Math.min(2147483647,Math.max(0,next-Date.now()+10)));
-  const key=JSON.stringify([lang,items,location.hash==='#announcements']);
+  const key=JSON.stringify([lang,items]);
   if(key===previous)return;
   previous=key;
+  onHeadline(items?.[0]||null,items?.length||0);
   const old=box.querySelector('.notice-feed');
   const focus=box.contains(document.activeElement)?document.activeElement:null;
   box.setAttribute('aria-label',copy[0]);box.replaceChildren();
   if(!items?.length){
-   selected=undefined;category='';
-   if(rows!==false&&location.hash!=='#announcements'){box.remove();return;}
-   if(location.hash==='#announcements')brief.querySelector('.brief-ticket').before(box);
-   else home.append(box);
+   selected=undefined;category='';render.read=null;
+   home.prepend(box);
+   box.classList.toggle('nv-empty-news',Array.isArray(rows));
    const status=el('div','notice-status');
    status.append(el('b','',copy[0]),el('span','',rows===false?copy[4]:rows?copy[3]:'…'));
    if(rows===false){
@@ -132,10 +132,11 @@ export function mountAnnouncements(brief,retry){
    if(focus){status.tabIndex=-1;status.focus({preventScroll:true});}
    return;
   }
-  if(box.parentElement!==brief)brief.querySelector('.brief-ticket').before(box);
+  box.classList.remove('nv-empty-news');
+  if(box.parentElement!==brief)brief.prepend(box);
   const date=new Intl.DateTimeFormat(lang,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'});
   const feed=el('details','notice-feed');
-  feed.open=old?.open ?? (location.hash==='#announcements');
+  feed.open=old?.open??true;
   const top=el('summary','notice-toggle');
   const label=el('span','notice-label',copy[0]);
   label.append(el('span','notice-count',items.length.toLocaleString(lang)));
@@ -210,11 +211,15 @@ export function mountAnnouncements(brief,retry){
   deck.append(story,rail);
   feed.append(top);if(filters.childElementCount)feed.append(filters);
   feed.append(deck);box.append(feed);
-  if(!old&&feed.open)box.scrollIntoView({block:'start'});
+  render.read=()=>{
+   feed.open=true;category='';selected=first;showList();
+   story.tabIndex=-1;story.focus({preventScroll:true});story.scrollIntoView({block:'nearest'});
+  };
   if(focus){
    const match=focus.dataset.id?[...rail.children].find(n=>n.dataset.id===focus.dataset.id):
     [...filters.children].find(n=>n.dataset.filter===focus.dataset.filter);
    (match||top).focus({preventScroll:true});
   }
  };
+ return render;
 }
