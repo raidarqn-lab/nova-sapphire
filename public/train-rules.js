@@ -1,5 +1,5 @@
 import {languages,locale,setLocale} from './passport-language.js?v=zh-1';
-import {mountAllianceRules} from './alliance-rules.js?v=flow-1';
+import {mountAllianceRules} from './alliance-rules.js?v=flow-2';
 import {guideUI} from './alliance-guide-copy.js?v=zh-1';
 import {shareLabels} from './train-share.js?v=1';
 

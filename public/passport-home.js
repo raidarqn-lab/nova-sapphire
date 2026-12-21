@@ -91,14 +91,18 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  overview.append(host.querySelector('.brief'));
  const newsroom=document.getElementById('announcements');
  const newsButton=document.querySelector('[data-view=announcements]');
- let portalPost=null,chatPost=null;
+ let portalPost=null,chatPost,headlineTimer,showSchedule=false;
  function describeNews(){
-  const lead=portalPost||chatPost;
+  // A portal notice takes precedence. Until it is known, keep the existing
+  // Schedule action live without showing a provisional headline or departure.
+  const lead=notices===null?null:portalPost||chatPost;
+  const pending=!showSchedule&&(notices===null||(!portalPost&&chatPost===undefined));
+  if(!pending)clearTimeout(headlineTimer);
   brief.news(lang,lead,()=>{
    const portal=!!portalPost;
    newsButton.click();
    if(portal)drawNotices.read?.();else chat.read();
-  });
+  },pending);
   newsButton.classList.toggle('nv-has-news',!!lead);
  }
  const token=getMemberToken();
@@ -162,6 +166,11 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  };
  function drawTrains(){
   const c=homeCopy(lang),labels=posterLabels(lang);
+  // A slow notice service must not withhold a known train. The live link
+  // works throughout this short window, including when its user has focus.
+  if(schedules!==null&&!headlineTimer&&(notices===null||(!portalPost&&chatPost===undefined))){
+   headlineTimer=setTimeout(()=>{showSchedule=true;describeNews()},1500);
+  }
   brief.departure(lang,schedules);
   trains.replaceChildren();
   if(!schedules?.length){

@@ -11,17 +11,32 @@ async function verify(browser,width,reduced){
  const touch=width<500;
  const page=await browser.newPage({viewport:{width,height:touch?844:960},isMobile:touch,hasTouch:touch,
   colorScheme:touch?'dark':'light',serviceWorkers:'block',reducedMotion:reduced?'reduce':'no-preference'});
- const errors=[],scores=Promise.withResolvers(),news=Promise.withResolvers(),train=Promise.withResolvers();
+ const errors=[],events=Promise.withResolvers(),news=Promise.withResolvers(),train=Promise.withResolvers();
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(6000);
  await page.clock.setFixedTime(new Date('2026-12-17T07:18:00Z'));
  await page.addInitScript(()=>{
   sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:'test-only'}));
-  window.entrances=[];
+  window.entrances=[];window.transitions=[];window.pendingPlots=[];
+  new MutationObserver(()=>{
+   const plot=document.querySelector('.wp-line[data-motion]');
+   if(plot)window.pendingPlots.push(getComputedStyle(plot).opacity);
+  }).observe(document,{subtree:true,childList:true});
   const animate=Element.prototype.animate;
   Element.prototype.animate=function(frames,options){
    const animation=animate.call(this,frames,options);
+   if(animation.id.startsWith('nova-page-')){
+    if(frames.some(f=>f.translate))throw Error('Page moved');
+    window.transitions.push(animation.id);
+   }
    if(animation.id.startsWith('nova-enter-')){
+    if(document.documentElement.hasAttribute('data-nova-pending'))throw Error('Entrance behind sign-in');
+    if(animation.id==='nova-enter-brief'&&!options.delay){
+     requestAnimationFrame(()=>{
+      window.handoff=[getComputedStyle(document.getElementById('nova-entry')).visibility,
+       ...['.nv-today','.nv-assignments','.nv-main-row'].map(s=>Number(getComputedStyle(document.querySelector(s)).opacity))];
+     });
+    }
     const controls='a,button,input,select,textarea,summary,[tabindex]';
     if((this.matches(controls)||this.querySelector(controls))&&frames.some(f=>f.translate))throw Error('Moving control');
     window.entrances.push([animation.id,options.delay,options.duration]);
@@ -33,6 +48,7 @@ async function verify(browser,width,reduced){
  await page.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url());
   if(url.origin==='https://brief.test'){
+   if(url.pathname==='/member-events.js')await events.promise;
    const file=path.resolve(root,'.'+url.pathname);
    if(file.startsWith(root+path.sep)&&fs.existsSync(file))return route.fulfill({path:file});
   }
@@ -42,7 +58,7 @@ async function verify(browser,width,reduced){
   if(action==='member-intake-get')json={playerName:'Juniper Sky',current:{profession:'Engineer',hqLevel:34,professionLevel:100,giftLevel:29,individualPower:345890012,kills:6527112,totalHeroPower:104308721,updatedAt:'2026-12-16T01:00:00Z',squads:[]}};
   else if(action==='member-trains'){await train.promise;json=[{week:'2026-12-14',rows:[{day:3,slot:2,currentName:'Sage'}]}]}
   else if(action==='member-leaderboards'){
-   await scores.promise;
+   await new Promise(resolve=>setTimeout(resolve,touch?5:180));
    json=view==='passport-home'?{home:{week:'2026-12-14',performance:performanceData}}:{performance:performanceData};
   }else if(action==='member-win-win-get')json={matches:[],pair:null};
   else if(action==='member-content'&&kind)json={allowed:true,canManage:false,posts:[],pins:[],labels:[],more:false};
@@ -62,12 +78,29 @@ async function verify(browser,width,reduced){
   await page.goto('https://brief.test/index.html?lang=en');
   await at('#nova-entry').waitFor({state:'hidden'});
   await page.evaluate(()=>document.fonts.ready);
-  await page.waitForTimeout(340);
-  const initial=await history(),waiting=await bounds();
+  const waiting=await bounds();
   const schedule=at('.nv-today .brief-ticket:not(.nv-announce)');
-  await schedule.focus();
-  train.resolve();scores.resolve();
+  const preview=await schedule.innerText();
+  assert.match(preview,/Train schedule/i);assert.doesNotMatch(preview,/loading/i);
+  train.resolve();
+  await at('.train-lanes').waitFor({state:'attached'});
+  assert.equal(await schedule.innerText(),preview,'A train time briefly replaced the pending headline');
   await at('.wp-mine').waitFor();
+  const plot=at('.wp-line').first();
+  await plot.scrollIntoViewIfNeeded();
+  if(!reduced){
+   await at('.wp-line.play').first().waitFor();
+   const {pendingPlots,handoff}=await page.evaluate(()=>({pendingPlots,handoff}));
+   assert(pendingPlots.length&&pendingPlots.every(opacity=>opacity==='0'),'Plot was fully visible before its trace');
+   assert.equal(handoff[0],'hidden');
+   assert(handoff.slice(1).every(n=>n>0&&n<.4),JSON.stringify({handoff}));
+  }else assert.equal(await plot.evaluate(node=>getComputedStyle(node).opacity),'1');
+  if(!touch){
+   // A stalled announcement source cannot suppress the next known departure.
+   await schedule.locator('.ticket-copy.scheduled').waitFor({timeout:3000});
+   assert.match(await schedule.innerText(),/06:00/);
+  }
+  await schedule.focus();
   await at('.match-overview button[aria-busy=false]').waitFor();
   news.resolve();
   await at('#nv-nav .nv-has-news').waitFor({state:'attached'});
@@ -79,8 +112,9 @@ async function verify(browser,width,reduced){
   for(const item of ['.nv-assignments','.nv-pulse-host'])assert(Math.abs(waiting[item][0]-ready[item][0])<=2,JSON.stringify({waiting,ready}));
   assert(Math.abs(waiting['.nv-growth'][0]-ready['.nv-growth'][0])<36,JSON.stringify({waiting,ready}));
   if(!reduced){
-   assert.deepEqual(initial.filter(([name])=>name==='nova-enter-brief').map(([,delay])=>delay),[0,40,80]);
-   assert((await history()).some(([name])=>name==='nova-enter-weekly'));
+   const initial=await history();
+   assert.deepEqual(initial.filter(([name])=>name==='nova-enter-brief').map(([,delay,duration])=>[delay,duration]),[[0,410],[72,410],[144,410]]);
+   assert.equal(initial.filter(([name])=>name==='nova-enter-weekly').length,1);
   }
   const shown=await history();
   await activate(at('.wp-pick [data-kind=donations]').first());
@@ -94,11 +128,29 @@ async function verify(browser,width,reduced){
   assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.id.startsWith('nova-enter-report-')).length),0);
   assert.equal(await at('.wp-mine').innerText(),'12,500');
   assert.deepEqual((await history()).filter(([name])=>!name.startsWith('nova-enter-report-')),shown);
+  await activate(openView('weekly'));
+  await at('.nv-contributions').waitFor();
+  assert.deepEqual(await page.evaluate(()=>window.transitions),reduced?[]:['nova-page-weekly','nova-page-home','nova-page-weekly']);
+  assert.equal((await history()).filter(([name])=>name==='nova-enter-report-weekly').length,reduced?0:1);
+  await activate(at('#nv-nav [data-view=home]'));
+  await activate(openView('performance'));
+  await at('.perf-card .nv-waiting[role=status]').waitFor();
+  events.resolve();
+  await at('.perf-card .nv-waiting').waitFor({state:'detached'});
+  for(const kind of ['desert','canyon','canyon']){
+   await activate(at('.perf-kinds [data-kind='+kind+']'));
+   await at('.perf-kinds [data-kind='+kind+'][aria-pressed=true]').waitFor();
+   await at('.perf-card .nv-waiting').waitFor({state:'detached'});
+  }
+  const canyon=(await history()).filter(([name])=>name==='nova-enter-report-canyon');
+  const returns=await page.evaluate(()=>window.transitions.filter(name=>name==='nova-page-report-canyon'));
+  assert.equal(canyon.length,reduced?0:1);
+  assert.equal(returns.length,reduced?0:1);
   if(reduced)assert.deepEqual(await history(),[]);
   else assert((await history()).some(([id])=>id==='nova-enter-report-weekly'));
   assert.deepEqual(errors,[]);
   console.log(width,reduced?'reduced':'standard',JSON.stringify({waiting,ready,entries:await history()}));
- }finally{train.resolve();scores.resolve();news.resolve();await page.close()}
+ }finally{train.resolve();events.resolve();news.resolve();await page.close()}
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,

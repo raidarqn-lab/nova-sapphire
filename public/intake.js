@@ -1,4 +1,4 @@
-import {arrive,settlePage} from './content-flow.js?v=1';
+import {arrive,settlePage,revealPage,turnPage} from './content-flow.js?v=1';
 import {checked,memberRead,transient} from './passport-reads.js';
 import {readLabels} from './brief-status.js';
 import {insightCopy,extraRoute,extraRoutes,addMemberPages} from './passport-insights-copy.js';
@@ -33,6 +33,9 @@ const $=id=>document.getElementById(id),status=$('status');let record=null,pairD
 document.querySelector('#nova-entry [role=status]').textContent=helpText(locale(),21);
 document.querySelector('#nova-entry a').textContent=posterLabels(locale())[9];
 mountTheme();
+// Request only the selected theme's heading face during the session read.
+const display=document.documentElement.dataset.theme==='dark'?'Anton':'Frontier';
+document.fonts?.load('400 24px '+display).catch(()=>{});
 const paintClocks=mountClocks($('passport-clocks'),locale);
 const playerAvatar=mountPassportAvatar($('player-avatar'));
 const session=getMemberSession(),call=(action,body={})=>memberAuth(action,body,session?.token||'');
@@ -185,7 +188,8 @@ document.addEventListener('visibilitychange',checkSession);
 let absenceRead;
 function view(name,draw=true){
  if(name==='password')return showDestination({kind:'field',target:'password'});
- if($('workspace').dataset.view!==name)settlePage();
+ const previous=$('workspace').dataset.view;
+ if(previous!==name)settlePage();
  ++navigation;
  const hash=location.hash;
  if((name!=='rules'&&hash.startsWith('#rules-'))||(name!=='absences'&&hash==='#absences')){
@@ -202,6 +206,7 @@ function view(name,draw=true){
  else if(section)history.replaceState(null,'',location.pathname+location.search+section.hash);
  else if(sectionRoute(location.hash)||extraRoute(location.hash))history.replaceState(null,'',location.pathname+location.search);
  if(draw)paintHome();
+ if(previous&&previous!==name&&draw)turnPage(name,$(panel==='home'?'dashboard-weekly':panel));
  performancePanel.paint();
  if(name==='journal')arrive('growth',$('growth'));
  if(name==='absences'){
@@ -309,7 +314,7 @@ else{
     showError(error);$('workspace').hidden=true;
     retry.textContent=posterLabels(locale())[9];retry.hidden=false;
    })
-   .finally(()=>document.documentElement.removeAttribute('data-nova-pending'))
+   .finally(revealPage)
    .then(async()=>{
     // Do not interrupt Discord callbacks, a deep link or a member already editing.
     if($('workspace').hidden||location.hash||$('workspace').dataset.view!=='home')return;

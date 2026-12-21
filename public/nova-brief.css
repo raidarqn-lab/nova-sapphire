@@ -255,6 +255,7 @@
   display:grid;gap:22px;margin:0;padding:20px;border:1px solid var(--md-border);border-radius:14px;
   background:var(--md-surface);color:var(--md-muted);font:600 15px/1.35 var(--nv-text)
  }
+ #workspace .perf-card>.nv-waiting{border:0;border-radius:0;background:none}
  #workspace .nv-waiting::after{
   content:'';width:min(72%,32rem);height:10px;background:var(--md-soft);border-radius:8px;
   box-shadow:0 26px var(--md-soft),0 52px var(--md-soft);margin-block-end:55px
@@ -263,6 +264,15 @@
  html[data-theme] #home .brief.md .nv-today .ticket-copy{height:100%;grid-template-rows:auto auto 1fr auto}
  html[data-theme] #home .brief.md .nv-today .ticket-link{grid-row:4;align-self:end}
  #home .nv-today .ticket-detail{align-self:start}
+ #home .nv-today .ticket-pending{width:100%}
+ html[data-theme] #home .brief.md .ticket-pending .ticket-link{
+  background:none;color:inherit;padding-inline-start:0;gap:8px;
+  text-decoration:underline;text-underline-offset:4px
+ }
+ #home .nv-today .ticket-pending :is(strong,.ticket-detail){
+  display:block;background:currentColor;opacity:.12;border-radius:5px;height:11px;width:64%
+ }
+ #home .nv-today .ticket-pending strong{height:20px;width:86%;margin-block:4px}
 }
 @media screen and (max-width:860px){
  html[data-theme] #home .brief.md .nv-today{min-height:178px}

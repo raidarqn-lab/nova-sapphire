@@ -1,5 +1,5 @@
 import {helpText} from './passport-help-copy.js?v=zh-1';
-import {arrive} from './content-flow.js?v=1';
+import {arrive,selectContent} from './content-flow.js?v=2';
 import {showRotationDiagram} from './train-rotation-diagram.js?v=stacked-2';
 import {showRuleGroups} from './rule-groups.js?v=1';
 import {discordLink} from './passport-discord.js?v=1';
@@ -194,7 +194,7 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
   (entry?.link||target).focus({preventScroll:true});
  }
 
- function paint(){
+ function paint(enter=arrive){
   const lang=guideUI[locale()]?locale():'en',ui=guideUI[lang];
   showTrains?.(active==='train',trainLanguage());
   root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';
@@ -277,7 +277,7 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
   body.append(layout);
   const back=el('a','↑ '+ui[4],'rule-back');back.href='#rules-'+active;
   body.append(back);
-  arrive('rules-'+active,body);
+  enter('rules-'+active,body);
  }
  async function load(force=true){
   if(request)return request;if(!force&&Date.now()-lastLoad<30000)return;
@@ -290,7 +290,8 @@ export function mountAllianceRules(root,locale,{onNavigate=()=>{},trainLanguage=
  function restore(){
   const route=ruleRoute(location.hash);
   if(!route||(publicTrainOnly&&route.topic!=='train'))return;
-  active=route.topic;onNavigate();paint();
+  const switched=!root.hidden&&active!==route.topic;
+  active=route.topic;onNavigate();paint(switched?selectContent:arrive);
   const hash=location.hash,focus=document.activeElement;
   load(false).then(()=>requestAnimationFrame(()=>{
    if(location.hash!==hash||root.closest('[hidden]'))return;

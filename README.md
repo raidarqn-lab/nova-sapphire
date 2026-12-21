@@ -14,7 +14,7 @@
 
 ## Portal updates
 
-Once your account is verified, use the menu right away. Sections appear as they’re ready. The Daily brief keeps space for the featured action and weekly graph while they load. Turn on reduced motion in your device settings to skip the entrances.
+Once your account is verified, use the menu right away. On the Daily brief, you can open the train schedule while announcements load. A notice waits until you leave a focused schedule link before it takes that spot. Returning to a page brings the content back with a short fade. Your weekly graph draws once per metric and keeps its selected week. Turn on reduced motion in your device settings to skip the entrances.
 
 Home loads weekly results and train schedules independently. A temporary failure gets one automatic retry. If a refresh still fails, check the time of the last successful update and use **Try again** in the affected section. If the first sign-in check is interrupted, retry from the same screen.
 
