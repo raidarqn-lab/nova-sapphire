@@ -81,7 +81,7 @@ Use a single application instance with this SQLite setup. Back up the database u
 Public assets are downloadable without signing in. Never put confidential scores, strategies, member records, or real alliance schedules in `public/` unless deliberately public. The next content phase should store member-only records in the database, retrieve them through authorized endpoints, and add an officer editing interface. This initial version does not yet provide content editing, uploads, score imports, or automatic game integrations.
 
 
-Translations are first-pass product copy. Regional choices for Portuguese, French, and Spanish remain to be confirmed; fluent member review is recommended before launch. Every new informational image/example must include all seven languages. The unchanged NOVA logo is a brand asset, not a multilingual announcement.
+The Passport uses Brazilian Portuguese and broadly understood French and Spanish. Keep the shared language codes pt, fr and es for all regions. See [language guidance](docs/BRAND_GUIDELINES.md#required-languages). Every new informational image/example must include all seven languages. The unchanged NOVA logo is a brand asset, not a multilingual announcement.
 
 
 ## Authentication details
