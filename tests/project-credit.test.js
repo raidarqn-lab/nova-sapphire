@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const root = new URL('../public/', import.meta.url);
-const credit = 'A project led and developed by RaidARQN and SunnyHarry';
+const credit = 'A project led and developed by LWVibeCodeCrew';
 const pages = [
   'event-icons-preview.html',
   'intake.html',
