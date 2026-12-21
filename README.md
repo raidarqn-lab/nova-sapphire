@@ -5,7 +5,7 @@
 
 ## Player Passport
 
-1. On **Home**, check the next departure and conductor, then choose **Train schedule**. Read across a date to see both departures. Choose **One day** for a closer look. Open a message bubble to read its full announcement. Choose **Announcements** for the archive, pins, topics and search. **Older messages** extends the search.
+1. On **Home**, check the next departure and conductor, then choose **Train schedule**. Read across a date to see both departures. Choose **One day** for a closer look. Swipe up inside **Announcements** to see more messages, or use the mouse wheel. With a keyboard, tab to a message and use the up and down arrows. Select a message to read it in full. Choose **Announcements** for the archive, pins, topics and search. **Older messages** extends the search.
 2. In **Your week in NvSP**, use the arrows beside the date to go back a week or return to this week. Switch between **VS points** and **Donations** without changing dates. A dash means the amount is unavailable. Zero is a recorded amount. The graph compares completed weeks. Expand **Daily VS** on a Hold week for your own points and confirmed caps.
 3. Choose **View week** to check published totals. Search by name, sort by amount or choose **Show my row**. **Your week in NvSP** returns to the private chart.
 4. Switch between **Canyon Storm** and **Desert Storm** to check registration and published assignments. **View full lineup** opens the dated roster. Open the latest Code Boss or Rampage Boss card to check the server time and NvSP counts where available.
@@ -13,6 +13,8 @@
 6. Choose **Player stats** for a quick check or your portrait to edit **Player Details**. Expand a section, make your changes and choose **Update My Passport**. Open **Growth** for the full history.
 
 ## Portal updates
+
+**December 21, 2026** · Scroll through announcements on the Daily brief. Open a message and return Home to pick up where you left off.
 
 **December 21, 2026** · The [weekly schedule](docs/train-schedule.md) now opens with both trains for each date. A hat marks the conductor and a crown marks the VIP. The grid highlights today and the next departure. The project credit remains in the footer. Release notes are available here.
 

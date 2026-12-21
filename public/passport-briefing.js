@@ -1,6 +1,6 @@
 import {arrive} from './content-flow.js?v=1';
 import {insightCopy} from './passport-insights-copy.js';
-import {announcementLabels} from './passport-announcements.js?v=board-1';
+import {announcementLabels,announcementScrollHelp} from './passport-announcements.js?v=board-1';
 import {copy as performanceText} from './performance-copy.js';
 import {sectionNames} from './member-sections.js';
 import {posterLabels,memberPoster,posterText} from './night-express.mjs?v=swaps-1';
@@ -52,6 +52,32 @@ export function nextStorm(slots,now=new Date()){
  return upcoming.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'24:00').localeCompare(b.time||'24:00')||a.team.localeCompare(b.team))[0];
 }
 
+// Keep the visible pair when one source arrives later. Once someone starts
+// reading, append late arrivals after the entire sequence.
+export function briefMessages(notices,chat,previous,reading){
+ const posts=new Map();
+ const [first,second]=previous.keys();
+ const sources=first?.startsWith('chat:')?[chat,notices]:[notices,chat];
+ const keyOf=post=>post.id!=null?'portal:'+post.id:'chat:'+post.ref;
+ const lead=sources[0];
+ if(second&&lead.length>1&&keyOf(lead[0])===first&&keyOf(lead[1])===second){
+  posts.set(first,lead[0]);posts.set(second,lead[1]);
+ }
+ for(let i=0;i<Math.max(notices.length,chat.length);i++){
+  for(const source of sources){
+   const post=source[i];
+   if(!post)continue;
+   const key=keyOf(post);
+   if(!posts.has(key))posts.set(key,post);
+  }
+ }
+ if(!reading)return posts;
+ const stable=new Map();
+ for(const key of previous.keys())if(posts.has(key))stable.set(key,posts.get(key));
+ for(const [key,post] of posts)stable.set(key,post);
+ return stable;
+}
+
 function el(tag,cls,text){
  const node=document.createElement(tag);
  if(cls)node.className=cls;
@@ -98,8 +124,10 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
  const today=el('div','nv-today'),row=el('div','nv-main-row'),side=el('div','nv-side');
  const inbox=el('section','nv-news'),messages=el('div','nv-messages');
  const subject=action('nv-news-title',()=>navigate('announcements'));
- const inboxLabel=el('h2');
- subject.append(inboxLabel,icon('arrow'));
+ const inboxLabel=el('h2'),count=el('span','nv-news-count');
+ inboxLabel.id='nv-news-label';
+ messages.setAttribute('aria-labelledby',inboxLabel.id);
+ subject.append(inboxLabel,count,icon('arrow'));
  inbox.append(subject,messages);
  header.append(label);assignments.append(header,weekly,info,shortcuts);
  const summary=el('section','nv-pulse-host');
@@ -188,24 +216,47 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   ticket.onclick=schedules===false?retryTrain:()=>showTrain(nextTrain(ticketState.schedules));
   if(schedules)arrive('departure',title,detail);
  }
- const messageButtons=new Map();
- function news(lang,posts,pending,failed){
+ let messageButtons=new Map(),reading=false;
+ // One tab stop for the list. Arrow keys follow the same order as a swipe.
+ messages.addEventListener('focusin',event=>{
+  if(!event.target.matches('button'))return;
+  reading=true;
+  for(const item of messageButtons.values())item.tabIndex=item===event.target?0:-1;
+ });
+ messages.onscroll=()=>{reading=messages.scrollTop>0};
+ messages.onpointerdown=()=>{reading=true};
+ messages.onkeydown=event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  const item=event.target;
+  const next={ArrowDown:item.nextElementSibling,ArrowUp:item.previousElementSibling,
+   Home:messages.firstElementChild,End:messages.lastElementChild}[event.key];
+  if(next){event.preventDefault();next.focus()}
+ };
+ function news(lang,notices,chat,pending,failed,open){
   const a=announcementLabels(lang);
+  const posts=briefMessages(notices,chat,messageButtons,reading||messages.matches(':hover,:focus-within'));
   inboxLabel.textContent=a[0];
-  messages.setAttribute('aria-busy',String(pending&&!posts.length));
-  messages.toggleAttribute('data-single',!pending&&posts.length===1);
-  const keep=new Set();
-  for(const {post,open} of posts){
-   const source=post.id!=null?'portal':'chat';
-   keep.add(source);
-   let item=messageButtons.get(source);
-   if(!item){
-    item=action('nv-announce',open);
-    messageButtons.set(source,item);
-    // A slower source fills the next slot without moving a visible message.
-    messages.append(item);
-   }
-   item.onclick=open;
+  count.hidden=posts.size<=2;
+  count.textContent=posts.size.toLocaleString(lang);
+  messages.setAttribute('role',posts.size?'toolbar':'region');
+  if(posts.size>1)messages.setAttribute('aria-description',announcementScrollHelp(lang));
+  else messages.removeAttribute('aria-description');
+  if(posts.size)messages.setAttribute('aria-orientation','vertical');
+  else messages.removeAttribute('aria-orientation');
+  messages.setAttribute('aria-busy',String(pending&&!posts.size));
+  messages.toggleAttribute('data-single',!pending&&posts.size===1);
+  for(const [key,b] of messageButtons)if(!posts.has(key)){
+   if(b===document.activeElement)subject.focus({preventScroll:true});
+   b.remove();
+  }
+  const buttons=new Map();
+  const date=new Intl.DateTimeFormat(lang,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Etc/GMT+2'});
+  for(const [key,post] of posts){
+   const item=messageButtons.get(key)||action('nv-announce');
+   const next=messages.children[buttons.size];
+   if(next!==item)messages.insertBefore(item,next||null);
+   buttons.set(key,item);
+   item.onclick=()=>open(post);
    const marker=post.priority?a[post.priority]:post.pinned;
    const sender=post.name||'NvSP';
    const stamp=new Date(post.date);
@@ -216,7 +267,7 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
    byline.append(el('bdi',null,sender));
    if(marker)byline.append(el('b',null,marker));
    if(post.date&&Number.isFinite(+stamp)){
-    const time=el('time',null,stamp.toLocaleString(lang,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Etc/GMT+2'}));
+    const time=el('time',null,date.format(stamp));
     time.dateTime=stamp.toISOString();byline.append(time);
    }
    const snippet=el('span','nv-snippet');
@@ -228,14 +279,17 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
    item.replaceChildren(face,bubble);
    item.dataset.priority=post.priority||0;
    item.title=insightCopy(lang).read;
-   arrive('headline-'+source,snippet);
+   arrive(post.id!=null?'headline-portal':'headline-chat',snippet);
   }
-  for(const [key,b] of messageButtons)if(!keep.has(key)){
-   if(b===document.activeElement)subject.focus({preventScroll:true});
-   b.remove();messageButtons.delete(key);
-  }
+  messageButtons=buttons;
   let status=messages.querySelector('.nv-news-state');
-  if(posts.length){status?.remove();return}
+  if(posts.size){
+   status?.remove();
+   const active=messages.querySelector('button[tabindex="0"]')||messages.firstElementChild;
+   for(const button of buttons.values())button.tabIndex=button===active?0:-1;
+   return;
+  }
+  reading=false;
   if(!status){
    status=el('span','nv-news-state');status.setAttribute('role','status');messages.append(status);
   }

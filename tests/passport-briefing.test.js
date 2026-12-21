@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {briefCopy,personalScore,nextTrain} from '../public/passport-briefing.js';
+import {briefCopy,briefMessages,personalScore,nextTrain} from '../public/passport-briefing.js';
 import {languages} from '../public/passport-language.js';
 
 test('daily briefing labels cover all Passport locales',()=>{
@@ -41,4 +41,16 @@ test('Frontier Express selects upcoming teams by server date and time without mu
  assert.equal(nextStorm([slots[3]],now),slots[3]);
  assert.equal(nextStorm([],now),undefined);
  assert.equal(nextStorm([slots[2]],now),undefined);
+});
+
+test('Home includes both announcement sources and keeps a reader in place during a late reply',()=>{
+ const chat=[{ref:'1'},{ref:'2'},{ref:'3'}],notices=[{id:'1'},{id:'2'},{id:'2'}];
+ const first=briefMessages([],chat,new Map(),false);
+ assert.deepEqual([...first.values()],chat);
+ const ready=briefMessages(notices,chat,first,false);
+ assert.deepEqual([...ready.values()],[chat[0],chat[1],notices[0],notices[1],chat[2]]);
+ const reading=briefMessages(notices,chat,first,true);
+ assert.deepEqual([...reading.values()],[...chat,notices[0],notices[1]]);
+ const revised={id:'2',title:'Revised'};
+ assert.deepEqual([...briefMessages([revised],[],reading,true).values()],[revised]);
 });
