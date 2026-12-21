@@ -4,20 +4,20 @@ import {loadError} from './weekly-pulse-copy.js';
 import {dayTip} from './passport-day.js';
 import {renderWeeklyPulse} from './weekly-pulse.js';
 import {insightCopy} from './passport-insights-copy.js';
-import {recorded,peers,savedSquads,verifiedDuel} from './passport-progress-model.js';
+import {mountBriefEvents} from './brief-events.js';
 import {trainDataset} from './member-trains-model.js';
 import {t} from './intake-i18n.js?v=stacked-2';
 import {thpCopy} from './thp-copy.js';
 import {copy} from './performance-copy.js';
-import {posterText,memberPoster,posterRange} from './night-express.mjs?v=swaps-1';
-import {stormLabels,seatLabels} from './passport-storms.js?v=dashboard-1';
+import {posterText,memberPoster} from './night-express.mjs?v=swaps-1';
+import {stormLabels} from './passport-storms.js?v=dashboard-1';
 import {sectionFor,sectionNames,activityNames} from './member-sections.js';
 import {eventLabels} from './member-events-copy.js';
 import {bossLabels} from './member-bosses-copy.js';
 import {homeCopy} from './passport-home-copy.js?v=1';
 import {dashboardCopy,totalKills} from './member-copy-dashboard.js';
 import {el,button,icon,format} from './member-ui.js';
-import {profileStats,homeStorms,stormSeat} from './member-week-model.js';
+import {profileStats} from './member-week-model.js';
 
 export function overviewSearch(lang){
  const p=copy(lang),s=stormLabels(lang),c=dashboardCopy(lang),names=sectionNames(lang),boss=bossLabels(lang);
@@ -28,31 +28,21 @@ export function overviewSearch(lang){
   ...Object.entries(activityNames(lang)).map(([key,title])=>[key,title,key==='mg'?'MG · Marshall':activityNames('en')[key]])
  ].map(([target,title,text])=>({target,title,text,context:names[sectionFor(target)],kind:'report'}));
 }
-function eventCard(key,title,lines,onOpen){
- const b=button(null,onOpen,'md-event md-event-'+key);
- const img=el('img');img.alt='';img.src='./assets/frontier/events/'+key+'-storm-small.webp';
- const copy=el('span','nv-storm-copy');
- copy.append(el('strong','',title),el('span','',lines.filter(Boolean).join(' · ')));
- b.append(img,copy,icon('arrow'));
- return b;
-}
-export function mountOverview({weekly,summary,side,greeting,profile,open,navigate,refresh}){
- const growth=button(null,()=>navigate('journal'),'nv-growth');
- const alliance=button(null,()=>navigate('alliance'),'nv-club');
- const journey=button(null,()=>navigate('journey'),'nv-records');
- side.append(growth,alliance,journey);
- const metric=(label,value)=>{
-  const item=el('span','nv-stat');item.append(el('span','',label),el('bdi','',value));return item;
- };
- const title=(node,text,sub)=>{
-  const h=el('span','nv-item-title');
-  h.append(el('strong','',text),icon('arrow'));node.replaceChildren(h);
-  if(sub)node.append(el('small','',sub));
- };
+export function mountOverview({weekly,summary,side,greeting,profile,open,refresh}){
+ const events=mountBriefEvents(side,{open});
  const panel=el('div','md-profile'),stats=el('dl','md-stats');
  greeting.before(panel);panel.append(greeting,stats);
- return function draw(lang,board,titles,selected,staleAt){
-  const p=copy(lang),c=dashboardCopy(lang),s=stormLabels(lang);
+ return function draw(lang,board,selected,staleAt){
+  // On a phone the weekly chart sits above Storm. A member may have
+  // scrolled past it before a late Hold graph changes its height.
+  const stacked=scrollY>0&&!selected&&matchMedia('(max-width:860px)').matches;
+  const anchor=stacked&&(side.querySelector(':focus')||side);
+  const before=anchor&&anchor.getBoundingClientRect();
+  const keep=before&&before.bottom>0&&before.top<innerHeight&&summary.getBoundingClientRect().top<0;
+  // Retain the height of the visible stack through this refresh. Otherwise
+  // removing an empty boss preview can force the viewport to a new scroll end.
+  side.style.minHeight=keep?side.offsetHeight+'px':'';
+  const p=copy(lang),c=dashboardCopy(lang);
   const member=profile(),snapshot=profileStats(member,board?.performance);
   const profession=greeting.querySelector('h2 span');
   if(profession)profession.textContent=t(snapshot.profession||'notRecorded');
@@ -64,32 +54,12 @@ export function mountOverview({weekly,summary,side,greeting,profile,open,navigat
    dt.append(icon(key),el('span','',label));field.append(dt,el('dd','',format(snapshot[key],lang)));
    return field;
   }));
-  const perf=board?.performance,progress=perf?.progress,d=insightCopy(lang);
+  const perf=board?.performance,d=insightCopy(lang);
   const loading=board===null?el('div','nv-loading',readLabels(lang)[0]):null;
   loading?.setAttribute('role','status');
   renderWeeklyPulse(summary,{performance:perf||null,lang,selected,loading,openWeek:(week,kind)=>open(kind,'week',week)});
   if(board)arrive('weekly',summary.querySelector('.wp-values'));
-  const squads=savedSquads(member),peer=peers(progress);
-  const first=squads.find(s=>s.slot===1);
-  title(growth,homeCopy(lang)[2],first?d.firstPower+' · '+t(first.type):null);
-  const power=first?.power??snapshot.totalHeroPower;
-  growth.hidden=!Number.isFinite(power);
-  if(!growth.hidden){
-   growth.append(metric(first?p[13]:fields.totalHeroPower,format(power,lang)));
-   if(first&&peer&&peer.score===power&&snapshot.hqLevel===peer.hq)
-    growth.append(metric('HQ '+peer.hq+' · '+d.comparison+' ('+peer.count+')',format(peer.median,lang)));
-   else if(first&&squads[1])growth.append(metric(t('squad',{n:squads[1].slot})+' · '+t(squads[1].type),format(squads[1].power,lang)));
-  }
-  const latest=recorded(progress)[0];
-  const duel=verifiedDuel(latest);
-  title(alliance,d.alliance+' · NvSP',latest?posterRange(latest.week,lang):null);
-  if(duel)alliance.append(metric(d.days+' · NvSP / '+duel.tag,duel.won+' – '+duel.lost));
-  if(latest)for(const [i,k] of ['vs','donations'].entries()){
-   const value=latest[k];
-   if(value?.count>=3&&Number.isFinite(value.total))alliance.append(metric(titles[6+i]+' ('+value.count+')',format(value.total,lang)));
-  }
-  alliance.hidden=!latest;
-  title(journey,d.journey);journey.append(el('small','',d.records+' · '+d.season+' · '+p[2]));
+  events({lang,board,loading:board===null,staleAt});
   // Keep the weekly column in place while other sections finish loading.
   if(board===false||staleAt){
    summary.hidden=false;
@@ -114,18 +84,13 @@ export function mountOverview({weekly,summary,side,greeting,profile,open,navigat
   const next=trainDataset({trains:perf?.trains}).next;
   const train=next?button(null,()=>open('trains'),'md-event nv-personal-train'):null;
   if(train)train.append(el('strong','',next.role==='vip'?'VIP':p[19]),el('span','',local(next.date,next.time)),icon('arrow'));
-  const storms=['canyon','desert'].map((kind,i)=>{
-   const slot=stormSeat(board,kind),signup=board?.performance?.signups?.find(row=>row.kind===kind&&row.mine===true);
-   const team=homeStorms(board).find(row=>row.mode===kind&&row.published===true&&!row.provisional);
-   if(!slot&&!signup)return null;
-   if(slot&&(slot.date<serverDay||slot.date===serverDay&&slot.time&&Date.parse(slot.date+'T'+slot.time+':00-02:00')<Date.now()))return null;
-   const eventDate=slot&&new Date(slot.date+'T12:00Z').toLocaleDateString(lang,{timeZone:'UTC',weekday:'short',day:'numeric'});
-   const lines=slot?[s[3]+' '+slot.team+' · '+seatLabels(lang)[slot.seat==='starter'?1:2],local(slot.date,slot.time)||eventDate+' · '+s[8]]:
-    [!board?'…':signup?c.signed:p[3],team?s[0]:s[11]];
-   return eventCard(kind,s[1+i],lines,()=>open(kind,slot||team?'lineup':'signup'));
-  });
-  weekly.replaceChildren(...[plan,train,...storms].filter(Boolean));
-  if(board)arrive('assignments',train,...storms,alliance);
+  weekly.replaceChildren(plan);
+  if(train)weekly.append(train);
+  if(board)arrive('assignments',train);
   if(hadFocus)topic.focus({preventScroll:true});
+  if(keep&&anchor.isConnected&&anchor.getClientRects().length){
+   const delta=anchor.getBoundingClientRect().top-before.top;
+   if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});
+  }
  };
 }

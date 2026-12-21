@@ -46,14 +46,16 @@ export function pulseWeeks(performance){
  // The server day is authoritative. Older snapshots can instead supply an
  // explicit current Hold or a partial flag on their newest personal week.
  const newest=dates.at(-1),live=progress?.hold;
- const current=serverMonday(today)??(monday(live?.week)?live.week:
+ const serverWeek=serverMonday(today);
+ const current=serverWeek??(monday(live?.week)?live.week:
   metrics.some(k=>personal.get(newest)?.[k]?.partial===true)?newest:null);
  let running=null;
  if(current){
   const row=personal.get(current);
   const vs=score(row?.vs?.score),donations=score(row?.donations?.score);
   const hold=live?.week===current?holdDays(current,live):null;
-  if(vs!==null||donations!==null||hold)running={week:current,vs,donations,hold};
+  // A new server week is a valid selection before its first recorded total.
+  if(serverWeek||vs!==null||donations!==null||hold)running={week:current,vs,donations,hold};
  }
  // Keep calendar gaps between observations but don't spend four of six
  // positions on the empty Mondays before the first publication.
@@ -71,6 +73,25 @@ export function pulseWeeks(performance){
  if(first<0)return {completed:completed.filter(w=>w.hold),running};
  const last=completed.findLastIndex(w=>measured(w)||w.hold);
  return {completed:completed.slice(first,last+1),running};
+}
+
+// Navigation advances one calendar week, even over a gap in the chart.
+// Leave the partial week out of the completed trend and its median.
+export function pulseSelection({completed,running},requested){
+ const latest=running?.week??completed.at(-1)?.week;
+ if(!latest)return null;
+ const earliest=completed[0]?.week??latest;
+ const week=monday(requested)&&requested>=earliest&&requested<=latest?requested:latest;
+ const index=completed.findIndex(item=>item.week===week);
+ const current=week===running?.week;
+ const item=completed[index];
+ const value=key=>item?.[key]??{score:current?running[key]:null,count:null,median:null};
+ return {
+  week,current,index,vs:value('vs'),donations:value('donations'),
+  hold:current?running.hold:item?.hold??null,
+  previous:week>earliest?iso(Date.parse(week)-7*day):null,
+  next:week<latest?iso(Date.parse(week)+7*day):null
+ };
 }
 
 // The two endpoints line up with the first and last possible labels, whether

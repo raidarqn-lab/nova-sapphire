@@ -7,8 +7,10 @@ import {posterLabels,memberPoster,posterText} from './night-express.mjs?v=swaps-
 import {homeCopy} from './passport-home-copy.js?v=1';
 import {mountOverview} from './member-overview.js';
 import {t} from './intake-i18n.js?v=zh-1';
-import {mountPassportAvatar} from './passport-summary.js?v=zh-1';
-import {stormLabels,seatLabels} from './passport-storms.js?v=dashboard-1';
+import {icon} from './member-ui.js';
+import {readLabels} from './brief-status.js';
+import {mountPassportAvatar,avatarInitials} from './passport-summary.js?v=zh-1';
+import {stormLabels} from './passport-storms.js?v=dashboard-1';
 
 const copy={
  en:'Welcome back|Up next|Schedule|For you|All pairs|Weekly results|VS points|Donations|Events|Details|More|No score recorded|Train schedule',
@@ -94,13 +96,16 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
  const shortcuts=el('div','nv-shortcuts');
  shortcuts.append(schedule,lineups);
  const today=el('div','nv-today'),row=el('div','nv-main-row'),side=el('div','nv-side');
- const bulletin=action('nv-announce brief-ticket',()=>{});
- bulletin.hidden=true;
+ const inbox=el('section','nv-news'),messages=el('div','nv-messages');
+ const subject=action('nv-news-title',()=>navigate('announcements'));
+ const inboxLabel=el('h2');
+ subject.append(inboxLabel,icon('arrow'));
+ inbox.append(subject,messages);
  header.append(label);assignments.append(header,weekly,info,shortcuts);
  const summary=el('section','nv-pulse-host');
- root.classList.add('md');today.append(bulletin,ticket);row.append(summary,side);
- root.append(greeting,today,assignments,row);host.prepend(root);
- const overview=mountOverview({weekly,summary,side,greeting,profile,navigate,refresh,open:(...args)=>performancePanel.open(...args)});
+ root.classList.add('md');today.append(ticket);side.append(assignments);row.append(summary,side);
+ root.append(greeting,today,inbox,row);host.prepend(root);
+ const overview=mountOverview({weekly,summary,side,greeting,profile,refresh,open:(...args)=>performancePanel.open(...args)});
  const tabs=document.querySelector('.view-tabs'),top=document.querySelector('.top');
  const tab=name=>tabs.querySelector('[data-view="'+name+'"]');
  const bar=el('nav','brief-nav'),menu=action('brief-menu',toggleMenu);
@@ -148,115 +153,97 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   [h[0],sections.weekly,sections.performance,sections.trains,c[10]].forEach((label,i)=>links[i][0].lastChild.textContent=label);
 
  }
- // Focus and visibility events can arrive together. The home controller
- // replaces snapshots only on change, so comparisons stay local to this view.
- const usingTicket=()=>!ticket.hidden&&(ticket.matches(':focus,:active')||
-  (matchMedia('(hover:hover)').matches&&ticket.matches(':hover')));
- let ticketState={},pendingSeason=false,waitingForNews=true,pendingDeparture;
+ // Train schedules and announcements are independent, including first paint.
+ let ticketState={};
  function departure(lang,schedules){
-  const waiting=waitingForNews||schedules===null;
-  if(ticketState.waiting&&!waiting&&usingTicket()){
-   ticketState.schedules=schedules;
-   pendingDeparture=[lang,schedules];return;
-  }
-  pendingDeparture=null;
-  const c=briefCopy(lang),p=posterLabels(lang),next=waiting?null:nextTrain(schedules);
-  if(ticketState.lang===lang&&ticketState.waiting===waiting&&ticketState.schedules===schedules&&ticketState.at===next?.at&&ticketState.minutes===next?.minutes)return;
-  if(waiting&&ticketState.waiting&&ticketState.lang===lang){
-   ticketState.schedules=schedules;return;
-  }
-  ticketState={lang,schedules,waiting,at:next?.at,minutes:next?.minutes};
+  const waiting=schedules===null,next=waiting?null:nextTrain(schedules);
+  if(ticketState.lang===lang&&ticketState.schedules===schedules&&ticketState.at===next?.at&&ticketState.minutes===next?.minutes)return;
+  ticketState={lang,schedules,at:next?.at,minutes:next?.minutes};
+  const c=briefCopy(lang),p=posterLabels(lang);
   const text=el('span','ticket-copy'),kicker=el('span','ticket-next');
-
-  let duration='',title=c[12],subtitle=waiting?'':schedules===false?p[9]:schedules.length?p[6]:p[8],name='';
-  if(waiting){
-   kicker.textContent='NvSP  ·  1616';
-   title='';text.classList.add('ticket-pending');
-  }
+  const title=el('strong'),detail=el('span','ticket-detail');
+  const link=el('span','ticket-link',schedules===false?p[9]:c[12]);
+  const arrow=el('i','nv-pulse');arrow.setAttribute('aria-hidden','true');
+  link.append(arrow);
   if(next){
    const {day,slot,item,minutes}=next;
    const {head,rows}=posterText(memberPoster(item.week,item.rows,lang));
-   const unit=minutes<60?'minute':'hour';
-   duration=new Intl.NumberFormat(lang,{style:'unit',unit,unitDisplay:'short',maximumFractionDigits:1}).format(unit==='minute'?minutes:minutes/60);
-   kicker.append(briefIcon('clock'),rows[day][slot*2][3]||head[slot*2]);
-   title=slot?'06:00':'00:00';name=rows[day][slot*2][0];
-   subtitle=head[1];
+   const cell=rows[day][slot*2],unit=minutes<60?'minute':'hour';
+   const duration=new Intl.NumberFormat(lang,{style:'unit',unit,unitDisplay:'short',maximumFractionDigits:1}).format(unit==='minute'?minutes:minutes/60);
+   kicker.append(briefIcon('clock'),cell[3]||head[slot*2]);
+   title.append(el('bdi',null,slot?'06:00':'00:00'),el('span','ticket-in',c[1]+' · '+duration));
+   detail.append(performanceText(lang)[19]+' ',el('bdi',null,cell[0]));
+   const when=minutes>=1440?new Intl.DateTimeFormat(lang,{weekday:'short',day:'numeric',month:'short',timeZone:'Etc/GMT+2'}).format(next.at)+' · ':'';
+   title.firstChild.title=when+head[1];
+   detail.append(el('small','ticket-zone',when+head[1]));
    text.classList.add('scheduled');
-   if(minutes>=1440)subtitle+=' · '+new Intl.DateTimeFormat(lang,{weekday:'short',day:'numeric',month:'short',timeZone:'Etc/GMT+2'}).format(next.at);
-  }
-  const detail=el('span','ticket-detail',subtitle);
-  if(name)detail.append(' · ',performanceText(lang)[19]+' ',el('bdi',null,name));
-  const at=el('strong',null,title);
-  if(next)at.append(el('span','ticket-in',c[1]+' · '+duration));
-  text.append(kicker,at,detail,el('span','ticket-link',waiting?c[12]:schedules===false?p[9]:c[2]));
-  const arrow=el('i','nv-pulse');arrow.setAttribute('aria-hidden','true');
-  text.lastChild.append(arrow);
-  const scene=el('span','ticket-scene');scene.setAttribute('aria-hidden','true');
-  scene.append(el('span','ticket-engine'));
-  ticket.replaceChildren(scene,text);
-  if(waiting){
-   ticket.onclick=()=>showTrain(nextTrain(ticketState.schedules));
-   return;
-  }
-  if(schedules)arrive('departure',at,detail);
-  ticket.onclick=schedules===false?retryTrain:()=>showTrain(next);
-  pendingSeason=!next&&Array.isArray(schedules)&&usingTicket();
-  if(!next&&Array.isArray(schedules)&&!pendingSeason){
-   const season=document.querySelector('.season-prep');
+  }else{
    kicker.textContent='NvSP  ·  1616';
-   at.textContent=season.textContent;
-   detail.remove();text.lastChild.firstChild.textContent=c[9];
-   ticket.onclick=()=>season.click();
+   if(waiting)text.classList.add('ticket-pending');
+   else title.textContent=schedules===false?c[12]:schedules.length?p[6]:p[8];
   }
+  text.append(kicker,title,detail,link);
+  const scene=el('span','ticket-scene');scene.setAttribute('aria-hidden','true');
+  ticket.replaceChildren(scene,text);
+  ticket.onclick=schedules===false?retryTrain:()=>showTrain(nextTrain(ticketState.schedules));
+  if(schedules)arrive('departure',title,detail);
  }
- // A late notice must not swap the action under a finger, pointer or keyboard focus.
- let pendingNews,shownPost,shownLang;
- function releaseTicket(){
-  if(usingTicket())return;
-  if(pendingSeason){
-   const {lang,schedules}=ticketState;
-   ticketState={};departure(lang,schedules);
+ const messageButtons=new Map();
+ function news(lang,posts,pending,failed){
+  const a=announcementLabels(lang);
+  inboxLabel.textContent=a[0];
+  messages.setAttribute('aria-busy',String(pending&&!posts.length));
+  messages.toggleAttribute('data-single',!pending&&posts.length===1);
+  const keep=new Set();
+  for(const {post,open} of posts){
+   const source=post.id!=null?'portal':'chat';
+   keep.add(source);
+   let item=messageButtons.get(source);
+   if(!item){
+    item=action('nv-announce',open);
+    messageButtons.set(source,item);
+    // A slower source fills the next slot without moving a visible message.
+    messages.append(item);
+   }
+   item.onclick=open;
+   const marker=post.priority?a[post.priority]:post.pinned;
+   const sender=post.name||'NvSP';
+   const stamp=new Date(post.date);
+   const face=el('span','nv-sender',post.name?avatarInitials(sender):'');
+   if(!post.name)face.append(briefIcon('flag'));
+   face.setAttribute('aria-hidden','true');
+   const bubble=el('span','nv-bubble'),byline=el('span','nv-byline');
+   byline.append(el('bdi',null,sender));
+   if(marker)byline.append(el('b',null,marker));
+   if(post.date&&Number.isFinite(+stamp)){
+    const time=el('time',null,stamp.toLocaleString(lang,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Etc/GMT+2'}));
+    time.dateTime=stamp.toISOString();byline.append(time);
+   }
+   const snippet=el('span','nv-snippet');
+   snippet.dir='auto';
+   const lead=el(post.body?'strong':'span',null,post.title.trim());
+   snippet.append(lead);
+   if(post.body)snippet.append(' · '+post.body.trim());
+   bubble.append(byline,snippet);
+   item.replaceChildren(face,bubble);
+   item.dataset.priority=post.priority||0;
+   item.title=insightCopy(lang).read;
+   arrive('headline-'+source,snippet);
   }
-  if(pendingNews)news(...pendingNews);
-  if(pendingDeparture)departure(...pendingDeparture);
- }
- ticket.addEventListener('pointerleave',releaseTicket);
- ticket.addEventListener('blur',releaseTicket);
- function news(lang,post,open,pending){
-  pendingNews=null;
-  if(post&&usingTicket()){
-   pendingNews=[lang,post,open,pending];return;
+  for(const [key,b] of messageButtons)if(!keep.has(key)){
+   if(b===document.activeElement)subject.focus({preventScroll:true});
+   b.remove();messageButtons.delete(key);
   }
-  if(post&&post===shownPost&&lang===shownLang)return;
-  waitingForNews=pending;
-  shownPost=post;shownLang=lang;
-  bulletin.hidden=!post;ticket.hidden=!!post;
-  bulletin.replaceChildren();
-  if(!post){
-   if(ticketState.lang)departure(lang,ticketState.schedules);
-   return;
+  let status=messages.querySelector('.nv-news-state');
+  if(posts.length){status?.remove();return}
+  if(!status){
+   status=el('span','nv-news-state');status.setAttribute('role','status');messages.append(status);
   }
-  const a=announcementLabels(lang),c=insightCopy(lang);
-  const scene=el('span','ticket-scene'),text=el('span','ticket-copy'),kicker=el('span','ticket-next');
-  const marker=post.priority?a[post.priority]:post.pinned;
-  if(marker)kicker.append(el('b','',marker));
-  kicker.append(a[0]);
-  if(post.date)kicker.append(el('time','',new Intl.DateTimeFormat(lang,{day:'numeric',month:'short',timeZone:'Etc/GMT+2'}).format(new Date(post.date))));
-  const clip=(s,n)=>{
-   const chars=Array.from((s||'').replace(/\s+/g,' ').trim());
-   return chars.length<=n?chars.join(''):chars.slice(0,n-1).join('')+'…';
-  };
-  const title=el('strong','',clip(post.title,110));title.dir='auto';
-  const sub=el('span','ticket-detail',clip(post.body||post.name,125));
-  sub.dir='auto';text.append(kicker,title);
-  if(sub.textContent)text.append(sub);
-  const link=el('span','ticket-link',c.read);link.append(el('i','nv-pulse'));text.append(link);
-  bulletin.dataset.priority=post.priority||0;bulletin.append(scene,text);bulletin.onclick=open;
-  arrive('headline',title,sub);
+  status.textContent=pending?readLabels(lang)[1]:failed?a[4]:a[3];
  }
  function results(lang,board,selected,staleAt){
   growth.textContent=homeCopy(lang)[2]+' ↗';
-  overview(lang,board,briefCopy(lang),selected,staleAt);
+  overview(lang,board,selected,staleAt);
  }
  return {greet,departure,news,results,menuState};
 }

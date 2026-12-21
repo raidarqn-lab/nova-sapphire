@@ -4,22 +4,8 @@
  html[data-theme] #home:not([hidden]){display:block}
  html[data-theme] #home .brief.md .nv-today{display:grid;grid-column:1/8;grid-row:2;min-width:0}
  html[data-theme] #home .brief.md .nv-today .brief-ticket{grid-column:1;grid-row:1;min-width:0;min-height:172px;width:100%;height:100%;text-align:start}
- html[data-theme] #home .brief.md .nv-today .nv-announce .ticket-copy{max-width:65%;gap:6px}
- html[data-theme] #home .brief.md .nv-announce .ticket-scene{
-  background:linear-gradient(90deg,#fcf2df 10%,#fcf2dfed 41%,#fcf2dfaf 61%,transparent 83%),url(assets/brief/ridge.jpg) right 62%/cover;filter:saturate(.76)}
- html[data-theme=dark] #home .brief.md .nv-announce .ticket-scene{
-  background:linear-gradient(90deg,#102b47 8%,#102b47ed 41%,#102b4799 67%,transparent 87%),url(assets/brief/summit.jpg) right 65%/cover}
  [dir=rtl] #home .nv-today .ticket-scene{transform:scaleX(-1)}
- html[data-theme] #home .brief.md .nv-announce strong{font:400 clamp(19px,1.6vw,26px)/1.24 var(--head);letter-spacing:-.012em;text-wrap:pretty}
- html[data-theme=dark] #home .brief.md .nv-announce strong{font-size:clamp(22px,1.8vw,29px);letter-spacing:.018em}
- #home .nv-announce :is(strong,.ticket-detail){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
- #home .nv-announce .ticket-detail{-webkit-line-clamp:1}
- html[data-theme] #home .brief.md .nv-announce .ticket-next{display:flex;flex-wrap:wrap;gap:5px 9px;font-size:12px}
- #home .nv-announce .ticket-next time{font-weight:500;letter-spacing:0;text-transform:none}
- #home .nv-announce .ticket-next b{color:var(--md-accent)}
- #home .nv-announce[data-priority="2"] .ticket-next b{color:#9d2e18}
- [data-theme=dark] #home .nv-announce[data-priority="2"] .ticket-next b{color:#ffba97}
- html[data-theme] #home .brief.md .nv-assignments{grid-column:8/-1;grid-row:2;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:14px 18px 6px}
+ html[data-theme] #home .brief.md .nv-assignments{grid-column:1/-1;grid-row:auto;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:14px 18px 6px}
  #home .nv-assignments .brief-week{display:flex;flex-direction:column;justify-content:center;flex:1;gap:0}
  #home .nv-shortcuts,#home .nv-stat,#home .nv-item-title{
   display:flex;gap:5px 12px;justify-content:space-between;align-items:center;flex-wrap:wrap;min-width:0}
@@ -35,7 +21,7 @@
  #home .nv-assignments .brief-info:has(.home-matches[hidden]){display:none}
  #home .nv-main-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start;order:2}
  #home .nv-pulse-host{grid-column:1/8;min-width:0}
- #home .nv-side{grid-column:8/-1;display:grid;gap:14px;min-width:0}
+ #home .nv-side{grid-column:8/-1;display:grid;align-content:start;gap:14px;min-width:0}
  #home .nv-main-row:has(.nv-pulse-host[hidden]) .nv-side{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
  html[data-theme] #home .nv-side>button,#workspace .nv-sheet{
   background:var(--md-surface);border:1px solid var(--md-border);border-radius:14px;box-shadow:var(--md-shadow);
@@ -48,8 +34,6 @@
  #home .nv-stat{border-top:1px solid var(--md-border);padding-top:7px}
  #home .nv-stat bdi{font:650 18px var(--nv-text);font-variant-numeric:tabular-nums}
  #home .nv-side button:hover .md-arrow{animation:nv-pulse .58s ease-out}
- #home .nv-growth .nv-stat:first-of-type bdi{color:var(--md-accent)}
- #home .nv-side .nv-records{background:linear-gradient(115deg,var(--md-surface),var(--md-soft))}
  #home .nv-today [hidden],#home .nv-side [hidden],#workspace .nv-reader [hidden]{display:none!important}
  #nv-nav .nv-has-news:after{content:'';width:7px;height:7px;border-radius:50%;background:var(--md-gold);margin-inline-start:auto;flex:none}
  #workspace .nv-reader{font:400 16px/1.45 var(--nv-text);color:var(--md-ink);overflow-wrap:anywhere}
@@ -94,20 +78,15 @@
  #nv-nav .nv-has-news:after{display:none}
 }
 @media screen and (max-width:860px){
- html[data-theme] #home .brief.md .nv-today,html[data-theme] #home .brief.md .nv-assignments{grid-column:1/-1;grid-row:auto}
+ html[data-theme] #home .brief.md .nv-today,html[data-theme] #home .brief.md .nv-news{grid-column:1/-1;grid-row:auto}
  #home .nv-main-row{grid-template-columns:minmax(0,1fr);gap:12px}
  #home .nv-side,#home .nv-pulse-host{grid-column:1}
  #home .nv-side{gap:12px}
  html[data-theme] #home .brief.md .nv-today .brief-ticket{min-height:144px;padding:14px 16px}
- html[data-theme] #home .brief.md .nv-today .nv-announce .ticket-copy{max-width:76%}
- html[data-theme] #home .brief.md .nv-announce .ticket-next{font-size:11px}
  html[data-theme] #home .brief.md .nv-assignments{padding:12px 14px 3px}
  #home .nv-shortcuts button{min-height:44px}
 }
 @media screen and (max-width:560px){
- html[data-theme] #home .brief.md .nv-today .nv-announce .ticket-copy{max-width:88%}
- html[data-theme] #home .brief.md .nv-announce .ticket-scene{opacity:.48}
- html[data-theme] #home .brief.md .nv-announce .ticket-link{min-height:42px;margin-top:3px}
  #workspace .nv-reader h1{font-size:24px}
  #workspace #announcements .notice-deck{padding:13px}
 }
@@ -133,18 +112,10 @@
  .nv-foldout[open]>summary:after{transform:rotate(225deg)}
  .nv-foldout summary:hover{text-decoration:underline}
  html[data-theme] #home .brief.md .nv-side button small{color:var(--md-muted);font:500 14px var(--nv-text)}
- html[data-theme] #home .brief.md .nv-today .nv-announce .ticket-scene{
-  background:linear-gradient(90deg,#faecd5 1%,#faecd5f7 27%,#faecd5a6 49%,transparent 68%),url(assets/brief/escort.jpg) right 28%/auto 100% no-repeat;filter:saturate(.72)}
- html[data-theme=dark] #home .brief.md .nv-today .nv-announce .ticket-scene{
-  background:linear-gradient(90deg,#102b47 4%,#102b47ed 35%,#102b4770 55%,transparent 88%),url(assets/brief/express.jpg) right 45%/auto 100% no-repeat}
- html[data-theme] #home .brief.md .nv-today .nv-announce .ticket-copy{max-width:53%}
 }
 @media screen and (max-width:1190px) and (min-width:1000px){
  html[data-theme] body.passport-page{--nv-side:196px}
  #nv-nav :is(button,.season-prep){gap:7px;padding-inline:8px}
-}
-@media screen and (max-width:600px){
- html[data-theme] #home .brief.md .nv-today .nv-announce .ticket-copy{max-width:67%}
 }
 @media(prefers-reduced-motion:no-preference){
  .nv-sheet .nv-meter i{animation:nv-rise .8s ease-out both}

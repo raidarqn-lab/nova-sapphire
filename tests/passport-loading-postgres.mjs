@@ -167,6 +167,71 @@ try{
    'passport_dashboard_weeks','passport_scoreboards')
   and (prosecdef or has_function_privilege('anon',oid,'execute') or has_function_privilege('authenticated',oid,'execute')
    or has_function_privilege('service_role',oid,'execute') or provolatile<>'s' or proconfig is null)`)).rows,[]);
+ // The home ranking is an alliance count, unrelated to the member's mail.
+ const latest=read('20261221194107_passport_latest_boss');
+ const beforeBoss=await definitions();
+ await db.exec(latest);await db.exec(latest);
+ assert.deepEqual(await call(member),{...home,latestBoss:null});
+ assert.deepEqual(await call(leader,true),{...lead,latestBoss:null});
+ for(const role of ['anon','authenticated','service_role'])
+  assert.equal(await get("has_function_privilege('"+role+"','passport_latest_boss(date)','execute')"),false);
+ const summary=()=>get('passport_latest_boss('+clock+')');
+ await db.exec(`insert into event_standings select 'code','boss',${clock}-2,now()-interval '2 days',
+  '{"source":"tool","scope":"server","code":"39","listed":100}',
+  jsonb_agg(jsonb_build_object('rank',n,'uid','member-'||n,'tag','NvSP','score',98765)) from generate_series(45,55) n`);
+ const code=await summary();
+ assert.equal(code.scope,'39');assert.equal(code.top100,11);assert.equal(code.top50,6);
+ assert.deepEqual((await call(second)).latestBoss,code);
+ await db.exec(`create schema nova_scout_private;
+ create table nova_scout_private.rampage_snapshots(event_day date,period text,boss text,observed bigint,entries jsonb,
+  primary key(event_day,period,boss,observed));
+ insert into nova_scout_private.rampage_snapshots
+  select ${clock}-1,'player','0',floor(extract(epoch from now()-interval '1 day')),
+    jsonb_agg(jsonb_build_object('rank',n,'tag',case when n between 32 and 67 then 'NvSP' else 'Other' end,
+      'name','unpublished','uid','u'||n,'score',8000+n)) from generate_series(1,100)n;
+ insert into nova_scout_private.rampage_snapshots
+  select ${clock},period_name,'5',floor(extract(epoch from now())),entries from nova_scout_private.rampage_snapshots,
+  lateral (values('alliance'),('detail')) kinds(period_name);`);
+ const newest=await summary();
+ assert.deepEqual(Object.keys(newest).sort(),['bossLabel','day','kind','scope','time','top100','top50']);
+ assert.equal(newest.kind,'rampage');assert.equal(newest.bossLabel,'0');
+ assert.equal(newest.top100,36);assert.equal(newest.top50,19);
+ assert.deepEqual((await call(member)).latestBoss,newest);
+ assert.deepEqual((await call(leader)).latestBoss,newest);
+ assert.deepEqual(await call(leader,true),{...lead,latestBoss:newest});
+ assert.equal((await call(member,true)).latestBoss,undefined);
+ assert.equal((await call("null,null")).latestBoss,undefined);
+ await db.exec(`begin;update member_links set active=false where account_id='${a}'`);
+ assert.equal((await call(member)).latestBoss,undefined);
+ await db.exec('rollback');
+ for(const [start,end,total,fifty] of [[33,51,19,null],[50,59,10,null],[53,56,4,0],[1,0,0,0],[1,2,null,null]]){
+  await db.exec(`begin;update nova_scout_private.rampage_snapshots set entries=(select jsonb_agg(
+    jsonb_build_object('rank',n,'uid','p'||n,'tag',case when n between ${start} and ${end} then 'NvSP' else 'Other' end))
+    from generate_series(1,100)n) where period='player'`);
+  const result=await summary();
+  if(total===null)assert.equal(result,null);else{assert.equal(result.top100,total);assert.equal(result.top50,fifty)}
+  await db.exec('rollback');
+ }
+ await db.exec(`begin;update nova_scout_private.rampage_snapshots set entries=jsonb_set(entries,'{0,rank}','2')`);
+ assert.equal(await summary(),null);
+ await db.exec('rollback');
+ await db.exec("begin;update nova_scout_private.rampage_snapshots set entries=entries-0");
+ assert.deepEqual(await summary(),code);
+ await db.exec('rollback');
+ await db.exec("begin;update nova_scout_private.rampage_snapshots set boss=''");
+ assert.equal((await summary()).scope,'event');
+ await db.exec('rollback');
+ await db.exec("begin;update event_standings set day="+clock+",received=now() where mail='code'");
+ assert.equal((await summary()).kind,'boss');
+ await db.exec("update event_standings set meta=meta||jsonb_build_object('listed',99) where mail='code'");
+ assert.equal((await summary()).kind,'rampage');
+ await db.exec('rollback');
+ console.log('Daily brief with ranking',await budget());
+ await db.exec(`begin;${beforeBoss.find(x=>x.ddl.includes('passport_performance(')).ddl};
+  drop function passport_latest_boss(date);
+  delete from event_standings where mail='code';commit;`);
+ assert.deepEqual(await definitions(),beforeBoss);
+ assert.deepEqual(await call(member),home);
  const rollback=`begin;
  ${original.map(x=>x.ddl+';').join('\n')}
  drop function nova_evidence_private.passport_event_boards(text,text,date,boolean);

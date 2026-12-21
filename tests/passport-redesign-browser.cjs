@@ -36,7 +36,8 @@ const storms=['canyon','desert'].map((mode,i)=>({mode,date:i?'2026-12-18':today,
  published:true,provisional:false,time:'18:00',signups:rows.map(r=>({...r,seat:r.mine&&i?'sub':'starter'}))}));
 // Older payloads contain private daily scores, standings and strategy fields.
 // They must never produce member-facing controls, alerts or hidden disclosures.
-const shared={profile,today,storms,settings:{vs:true,donations:true,topVS:true,topDonations:true},trains:[],signups:[],
+const latestBoss={kind:'boss',day:'2026-12-13',time:'02:00:00',scope:'39',top100:43,top50:20};
+const shared={latestBoss,profile,today,storms,settings:{vs:true,donations:true,topVS:true,topDonations:true},trains:[],signups:[],
  hold:{firstDay:'2026-12-15',day:'2026-12-16',cap:7654321,firstScore:12345678,score:23456789},
  results:[{kind:'donations',day:today,scope:'day',rank:1,score:43327}]};
 const currentRows=rows.map(r=>r.mine?{...r,score:weeks[0].vs.score,rank:3}:
@@ -115,14 +116,18 @@ async function checkMonday(page,views,slowTrain){
  }
  await pulse.locator('.wp-line').waitFor();
  assert.equal(await again.count(),0);
+ assert.match(await pulse.locator('.wp-when').innerText(),/Dec 21.*27/);
+ assert.equal(await pulse.locator('.wp-mine').innerText(),slowTrain?'—':'1,423,000');
+ assert.equal(await pulse.locator('.wp-current span').isVisible(),!!slowTrain);
+ assert.equal(await pulse.locator('.wp-median').isVisible(),false);
+ assert.equal(await pulse.locator('.wp-hold .wp-col').count(),0);
+ await pulse.locator('.wp-pick [data-kind=donations]').press('Enter');
+ assert.equal(await pulse.locator('.wp-mine').innerText(),slowTrain?'—':'0');
+ await pulse.locator('.wp-prev').press('Enter');
+ assert.equal(await pulse.locator('.wp-pick [data-kind=donations]').getAttribute('aria-pressed'),'true');
+ await pulse.locator('.wp-pick [data-kind=vs]').press('Enter');
  assert.equal(await pulse.locator('.wp-mine').innerText(),'81,200,000');
  assert.equal(await pulse.locator('.wp-median').innerText(),'74,300,000');
- if(!slowTrain){
-  const partial=pulse.locator('.wp-running');
-  await partial.locator('.wp-toggle').press('Enter');
-  assert.deepEqual(await partial.locator('.wp-values bdi').allTextContents(),['1,423,000','0']);
-  assert.equal(await pulse.locator('.wp-mine').innerText(),'81,200,000');
- }
  const dates=pulse.locator('.wp-weeks button');
  assert.deepEqual(await dates.evaluateAll(buttons=>buttons.map(b=>b.dataset.week)),['2026-12-07','2026-12-14']);
  assert.equal(await dates.last().getAttribute('aria-pressed'),'true');
@@ -266,7 +271,7 @@ async function run(browser,width,theme,{handoff=false,monday=false,retry=false}=
   }
   const pulse=at('#home .weekly-pulse');
   await pulse.locator('.wp-mine').waitFor();
-  await at('#home .nv-announce').waitFor();
+  await at('.nv-news .nv-announce').waitFor();
   const homeMs=await ready();
   assert.equal(await at('html').getAttribute('data-theme'),theme);
   assert.deepEqual(views,['passport-home']);
@@ -274,13 +279,28 @@ async function run(browser,width,theme,{handoff=false,monday=false,retry=false}=
   const pick=kind=>pulse.locator('.wp-pick [data-kind='+kind+']');
   const date=i=>pulse.locator('.wp-weeks [data-week="'+weeks[i].week+'"]');
   const hold=pulse.locator('.wp-card>.wp-hold');
-  const running=pulse.locator('.wp-running');
+  const previous=pulse.locator('.wp-prev'),next=pulse.locator('.wp-next');
   const report=pulse.locator('.wp-open');
-  assert.equal(await pulse.locator('.wp-mine').innerText(),'81,200,000');
+  assert.equal(await pulse.locator('.wp-mine').innerText(),'9,950,000');
+  assert.match(await pulse.locator('.wp-when').innerText(),/Dec 14.*20/);
+  assert.equal(await next.getAttribute('aria-disabled'),'true');
+  assert.equal(await pulse.locator('.wp-weeks [aria-pressed=true]').count(),0);
   assert.equal(await at('#home .alliance-chat,#home .member-notices,#home .brief-event,#home .war-opening,.home-boards .score-board').count(),0);
   assert.equal(await at('.md-stats').isVisible(),false);
   assert(await at('.nv-today').isVisible());
-  assert(await at('.nv-growth').isVisible());
+  assert.equal(await at('#home .nv-growth,#home .nv-club').count(),0);
+  assert(await at('.nv-storm-card').isVisible());
+  assert(await at('.nv-boss-card').isVisible());
+  assert.match(await at('.nv-storm-card').innerText(),/Team A/);
+  const boss=at('.nv-boss-card');
+  assert.match(await boss.innerText(),/Code Boss 39/i);
+  assert.equal(await boss.locator('.be-total bdi').innerText(),'43');
+  assert.equal(await boss.getAttribute('aria-expanded'),'false');
+  await activate(boss);
+  assert.equal(await boss.getAttribute('aria-expanded'),'true');
+  assert.deepEqual(await boss.locator('.be-extra bdi').allTextContents(),[latestBoss.time,String(latestBoss.top50)]);
+  await activate(boss);
+  assert.equal(await boss.locator('.be-extra').isVisible(),false);
   await weeklyOnly(page);
   if(handoff){
    // A leadership handoff and old server data must never fabricate medians,
@@ -293,11 +313,10 @@ async function run(browser,width,theme,{handoff=false,monday=false,retry=false}=
    assert.deepEqual(errors,[]);
    return;
   }
+  assert.equal(await hold.locator('.wp-col').count(),6);
+  await activate(previous);
+  assert.equal(await pulse.locator('.wp-mine').innerText(),'81,200,000');
   assert.equal(await pulse.locator('.wp-median').innerText(),'74,300,000');
-  assert.match(await at('.nv-growth').innerText(),/20,120,000/);
-  assert.match(await at('.nv-club').innerText(),/RID/);
-  assert((await at('.nv-club').innerText()).includes(latest.vs.total.toLocaleString('en')));
-  assert((await at('.nv-club').innerText()).includes(latest.donations.total.toLocaleString('en')));
   assert.match(await pulse.locator('.wp-count').innerText(),/92/);
   assert.match(await pulse.locator('.wp-when').innerText(),/Dec 7.*13/);
   assert.equal(await pulse.locator('.wp-line .wp-dot.score').count(),6);
@@ -309,7 +328,7 @@ async function run(browser,width,theme,{handoff=false,monday=false,retry=false}=
   assert.equal(await columns.count(),6);
   assert.equal(await hold.locator('.wp-bar').count(),6);
   assert.equal(await hold.locator('.wp-cap').count(),4);
-  assert.equal(await running.locator('.wp-toggle').first().getAttribute('aria-expanded'),'false');
+  assert.equal(await pulse.locator('.wp-current').isVisible(),false);
   await check('review');
   if(width===390&&process.env.QA_PREVIEW){
    await pulse.evaluate(n=>n.scrollIntoView({block:'start',behavior:'instant'}));
@@ -322,14 +341,17 @@ async function run(browser,width,theme,{handoff=false,monday=false,retry=false}=
   assert.match(await hold.locator('.wp-reading').innerText(),/17,800,000.*No cap/);
   await hold.locator('.wp-toggle').press('Space');
   assert.equal(await columns.first().isVisible(),false);
-  await activate(running.locator('.wp-toggle').first());
-  assert.deepEqual(await running.locator('.wp-values bdi').allTextContents(),['9,950,000','36,600']);
-  const partial=running.locator('.wp-col');
+  await activate(next);
+  await activate(pick('donations'));
+  assert.equal(await pulse.locator('.wp-mine').innerText(),'36,600');
+  assert.equal(await hold.locator('.wp-col').count(),0);
+  await activate(pick('vs'));
+  assert.equal(await pulse.locator('.wp-mine').innerText(),'9,950,000');
+  const partial=hold.locator('.wp-col');
   assert.equal(await partial.first().locator('.wp-bar').count(),0,'Missing is not zero');
   assert.match(await partial.first().getAttribute('aria-label'),/—/);
   assert.match(await partial.nth(1).getAttribute('aria-label'),/ 0 /);
   assert.equal(await partial.nth(1).locator('.wp-bar').count(),1);
-  await activate(running.locator('.wp-toggle').first());
   await activate(date(2));
   assert.equal(await pulse.locator('.wp-mine').innerText(),'87,900,000');
   assert.equal(await pulse.locator('.wp-median').innerText(),'77,100,000');
@@ -455,7 +477,7 @@ async function run(browser,width,theme,{handoff=false,monday=false,retry=false}=
    if(width===390&&kind==='vs')await menu.tap();
   }
   assert.deepEqual(views,['passport-home','passport-events'],'Returning to the graph must reuse loaded reports');
-  await activate(at('#home .nv-announce'));
+  await activate(at('.nv-news .nv-announce'));
   await at('#announcements .chat-row').nth(1).waitFor();
   assert.equal(new URL(page.url()).hash,'#announcements');
   assert.match(await at('#announcements').innerText(),/shields before reset/);
@@ -472,7 +494,7 @@ async function run(browser,width,theme,{handoff=false,monday=false,retry=false}=
   assert.equal(await hits.count(),3);
   await searchPosts.fill('Moss');
   await view('home');
-  await activate(at('#home .nv-announce'));
+  await activate(at('.nv-news .nv-announce'));
   assert.equal(await searchPosts.inputValue(),'');
   assert.match(await hits.first().innerText(),/shields/);
   for(const name of ['journey','alliance']){
@@ -547,12 +569,13 @@ async function run(browser,width,theme,{handoff=false,monday=false,retry=false}=
    await page.emulateMedia({reducedMotion:'no-preference'});
    await page.goto('https://passport.test/intake.html?lang=en');
    await at('#nova-entry').waitFor({state:'hidden'});
-   await at('.nv-announce').hover();
-   await checkAnimation('.nv-announce .nv-pulse','nv-pulse');
+   await at('.nv-today .brief-ticket').hover();
+   await checkAnimation('.nv-today .brief-ticket .nv-pulse','nv-pulse');
    await pulse.locator('.wp-line').scrollIntoViewIfNeeded();
    await checkAnimation('.wp-line.play','wp-trace');
    await hold.locator('.wp-days').scrollIntoViewIfNeeded();
-   await checkAnimation('.wp-card>.wp-hold .wp-days.play .wp-bar','wp-rise');
+   // The first recorded day is a genuine zero with no visible bar height.
+   await checkAnimation('.wp-card>.wp-hold .wp-days.play [data-day="'+today+'"] .wp-bar','wp-rise');
    await activate(pick('donations'));
    await checkAnimation('.wp-line.play','wp-trace');
    await activate(pick('vs'));

@@ -11,6 +11,7 @@ async function verify(browser,width,reduced){
  const touch=width<500;
  const page=await browser.newPage({viewport:{width,height:touch?844:960},isMobile:touch,hasTouch:touch,
   colorScheme:touch?'dark':'light',serviceWorkers:'block',reducedMotion:reduced?'reduce':'no-preference'});
+ let early;
  const errors=[],events=Promise.withResolvers(),news=Promise.withResolvers(),train=Promise.withResolvers();
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(6000);
@@ -34,7 +35,7 @@ async function verify(browser,width,reduced){
     if(animation.id==='nova-enter-brief'&&!options.delay){
      requestAnimationFrame(()=>{
       window.handoff=[getComputedStyle(document.getElementById('nova-entry')).visibility,
-       ...['.nv-today','.nv-assignments','.nv-main-row'].map(s=>Number(getComputedStyle(document.querySelector(s)).opacity))];
+       ...['.nv-today','.nv-news','.nv-main-row'].map(s=>Number(getComputedStyle(document.querySelector(s)).opacity))];
      });
     }
     const controls='a,button,input,select,textarea,summary,[tabindex]';
@@ -56,10 +57,15 @@ async function verify(browser,width,reduced){
   const {action,kind,view}=req.postDataJSON();
   let json;
   if(action==='member-intake-get')json={playerName:'Juniper Sky',current:{profession:'Engineer',hqLevel:34,professionLevel:100,giftLevel:29,individualPower:345890012,kills:6527112,totalHeroPower:104308721,updatedAt:'2026-12-16T01:00:00Z',squads:[]}};
-  else if(action==='member-trains'){await train.promise;json=[{week:'2026-12-14',rows:[{day:3,slot:2,currentName:'Sage'}]}]}
+  else if(action==='member-trains'){await train.promise;json=[{week:'2026-12-14',rows:[{day:3,slot:2,playerKey:"member",currentName:'Sage'}]}]}
   else if(action==='member-leaderboards'){
    await new Promise(resolve=>setTimeout(resolve,touch?5:180));
-   json=view==='passport-home'?{home:{week:'2026-12-14',performance:performanceData}}:{performance:performanceData};
+   if(early){
+    await early.promise;
+    json={home:{performance:reduced?{today:performanceData.today,weeks:performanceData.weeks.slice(0,1)}:{...performanceData,
+     progress:{hold:{week:'2026-12-14',days:[{day:'2026-12-14',score:0,max:14000000}]}},
+     latestBoss:{kind:'boss',day:'2026-12-16',scope:'39',time:'02:00',top100:39,top50:18}}}};
+   }else json=view==='passport-home'?{home:{week:'2026-12-14',performance:performanceData}}:{performance:performanceData};
   }else if(action==='member-win-win-get')json={matches:[],pair:null};
   else if(action==='member-content'&&kind)json={allowed:true,canManage:false,posts:[],pins:[],labels:[],more:false};
   else if(action==='member-content'){
@@ -71,7 +77,7 @@ async function verify(browser,width,reduced){
  const at=s=>page.locator(s),openView=name=>at(touch?'[data-destination='+name+']':'#nv-nav [data-view='+name+']');
  const activate=async target=>touch?target.tap():target.press('Enter');
  const history=()=>page.evaluate(()=>window.entrances);
- const bounds=()=>page.evaluate(()=>Object.fromEntries(['.nv-today','.nv-assignments','.nv-pulse-host','.nv-growth','.site-foot'].map(s=>{
+ const bounds=()=>page.evaluate(()=>Object.fromEntries(['.nv-today','.nv-news','.nv-pulse-host','.nv-side','.site-foot'].map(s=>{
   const r=document.querySelector(s).getBoundingClientRect();return [s,[Math.round(r.top+scrollY),Math.round(r.height)]];
  })));
  try{
@@ -84,7 +90,8 @@ async function verify(browser,width,reduced){
   assert.match(preview,/Train schedule/i);assert.doesNotMatch(preview,/loading/i);
   train.resolve();
   await at('.train-lanes').waitFor({state:'attached'});
-  assert.equal(await schedule.innerText(),preview,'A train time briefly replaced the pending headline');
+  await schedule.getByText('Sage',{exact:true}).waitFor();
+  assert.match(await schedule.innerText(),/06:00/);
   await at('.wp-mine').waitFor();
   const plot=at('.wp-line').first();
   await plot.scrollIntoViewIfNeeded();
@@ -106,11 +113,16 @@ async function verify(browser,width,reduced){
   await at('#nv-nav .nv-has-news').waitFor({state:'attached'});
   assert(await schedule.evaluate(node=>node===document.activeElement&&!node.hidden),'A late announcement replaced the focused schedule');
   await at('.nv-schedule').focus();
-  await at('.nv-today .nv-announce').waitFor();
+  await at('.nv-news .nv-announce').getByText('Weekly train assignments').waitFor();
+  assert.equal(await at('.nv-today .nv-announce,.nv-growth,.nv-club,.nv-records').count(),0);
+  assert.match(await schedule.innerText(),/Sage/);
+  assert.match(await at('.wp-when').innerText(),/Dec 14/);
+  assert.equal(await at('.wp-mine').innerText(),'0');
+  assert.equal(await at('.wp-next').getAttribute('aria-disabled'),'true');
   await page.waitForTimeout(340);
   const ready=await bounds();
-  for(const item of ['.nv-assignments','.nv-pulse-host'])assert(Math.abs(waiting[item][0]-ready[item][0])<=2,JSON.stringify({waiting,ready}));
-  assert(Math.abs(waiting['.nv-growth'][0]-ready['.nv-growth'][0])<36,JSON.stringify({waiting,ready}));
+  for(const item of ['.nv-news','.nv-pulse-host'])assert(Math.abs(waiting[item][0]-ready[item][0])<=2,JSON.stringify({waiting,ready}));
+  assert(Math.abs(waiting['.nv-side'][0]-ready['.nv-side'][0])<36,JSON.stringify({waiting,ready}));
   if(!reduced){
    const initial=await history();
    assert.deepEqual(initial.filter(([name])=>name==='nova-enter-brief').map(([,delay,duration])=>[delay,duration]),[[0,410],[72,410],[144,410]]);
@@ -118,6 +130,9 @@ async function verify(browser,width,reduced){
   }
   const shown=await history();
   await activate(at('.wp-pick [data-kind=donations]').first());
+  assert.equal(await at('.wp-mine').innerText(),'—');
+  await activate(at('.wp-prev'));
+  assert.match(await at('.wp-when').innerText(),/Dec 7/);
   assert.equal(await at('.wp-mine').innerText(),'12,500');
   assert.deepEqual(await history(),shown);
   await activate(openView('weekly'));
@@ -148,9 +163,28 @@ async function verify(browser,width,reduced){
   assert.equal(returns.length,reduced?0:1);
   if(reduced)assert.deepEqual(await history(),[]);
   else assert((await history()).some(([id])=>id==='nova-enter-report-weekly'));
+  if(touch){
+   // The member can reach Storm before the taller private Hold graph arrives.
+   early=Promise.withResolvers();await page.goto('https://brief.test/index.html?lang=en&early');
+   await at('#nova-entry').waitFor({state:'hidden'});
+   const tab=at('[data-storm=desert]');
+   await tab.waitFor();await page.evaluate(()=>document.fonts.ready);
+   await tab.evaluate(n=>window.scrollBy({top:n.getBoundingClientRect().top-150,behavior:'instant'}));
+   await tab.tap();await page.waitForTimeout(550);
+   assert(await at('.wp-pending').isVisible());
+   const y=(await tab.boundingBox()).y;
+   early.resolve();await at(reduced?'.wp-mine':'.wp-days').waitFor();
+   assert.equal(await tab.getAttribute('aria-pressed'),'true');
+   assert(Math.abs((await tab.boundingBox()).y-y)<2,'Weekly response moved the Storm switch');
+   if(reduced)assert(await at('.nv-boss-card').isHidden());
+   else{
+    await at('.nv-boss-card').tap();
+    assert.match(await at('.be-extra').innerText(),/18/);
+   }
+  }
   assert.deepEqual(errors,[]);
   console.log(width,reduced?'reduced':'standard',JSON.stringify({waiting,ready,entries:await history()}));
- }finally{train.resolve();events.resolve();news.resolve();await page.close()}
+ }finally{early?.resolve();train.resolve();events.resolve();news.resolve();await page.close()}
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,

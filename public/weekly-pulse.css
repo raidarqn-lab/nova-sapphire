@@ -9,7 +9,7 @@
  border:1px solid var(--hair);border-radius:14px;box-shadow:var(--md-shadow);
  color:var(--ink);background:var(--paper);min-width:0
 }
-:is(#home,.weekly-pulse) .wp-card [hidden],#home .weekly-pulse[hidden]{display:none}
+:is(#home,.weekly-pulse) .wp-card [hidden],#home .weekly-pulse[hidden]{display:none!important}
 @supports (width:1cqw){
  :is(#home,.weekly-pulse) .wp-card{--pad:clamp(11px,3.2cqw,19px)}
 }
@@ -38,7 +38,19 @@
 :is(#home,.weekly-pulse) .wp-card button:hover{color:var(--me);background:var(--soft)}
 :is(#home,.weekly-pulse) .wp-card button:focus-visible{outline:2px solid var(--me);outline-offset:2px}
 :is(#home,.weekly-pulse) .wp-card button[aria-pressed=true]{background:var(--active);color:var(--me);font-weight:750}
-:is(#home,.weekly-pulse) .wp-card .wp-when{color:var(--ink);font-weight:600}
+.wp-period{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;flex:1 1 225px;max-width:285px;min-width:0}
+:is(#home,.weekly-pulse) .wp-card .wp-when{color:var(--ink);font-weight:650;text-align:center;text-wrap:balance}
+:is(#home,.weekly-pulse) .wp-card :is(.wp-prev,.wp-next){display:grid;place-items:center;min-height:44px;color:var(--me)}
+:is(#home,.weekly-pulse) .wp-card [aria-disabled=true]{opacity:.38;background:none;color:var(--mute);cursor:default}
+.wp-period button:before{content:"";width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.wp-period .wp-prev:before{transform:rotate(-135deg)}
+.wp-period:dir(rtl) button{scale:-1 1}
+.wp-current{display:grid;gap:3px;color:var(--mute);font-size:14px;text-align:end}
+.wp-current strong{font-weight:650;color:var(--me)}
+.wp-legend{margin:10px var(--pad) 0;display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+:is(#home,.weekly-pulse) .wp-card .wp-legend .wp-key{font-size:inherit}
+:is(#home,.weekly-pulse) .wp-card .wp-legend .wp-key:before{border-top:3px dashed var(--them)}
+:is(#home,.weekly-pulse) .wp-card .wp-weeks button:only-child{flex:1 0 100%}
 :is(#home,.weekly-pulse) .wp-card .wp-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 :is(#home,.weekly-pulse) .wp-card .wp-values bdi{overflow-wrap:anywhere;display:block;font-size:clamp(19px,5cqw,29px);letter-spacing:-.015em;margin-top:2px;font-weight:650}
 :is(#home,.weekly-pulse) .wp-card .wp-key{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--mute);font-size:15px}
@@ -69,12 +81,12 @@
 :is(#home,.weekly-pulse) .wp-card .wp-weeks small:empty{display:none}
 :is(#home,.weekly-pulse) .wp-card .wp-weeks .wp-hold-label{color:var(--them)}
 :is(#home,.weekly-pulse) .wp-card .wp-weeks button[aria-pressed=true]{font-weight:700}
-:is(#home,.weekly-pulse) .wp-card :is(.wp-hold,.wp-running){margin:0 var(--pad);border-top:1px solid var(--hair)}
+:is(#home,.weekly-pulse) .wp-card .wp-hold{margin:0 var(--pad);border-top:1px solid var(--hair)}
 :is(#home,.weekly-pulse) .wp-card .wp-toggle{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;color:var(--ink);padding:4px 3px;text-align:start;white-space:normal}
 :is(#home,.weekly-pulse) .wp-card .wp-toggle strong{font-weight:650;font-size:16px}
 .wp-chevron{width:9px;height:9px;transform:rotate(45deg);margin:-4px 4px 0;border:solid var(--me);border-width:0 2px 2px 0;flex:none}
 .wp-toggle[aria-expanded=true] .wp-chevron{transform:rotate(225deg);margin-top:4px}
-:is(#home,.weekly-pulse) .wp-card :is(.wp-limit,.wp-current){display:flex;align-items:center;gap:7px;margin-inline-start:auto;font-size:14px;color:var(--mute);font-weight:500}
+:is(#home,.weekly-pulse) .wp-card .wp-limit{display:flex;align-items:center;gap:7px;margin-inline-start:auto;font-size:14px;color:var(--mute);font-weight:500}
 :is(#home,.weekly-pulse) .wp-card .wp-limit:before,:is(#home,.weekly-pulse) .wp-card .wp-cap:after{content:"";width:8px;height:8px;transform:rotate(45deg);background:var(--them);border-radius:1px;flex:none}
 :is(#home,.weekly-pulse) .wp-card .wp-days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:1px 0 6px;text-align:center}
 :is(#home,.weekly-pulse) .wp-card .wp-col{padding:3px 0;justify-content:start;display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -87,25 +99,26 @@
 :is(#home,.weekly-pulse) .wp-card .wp-col small{font-size:12px;color:var(--mute)}
 :is(#home,.weekly-pulse) .wp-card .wp-foot{display:flex;justify-content:space-between;align-items:center;gap:5px 15px;flex-wrap:wrap;margin:0 var(--pad);padding:5px 0;color:var(--mute);border-top:1px solid var(--hair);font-size:14px}
 .wp-limit[hidden]+.wp-chevron{margin-inline-start:auto}
- .wp-card>.wp-values:has(+.wp-chart[hidden]){padding-bottom:10px}
+ .wp-card>.wp-values:has(+.wp-legend[hidden]){padding-bottom:12px}
+ .wp-values:dir(rtl) bdi{text-align:right}
  .wp-reading{text-align:center;font-size:14px;margin-bottom:11px}
-:is(#home,.weekly-pulse) .wp-card .wp-running :is(.wp-hold,.wp-values){margin:0}
-:is(#home,.weekly-pulse) .wp-card .wp-running .wp-values{padding:5px 0 11px;color:var(--mute)}
-:is(#home,.weekly-pulse) .wp-card .wp-running .wp-values bdi{font-size:20px;color:var(--ink)}
 :is(#home,.weekly-pulse) .wp-card .wp-open{display:flex;align-items:center;color:var(--me);padding-inline:3px;font-size:14px;gap:5px}
 :is(#home,.weekly-pulse) .wp-card .wp-open .md-arrow{position:static;width:16px;height:16px}
 .wp-open svg{width:100%;height:100%}
 .wp-count{flex:1 1 170px}
 @container(min-width:456px){
- :is(#home,.weekly-pulse) .wp-card .wp-when{font-size:14px}
  :is(#home,.weekly-pulse) .wp-card>.wp-values{margin-top:6px}
+}
+@container(max-width:500px){
+ .wp-period{max-width:none}
+ :is(#home,.weekly-pulse) .wp-card .wp-pick{width:100%}
+ :is(#home,.weekly-pulse) .wp-card .wp-pick button{flex:1}
+ :is(#home,.weekly-pulse) .wp-card .wp-tools{row-gap:0}
 }
 @container(max-width:455px){
  .wp-head>svg{width:39%}
  .wp-head{padding-block:10px}
-:is(#home,.weekly-pulse) .wp-card .wp-tools{margin-top:12px;gap:9px}
-:is(#home,.weekly-pulse) .wp-card .wp-pick{width:100%}
-:is(#home,.weekly-pulse) .wp-card .wp-pick button{flex:1}
+:is(#home,.weekly-pulse) .wp-card .wp-tools{margin-top:12px;row-gap:0}
 :is(#home,.weekly-pulse) .wp-card .wp-values{margin-top:12px}
 :is(#home,.weekly-pulse) .wp-card .wp-key{font-size:14px;gap:5px}
 :is(#home,.weekly-pulse) .wp-card .wp-key:before{width:17px}
@@ -121,15 +134,15 @@
 :is(#home,.weekly-pulse) .wp-card .wp-foot{font-size:13px}
  .wp-count{flex-basis:126px}
 }
-@container(min-width:338px) and (max-width:455px){
- :is(#home,.weekly-pulse) .wp-card .wp-pick{width:auto;flex:0 1 auto}
- :is(#home,.weekly-pulse) .wp-card .wp-pick button{padding-inline:10px;flex:1 1 auto}
+@container(min-width:338px){
  :is(#home,.weekly-pulse) .wp-card .wp-when{font-size:14px}
 }
 @media(pointer:coarse){
  :is(#home,.weekly-pulse) .wp-card button{min-height:44px}
 }
 @media screen and (prefers-reduced-motion:no-preference){
+ .wp-cursor{transition:left .18s ease-out}
+ .wp-dot{transition:width .18s ease-out,height .18s ease-out}
  /* Keep the full hit area observable until the trace starts. A clip on
     the observed box would also clip its intersection with the viewport. */
  .wp-line[data-motion]:not(.wp-bands){opacity:0}

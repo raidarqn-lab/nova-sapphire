@@ -25,7 +25,8 @@ const meteoriteStandings=['2026-12-16','2026-12-09'].flatMap(date=>[1,2].flatMap
  {date,round,board:'alliance',tag:'NvSP',server:'1616',name:'Nova Sapphire',rank:1,score:'23480123'}
 ]));
 const profile={totalHeroPower:182345120,individualPower:342986551,kills:3478129,hqLevel:35,profession:'Engineer',professionLevel:91,giftLevel:27};
-const shared={today,storms,profile,settings:{},trains:[],signups:[{kind:'desert',day:today,mine:true}]};
+const latestBoss={kind:'boss',day:'2026-12-13',time:'02:00:00',scope:'39',top100:43,top50:20};
+const shared={latestBoss,today,storms,profile,settings:{},trains:[],signups:[{kind:'desert',day:today,mine:true}]};
 const performance={...shared,weeks,meteoriteStandings,reports:[
  ...weeks.flatMap((w,i)=>['39','64','87'].map((scope,j)=>({kind:'boss',scope,day:w.week,time:'18:00',source:'tool',
    rows:[{score:1523040802-i*4132211+j*3243221,rank:i+2,mine:true}]}))),
@@ -97,12 +98,17 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  assert(await at('.md-stats').isVisible());
  assert.match(await at('.md-stats').innerText(),/182,345,120/);
  await click('.nv-fold');
- assert.equal(await at('.wp-mine').innerText(),weeks[1].vs.score.toLocaleString('en'));
+ assert.equal(await at('.wp-mine').innerText(),weeks[0].vs.score.toLocaleString('en'));
+ assert.match(await at('.wp-when').innerText(),/Dec 14.*20/);
+ assert.equal(await at('.wp-next').getAttribute('aria-disabled'),'true');
  assert.equal(await at('.wp-weeks [data-week="'+week+'"]').count(),0);
- assert.deepEqual(await at('.wp-running .wp-values bdi').allTextContents(),[weeks[0].vs.score.toLocaleString('en'),'36,600']);
+ assert.equal(await at('.wp-weeks [aria-pressed=true]').count(),0);
  assert.equal(await at('.wp-dot.score').count(),4);
  assert.equal(await at('.weekly-pulse .wp-median').isVisible(),false);
  await click('.wp-pick [data-kind=donations]');
+ assert.equal(await at('.wp-mine').innerText(),'36,600');
+ await click('.wp-prev');
+ assert.equal(await at('.wp-mine').innerText(),weeks[1].donations.score.toLocaleString('en'));
  assert.equal(await at('.wp-dot.score').count(),3);
  assert.equal(await at('.wp-line path[stroke]').count(),1,'A missing week must break the trend');
  await click('.wp-weeks [data-week="'+weeks[2].week+'"]');
@@ -113,7 +119,17 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  assert.equal(await at('#home .brief-event,#home .war-opening,#home .member-notices:visible').count(),0);
  assert(await at('.nv-lineups').isVisible());
  assert(await at('.nv-schedule').isVisible());
- assert.match(await at('.md-event-desert').innerText(),/Sub/);
+ assert.equal(await at('#home .nv-growth,#home .nv-club').count(),0);
+ assert(await at('.nv-storm-card').isVisible());
+ assert(await at('.nv-boss-card').isVisible());
+ assert.equal(await at('.nv-boss-card .be-total bdi').innerText(),'43');
+ await click('.nv-boss-card .be-total');
+ assert.equal(await at('.nv-boss-card').getAttribute('aria-expanded'),'true');
+ assert.deepEqual(await at('.nv-boss-card .be-extra bdi').allTextContents(),[latestBoss.time,String(latestBoss.top50)]);
+ await click('.nv-boss-card');
+ assert.equal(await at('.nv-boss-card .be-extra').isVisible(),false);
+ await click('.nv-storm-card [data-storm=desert]');
+ assert.match(await at('.nv-storm-card .be-open').innerText(),/Sub/);
  const screen=async width=>{
   await page.setViewportSize({width,height:width<600?900:1040});
   await page.evaluate(()=>new Promise(resolve=>{window.scrollTo(0,0);requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))}));
@@ -200,7 +216,8 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  await page.evaluate(()=>document.fonts.ready);
  assert(await at('.whole-week h3').first().evaluate(el=>getComputedStyle(el).color!==getComputedStyle(el.closest('.home-trains')).backgroundColor));
  await back.click();await click('.md-theme');
- await click('.md-event-desert');
+ await click('.nv-storm-card [data-storm=desert]');
+ await click('.nv-storm-card .be-open');
  await at('[data-kind=desert][aria-pressed=true]').waitFor();
  await at('.me-board').waitFor();await preview('desert-light');
  await screen(390);await preview('desert-mobile');await fits('desert');
