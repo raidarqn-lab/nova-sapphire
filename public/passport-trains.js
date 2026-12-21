@@ -13,6 +13,9 @@ export function serverMonday(now=new Date()){
 // Home, the timetable and the train report share one document-local read.
 // An account change or week rollover cannot inherit another schedule.
 let schedule;
+export function forgetMemberTrains(token){
+ if(schedule?.token===token)schedule=null;
+}
 export async function readMemberTrains(token,force=false){
  if(!token||token!==getMemberToken())throw Error();
  const week=serverMonday();

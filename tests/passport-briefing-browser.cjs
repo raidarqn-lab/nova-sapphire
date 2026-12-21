@@ -10,7 +10,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const errors=[];
  page.on('pageerror',e=>{if(!errors.length)console.log(e.stack);errors.push(e.message)});
  await page.addInitScript(()=>sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token:'test-only'})));
- let state='paired',prof='Engineer';
+ let state='paired',prof='Engineer',batches=0;
  const pairs=()=>({matches:[{engineer:'Pine',leader:'Willow',mine:false},{engineer:'Sage',leader:'Juniper',mine:state==='paired'}],pair:state==='paired'?{buddyName:'Juniper',buddyKey:'w2',role:prof}:null,canChoose:state!=='locked',candidates:[{key:'w1',name:'Willow',partnerName:'Pine'},{key:'w2',name:'Juniper',partnerName:'Sage'},{key:'w3',name:'Third',partnerName:null}]});
  await page.routeWebSocket('**/*',socket=>{errors.push('Unexpected socket');return socket.close()});
  await page.route('**/*',async r=>{
@@ -21,7 +21,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   return r.fulfill({path:file});
  }
  if(url.hostname==='dycbjythqwumyzseskfh.supabase.co'&&req.method()==='POST'){
-  const {action,view,kind}=req.postDataJSON();
+  const {action,view,kind,portraitWeek}=req.postDataJSON();
   if(view==='passport-events')return r.fulfill({json:{performance:{today:'2026-12-12',trains:[],reports:[]}}});
   let json={};
   if(action==='member-content')json=kind==='nvsp-announcements'?
@@ -60,7 +60,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     ],trains:[],settings:{}};
    }
   }
-  if(action==='member-trains')json=state==='empty'?[]:[{week:'2026-12-07',rows:[{day:5,slot:2,playerKey:'a',currentName:'Willow'}]}];
+  if(action==='member-trains'){
+   const row={day:5,slot:2,playerKey:'a',currentName:'Willow',vipPlayerKey:'b',vipName:'Pine'};
+   if(portraitWeek){
+    assert.equal(portraitWeek,'2026-12-07');batches++;
+    const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2P4//8/AwAI/AL+KDvZAAAAAElFTkSuQmCC';
+    json={week:portraitWeek,rows:[{...row,portrait:photo,vipPortrait:photo}]};
+   }else json=state==='empty'?[]:[{week:'2026-12-07',rows:[row]}];
+  }
   if(action==='member-absence-list')json={records:[]};
   return r.fulfill({json});
  }
@@ -149,6 +156,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.equal(await at('#performance .perf-scopes,#performance .md-section').count(),0);
   await click('.view-tabs [data-view=home]');
  }
+ assert.equal(batches,0);
+ assert.equal(await at('.site-foot details,.nv-updates').count(),0);
+ assert.match(await at('.site-foot').innerText(),/LWVibeCodeCrew/);
  for(const [trigger,key] of [['.nv-schedule','trains'],['.nv-lineups','storms']]){
   await click(trigger);
   assert(await at('#dashboard-'+key).isVisible());
@@ -162,7 +172,23 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await click('.home-matches summary');await at('.match-list input').fill('Juniper');
  assert.equal(await at('.match-list tbody tr').count(),1);
  await click('.home-matches summary');
- await click('.nv-today .brief-ticket:visible');assert.equal(await at('.rail-days button[aria-pressed=true] bdi').innerText(),'12');
+ await click('.nv-today .brief-ticket:visible');
+ assert.equal(await at('.whole-week .rail-pair').count(),7);
+ assert.equal(await at('.whole-week .rail-seat').count(),14);
+ assert.deepEqual(await at('.rail-next .rail-name').allTextContents(),['Willow','Pine']);
+ for(const role of ['conductor','vip']){
+  const face=at('.rail-next [data-portrait-role='+role+']');
+  await face.locator('img.ready').waitFor({state:'attached'});
+  assert(await face.evaluate((el,role)=>getComputedStyle(el,'::after').backgroundImage.includes('/'+role+'.svg'),role));
+ }
+ await at('.rail-single').press('Enter');
+ assert.equal(await at('.rail-days button[aria-pressed=true] bdi').innerText(),'12');
+ assert.equal(await at('.rail-seat').count(),2);
+ await at('.rail-days button').first().press('Space');
+ assert.equal(await at('.rail-date time').getAttribute('datetime'),'2026-12-07');
+ assert.equal(await at('.rail-days button:focus').getAttribute('aria-pressed'),'true');
+ await click('.rail-full');assert.equal(await at('.rail-pair').count(),7);
+ assert.equal(batches,1);
  await back.click();
  await click('.brief-nav button:first-child');
  await click('.brief-nav [data-destination=performance]');await click('[data-kind=meteorite]');

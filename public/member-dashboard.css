@@ -163,23 +163,17 @@ table.md-table{width:100%;border-collapse:collapse;font-size:15px;text-align:sta
 #home .storm-banner .storm-link:after{content:' ↗';font-family:system-ui,sans-serif;font-size:.8em}
 #home .storm-banner .storm-link:hover{text-decoration:underline}
 #home .signup-list .storm-mine{background:var(--md-selected);color:var(--md-accent);border-inline-start:4px solid var(--md-gold)}
-[data-theme=dark] #home :is(.home-storms,.home-trains){
+[data-theme=dark] #home .home-storms{
  --teal:var(--md-accent);--line:var(--md-border);--brass:var(--md-border);--ink:var(--md-ink);
  --ivory:var(--md-surface);--brown:var(--md-muted);--gold:var(--md-gold);--head:system-ui,sans-serif;
 }
 [data-theme=dark] #home :is(.storm-banner,.canyon .storm-banner){background:linear-gradient(115deg,var(--md-soft),var(--md-selected))}
-[data-theme=dark] #home :is(.storm-banner h3,.home-storms h2,.departure h2){font-weight:700}
-[data-theme=dark] #home :is(.storm-search,.home-trains,.rail-days button){background:var(--md-surface);border-color:var(--md-border);color:var(--md-ink)}
-[data-theme=dark] #home .storm-search::placeholder,[data-theme=dark] #home .home-trains .game-day{color:var(--md-muted)}
-[data-theme=dark] #home .home-trains .departure{background:var(--md-soft)}
-[data-theme=dark] #home .home-trains .rail-pair h3{color:var(--md-accent)}
-[data-theme=dark] #home .home-trains .rail-days button[aria-pressed=true]{background:var(--md-gold);color:var(--md-bg)}
+[data-theme=dark] #home :is(.storm-banner h3,.home-storms h2){font-weight:700}
+[data-theme=dark] #home .storm-search{background:var(--md-surface);border-color:var(--md-border);color:var(--md-ink)}
+[data-theme=dark] #home .storm-search::placeholder{color:var(--md-muted)}
 #home .storm-choices button[data-role=mine]{border-color:var(--md-accent)}
 #home .storm-tools:has([data-role=mine]) .storm-choices button{flex:1 1 auto}
-[data-theme=dark] #home :is(.storm-badge[data-seat=sub],.rail-days [aria-pressed=true],.seat-time bdi,.train-actions button:hover){background:var(--md-gold);color:var(--md-bg)}
-[data-theme=dark] #home .rail-days button:is(:hover,[aria-current]){border-color:var(--md-gold)}
-[data-theme=dark] #home .rail-days button:focus-visible{outline-color:var(--md-accent)}
-[data-theme=dark] #home .rail-seat+.rail-seat .seat-time bdi{background:var(--md-accent);color:var(--md-bg)}
+[data-theme=dark] #home .storm-badge[data-seat=sub]{background:var(--md-gold);color:var(--md-bg)}
 [data-theme=dark] #home .storm-banner img{filter:hue-rotate(150deg) brightness(1.24)}
 html[data-theme] .login-page .top{margin-block:0;flex-wrap:nowrap}
 .login-page .top .brand{flex:1;flex-wrap:wrap;gap:5px}

@@ -3,14 +3,15 @@ import {checked,memberRead,transient,scoreAccess,scoreDate,denied} from './passp
 import {readLabels,updateNotice} from './brief-status.js';
 import {mountAllianceChat} from './alliance-chat.js?v=weekly-1';
 import {mountAnnouncements} from './passport-announcements.js?v=board-1';
-import {mountBriefing,briefCopy} from './passport-briefing.js?v=dashboard-1';
+import {mountBriefing,briefCopy,nextTrain} from './passport-briefing.js?v=dashboard-1';
 import {copy as performanceText} from './performance-copy.js';
 import {discordLink} from './passport-discord.js?v=1';
 import {stormSection,stormLabels} from './passport-storms.js?v=dashboard-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
-import {serverMonday,publishedWeeks,readMemberTrains} from './passport-trains.js?v=loading-1';
-import {memberPoster,posterText,posterLabels,posterRange} from './night-express.mjs?v=swaps-1';
+import {serverMonday,publishedWeeks,readMemberTrains,forgetMemberTrains} from './passport-trains.js?v=loading-1';
+import {trainGrid,readTrainPhotos} from './train-grid.js?v=rail-1';
+import {posterLabels} from './night-express.mjs?v=swaps-1';
 import {homeCopy} from './passport-home-copy.js?v=1';
 
 const shift=(date,n)=>new Date(Date.parse(date+'T00:00Z')+86400000*n).toISOString().slice(0,10);
@@ -20,7 +21,8 @@ export function serverDate(now=new Date()){
  return shift(d.year+'-'+d.month+'-'+d.day,+d.hour>=19?1:0);
 }
 export function homeWeeks(rows,week){
- return publishedWeeks(rows).filter(w=>w.week===week||w.week===shift(week,7)).reverse();
+ return publishedWeeks(rows).filter(w=>w.published!==false&&w.draft!==true&&(w.week===week||w.week===shift(week,7))).reverse()
+  .map(w=>({...w,rows:w.rows.filter(row=>row&&row.draft!==true&&row.published!==false&&row.trainType!=='purchased')}));
 }
 const el=(tag,cls,text)=>{
  const n=document.createElement(tag);
@@ -31,11 +33,6 @@ const el=(tag,cls,text)=>{
 const button=(cls,text,action)=>{
  const b=el('button',cls,text);b.type='button';b.onclick=action;return b;
 };
-const art=(src,cls)=>{
- const img=el('img',cls);img.alt='';img.src='./assets/frontier/'+src;return img;
-};
-const localized=(date,lang,options)=>new Intl.DateTimeFormat(lang,{...options,timeZone:'UTC'}).format(new Date(date+'T00:00Z'));
-
 export function roundEntries(board,n){
  return (board.meteoriteRounds??board.meteorite).filter(entry=>entry.round===n)
   .sort((a,b)=>b.date.localeCompare(a.date)||a.rank-b.rank);
@@ -70,10 +67,12 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    switcher.querySelector('[aria-controls="'+node.id+'"]').setAttribute('aria-pressed',String(!node.hidden));
   }
   if(key!=='weekly')showBoard(key);
+  if(key==='trains')fillPhotos();
   if(focus){
    const node=key==='storms'?panels.storms.querySelector('.home-storms')||panels.storms:panels[key];
    node.tabIndex=-1;node.focus({preventScroll:true});
-   if(node.getBoundingClientRect().top>innerHeight*.65||node.getBoundingClientRect().top<0)
+   if(node.getBoundingClientRect().top>innerHeight*.65||node.getBoundingClientRect().top<0||
+      (key==='trains'&&switcher.getBoundingClientRect().top<55))
     (key==='weekly'?node:switcher).scrollIntoView({block:'start'});
   }
  }
@@ -85,7 +84,9 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  host.append(switcher,...Object.values(panels));
  selectBoard('weekly');
  const brief=mountBriefing(host,{profile,edit,community,performancePanel,selectBoard,refresh:()=>loadScores(true),retryTrain:()=>loadSchedule(true),showTrain:next=>{
-  if(next){selected=next.item.week;day=next.day;full=false;drawTrains();}
+  if(next&&(!full||selected!==next.item.week||day!==next.day)){
+   selected=next.item.week;day=next.day;full=true;drawTrains();
+  }
   selectBoard('trains',true);
  }});
  overview.append(host.querySelector('.brief'));
@@ -136,8 +137,8 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    if(token===getMemberToken()){paintNews();status();}
   }
  }
- let lang=locale(),stamp='',week='',day=0,selected='',full=false;
- let schedules=null,board=null,scoreDay,trainDay,chartRequest;
+ let lang=locale(),stamp='',week='',day=0,selected='',full=true;
+ let schedules=null,board=null,scoreDay,trainDay,chartRequest,markedDeparture;
  let scoreRevision=0,reportDate='';
  scoreAccess.addEventListener('denied',()=>{
   ++scoreRevision;scoreTime=Date.now();scoreDay=null;
@@ -154,74 +155,62 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    performancePanel?.notify(null);
   }
   if(date===stamp)return newScores;
-  stamp=date;week=serverMonday(now);selected='';full=false;trainTime=0;trainStale=false;
+  stamp=date;week=serverMonday(now);selected='';full=true;trainTime=0;trainStale=false;
   schedules=null;
   return true;
  };
- function drawTrains(){
-  const c=homeCopy(lang),labels=posterLabels(lang);
+ let grid;
+ async function fillPhotos(){
+  if(!grid?.fill||trains.hidden||!active()||document.hidden||trainStale||token!==getMemberToken())return;
+  const view=grid,needed=()=>Array.isArray(schedules)&&schedules.includes(view.item)&&stamp===serverDate();
+  try{
+   const rows=await readTrainPhotos(view.item,token,()=>needed()&&grid?.item===view.item&&!trains.hidden&&active());
+   if(grid===view&&needed()&&token===getMemberToken())view.fill(rows);
+  }catch(error){
+   if(!denied(error)||!needed()||token!==getMemberToken())return;
+   forgetMemberTrains(token);
+   schedules=false;trainStale=false;performancePanel?.schedule([]);
+   drawTrains();
+  }
+ }
+ function drawTrains(focus){
+  const labels=posterLabels(lang),next=nextTrain(schedules);
+  markedDeparture=next?.at;
   brief.departure(lang,schedules);
-  trains.replaceChildren();
+  if(!focus&&trains.contains(document.activeElement)){
+   const active=document.activeElement;
+   if(active.matches('.rail-tools button'))focus='.'+active.className;
+   else if(active.closest('.rail-days'))focus='.rail-days [aria-pressed=true]';
+   else if(active!==trains)focus='.rail-full';
+  }
+  trains.setAttribute('aria-label',labels[6]);
+  trains.setAttribute('aria-busy',String(schedules===null));
+  grid=null;
   if(!schedules?.length){
-   trains.append(schedules===false?retry():el('p','home-notice',schedules?labels[8]:'…'));
-   return;
-  }
-  const item=schedules.find(w=>w.week===selected)||schedules[0];
-  if(item.week!==selected){
-   selected=item.week;
-   day=Math.max(0,Array.from({length:7},(_,i)=>shift(selected,i)).indexOf(stamp));
-  }
-  const {head,rows,range}=posterText(memberPoster(selected,item.rows,lang));
-  const dayHeading=i=>localized(shift(item.week,i),lang,{weekday:'long',month:'short',day:'numeric'})+' · '+rows[i][1][1];
-  const headBox=el('div','departure'),copy=el('div','departure-copy');
-  const controls=el('div','train-actions');
-  const kicker=el('div','home-kicker',head[1]+'  ·  '+range);
-  const title=el('h2',null,full?labels[6]:localized(shift(item.week,day),lang,{weekday:'long',month:'short',day:'numeric'}));
-  if(!full)title.append(el('span','game-day',rows[day][1][1]));
-  copy.append(kicker,title);
-  if(schedules.length>1||item.week!==week){
-   const next=button('change-week',item.week===week?c[14]:c[15],()=>{
-    selected=schedules.find(w=>w.week!==item.week).week;day=selected===week?Math.round((Date.parse(stamp)-Date.parse(week))/86400000):0;full=false;drawTrains();trains.querySelector('.change-week')?.focus({preventScroll:true});
-   });
-   if(schedules.length===1)controls.append(el('strong',null,c[14]));
-   else controls.append(next);
-  }
-  const toggle=button('week-toggle',full?c[7]:c[6],()=>{
-   full=!full;drawTrains();trains.querySelector('.week-toggle').focus({preventScroll:true});
-  });
-  toggle.setAttribute('aria-expanded',String(full));
-  controls.append(toggle);copy.append(controls);
-  headBox.append(copy,art('train.webp','engraving'));trains.append(headBox);
-  if(!full){
-   const rail=el('div','rail-days');
-   for(let i=0;i<7;i++){
-    const date=shift(item.week,i);
-    const b=button('',null,()=>{
-     day=i;drawTrains();trains.querySelector('[aria-pressed=true]').focus({preventScroll:true});
-    });
-    b.append(el('span',null,localized(date,lang,{weekday:'short'})),el('bdi',null,localized(date,lang,{day:'numeric'})));
-    b.setAttribute('aria-pressed',String(day===i));b.setAttribute('aria-label',dayHeading(i));
-    if(date===stamp)b.setAttribute('aria-current','date');
-    rail.append(b);
+   const message=el('div','rail-status');
+   message.setAttribute('role','status');
+   message.append(el('h2',null,labels[6]),schedules===false?retry():el('p','home-notice',schedules?labels[8]:readLabels(lang)[1]));
+   trains.replaceChildren(message);
+  }else{
+   const item=schedules.find(w=>w.week===selected)||schedules[0];
+   if(item.week!==selected){
+    selected=item.week;
+    day=next?.item===item?next.day:Math.max(0,Math.round((Date.parse(stamp)-Date.parse(selected))/86400000));
    }
-   trains.append(rail);
+   const change=(state,target)=>{
+    if(state.week)selected=state.week;
+    day=state.day??(state.week?(selected===week?Math.round((Date.parse(stamp)-Date.parse(week))/86400000):0):day);
+    full=state.full??full;
+    drawTrains(target);
+   };
+   const {out,fill}=trainGrid({item,lang,day,full,today:stamp,current:selected===week,
+    alternative:schedules.find(w=>w!==item),next:next?.item===item?next:null,upNext:briefCopy(lang)[1],change});
+   grid={item,fill};
+   trains.replaceChildren(out);
+   fillPhotos();
+   showBoard('trains');
   }
-  const lanes=el('div','train-lanes'+(full?' whole-week':''));
-  for(const [index,[awards,,rotation]] of rows.entries()){
-   if(!full&&index!==day)continue;
-   const line=el('div','rail-pair');
-   if(full)line.append(el('h3',null,dayHeading(index)));
-   for(const [slot,[name,reason]] of [awards,rotation].entries()){
-    const side=el('div','rail-seat'),title=el('div','seat-time');
-    title.append(el('bdi',null,slot?'06:00':'00:00'),el('span',null,(slot?rotation:awards)[3]||head[slot?2:0]));
-    side.append(title,el('bdi','seat-name',name));
-    if(reason){const note=el('div','seat-reason',reason);note.dir='auto';side.append(note);}
-    line.append(side);
-   }
-   lanes.append(line);
-  }
-  trains.append(lanes);
-  showBoard('trains');
+  if(focus&&!trains.hidden)(trains.querySelector(focus)||trains.querySelector('.home-retry,.rail-full')||trains).focus({preventScroll:true});
   trainNotice();
  }
  function retry(){return button('home-retry',posterLabels(lang)[9],()=>loadSchedule(true));}
@@ -324,6 +313,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   trainTime=Date.now();trainStale=keep;
   if(!keep&&data===false)performancePanel?.schedule([]);
   if(JSON.stringify(data)!==JSON.stringify(schedules)){schedules=data;drawTrains();}
+  else if(!keep)fillPhotos();
   trainNotice();
  }
  function refresh(){
@@ -332,6 +322,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   if(!newsroom.hidden){chat(lang);refreshNotices();return}
   if(!active())return;
   if(refreshClock()){brief.greet(lang,stamp);drawTrains();drawScores();}
+  else if(markedDeparture!==nextTrain(schedules)?.at)drawTrains();
   else brief.departure(lang,schedules);
   // Start the weekly card and timetable first. Neither owns the other's
   // refresh deadline, so an unresponsive section cannot block its neighbour.

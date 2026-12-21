@@ -65,13 +65,13 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
    return route.fulfill({path:file});
   }
   if(url.hostname!=='dycbjythqwumyzseskfh.supabase.co'||req.method()!=='POST')return route.abort();
-  const {action,view}=req.postDataJSON();logs.push({action,view});
+  const {action,view,portraitWeek}=req.postDataJSON();logs.push({action,view,portraitWeek});
   const json={
    login:{token:'a'.repeat(64),user:{id:'synthetic',username:'test',playerName},expiresAt:'2027-01-20T07:00:00Z'},
    'member-intake-get':{playerName,current:{...profile,updatedAt:'2026-12-16T01:00:00Z',squads:[]}},
    'member-leaderboards':view==='passport-events'?{performance}:{home},
    'member-win-win-get':{pair:{buddyName:'Pine',role:'Engineer'},matches:[]},
-   'member-absence-list':{records:[]},'member-trains':[{week,rows:[{day:3,slot:2,playerKey:'p',currentName:'Cedar'}]}],
+   'member-absence-list':{records:[]},'member-trains':portraitWeek?{week:portraitWeek,rows:[]}:[{week,rows:[{day:3,slot:2,playerKey:'p',currentName:'Cedar'}]}],
    'member-content':[]
   }[action];
   return json?route.fulfill({json}):route.abort();
@@ -238,7 +238,8 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  await at('.passport-trains .train-mobile').waitFor();
  await viewOnly('.passport-trains');
  assert.equal(await at('.passport-trains canvas').count(),0);
- assert.equal(logs.filter(r=>r.action==='member-trains').length,1);
+ assert.equal(logs.filter(r=>r.action==='member-trains'&&!r.portraitWeek).length,1);
+ assert.deepEqual(logs.filter(r=>r.portraitWeek).map(r=>r.portraitWeek),[week]);
  assert.equal(logs.filter(r=>r.view==='passport-events').length,1);
  for(const [hash,section,content] of [['#weekly','weekly','.nv-contributions'],['#events','performance','.me-board'],['#trains','trains','.mt-ticket']]){
   await page.goto('https://passport.test/index.html?lang=en'+hash);

@@ -1,0 +1,42 @@
+/* Leave the enamel badge outside the circle. Clip only the image. */
+.train-portrait{
+ --face-size:var(--train-portrait-size,60px);
+ position:relative;display:inline-grid;place-items:center;flex:none;
+ width:var(--face-size);height:var(--face-size);border-radius:50%;
+ background:var(--md-soft);color:var(--md-accent);
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--md-accent) 24%,var(--md-border));
+ font:700 calc(.34 * var(--face-size))/1 var(--nv-text);
+ letter-spacing:-.02em;text-align:center;user-select:none
+}
+.train-portrait>img{
+ position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);
+ border-radius:50%;object-fit:cover;opacity:0;
+ filter:grayscale(1) contrast(.82) brightness(1.06)
+}
+.train-portrait>img.ready{opacity:1}
+.train-portrait[data-portrait-role]::after{
+ content:"";position:absolute;top:-23%;left:-9%;width:74%;aspect-ratio:4/3;
+ transform:rotate(-16deg);pointer-events:none;
+ background:url("./assets/train/conductor.svg") center/contain no-repeat;
+ filter:drop-shadow(0 1px 0 var(--md-surface)) drop-shadow(0 1px 1px #08202d45)
+}
+.train-portrait[data-portrait-role=vip]::after{
+ top:-22%;left:auto;right:-9%;width:67%;transform:rotate(15deg);
+ background-image:url("./assets/train/vip.svg")
+}
+.train-portrait-empty{color:var(--md-muted);opacity:.62}
+.train-portrait-empty::before{
+ content:"";width:46%;height:52%;
+ background:radial-gradient(circle at 50% 26%,currentColor 0 20%,transparent 22%),
+  radial-gradient(ellipse 42% 43% at 50% 96%,currentColor 0 98%,transparent 100%)
+}
+@media (max-width:700px){
+ .train-portrait{--face-size:var(--train-portrait-size,50px)}
+}
+@media (hover:hover){
+ .train-portrait:hover>img{filter:none}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ .train-portrait>img{transition:filter .2s ease,opacity .24s ease}
+ @starting-style{.train-portrait>img.ready{opacity:0}}
+}

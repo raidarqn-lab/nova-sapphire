@@ -172,8 +172,8 @@ export function memberPoster(week,rows,language){
   const result={date:new Date(Date.parse(week+'T00:00Z')+day*86400000).toISOString().slice(0,10)};
   for(const [index,key] of ['awards','rotation'].entries()){
    const row=rows.find(r=>r.day===day&&Number(r.slot??1)===index+1);
-   if(!row?.playerKey||row.trainType==='purchased')continue;
-   result[key]=row.currentName||row.name||null;
+   if(!(row?.playerKey||row?.giftPlayerKey)||row.trainType==='purchased'||row.published===false||row.draft===true)continue;
+   result[key]=row.giftPlayerKey?row.giftName||null:row.currentName||row.name||null;
    // Older schedules may include staff target notes in the published caption.
    const caption=[row.award,row.reason].join(' ');
    const donated=row.selectionSource==='previous-week-donations'||/\bdonations?\b/i.test(caption);

@@ -1,0 +1,141 @@
+/* One date per row. Below tablet width each departure carries its own heading. */
+#home .home-trains{
+ container:rail / inline-size;overflow:hidden;border:1px solid var(--md-border);
+ background:var(--md-surface);color:var(--md-ink);box-shadow:var(--md-shadow);
+ border-radius:15px;font:400 16px/1.25 var(--nv-text);font-variant-numeric:tabular-nums;
+ --rail-cols:minmax(120px,1.15fr) repeat(2,minmax(0,4fr));
+ --rail-tint:color-mix(in srgb,var(--md-soft) 66%,var(--md-surface));
+ --rail-gap:12px
+}
+.rail-toolbar,.rail-tools,.rail-legend,.rail-legend>span,.rail-modes,.rail-time,.rail-days button{
+ display:flex;align-items:center;gap:9px
+}
+.rail-toolbar{flex-wrap:wrap;justify-content:space-between;padding:16px 19px;gap:10px 18px}
+#home .rail-title h2,#home .rail-status h2{font:400 23px/1.3 var(--nv-display);color:var(--md-ink);margin:0 0 3px}
+.rail-title>div,.rail-status p{font-size:15px;color:var(--md-muted)}
+.rail-legend{gap:18px;font-size:15px;font-weight:600}
+.rail-legend>span{gap:5px}
+.rail-legend>span:before{content:"";flex:none;width:28px;height:21px;background:center/contain no-repeat url(assets/train/conductor.svg)}
+.rail-legend>.rail-key-vip:before{background-image:url(assets/train/vip.svg)}
+.rail-tools{flex-wrap:wrap;gap:6px;font-size:15px}
+.rail-modes{gap:2px;padding:3px;border-radius:12px;background:var(--md-soft)}
+#home .home-trains :is(.rail-tools,.rail-days) button{
+ padding:7px 13px;font:600 15px/1.16 var(--nv-text);border-radius:9px;
+ color:var(--md-muted);background:transparent;border:1px solid transparent
+}
+#home .home-trains .rail-tools .change-week{color:var(--md-accent);border-color:var(--md-border)}
+#home .home-trains :is(.rail-tools,.rail-days) button:is(:hover,:focus-visible){color:var(--md-accent);border-color:var(--md-accent)}
+#home .home-trains :is(.rail-tools,.rail-days) button[aria-pressed=true]{
+ color:var(--md-contrast);background:var(--md-action);box-shadow:0 1px 3px #081f3821
+}
+.rail-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 14px 12px}
+#home .home-trains .rail-days button{justify-content:center;padding:5px;gap:6px}
+#home .home-trains .rail-days button[aria-current=date]{border-color:var(--md-gold)}
+.rail-status{padding:20px;display:grid;align-content:start;justify-items:start;min-height:163px;gap:12px}
+#home .rail-status .home-notice{padding:0}
+#home .rail-status .home-retry{margin:0;background:var(--md-action);color:var(--md-contrast)}
+.rail-columns,.rail-pair{
+ display:grid;align-items:stretch;grid-template-columns:var(--rail-cols);
+ gap:var(--rail-gap);padding:8px 12px;border-top:1px solid var(--md-border)
+}
+.rail-columns{
+ background:var(--md-soft);align-items:center;color:var(--md-accent);font-weight:600;
+ padding-block:10px
+}
+.rail-time bdi{
+ flex:none;border-radius:6px;padding:3px 7px;background:var(--md-selected);
+ color:var(--md-accent);font-size:14px;direction:ltr
+}
+.rail-columns>span,.rail-time{padding-inline-start:8px}
+.rail-pair:has(.rail-today){background:color-mix(in srgb,var(--md-selected) 55%,var(--md-surface));box-shadow:inset 3px 0 var(--md-accent)}
+[dir=rtl] .rail-pair:has(.rail-today){box-shadow:inset -3px 0 var(--md-accent)}
+#home .rail-date{display:flex;flex-direction:column;align-items:start;justify-content:center;gap:2px;padding-block:4px;
+ padding-inline:8px 0;font:600 16px/1.2 var(--nv-text);color:var(--md-ink)}
+.rail-date :is(time,small){font-size:14px;font-weight:400;color:var(--md-muted)}
+.rail-today,.rail-upcoming{
+ font:600 13px/1.2 var(--nv-text);border-radius:6px;padding:3px 8px;
+ background:var(--md-action);color:var(--md-contrast);margin-top:3px
+}
+.rail-seat{display:flex;flex-direction:column;position:relative}
+.rail-crew{
+ position:relative;display:grid;grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);
+ flex:1;border:1px solid var(--md-border);border-radius:11px;background:var(--md-surface)
+}
+.rail-conductor,.rail-vip{display:flex;align-items:center;gap:11px;padding:18px 12px 11px 15px}
+.rail-vip{border-inline-start:1px solid var(--md-border);background:var(--rail-tint);
+ border-start-end-radius:10px;border-end-end-radius:10px;--train-portrait-size:48px}
+.rail-identity{display:grid;gap:3px;overflow-wrap:anywhere}
+.rail-name{font-size:17px;font-weight:700;line-height:1.17}
+.rail-vip .rail-name{font-size:15px;font-weight:600}
+.rail-empty .rail-name{font-size:14px;color:var(--md-muted);font-weight:400}
+.rail-reason{font-size:14px;color:var(--md-accent);font-weight:600}
+.rail-next .rail-crew{border-color:var(--md-gold);box-shadow:inset 0 0 0 1px var(--md-gold)}
+.rail-upcoming{position:absolute;inset-block-start:-7px;inset-inline-start:50%;margin:0;
+ transform:translateX(-50%);background:var(--md-gold);color:#282012;z-index:1;max-width:60%;text-align:center}
+[dir=rtl] .rail-upcoming{transform:translateX(50%)}
+.rail-accessible{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
+@container rail (min-width:760px){
+ .train-lanes:not(.rail-mixed) .rail-seat>.rail-time,.rail-mixed .rail-seat>.rail-time bdi{
+  position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap
+ }
+ .rail-mixed .rail-seat>.rail-time{color:var(--md-accent);font-size:14px;font-weight:600;margin-bottom:10px}
+}
+@container rail (max-width:1010px){
+ .train-lanes{--rail-gap:7px;--rail-cols:104px repeat(2,minmax(0,1fr));--train-portrait-size:48px}
+ .rail-columns,.rail-pair{padding-inline:8px}
+ .rail-conductor,.rail-vip{gap:8px;padding:16px 9px 9px 10px}
+ .rail-vip{--train-portrait-size:39px}
+ .rail-name{font-size:16px}
+ .rail-vip .rail-name,.rail-reason{font-size:14px}
+ .rail-toolbar{gap:9px 12px;padding:13px}
+ .rail-legend{gap:9px}
+}
+@container rail (max-width:759.99px){
+ .rail-columns{display:none}
+ .rail-toolbar{display:grid;grid-template-columns:1fr auto}
+ .rail-tools{justify-content:space-between;grid-column:1/-1}
+ .rail-tools .rail-modes:only-child{flex:1}
+ .rail-modes button{flex:1 1 auto}
+ #home .home-trains .rail-tools button{font-size:14px;padding-inline:10px}
+ .rail-legend{flex-direction:column;gap:2px;align-items:start;font-size:14px}
+ .rail-pair{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}
+ #home .rail-date{grid-column:1/-1;flex-flow:row wrap;justify-content:start;align-items:center;gap:4px 8px;padding:2px}
+ .rail-date small{border-inline-start:1px solid var(--md-border);padding-inline-start:8px}
+ .rail-today{margin:0;margin-inline-start:auto}
+ .rail-seat .rail-time{font:600 14px/1.2 var(--nv-text);padding:0 0 6px;color:var(--md-accent)}
+ .rail-upcoming{inset-block-start:-26px;inset-inline:auto 0;transform:none;max-width:42%}
+ [dir=rtl] .rail-upcoming{transform:none}
+ .rail-next .rail-time{padding-inline-end:35%}
+ #home .home-trains .rail-days button{flex-direction:column;gap:1px;font-size:14px;padding:6px 1px}
+ .rail-days{padding-inline:7px;gap:2px}
+}
+@container rail (max-width:639px){
+ .rail-pair{grid-template-columns:1fr;gap:10px}
+ .train-lanes{--train-portrait-size:50px}
+ .rail-vip{--train-portrait-size:43px}
+ .rail-crew{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .rail-conductor,.rail-vip{padding:15px 9px 9px 11px}
+ .rail-legend>span:before{width:22px;height:17px}
+ #home .rail-title h2{font-size:21px}
+ .rail-title>div{font-size:14px}
+}
+@container rail (max-width:375px){
+ .rail-toolbar:lang(de),.rail-toolbar:lang(fr),.rail-toolbar:lang(pt),.rail-toolbar:lang(vi){display:flex}
+ .rail-legend{flex-wrap:wrap}
+ .rail-tools{width:100%;flex-wrap:nowrap}
+ .rail-reason{hyphens:auto}
+}
+@container rail (max-width:335px){
+ .rail-toolbar{display:flex}
+ .rail-toolbar .rail-legend{flex-direction:row}
+ .rail-legend{font-size:13px}
+ .rail-title{width:100%}
+ .rail-tools .rail-modes{flex:1}
+ .rail-tools .change-week{max-width:36%}
+ .train-lanes{--train-portrait-size:41px}
+ .rail-vip{--train-portrait-size:36px}
+ #home .home-trains .rail-tools button{font-size:14px;padding-inline:6px}
+ .rail-conductor,.rail-vip{padding-inline:8px;gap:7px}
+ .rail-pair{padding-inline:7px}
+ .rail-name{font-size:15px}
+}
