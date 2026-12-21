@@ -4,6 +4,7 @@ import fs from 'node:fs';
 const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
 const db=new PGlite();
 const sql=fs.readFileSync(new URL('../supabase/migrations/20261221103701_passport_weekly_contributions.sql',import.meta.url),'utf8');
+const repair=fs.readFileSync(new URL('../supabase/migrations/20261221120000_passport_week_order.sql',import.meta.url),'utf8');
 const account='00000000-0000-0000-0000-000000000001';
 const get=async q=>(await db.query('select '+q+' as result')).rows[0].result;
 try {
@@ -37,11 +38,20 @@ try {
  create function passport_weekly(date) returns jsonb language sql as $$
   select '{"week":"2026-12-14","vs":[{"name":"Oak","score":80,"rank":1,"extra":"secret"}],"donations":[],"storms":[]}'::jsonb$$;
  create function train_previous_scores(date) returns table(player_key text,vs numeric,donations numeric) language sql as $$select 'p'::text,80::numeric,0::numeric$$;
+ create table review_drafts(id integer);
+ create table hub_staff(email text,status text,role text,alliances jsonb);
+ insert into hub_staff values ('lead@example.invalid','active','leader','["NvSP"]');
+ insert into admin_identities values ('lead@example.invalid','p');
  create function nova_score_store_before_bonus(action text,args jsonb) returns jsonb language plpgsql security definer as $$
- declare result jsonb;
+ declare result jsonb; d nova_evidence_private.review_drafts;
  begin
-  if not exists(select from member_links where account_id=(args->>'accountId')::uuid and active) then raise exception 'Access denied';end if;
+  if not exists(select from member_links where account_id=(args->>'accountId')::uuid and active)
+     and not exists(select from hub_staff where email=lower(args->>'staffEmail') and status='active' and (role='master' or alliances ? 'NvSP')) then raise exception 'Access denied';end if;
   select jsonb_build_object('alliance','NvSP','periods',coalesce(jsonb_agg(period_row),'[]')) into result from (select null as period_row limit 160) periods;
+  if args->>'staffEmail' is not null then
+   result:=result||jsonb_build_object('home',passport_briefing('2026-12-21',null,args->>'staffEmail')||
+    jsonb_build_object('performance',passport_performance(null,args->>'staffEmail',true)));
+  end if;
   return result;
  end $$;
  `);
@@ -90,8 +100,22 @@ try {
  assert.ok(!/999|6\/6|translations/.test(JSON.stringify(trains)));
  await assert.rejects(get("nova_score_store_before_bonus('member-leaderboards','{}')"),/Access denied/);
  await db.exec(`insert into submissions values ('a','p','Oak','vs','week',date_trunc('week',current_date)::date-7,40,'NvSP','1616',now())`);
+ // Leadership sign-in loses the view argument before reaching the dispatcher.
+ // Exercise the no-view branch with the same local variable as production.
+ const handoff=()=>get(`nova_score_store_before_bonus('member-leaderboards','{"staffEmail":"lead@example.invalid"}')`);
+ await assert.rejects(handoff(),err=>err.code==='42702'&&/column reference "d" is ambiguous/.test(err.message));
+ await assert.rejects(db.exec(repair),/Review score dispatcher/);
+ await db.exec('rollback');
+ const fixtureRevision=await get("(select md5(prosrc) from pg_proc where oid='nova_score_store_before_bonus(text,jsonb)'::regprocedure)");
+ const patch=repair.replace('a73061d76b256ba1a37f0aa4a6becc2a',fixtureRevision);
+ await db.exec(patch);await db.exec(patch);
+ const expanded=await handoff();
+ assert.ok(expanded.home.performance.weeks.length);
+ assert.ok(expanded.home.performance.reports.length);
+ await assert.rejects(get(`nova_score_store_before_bonus('member-leaderboards','{"staffEmail":"nobody@example.invalid"}')`),/Access denied/);
  const legacy=await get(`nova_score_store_before_bonus('member-leaderboards','{"accountId":"${account}"}')`);
  assert.ok(legacy.periods.length);
+ assert.deepEqual(expanded.periods,legacy.periods);
  for(const period of legacy.periods){
   assert.equal(period.periodType,'week');
   for(const row of period.rows)assert.deepEqual(Object.keys(row).sort(),['name','score']);
