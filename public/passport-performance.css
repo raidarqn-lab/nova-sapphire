@@ -64,11 +64,8 @@
 .perf-filter select{width:100%}
 .perf-ticker{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:14px 16px;background:#e5efea;border-block:1px solid #aac7b9;margin:16px 0;font-variant-numeric:tabular-nums}
 .perf-ticker[hidden]{display:none}.perf-ticker>.perf-change{margin-inline-start:auto;font-size:20px;font-weight:700}
-.perf-plan:not(:empty){display:grid;gap:6px;padding:14px 16px;border:1px solid #c7b680;border-radius:10px;background:#fff4cf}
-.perf-plan p{margin:0;font-size:14px}.perf-plan[data-mode=win]{background:#e5efea;border-color:#aac7b9}
 .perf-player,.perf-value{min-width:0;display:grid;gap:4px}.perf-value{text-align:end;font-variant-numeric:tabular-nums}.perf-value small{font-size:13px}
 .perf-change.up{color:#08634b}.perf-change.down{color:#a7382a}.perf-change.unchanged{color:#625443}
-.perf-status{font-size:13px;font-weight:600;width:fit-content;padding:3px 7px;border-radius:6px;background:#f0eddf}.perf-status.on{background:#deeee0;color:#175f3c}.perf-status.over,.perf-over-date{color:#993c21}.perf-status.over{background:#ffead5}.perf-status.below{background:#f8e6e2;color:#963a30}
 #performance .perf-group{position:sticky;top:0;padding:10px;background:#e5efea;z-index:1;border-block:1px solid #c8d7cc}
 @media(max-width:760px){.perf-filters{gap:8px}.perf-filter{flex-basis:calc(50% - 8px)}.perf-ticker>.perf-change{margin-inline-start:0;width:100%}.perf-value{max-width:145px}.perf-value small{font-size:12px}.perf-row{grid-template-columns:36px minmax(0,1fr) minmax(90px,auto)}}
 
@@ -96,101 +93,6 @@
 #performance.md[data-section] button{overflow-wrap:anywhere}
 #performance.md[data-section] :is(button,select,input):focus-visible{outline:2px solid var(--md-accent);outline-offset:1px}
 
-/* The metric changes the whole page. Progress and rankings share its context. */
-#performance.md[data-section=weekly] :is(.perf-kinds,.perf-scopes,.md-section){
- display:flex;width:fit-content;max-width:100%;padding:4px;gap:3px;margin:0;
- background:color-mix(in srgb,var(--md-soft) 72%,var(--md-surface));border:1px solid var(--md-border);border-radius:14px;
-}
-#performance.md[data-section=weekly] :is(.perf-kinds,.perf-scopes,.md-section) button{
- padding:7px clamp(12px,2.3cqi,24px);min-height:40px;background:none;
- color:var(--md-muted);border:1px solid transparent;border-radius:10px;font-weight:500;box-shadow:none;flex:1 1 auto;
-}
-#performance.md[data-section=weekly] :is(.perf-kinds,.perf-scopes,.md-section) button:hover{
- color:var(--md-accent);background:var(--md-selected);
-}
-#performance.md[data-section=weekly] :is(.perf-kinds,.perf-scopes,.md-section) button[aria-pressed=true]{
- border-color:var(--md-border);color:var(--md-accent);background:var(--md-surface);
- font-weight:700;box-shadow:var(--md-shadow),inset 0 -2px var(--perf-line);
-}
-#performance.md[data-section=weekly] .perf-kinds button[aria-pressed=true]{background:var(--md-action);color:var(--md-contrast);box-shadow:var(--md-shadow)}
-#performance.md[data-section=weekly] .perf-kinds button[aria-pressed=true]:focus-visible{outline-color:var(--perf-mark)}
-#performance.md[data-section=weekly] .md-section{margin-block-end:16px}
-#performance.md[data-section=weekly] .md-toolbar{margin:0 0 16px}
-#performance.md[data-section=weekly] .md-toolbar :is(input,select){flex:1 1 auto;width:auto;max-width:100%}
-#performance.md[data-section=weekly] .md-toolbar input{flex:2 1 180px}
-#performance.md[data-section=weekly] .md-toolbar .perf-reset{border:0;color:var(--md-accent);padding:6px;text-decoration:underline;text-underline-offset:4px}
-#performance.md[data-section=weekly] .md-toolbar .perf-reset[hidden]{display:none}
-#performance.md[data-section=weekly] .md-toolbar h3{font-size:19px}
-#performance.md[data-section=weekly] .md-switch{margin-inline-start:auto}
-#performance.md[data-section=weekly] .md-chart-layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(12px,2.2cqi,22px);align-items:stretch}
-.perf-week{
- display:flex;flex-direction:column;justify-content:space-between;gap:12px;
- background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--perf-tint) 52%,transparent),transparent 54%),
- linear-gradient(145deg,var(--md-surface),color-mix(in srgb,var(--md-selected) 48%,var(--md-surface)));
- border:1px solid var(--md-border);border-radius:14px;padding:clamp(14px,2.2cqi,24px);min-width:0;
-}
-#performance.md .perf-week .md-score{display:contents}
-#performance.md .perf-week .md-score-label{font-size:17px;gap:8px}
-#performance.md .perf-week .duel-badge{width:26px;height:24px}
-#performance.md .perf-week .md-value{order:1;margin-block-start:-6px}
-#performance.md .perf-week .md-value>bdi{font-size:clamp(25px,4.3cqi,38px);line-height:1.12}
-#performance.md .perf-week .brief-rank{border:1px solid var(--md-border);border-radius:8px}
-#performance.md .perf-week .md-track{order:3;height:6px}
-#performance.md .perf-week .md-score-vs .md-track:not(.md-unrecorded){background:var(--perf-tint)}
-#performance.md .perf-week .md-track span,#performance.md .md-bars .md-track span{background:var(--perf-line)}
-#performance.md .perf-week .md-teams{order:4;flex-wrap:wrap;min-width:0;margin-block-start:-5px}
-#performance.md .md-teams>span{min-width:0;overflow-wrap:anywhere}
-#performance.md .md-teams bdi:nth-child(2){font-size:clamp(14px,2.1cqi,17px)}
-#performance.md .md-bars{
- position:relative;overflow-y:auto;align-content:start;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;gap:2px;
- max-height:416px;scrollbar-color:var(--md-border) transparent;scrollbar-width:thin;
-}
-#performance.md[data-section=weekly] .md-bars button{
- grid-template-columns:minmax(0,1.5fr) minmax(20px,1fr) minmax(0,1.3fr);
- border:1px solid transparent;min-height:48px;height:auto;background:none;padding:8px 11px;font-size:15px;
-}
-#performance.md[data-section=weekly] .md-bars small{display:block;font-weight:400;color:var(--md-muted);line-height:1.4}
-#performance.md[data-section=weekly] .md-bars button bdi{font-weight:700}
-#performance.md[data-section=weekly] .md-bars button:hover{background:var(--md-soft)}
-#performance.md[data-section=weekly] .md-bars button[aria-pressed=true]{
- border-color:color-mix(in srgb,var(--perf-line) 45%,var(--md-border));background:var(--md-selected);
- color:var(--md-accent);border-inline-start:4px solid var(--perf-line);padding-inline-start:8px;
-}
-#performance.md[data-section=weekly] .md-bars button:focus-visible{outline-offset:-3px}
-#performance.md .md-bars .md-track{height:5px}
-#performance.md .md-week-body>p{margin:12px 0 0}
-
-/* Curves occupy a calendar axis. Text and points remain interactive during reveal. */
-.perf-chart{
- position:relative;color:var(--perf-line);margin-block:12px 22px;min-width:0;
- display:grid;grid-template-columns:auto minmax(0,1fr);--perf-height:clamp(104px,15cqi,154px);
-}
-.perf-week .perf-chart{order:2;margin:0}
-.perf-viewport{overflow-x:auto;min-width:0;scrollbar-width:thin;scrollbar-color:var(--md-border) transparent}
-.perf-paper{padding:17px 16px 0}
-.perf-scale{font-size:12px;color:var(--md-muted);display:flex;justify-content:space-between;flex-direction:column;height:calc(var(--perf-height) + 16px);margin-top:9px;text-align:right}
-.perf-plot{
- position:relative;height:var(--perf-height);margin:0 0 12px;
- background:linear-gradient(var(--md-border) 1px,transparent 1px) top / 100% 25%;
- border-bottom:1px solid var(--md-border);
-}
-.perf-plot svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.perf-axis{grid-column:2;display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;color:var(--md-muted);font-size:13px;padding-inline:8px}
-.perf-axis bdi:only-child{margin:auto}
-.perf-chart-detail{grid-column:1/-1;font-weight:600;font-size:14px;text-align:center;color:var(--md-accent);margin-top:6px}
-#performance.md .perf-plot button.perf-point{
- position:absolute;transform:translate(-50%,-50%);width:24px;min-height:0;height:32px;padding:0;
- border:0;border-radius:12px;background:none;display:grid;place-items:center;outline-offset:-3px;
-}
-#performance.md .perf-point::before{
- content:"";display:block;box-sizing:border-box;width:9px;height:9px;
- background:var(--md-surface);border:2px solid var(--perf-line);border-radius:50%;
-}
-#performance.md .perf-point:is(:hover,:focus-visible,[aria-pressed=true])::before{
- width:13px;height:13px;background:var(--perf-mark);border:2px solid var(--md-surface);
- box-shadow:0 0 0 1px var(--perf-mark),0 0 0 6px color-mix(in srgb,var(--perf-mark) 15%,transparent);
-}
-#performance.md .perf-point:is(:hover,:focus-visible){z-index:1}
 #performance.md .perf-stats{gap:0;background:linear-gradient(125deg,var(--md-soft),var(--md-selected));border-radius:12px;border:1px solid var(--md-border)}
 #performance.md .perf-stats>div{background:none;border-inline-start:1px solid var(--md-border);border-radius:0}
 #performance.md .perf-stats>div:first-child{border:0}
@@ -203,28 +105,16 @@
 #performance.md .perf-row :is(.perf-rank-change,.perf-change.unchanged){color:var(--md-muted)}
 #performance.md .perf-ticker{margin:10px 0;border-radius:10px;border:0}
 #performance.md .perf-filter{color:var(--md-muted)}
-#performance.md .perf-plan{padding-block:10px}
 #performance.md .perf-filters button{color:var(--md-accent)}
-#performance.md .perf-controls button:not(.perf-scopes button){color:var(--md-contrast);background:var(--md-action)}
-#performance.md .perf-controls button:not(.perf-scopes button):hover{box-shadow:inset 0 -3px var(--perf-line)}
+#performance.md .perf-controls button{color:var(--md-contrast);background:var(--md-action)}
+#performance.md .perf-controls button:hover{box-shadow:inset 0 -3px var(--perf-line)}
 @media(prefers-reduced-motion:no-preference){
- .perf-wait .perf-plot svg{clip-path:inset(-10px 100% -10px -10px)}
- .perf-draw .perf-plot svg{animation:perf-draw .92s cubic-bezier(.27,.55,.41,1)}
- .perf-wait .md-track span{transform:scaleX(0)}
  .perf-wait.perf-bars i{transform:scaleY(0)}
- .perf-draw .md-track span{transform-origin:left center;animation:perf-extend .8s ease-out}
- [dir=rtl] .perf-draw .md-track span{transform-origin:right center}
  .perf-draw.perf-bars i{transform-origin:bottom;animation:perf-rise .8s ease-out}
 }
-@keyframes perf-draw{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
-@keyframes perf-extend{from{transform:scaleX(0)}}
 @keyframes perf-rise{from{transform:scaleY(0)}}
 @container performance (max-width:800px){
  #performance.md[data-section=performance] .perf-kinds{grid-template-columns:repeat(4,minmax(0,1fr))}
- #performance.md[data-section=weekly] .md-toolbar h3{flex-basis:100%}
- #performance.md[data-section=weekly] .md-chart-layout{grid-template-columns:minmax(0,1fr)}
- #performance.md .md-bars{max-height:330px}
- #performance.md .perf-week .md-teams{flex-wrap:wrap}
  #performance.md .perf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  #performance.md .perf-stats>div:nth-child(odd){border:0}
  #performance.md .perf-row{grid-template-columns:42px minmax(0,1fr) minmax(90px,auto);gap:6px;padding:10px 6px;font-size:14px}
@@ -232,45 +122,17 @@
 }
 @container performance (max-width:560px){
  #performance.md[data-section] .perf-top{margin-bottom:12px}
- #performance.md[data-section=weekly] :is(.perf-kinds,.md-section){width:100%}
- #performance.md[data-section=weekly] :is(.perf-kinds,.md-section) button{flex:1 1 0;padding-inline:6px}
- #performance.md[data-section=weekly] .md-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- #performance.md[data-section=weekly] .md-toolbar h3{grid-area:1/1/2/2}
- #performance.md[data-section=weekly] .md-toolbar .md-switch{grid-area:1/2/2/3}
- #performance.md[data-section=weekly] .md-toolbar input{grid-column:1/-1;width:100%}
- #performance.md[data-section=weekly] .md-toolbar .perf-reset{grid-column:1/-1;padding:0}
- #performance.md[data-section=weekly] .md-bars .md-track{display:none}
- #performance.md[data-section=weekly] .md-bars button{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
  #performance.md[data-section] :is(input,select){font-size:16px}
- #performance.md .md-score .brief-rank{padding:3px 6px}
- #performance.md .perf-axis{font-size:12px;grid-column:1/-1;padding-inline:0}
  #performance.md .perf-controls h3{font-size:19px}
  #performance.md .perf-controls :is(input,select){flex:1 1 165px}
  #performance.md .perf-filter{flex:1 1 140px}
  #performance.md .perf-value{max-width:120px}
- #performance.md .perf-controls button:not(.perf-scopes button){width:100%}
+ #performance.md .perf-controls button{width:100%}
  #performance.md[data-section=performance] .perf-kinds button{font-size:13px}
 }
 
-/* The ranking stays in view alongside the member’s selected result. */
-#performance.md[data-section=weekly] .perf-rank-head{
- display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;
-}
-#performance.md[data-section=weekly] .perf-rank-head :is(.md-section,.perf-controls){margin:0}
 #performance.md .perf-ranges h3{width:auto}
-#performance.md .perf-board{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(12px,2cqi,22px);align-items:start}
-#performance.md .perf-board .perf-personal{
- min-width:0;border:1px solid var(--md-border);border-radius:13px;padding:14px;
- background:linear-gradient(145deg,var(--md-surface),color-mix(in srgb,var(--md-selected) 70%,var(--md-surface)));
-}
 #performance.md .perf-personal .perf-stats{background:none}
-#performance.md .perf-board .perf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-#performance.md .perf-board .perf-stats>div{padding:10px}
-#performance.md .perf-board .perf-stats>div:nth-child(odd){border:0}
-#performance.md .perf-board .perf-stats>div:nth-child(n+3){border-top:1px solid var(--md-border)}
-#performance.md .perf-board .perf-chart{margin-block-end:10px}
-#performance.md .perf-board .perf-note{margin:6px 0 0;text-align:center}
-#performance.md .perf-board .perf-axis{grid-column:1/-1;padding:0}
 #performance.md .perf-list{min-width:0}
 #performance.md .perf-list .perf-controls{margin-bottom:8px}
 #performance.md .perf-list .perf-controls h4{width:auto}
@@ -291,27 +153,97 @@
 #performance.md .perf-options[open] summary:after{transform:rotate(-135deg)}
 #performance.md .perf-options summary span{font-size:13px;font-weight:500;color:var(--md-muted)}
 #performance.md .perf-options .perf-filters{margin:0 0 12px}
-#performance.md .perf-plan:empty{display:none}
-#performance.md .perf-list .perf-plan:not(:empty){margin-top:10px}
 #performance.md .perf-list .perf-ticker{padding:8px 10px;font-size:14px;gap:3px 8px;border-radius:7px;color:var(--md-muted);margin-bottom:0}
 #performance.md .perf-list .perf-rank-change{display:block;font-size:13px}
 #performance.md .perf-list .perf-row{padding:10px 5px;grid-template-columns:42px minmax(0,1fr) minmax(40px,.5fr) minmax(100px,auto);gap:6px}
 #performance.md .perf-list .perf-row .perf-line{height:5px}
-#performance.md .perf-board .perf-table{max-height:425px}
 #performance.md .perf-table:focus-visible{outline-offset:-2px}
 @container performance (max-width:910px){
- #performance.md .perf-board{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
  #performance.md .perf-list .perf-row{grid-template-columns:36px minmax(0,1fr) minmax(83px,auto)}
  #performance.md .perf-list .perf-row .perf-line{display:none}
  #performance.md .perf-list .perf-controls h4{width:100%}
 }
 @container performance (max-width:760px){
- #performance.md .perf-board{grid-template-columns:minmax(0,1fr)}
- #performance.md .perf-rank-head .perf-ranges{flex:1 1 240px}
- #performance.md .perf-rank-head .perf-ranges select{flex:1 1 110px}
- #performance.md .perf-board .perf-table{max-height:365px}
  #performance.md .perf-list .perf-row{padding-block:8px}
  #performance.md .perf-list .perf-controls select{flex:1 1 152px}
  #performance.md .perf-list .perf-controls button{flex:1 1 auto}
  #performance.md .perf-search input{flex-basis:145px}
+}
+
+/* One date and a single row for both weekly contributions. */
+#performance.md[data-section=weekly] .perf-card{padding:clamp(12px,2.2cqi,22px)}
+.nv-contributions{min-width:0}
+.nv-week-tools{
+ display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;
+}
+#performance.md .nv-week-tools .nv-period{flex:1 1 185px;color:var(--md-accent);font-weight:600}
+#performance.md .nv-week-tools .nv-query{flex:2 1 210px}
+#performance.md .nv-week-tools button{min-height:42px}
+#performance.md .nv-week-tools .nv-jump{background:var(--md-selected);color:var(--md-accent);border-color:var(--md-border)}
+#performance.md .nv-week-tools .nv-jump:enabled:hover{border-color:var(--perf-line)}
+#performance.md .nv-week-tools .nv-clear{border-color:transparent;color:var(--md-accent)}
+#performance.md .nv-week-tools .nv-clear:disabled{color:var(--md-muted);opacity:.75;background:transparent}
+.nv-week-scroll{
+ border:1px solid var(--md-border);border-radius:12px;min-width:0;
+ max-height:clamp(330px,65svh,780px);overflow:auto;scroll-padding-top:62px;
+ scrollbar-color:var(--md-border) transparent;scrollbar-width:thin;
+}
+.nv-contributions table{
+ width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
+ font-variant-numeric:tabular-nums;color:var(--md-ink);
+}
+.nv-contributions th{font-weight:600;text-align:start;overflow-wrap:anywhere}
+.nv-contributions th:first-child{width:40%}
+.nv-contributions thead th{
+ position:sticky;inset-block-start:0;z-index:1;background:var(--md-soft);border-bottom:1px solid var(--md-border);
+}
+.nv-contributions thead th[aria-sort]{background:var(--md-selected);box-shadow:inset 0 -2px var(--perf-line)}
+#performance.md .nv-contributions .nv-sort{
+ display:flex;gap:9px;align-items:center;text-align:start;justify-content:start;
+ width:100%;min-height:48px;padding:10px clamp(8px,2cqi,22px);
+ color:var(--md-muted);background:transparent;border:0;border-radius:0;
+}
+#performance.md .nv-contributions th+th .nv-sort{text-align:end;justify-content:end}
+#performance.md .nv-contributions .nv-sort:focus-visible{outline-offset:-3px}
+#performance.md .nv-contributions .nv-sort:hover{background:var(--md-selected);color:var(--md-accent)}
+#performance.md .nv-contributions [aria-sort] .nv-sort{color:var(--md-accent);font-weight:700}
+#performance.md .nv-contributions .nv-sort:after{
+ content:'';flex:none;width:6px;height:6px;border-bottom:2px solid;border-right:2px solid;
+ transform:rotate(45deg);margin-bottom:3px;opacity:.5;
+}
+#performance.md .nv-contributions [aria-sort] .nv-sort:after{opacity:1}
+#performance.md .nv-contributions [aria-sort=ascending] .nv-sort:after{transform:rotate(225deg);margin-bottom:-3px}
+.nv-contributions tbody :is(td,th){
+ padding:13px clamp(8px,2cqi,22px);line-height:1.35;overflow-wrap:anywhere;
+ border-bottom:1px solid color-mix(in srgb,var(--md-border) 75%,transparent);
+}
+.nv-contributions tbody tr:last-child :is(td,th){border-bottom:0}
+.nv-contributions td{text-align:end}
+.nv-contributions tbody tr:hover{background:var(--md-soft)}
+.nv-contributions .mine{color:var(--md-accent);background:linear-gradient(110deg,var(--md-selected),color-mix(in srgb,var(--md-selected) 68%,var(--md-surface)));font-weight:700}
+.nv-contributions .mine th{border-inline-start:3px solid var(--perf-line)}
+.nv-contributions .nv-me{
+ display:inline-block;vertical-align:middle;margin-inline-start:6px;border-radius:6px;
+ background:var(--md-surface);font-weight:600;font-size:13px;padding:2px 7px;
+}
+#performance.md .nv-contributions .mine:focus{outline:2px solid var(--perf-line);outline-offset:-2px}
+.nv-contributions .perf-note{padding:12px 0;text-align:center}
+@container performance (max-width:690px){
+ #performance.md .nv-week-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+ #performance.md .nv-week-tools :is(input,select){width:100%}
+ .nv-contributions tbody :is(td,th){font-size:15px;padding:12px 8px}
+ .nv-contributions th:first-child{width:35%}
+}
+@container performance (max-width:475px){
+ #performance.md .nv-week-tools :is(input,select){grid-column:1/-1}
+ #performance.md .nv-contributions .nv-sort{gap:6px;padding-inline:6px;font-size:14px;min-height:44px}
+ #performance.md .nv-contributions .nv-sort:after{width:5px;height:5px}
+ .nv-contributions tbody :is(td,th){padding:12px 6px;font-size:14px}
+ .nv-contributions th:first-child{width:36%}
+ .nv-contributions .nv-me{display:block;width:fit-content;margin:4px 0 0;font-size:12px}
+}
+@container performance (max-width:340px){
+ #performance.md[data-section=weekly] .perf-card{padding:10px}
+ #performance.md .nv-contributions .nv-sort{font-size:13px;padding-inline:4px}
+ .nv-contributions tbody :is(td,th){font-size:13px;padding-inline:4px}
 }

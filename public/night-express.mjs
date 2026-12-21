@@ -174,8 +174,12 @@ export function memberPoster(week,rows,language){
    const row=rows.find(r=>r.day===day&&Number(r.slot??1)===index+1);
    if(!row?.playerKey||row.trainType==='purchased')continue;
    result[key]=row.currentName||row.name||null;
-   result[key+'Title']=row.award;
-   result[key+'Reason']=row.reason;
+   // Older schedules may include staff target notes in the published caption.
+   const caption=[row.award,row.reason].join(' ');
+   const donated=row.selectionSource==='previous-week-donations'||/\bdonations?\b/i.test(caption);
+   const duel=row.selectionSource==='previous-week-vs'||/\b(vs|save week|hard save)\b/i.test(caption);
+   result[key+'Title']=donated||duel?'':row.award;
+   result[key+'Reason']=donated?'Alliance donations':duel?'VS performance':row.reason;
   }
   return result;
  })};

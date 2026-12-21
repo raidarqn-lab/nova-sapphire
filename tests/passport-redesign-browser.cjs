@@ -4,7 +4,6 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve('dist');
-const token='a'.repeat(64);
 const today='2026-12-17',week='2026-12-14',playerName='Juniper Sky';
 const profile={name:playerName,totalHeroPower:182345120,individualPower:342986551,kills:3478129,
  hqLevel:35,profession:'Engineer',professionLevel:91,giftLevel:27};
@@ -19,21 +18,29 @@ const weeks=[85100000,81200000,87900000,85700000,72100000,83400000].map((score,i
 }));
 const storms=['canyon','desert'].map((mode,i)=>({mode,date:i?'2026-12-18':today,team:i?'B':'A',
  published:true,provisional:false,time:'18:00',signups:rows.map(r=>({...r,seat:r.mine&&i?'sub':'starter'}))}));
-const shared={profile,today,storms,settings:{},trains:[],signups:[]};
-const home={week:weeks[1].week,vs:rows.slice(0,5),donations:rows.filter(r=>!r.mine).map((r,i)=>({...r,rank:i+1,score:45250-i*1200})),
- personal:{vs:weeks[1].vs,donations:weeks[1].donations},meteorite:[],storms,meteoriteStandings:[],
- performance:{...shared,weeks:weeks.slice(0,2)}};
+// Older payloads contain private daily scores, standings and strategy fields.
+// They must never produce member-facing controls, alerts or hidden disclosures.
+const shared={profile,today,storms,settings:{vs:true,donations:true,topVS:true,topDonations:true},trains:[],signups:[],
+ hold:{firstDay:'2026-12-15',day:'2026-12-16',cap:7654321,firstScore:12345678,score:23456789},
+ results:[{kind:'donations',day:today,scope:'day',rank:1,score:43327}]};
 const currentRows=rows.map(r=>r.mine?{...r,score:weeks[0].vs.score,rank:3}:
  r.rank===3?{...r,rank:4}:r).sort((a,b)=>a.rank-b.rank);
+const donations=currentRows.map((r,i)=>({...r,score:r.mine?36600:42000-i*2000}));
+const home={week,vs:currentRows.slice(0,5),donations:donations.slice(0,5),
+ personal:{vs:weeks[0].vs,donations:weeks[0].donations},meteorite:[],storms,meteoriteStandings:[],
+ performance:{...shared,weeks}};
 const reports=[
- {kind:'vs',scope:'week',day:week,rows:currentRows},
+ {kind:'vs',scope:'week',day:week,rows:currentRows,strategy:{mode:'hold',target:6543210,cap:7654321}},
+ {kind:'donations',scope:'week',day:week,rows:[...donations].reverse()},
  {kind:'vs',scope:'week',day:weeks[1].week,rows},
+ {kind:'donations',scope:'week',day:weeks[1].week,rows:donations.map(r=>({...r,score:r.score-300}))},
  ...[203,278,192,178].map((value,i)=>({kind:'vs',scope:'day',day:'2026-12-'+(17-i),
   rows:currentRows.map(r=>({...r,score:Math.round(r.score*value/851)}))})),
- {kind:'vs',scope:'day',day:'2026-12-10',rows:rows.map(r=>({...r,score:r.score/5}))}
+ {kind:'vs',scope:'day',day:'2026-12-10',rows:rows.map(r=>({...r,score:r.score/5}))},
+ {kind:'donations',scope:'day',day:today,rows:[{name:'DayOnly',score:43327,rank:1,mine:true}]}
 ];
 const performance={...shared,weeks,reports,trainLog:[],meteoriteStandings:[]};
-const posts=['Please check your shields before reset.','Check your team and arrival time for Desert Storm.']
+const posts=['Please check your shields before reset.','Check your team and arrival time for Desert Storm.','The train schedule has been posted.']
  .map((text,i)=>({ref:String(i+1),name:i?'Moss':'Lark',sent:Date.UTC(2026,11,16,19-i),text,
   labels:i?['CS/DS']:[],pinned:false,photos:0}));
 
@@ -55,8 +62,21 @@ function response({action,view,kind}){
  }
 }
 
+async function weeklyOnly(page){
+ const scope=page.locator('#home .md-summary,#dashboard-weekly,#home .perf-toast,#performance[data-section=weekly]');
+ const markup=(await scope.evaluateAll(nodes=>nodes.map(n=>n.outerHTML))).join(' ');
+ assert.doesNotMatch(markup,/HALO|\bSOL\b|DayOnly|3,?234,?004,?123|3,?746,?829,?934|2,?134,?930|20,?300,?000|43,?327|7,?654,?321|6,?543,?210|12,?345,?678|23,?456,?789/i);
+ const text=(await scope.allTextContents()).join(' ');
+ assert.doesNotMatch(text,/\b(?:daily|rank(?:ings?)?|opponent|hold|strategy|over|under|cap|status|movement|target|average)\b|#\d|your share|personal best|previous week|your progress|great work|(?:^|\s)[+−-]\d|%/i);
+ assert.equal(await scope.locator('.nv-ring,.nv-pair-bars,.perf-chart,.perf-scopes,.perf-stats,.md-track,.brief-rank,.perf-plan,.perf-status,.perf-change,.perf-rank-change').count(),0);
+ assert.equal(await page.locator('#performance[data-section=weekly] .nv-trend,#dashboard-weekly .nv-trend').count(),0);
+ assert.equal(await page.locator('#home .perf-toast:visible').count(),0);
+}
+
 async function run(browser,width,theme){
  const label=theme+'-'+width;
+ // Member sign-in and a leadership handoff must use the same limited views.
+ const token=(theme==='dark'?'lm_':'')+'a'.repeat(64);
  const context=await browser.newContext({viewport:{width,height:width===390?844:1000},
   serviceWorkers:'block',colorScheme:theme,reducedMotion:'reduce',timezoneId:'America/Toronto'});
  const errors=[],views=[];
@@ -115,57 +135,84 @@ async function run(browser,width,theme){
   const homeMs=await ready();
   assert.equal(await at('html').getAttribute('data-theme'),theme);
   assert.deepEqual(views,['passport-home']);
-  assert.match(await at('.md-stats').innerText(),/182,345,120/);
-  assert.match(await at('.md-score-vs').innerText(),/3,234,004,123/);
+  assert.equal(await at('.md-stats').isVisible(),false);
+  assert.equal(await at('.brief-heading>button').isVisible(),false);
+  assert.match(await at('.md-score-vs').innerText(),/85,100,000/);
+  assert.match(await at('.md-score-donations').innerText(),/36,600/);
   assert.match(await at('.md-event-desert').innerText(),/Sub/);
+  for(const key of ['vs','donations']){
+   const trend=at('.md-score-'+key+' .nv-trend');
+   assert(await trend.isVisible());
+   assert.equal(await trend.evaluate(node=>getComputedStyle(node).animationName),'none');
+   const expected=weeks.filter(w=>!w[key].partial).reverse().map(w=>{
+    const date=new Date(w.week+'T12:00Z').toLocaleDateString('en',{timeZone:'UTC',month:'short',day:'numeric'});
+    return date+' · '+w[key].score.toLocaleString('en');
+   });
+   assert.equal(await trend.getAttribute('aria-label'),expected.join(', '));
+   assert.deepEqual(await trend.locator('i').evaluateAll(dots=>dots.map(dot=>dot.title)),expected);
+  }
+  assert.equal(await at('.nv-trend.nv-wait').count(),0);
   assert.match(await at('.chat-row').first().innerText(),/shields before reset/);
-  assert.equal(await at('.md-score-donations .nv-ring').count(),1);
-  const progress=at('.md-score-donations .nv-ring circle:last-child');
-  const [portion,gap]=(await progress.getAttribute('stroke-dasharray')).split(' ').map(Number);
-  assert.equal(portion,weeks[0].donations.score/weeks[0].donations.total);
-  assert(gap>=1,'A short dash gap wraps the arc around the ring during its reveal');
-  assert.equal(await at('.md-score-vs .nv-trend i').count(),home.performance.weeks.length);
-  assert.equal(await at('#home .nv-wait,#home .nv-play').count(),0);
+  assert.equal(await at('.chat-row').count(),2);
+  assert.equal(await at('.chat-filter').isVisible(),false);
+  await weeklyOnly(page);
+  assert.equal(await at('#home .brief-event,#home .war-opening,#home .member-notices:visible').count(),0);
   await check('review');
+  await at('.chat-expand').press('Enter');
+  await at('.chat-row').nth(2).waitFor();
+  assert(await at('.chat-filter').isVisible());
+  assert.match(await at('.chat-row').last().innerText(),/train schedule/);
+  await at('.chat-expand').press('Enter');
+  await at('.chat-row').nth(2).waitFor({state:'detached'});
+  assert.equal(await at('.chat-filter').isVisible(),false);
   const start=await page.evaluate(()=>window.performance.now());
   await at('.md-score-vs').click();
-  await at('#performance .md-bars').waitFor();
+  const table=at('#performance[data-section=weekly] .nv-contributions');
+  const mine=table.locator('tbody tr.mine');
+  await mine.waitFor();
   const weeklyMs=Math.round(await ready()-start);
   assert.deepEqual(views,['passport-home','passport-events']);
-  assert.equal(await at('.md-bars button').count(),weeks.length);
+  assert.equal(await table.locator('thead th').count(),3);
+  assert.equal(await table.locator('tbody tr').count(),currentRows.length);
+  assert.equal(await mine.locator('bdi').first().innerText(),playerName);
+  const amounts=async()=>(await mine.locator('td,th').allTextContents()).slice(1);
+  assert.deepEqual(await amounts(),['85,100,000','36,600']);
+  await weeklyOnly(page);
   await check('weekly');
-  const points=at('#performance .perf-point');
-  assert.equal(await points.count(),weeks.length);
-  assert.equal(await at('#performance .perf-draw,#performance .perf-wait').count(),0,'Motion preference ignored');
-  await points.first().press('Enter');
-  assert.equal(await points.first().getAttribute('aria-pressed'),'true');
-  assert.equal(await points.first().evaluate(e=>e===document.activeElement),true);
-  assert.match(await at('#performance .perf-chart-detail').innerText(),/83,400,000/);
-  assert.match(await at('#performance .md-value').innerText(),/83,400,000/);
-  assert.match(await at('.md-bars [aria-pressed=true]').innerText(),/83,400,000/);
-  await at('.md-toolbar input').fill('HALO');
-  assert.equal(await points.count(),3);
-  await at('.md-toolbar .perf-reset').click();
-  assert.equal(await points.count(),weeks.length);
-  await at('.md-section button:last-child').click();
-  const scope=at('.perf-scopes button[aria-pressed=true]');
-  assert.equal(await scope.innerText(),'Weekly');
-  assert.match(await at('.perf-row.mine').innerText(),/85,100,000/);
-  await at('.perf-scopes button:first-child').press('Space');
-  assert.equal(await scope.innerText(),'Daily');
-  assert.equal(await scope.evaluate(e=>e===document.activeElement),true);
-  assert.match(await at('.perf-row.mine').innerText(),/20,300,000/);
-  assert.match(await at('.perf-row.mine').innerText(),/\+4,060,000/);
-  assert.match(await at('#performance .perf-chart-detail').innerText(),/20,300,000/);
-  assert.equal(await points.count(),5);
-  await check('daily');
+  const period=at('#performance select.nv-period');
+  const query=at('#performance input.nv-query');
+  assert.equal(await period.locator('option').count(),2);
+  assert.equal(await period.inputValue(),week);
+  const sorted=table.locator('thead [aria-sort]');
+  assert.equal(await sorted.locator('button').getAttribute('data-kind'),'vs');
+  await table.locator('[data-kind=donations]').press('Enter');
+  assert.equal(await sorted.locator('button').getAttribute('data-kind'),'donations');
+  assert.equal(await sorted.getAttribute('aria-sort'),'descending');
+  await table.locator('[data-kind=donations]').press('Space');
+  assert.equal(await sorted.getAttribute('aria-sort'),'ascending');
+  await query.fill('juniper');
+  assert.equal(await table.locator('tbody tr').count(),1);
+  await table.locator('.nv-clear').click();
+  assert.equal(await sorted.locator('button').getAttribute('data-kind'),'vs');
+  assert.equal(await query.inputValue(),'');
+  await query.fill('DayOnly');
+  assert.equal(await table.locator('tbody tr').count(),0);
+  await table.locator('.nv-jump').click();
+  assert.equal(await mine.evaluate(n=>n===document.activeElement),true);
+  await period.selectOption(weeks[1].week);
+  assert.equal(await period.inputValue(),weeks[1].week);
+  assert.deepEqual(await amounts(),['81,200,000','36,300']);
+  await weeklyOnly(page);
   await at('.view-tabs [data-view=home]').click();
   const fold=at('.nv-fold'),stats=at('#nv-stats');
-  const expanded=width===1440;
-  assert.equal(await stats.isVisible(),expanded);
+  assert.equal(await stats.isVisible(),false);
   await fold.press('Enter');
-  assert.equal(await stats.isVisible(),!expanded);
-  assert.equal(await fold.getAttribute('aria-expanded'),String(!expanded));
+  assert(await stats.isVisible());
+  assert.match(await stats.innerText(),/182,345,120/);
+  assert(await at('.brief-heading>button').isVisible());
+  assert.equal(await fold.getAttribute('aria-expanded'),'true');
+  await fold.press('Space');
+  assert.equal(await stats.isVisible(),false);
   if(width===390){
    const menu=at('.brief-menu');
    await menu.click();
@@ -176,41 +223,37 @@ async function run(browser,width,theme){
    await menu.click();
   }
   await at('#nv-nav [data-shortcut=donations]').click();
-  await at('#performance [data-kind=donations][aria-pressed=true]').waitFor();
+  await mine.waitFor();
+  assert.equal(await sorted.locator('button').getAttribute('data-kind'),'donations');
+  await weeklyOnly(page);
   if(width===390)assert.equal(await at('.brief-menu').getAttribute('aria-expanded'),'false');
   assert.deepEqual(views,['passport-home','passport-events']);
+  const checkAnimation=async(selector,name)=>{
+   const item=at(selector).first();
+   await item.waitFor();
+   const animation=await item.evaluate(node=>{
+    const css=getComputedStyle(node);
+    return [css.animationName,css.animationIterationCount,parseFloat(css.animationDuration)];
+   });
+   assert.equal(animation[0],name);
+   assert.equal(animation[1],'1');
+   if(name!=='none')assert(animation[2]>0&&animation[2]<=1.2);
+  };
   if(width===1440){
    await page.emulateMedia({reducedMotion:'no-preference'});
    await page.goto('https://passport.test/intake.html?lang=en');
    await at('#nova-entry').waitFor({state:'hidden'});
    await at('.md-summary').scrollIntoViewIfNeeded();
-   const checkAnimation=async(selector,name)=>{
-    const item=at(selector).first();
-    await item.waitFor();
-    const animation=await item.evaluate(node=>{
-     const css=getComputedStyle(node);
-     return [css.animationName,css.animationIterationCount,parseFloat(css.animationDuration)];
-    });
-    assert.equal(animation[0],name);
-    assert.equal(animation[1],'1');
-    assert(animation[2]>0&&animation[2]<=1.2);
-   };
-   await checkAnimation('.md-score-vs .nv-pair-bars.nv-play i','nv-grow');
-   await checkAnimation('.nv-ring.nv-play circle:last-child','nv-sweep');
-   await checkAnimation('.md-track.nv-play span','nv-grow');
-   await at('.md-summary .md-switch button:last-child').click();
-   await at('.md-summary .md-switch button:first-child').click();
-   await ready();
-   assert.equal(await at('#home .nv-wait,#home .nv-play').count(),0,'Charts replayed on view change');
+   for(const key of ['vs','donations'])await checkAnimation('.md-score-'+key+' .nv-trend.nv-play','nv-trace');
    await at('.brief-ticket').hover();
    await checkAnimation('.nv-pulse','nv-pulse');
-   await at('.md-score-vs').click();
-   await checkAnimation('#performance .perf-draw .perf-plot svg','perf-draw');
+   await weeklyOnly(page);
   }
   assert.deepEqual(errors,[]);
   if(width===390)await at('.brief-menu').click();
   await at('#nv-nav [data-view=journal]').click();
   await ready();
+  await checkAnimation('#journal .nv-history-line',width===1440?'nv-trace':'none');
   assert.equal(await at('.growth-scale bdi').count(),5);
   assert.equal(await at('.growth-chart circle').count(),3);
   assert.equal(await at('.growth-chart path[stroke]').count(),1,'Missing squad must break the line');

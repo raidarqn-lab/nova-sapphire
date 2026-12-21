@@ -5,14 +5,14 @@
 
 ## Player Passport
 
-1. Start on **Home**. The daily brief shows the next train, your Storm assignments and alliance announcements. Open **Player stats** for your latest numbers. On a phone, **More** opens search, language, appearance and shortcuts.
+1. Start on **Home**. The departure time and conductor are on the train ticket. **For you** lists Storm assignments and your Win Win partner. Open **Player stats** to check your record, or choose your portrait to edit it. On a phone, **More** opens search, language, appearance and shortcuts.
 2. Open **Schedule** for train records, or choose an event to review its sign-up or published lineup. Check the date, team and seat together.
-3. Open **VS points** or **Donations** from Favourites. Select a week on the graph or in the history list. The table view shows precise totals. Choose **Rankings** to find your row and switch between daily and weekly VS results when available.
+3. Open **Weekly**, **VS points** or **Donations**. Pick the week. Sort by name or either contribution, search for a player, or choose **Show my row**. A dash means the amount is unavailable. Zero is a recorded amount.
 4. Open **Player Details** to update your record. Expand a section to edit it and save with **Update My Passport**. Open **Growth** to compare saved entries or expand the full history.
 
 ## Portal updates
 
-The daily brief brings departures, Storm seats and recent announcements together. The two appearance options have separate artwork for sign-in and the train feature. Weekly history has interactive charts, table views and expandable ranking filters. The footer contains a short guide in all 11 Passport languages.
+The daily brief opens the train schedule and Storm lineups directly. Expand alliance announcements to read or filter messages. Personal charts cover consecutive completed weeks. Shared results show weekly VS and donation totals together. Portal updates are available in all 11 Passport languages.
 
 ## Publishing Player Passport
 

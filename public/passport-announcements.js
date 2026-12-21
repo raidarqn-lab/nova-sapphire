@@ -112,7 +112,7 @@ export function mountAnnouncements(brief,retry){
   if(Number.isFinite(next))timer=setTimeout(()=>{
    if(home.isConnected)render(rows,lang);
   },Math.min(2147483647,Math.max(0,next-Date.now()+10)));
-  const key=JSON.stringify([lang,items]);
+  const key=JSON.stringify([lang,items,location.hash==='#announcements']);
   if(key===previous)return;
   previous=key;
   const old=box.querySelector('.notice-feed');
@@ -120,6 +120,7 @@ export function mountAnnouncements(brief,retry){
   box.setAttribute('aria-label',copy[0]);box.replaceChildren();
   if(!items?.length){
    selected=undefined;category='';
+   if(rows!==false&&location.hash!=='#announcements'){box.remove();return;}
    if(location.hash==='#announcements')brief.querySelector('.brief-ticket').before(box);
    else home.append(box);
    const status=el('div','notice-status');

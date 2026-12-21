@@ -8,19 +8,25 @@ The public sign-in screen contains no member results. A signed-in member can ope
 
 | Link | Member view |
 | --- | --- |
-| `#weekly` | Personal VS and donation history, NvSP totals, opponent VS totals and rankings |
+| `#weekly` | One selected week with player names, VS totals and donation totals |
 | `#events` | Canyon and Desert Storm sign-ups, confirmed teams and scores, boss damage, other event standings and the Meteorite archive |
 | `#trains` | Confirmed rotations, personal rides and alliance history |
 
-The home board has Weekly leaders, Schedule and This week’s lineups. The weekly score cards open the corresponding metric. The event cards link to the Storm records. Members sign up in the game. Passport shows recorded sign-ups and links to the guide.
+Select **Schedule** on the train ticket or **This week’s lineups** in **For you** to check published records. Select **Weekly leaders** to return. Individual Storm rows open their event details. Use the arrow beside alliance announcements to read and filter messages. An empty unfiltered feed takes no space.
 
 The dashboard is for on-screen viewing. It provides no file downloads, data sharing or bulk copy commands. The private views and the timetable are excluded from browser print layouts. Sharing the public train rules sends only the public rules URL. A browser can still capture visible information, so access control and data minimization belong in the server projections.
 
 ## Reading the daily brief
 
-The home response is sufficient for the brief. Two consecutive weekly readings appear as paired bars, each labelled with its week and score. Longer series can show a trend. The donation ring uses the member score divided by the recorded alliance total. Missing scores stay blank and a zero denominator has no ring. A partial week can change as more results arrive.
+**Your contributions** labels the week for the signed-in player. A partial week can change. Curves show three to six consecutive completed weeks ending at the last available full period. Each metric stops at the first gap. The other metric can still have a curve. Weekly leaders have a separate publication date.
 
-Open a score to load the full report on demand. In Weekly, select a plotted point or a history row to review its period, then use Rankings for the player list. Daily VS compares the selected day with the same day one week earlier. A break in the line indicates missing dates. The table and controls remain available with reduced motion enabled.
+Open a personal score to load **Weekly** on demand with that week selected. An unpublished week stays selected and shows no shared results. Choose another week, search by name, sort by either amount, or select **Show my row**. Clear the filters to restore the list.
+
+## Weekly contributions release
+
+Publish the updated client first. It accepts both previous weekly reports and the combined weekly report. Apply `supabase/migrations/20261221103701_passport_weekly_contributions.sql` to the shared Passport project. The migration checks six function revisions and preserves the existing dispatcher access checks. The original evidence stays intact. If revisions differ, stop and review the current definitions.
+
+For recovery, keep the restricted projection. Roll back a display change only to a compatible weekly-only client. If a database change needs correction, issue a forward repair with the same field limits. Disable member score reads during a repair if those limits cannot be guaranteed.
 
 ## Original data release order
 
@@ -35,16 +41,16 @@ Both views include the following additions to `performance` for one active, link
 | Field | Meaning |
 | --- | --- |
 | `profile` | THP is `power` in millions converted to whole points. Individual power and kills use dated Scout readings when present, with later player record corrections taking precedence. Gift level comes from that player's profile observation. HQ and profession fields prefer shared Passport values. Missing values are null. |
-| `weeks` | Home includes available records for the current and previous server week. The archive includes all recorded weeks. Each side has a total, a count of players with accepted points and a partial flag. The member's VS and donation results include score and competition rank. Opponents have only tag, server and aggregate figures. |
+| `weeks` | The linked player’s amounts and partial markers only. Home reads the current week and up to six prior weeks. The expanded view includes older personal totals. |
 | `signups` | Current week, mode, day and the viewer's signup flag. An ambiguous identity cannot establish an affirmative signup. Registration preferences stay private. |
 | `storms` | Published starters and substitutes by team and time. Home contains the current week. The archive also includes retained publications. Entries without a reliable identity have no personal highlight. |
 
-Server dates use UTC−2. Monday starts a week. VS includes six days and donations include seven. A weekly reading supersedes that player's daily sum. Where daily VS finals exist, the alliance total uses each posted final plus available daily sums for other days. A final never alters a player's own score. A partial flag marks an open week or incomplete day coverage. Counts describe reported players and cannot prove full roster coverage. Zero is a reading. Missing data never becomes zero.
+Server dates use UTC−2. Weeks begin on Monday. A submitted weekly amount takes precedence. Otherwise, shared reports require six recorded days for VS and seven for donations. The signed-in player alone can see a running personal amount from incomplete coverage. Missing amounts remain distinct from zero.
 
 The expanded response adds the following records.
 
 - `meteoriteStandings` preserves all recorded dates, both rounds and both player and alliance boards, with tag associations restricted to the same event. Scores retain their source precision. A listed mail result can cover only the highest-ranked match. It stays separate from the full round standings.
-- `reports` retains the original scopes and opaque comparison references. Where validated, Canyon and Desert Storm include NvSP and opponent points and the result. Canyon also includes battle, cooperation and tactics points. Listed Meteorite mail can include alliance rank, alliance total and a player MVP flag.
+- `reports` contains weekly `contributions` rows with name, VS, donations and a flag identifying the viewer’s own row. Identity matching happens before projection. No daily amounts, ranks, service flags, targets, comparisons or evaluation are included for either metric. Storm and Meteorite reports retain their event-specific fields.
 - `trainLog` includes published conductor and VIP assignments after gifts and swaps, plus the viewer's own recorded passenger rides. Scheduled trips that have passed, no-shows and week-end completion assumptions are excluded from this history. Paid trains are separate from the two regular departure slots. `trainRides` supplies the time and passenger count for each completed trip. Other passengers, backups, draft assignments and leadership notes stay private. Never join a manifest to a timetable by the nearest time.
 
 ## Boss results
@@ -67,4 +73,6 @@ With Node 24 and an existing local PGlite installation, run `node tests/passport
 For the site checks, build with `node scripts/build-pages.js` and run `node tests/member-dashboard-browser.cjs`. Set `PLAYWRIGHT_MODULE` and `CHROME_BIN` when using local installations outside the checkout. The test intercepts page requests and uses synthetic accounts. It covers both themes, navigation, personal highlights, all supported languages, responsive widths, protected links and print restrictions. Run `node --test tests/*.test.js` with those environment variables for model checks and the dedicated event, train and boss browser suites.
 
 
-Run `node tests/login-browser.cjs` and `node tests/passport-redesign-browser.cjs` against the built site to check sign-in, shortcuts, player stats, keyboard selection, rankings and motion. The browser fixtures intercept requests locally. Set `LOGIN_PREVIEW` or `QA_PREVIEW` to a directory outside the published site to save sample screens.
+Run `node tests/login-browser.cjs` and `node tests/passport-redesign-browser.cjs` against the built site to check sign-in, shortcuts, player stats, keyboard navigation, weekly totals and motion. The browser fixtures intercept requests locally. Set `LOGIN_PREVIEW` or `QA_PREVIEW` to a directory outside the published site to save sample screens.
+
+Run `node tests/weekly-contributions-postgres.mjs` with PGlite and `node tests/passport-briefing-browser.cjs` against the built site for the partial-week, privacy and navigation checks.

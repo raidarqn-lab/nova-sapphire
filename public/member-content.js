@@ -16,6 +16,10 @@ async function fetchPublishedContent(){
 export async function loadMemberLeaderboards(){
  const token=getMemberToken();if(!token)return {alliance:'NvSP',periods:[]};
  const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':`Bearer ${token}`},body:JSON.stringify({action:'member-leaderboards'}),signal:AbortSignal.timeout(60000)});
- const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Alliance scores are unavailable.');return {alliance:'NvSP',periods:Array.isArray(data.periods)?data.periods:[]};
+ const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Alliance scores are unavailable.');const periods=(Array.isArray(data.periods)?data.periods:[])
+  .filter(p=>p.periodType==='week'&&['vs','donations'].includes(p.metric)&&Array.isArray(p.rows))
+  .map(({metric,periodStart,rows})=>({metric,periodStart,periodType:'week',rows:rows
+   .filter(row=>row.name&&Number.isFinite(row.score)).map(({name,score})=>({name,score}))}));
+ return {alliance:'NvSP',periods};
 }
 

@@ -1,6 +1,8 @@
 import {scoreSeries,curvePath} from './performance-series.js';
-import {shareOf} from './member-week-model.js';
-import {el,format,percent} from './member-ui.js';
+import {el,format} from './member-ui.js';
+
+const completed={en:'Completed weeks',fr:'Semaines terminées',es:'Semanas completas',pt:'Semanas completas',de:'Abgeschlossene Wochen',
+ id:'Minggu selesai',vi:'Các tuần đã kết thúc',ko:'완료된 주',ar:'الأسابيع المكتملة','zh-CN':'已结束的周','zh-TW':'已結束的週'};
 
 function svg(tag,attributes){
  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -8,38 +10,25 @@ function svg(tag,attributes){
  return node;
 }
 
-function drawShare(card,share,lang){
- const ring=svg('svg',{viewBox:'0 0 48 48','aria-hidden':'true',class:'nv-ring'});
- const base={cx:24,cy:24,r:20,fill:'none','stroke-width':5};
- ring.append(svg('circle',{...base,stroke:'var(--md-border)'}),
-  svg('circle',{...base,stroke:'currentColor',pathLength:1,'stroke-dasharray':share+' 1',transform:'rotate(-90 24 24)'}));
- ring.style.setProperty('--nv-dash',share);
- const value=card.querySelector('.md-teams>span:last-child');
- value.append(ring);
- value.title=percent(share,lang);
- card.querySelector('.md-track').remove();
-}
-
+// A small trend needs a continuous run of real weekly readings. Never
+// stretch a gap across the card or compare a partial period with full weeks.
 export function addChart(card,week,key,performance,lang){
- const share=shareOf(week[key]||{});
- if(key==='donations'&&share!=null&&share>=0)drawShare(card,share,lang);
- const dated=(performance?.weeks||[]).filter(w=>w.week<=week.week).slice(0,8)
-  .map(w=>({day:w.week,score:w[key]?.score}));
+ const dated=[];
+ let next=Date.parse(week.week);
+ const byDate=new Map((performance?.weeks||[]).map(w=>[Date.parse(w.week),w[key]]));
+ if(byDate.get(next)?.partial)next-=604800000;
+ while(dated.length<6){
+  const sample=byDate.get(next);
+  if(!Number.isFinite(sample?.score)||sample.partial)break;
+  dated.push({day:new Date(next).toISOString().slice(0,10),score:sample.score});
+  next-=604800000;
+ }
+ if(dated.length<3)return;
  const {runs,start,end}=scoreSeries(dated,7);
- if(!runs.some(run=>run.length>1))return;
  const wrap=el('span','nv-trend');wrap.dir='ltr';
  const stamp=at=>new Date(at).toLocaleDateString(lang,{timeZone:'UTC',day:'numeric',month:'short'});
- // Two readings can be compared directly. Save the curve for longer histories.
- if(dated.length===2){
-  wrap.classList.add('nv-pair-bars');
-  for(const {y,score,at} of runs[0]){
-   const rail=el('span'),bar=el('i');
-   bar.style.width=(100-y)+'%';rail.append(bar);
-   wrap.append(el('bdi','',stamp(at)),rail,el('bdi','',format(score,lang)));
-  }
-  card.querySelector('.md-value').after(wrap);
-  return;
- }
+ wrap.setAttribute('role','img');
+ wrap.setAttribute('aria-label',runs[0].map(p=>stamp(p.at)+' · '+format(p.score,lang)).join(', '));
  const plot=svg('svg',{viewBox:'0 -6 100 110',preserveAspectRatio:'none','aria-hidden':'true'});
  const id='nv-fill-'+key,fade=svg('linearGradient',{id,x1:0,y1:0,x2:0,y2:1});
  fade.append(svg('stop',{offset:0,'stop-color':'currentColor','stop-opacity':.33}),
@@ -56,8 +45,8 @@ export function addChart(card,week,key,performance,lang){
  }
  wrap.append(plot);
  const dates=el('span','nv-range');dates.dir='ltr';
- dates.append(el('bdi','',stamp(start)),el('bdi','',stamp(end)));
- card.querySelector('.md-value').after(wrap,dates);
+ dates.append(el('bdi','',stamp(start)),el('span','',completed[lang]||completed.en),el('bdi','',stamp(end)));
+ card.append(wrap,dates);
 }
 
 // The home snapshot may be repainted during a session. A chart draws only on
@@ -77,7 +66,7 @@ export function animateBrief(host,shown){
   }
  });
  pending.set(shown,observer);
- for(const node of host.querySelectorAll('.nv-trend,.nv-ring,.md-track:not(.md-unrecorded)')){
+ for(const node of host.querySelectorAll('.nv-trend')){
   const id=node.closest('.md-score').className+':'+node.getAttribute('class');
   if(reduce)shown.add(id);
   if(shown.has(id))continue;

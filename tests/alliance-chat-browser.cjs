@@ -7,7 +7,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  try{
  for(const width of [1270,390,800,320]){
   const page=await browser.newPage({viewport:{width,height:960},serviceWorkers:'block',reducedMotion:'reduce',colorScheme:'light'});
-  const errors=[],unexpected=[];
+  const errors=[],unexpected=[],reads=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(5000);
   const session=width===390?'lm_'+'7'.repeat(64):'8'.repeat(64);
@@ -36,13 +36,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    if(action==='member-content'||action==='member-trains')json=[];
    if(action==='member-absence-list')json={records:[]};
    if(kind==='nvsp-announcements'){
+    reads.push({pinned,label,before});
     assert.equal(action,'member-content');assert.equal(req.headers()['x-nova-session'],'Bearer '+session);
     if(mode==='denied')return route.fulfill({json:{allowed:false}});
     if(mode==='failure')return route.fulfill({status:503,json:{error:'Unavailable'}});
     if(mode==='wrong-feed')return route.fulfill({json:[]});
-    const matching=posts.filter(p=>(!pinned||p.pinned)&&(!label||p.labels.includes(label)));
+    if(mode==='private')return route.fulfill({json:{allowed:true,canManage:false,posts:[{...posts[0],private:true}]}});
+    const source=mode==='empty'?[]:mode==='single'?posts.slice(0,1):posts;
+    const matching=source.filter(p=>(!pinned||p.pinned)&&(!label||p.labels.includes(label)));
     const from=before?matching.findIndex(p=>p.ref===before)+1:0;
-    json={allowed:true,canManage:false,total:posts.length,labels:['CS/DS'],pins:posts.filter(p=>p.pinned).map(p=>p.ref),posts:matching.slice(from,from+25),more:from+25<matching.length};
+    json={allowed:true,canManage:false,total:source.length,labels:['CS/DS'],pins:source.filter(p=>p.pinned).map(p=>p.ref),posts:matching.slice(from,from+25),more:from+25<matching.length};
    }
    return route.fulfill({json});
   });
@@ -54,7 +57,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     const retry=box.locator('.chat-feed>button');
     await box.getByText(/active NvSP/).waitFor();
     assert.equal(await rows.count(),0);
-    for(const step of ['failure','wrong-feed','ready']){
+    for(const step of ['failure','wrong-feed','private','ready']){
      mode=step;await retry.click();
      if(step!=='ready')await box.getByText('Could not load announcements').waitFor();
     }
@@ -62,7 +65,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    await rows.nth(1).waitFor();
    assert.equal(await page.locator('.view-tabs .season-prep').getAttribute('href'),'https://join1616.com/S5');
    assert.equal(await rows.count(),2);
-   const scene=()=>box.locator('.chat-feed').evaluate(el=>{
+   const expand=box.locator('.chat-expand'),reader=box.locator('#alliance-reader');
+   assert.equal(await expand.getAttribute('aria-expanded'),'false');
+   assert.equal(await expand.getAttribute('aria-controls'),'alliance-reader');
+   assert.equal(await reader.isVisible(),false);
+   assert.equal(await box.locator('.chat-bubble,.chat-avatar,.chat-copy').count(),0);
+   assert.match(await rows.first().innerText(),/shields before reset/);
+   const scene=()=>box.evaluate(el=>{
     const style=getComputedStyle(el);
     return [style.backgroundImage,style.backgroundColor,style.color];
    });
@@ -76,17 +85,57 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    assert.notDeepEqual(await scene(),light);
    await toggle();
    assert.deepEqual(await scene(),light);
-   if(process.env.NOTICE_SHOTS)await page.screenshot({path:path.join(process.env.NOTICE_SHOTS,'members-'+width+'.png')});
+   const shot=async name=>{
+    if(process.env.NOTICE_SHOTS)await box.screenshot({path:path.join(process.env.NOTICE_SHOTS,name+'-'+width+'.png')});
+   };
+   await shot('members');
+   await toggle();await shot('members-dark');await toggle();
+   const beforeOpen=reads.length;
+   await expand.press('Enter');await rows.nth(24).waitFor();
+   assert.equal(await expand.getAttribute('aria-expanded'),'true');
+   assert.equal(await reader.isVisible(),true);
+   assert.equal(await expand.evaluate(e=>e===document.activeElement),true);
+   await page.keyboard.press('Tab');
+   assert.equal(await box.locator('.chat-filter button').first().evaluate(e=>e===document.activeElement),true);
+   await page.keyboard.press('Escape');await rows.nth(2).waitFor({state:'detached'});
+   assert.equal(await expand.evaluate(e=>e===document.activeElement),true);
+   await rows.nth(1).press('Space');await rows.nth(24).waitFor();
+   assert.equal(await rows.nth(1).evaluate(e=>e===document.activeElement),true);
+   assert.equal(reads.length,beforeOpen,'Expanding previews must reuse the existing response');
+   await shot('reader');
    await rows.first().locator('.chat-copy').click();assert.equal(await page.evaluate(()=>window.copied),posts[0].text);
+   const long=rows.nth(2).locator('button[aria-expanded]');
+   await long.press('Space');assert.equal(await long.getAttribute('aria-expanded'),'true');
+   await long.press('Space');assert.equal(await long.getAttribute('aria-expanded'),'false');
    await box.locator('.chat-filter button').last().click();await rows.first().getByText(posts[1].name).waitFor();
    assert.equal(await rows.count(),2);
+   await box.locator('select').selectOption('CS/DS');
+   await box.getByText('No messages here yet').waitFor();
+   assert.equal(await box.isVisible(),true,'Empty filtered lists keep their controls');
+   await expand.press('Space');await expand.press('Space');
+   assert.equal(await box.locator('select').inputValue(),'CS/DS');
+   await box.locator('select').selectOption('');await rows.nth(1).waitFor();
    await box.locator('.chat-filter button').first().click();await rows.nth(24).waitFor();
+   const beforeMore=reads.length;
    await box.locator('.chat-more').click();await rows.nth(40).waitFor();
+   assert.equal(reads.length,beforeMore+1);assert.equal(reads.at(-1).before,posts[24].ref);
    await box.locator('select').selectOption('CS/DS');await rows.nth(1).waitFor({state:'detached'});
    assert.equal(await rows.count(),1);assert.equal(await rows.locator('.chat-text b').count(),0);
    assert.equal(await box.evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
+   if(width===1270){
+    mode='single';await page.reload();await rows.first().waitFor();
+    assert.equal(await rows.count(),1);
+    await expand.click();await reader.waitFor();
+    assert.equal(await rows.count(),1);
+    mode='empty';
+    const finished=page.waitForResponse(response=>response.request().method()==='POST'&&response.request().postData()?.includes('nvsp-announcements'));
+    await page.reload();await finished;
+    await page.locator('#nova-entry').waitFor({state:'hidden'});
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    assert.equal(await box.isVisible(),false);assert.equal(await rows.count(),0);
+   }
    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
-   console.log('Member chat, menu link, pinned, labels, copy and 41 posts passed at',width);
+   console.log('Announcement strip, permissions, keyboard, filters, empty states and 41 posts passed at',width);
   }catch(e){console.log(errors,unexpected);throw e;}
   finally{await page.close();}
  }

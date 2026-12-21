@@ -1,124 +1,83 @@
-import {eventLabels} from './member-events-copy.js';
-import {dashboardCopy,partialWeek} from './member-copy-dashboard.js';
+import {dashboardCopy} from './member-copy-dashboard.js';
 import {copy} from './performance-copy.js';
 import {controlsCopy} from './performance-controls-copy.js';
-import {el,button,icon,viewSwitch,dataTable,percent,format} from './member-ui.js';
-import {filterWeeks,teamLabel,weekList,weekDate,shareOf} from './member-week-model.js';
-import {scoreChart,revealScores} from './performance-series.js';
+import {el,button,format} from './member-ui.js';
+import {weekDate} from './member-week-model.js';
+import {contributionRows,contributionWeeks} from './performance-model.js?v=week-comparison-1';
 
-export function scoreCard(week,kind,title,lang,open){
- const c=dashboardCopy(lang),p=copy(lang),row=week[kind]||{},vs=kind==='vs';
- const opponent=week.opponent,share=shareOf(row);
- const item=open?button(null,open):el('div');
- item.className='md-score md-score-'+kind;
- const label=el('span','md-score-label',title);
- if(open)label.append(icon('arrow'));
- const mine=el('span','md-value');
- mine.append(el('bdi','',format(row.score,lang)));
- if(row.rank>0)mine.append(el('span','brief-rank','#'+format(row.rank,lang)+' · NvSP'));
- else if(row.score==null)mine.append(el('span','md-muted',p[37]));
- const detail=el('span','md-teams');
- function team(name,score,count){
-  const side=el('span');
-  side.append(el('bdi','',name),el('bdi','',score));
-  if(count>0)side.append(el('small','',format(count,lang)+' '+c.players));
-  detail.append(side);
- }
- team('NvSP',format(row.total,lang),row.count);
- if(vs)team(teamLabel(opponent)||c.opponent,format(opponent?.total,lang),opponent?.count);
- else team(c.share,percent(share,lang));
- const track=el('span','md-track');
- const fraction=vs?(Number.isFinite(row.total)&&Number.isFinite(opponent?.total)&&row.total+opponent.total>0?
-  row.total/(row.total+opponent.total):null):share;
- if(fraction!=null){
-  const fill=el('span');fill.style.width=(100*fraction)+'%';track.append(fill);
- }else track.classList.add('md-unrecorded');
- item.append(label,mine,track,detail);
- return item;
-}
+// Some event shortcuts translate as "my ranking". This table has no ranks.
+const showRow={ar:'عرض صفّي',pt:'Ver minha linha',ko:'내 행 보기',id:'Baris saya',
+ 'zh-CN':'查看我的行','zh-TW':'查看我的列',vi:'Xem dòng của tôi'};
 
-export function drawMemberWeeks(host,data,lang,state){
- const p=copy(lang),t=controlsCopy(lang),c=dashboardCopy(lang),kind=state.kind,vs=kind==='vs',rank=eventLabels(lang).rank;
- const weeks=weekList(data,kind);
- const content=el('div','md-week-body'),toolbar=el('div','md-toolbar'),query=el('input');
- query.type='search';query.placeholder=vs?c.search:c.week;query.setAttribute('aria-label',query.placeholder);
- query.value=state.weekQuery||'';
- query.oninput=()=>{state.weekQuery=query.value;draw()};
- const combo=(key,label,options)=>{
-  const select=el('select');select.setAttribute('aria-label',label);
-  for(const [value,text] of options)select.add(new Option(text,value));
-  select.value=state[key]??options[0][0];
-  select.onchange=()=>{state[key]=select.value;draw()};
-  return select;
- };
- const order=combo('weekOrder',t[0],[['newest',c.newest],['oldest',c.oldest],['score',t[2]],['rank',rank]]);
- const range=combo('weekRange',p[17],[[0,p[17]],...[7,30,90,365].map(n=>[n,n+' '+p[18]])]);
+// Both shortcuts open the same table. The chosen metric sets the initial sort.
+export function drawMemberWeeks(host,data,lang,state,labels){
+ const p=copy(lang),t=controlsCopy(lang),c=dashboardCopy(lang);
+ const weeks=contributionWeeks(data.reports,state.week);
+ const root=el('div','nv-contributions'),tools=el('div','nv-week-tools');
+ const period=el('select','nv-period'),query=el('input','nv-query');
+ const scroll=el('div','nv-week-scroll'),table=el('table'),empty=el('p','perf-note',p[16]);
+ host.append(root);
+ empty.setAttribute('role','status');
+ if(!weeks.length){root.append(empty);return}
+ for(const {day} of weeks)period.add(new Option(c.week+' · '+weekDate(day,lang),day));
+ period.value=state.week=weeks.some(w=>w.day===state.week)?state.week:weeks[0].day;
+ period.setAttribute('aria-label',c.week);
+ query.type='search';query.placeholder=p[15];query.value=state.query||'';
+ query.setAttribute('aria-label',p[15]);
+ const jump=button(showRow[lang]||p[14],()=>{
+  query.value='';draw();
+  const row=table.querySelector('.mine');
+  row?.focus({preventScroll:true});row?.scrollIntoView({block:'nearest'});
+ },'nv-jump');
  const reset=button(t[31],()=>{
-  query.value=state.weekQuery='';order.value=state.weekOrder='newest';range.value=state.weekRange='0';
-  draw();query.focus();
- },'perf-reset');
- toolbar.append(el('h3','',c.history),query,order,range,viewSwitch(lang,state,draw),reset);
- host.append(toolbar,content);
- const columns=[c.week,p[13],rank,'NvSP',c.players,c.share,...(vs?[c.opponent,c.opponent+' · '+p[42],c.opponent+' · '+c.players]:[]),t[9]];
- let initial=true;
+  query.value='';state.sort=state.kind;state.descending=true;
+  draw();query.focus({preventScroll:true});
+ },'nv-clear');
+ tools.append(period,query,jump,reset);
+ scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',c.history);
+ scroll.append(table);root.append(tools,scroll,empty);
+ const head=table.createTHead().insertRow(),body=table.createTBody();
+ const fields=[['name',t[1]],['vs',labels.vs],['donations',labels.donations]];
+ if(!fields.some(([key])=>key===state.sort)){state.sort=state.kind;state.descending=true}
+ for(const [key,title] of fields){
+  const cell=el('th');cell.scope='col';
+  const sort=button(title,()=>{
+   state.descending=state.sort===key?!state.descending:key!=='name';
+   state.sort=key;draw();
+  },'nv-sort');
+  sort.setAttribute('aria-label',t[0]+' · '+title);
+  sort.dataset.kind=key;
+  cell.append(sort);head.append(cell);
+ }
+ period.onchange=()=>{state.week=period.value;draw()};
+ query.oninput=draw;
  function draw(){
-  reset.hidden=!query.value&&order.value==='newest'&&range.value==='0';
-  const results=filterWeeks(weeks,kind,{query:state.weekQuery,order:state.weekOrder,days:Number(state.weekRange),today:data.today,lang});
-  const partial=w=>w[kind]?.partial||vs&&w.opponent?.partial;
-  content.replaceChildren();
-  if(!results.length){content.append(el('p','md-muted',p[16]));return}
-  if(state.view==='table'){
-   const values=results.map(w=>{
-    const row=w[kind]||{};
-    return [weekDate(w.week,lang),row.score,row.rank,row.total,row.count,percent(shareOf(row),lang),
-     ...(vs?[teamLabel(w.opponent)||'—',w.opponent?.total,w.opponent?.count]:[]),
-     partial(w)?partialWeek[lang]:'—'];
-   });
-   content.append(dataTable(columns,values,lang));
-  }else{
-   const layout=el('div','md-chart-layout'),panel=el('div','perf-week'),bars=el('div','md-bars');
-   const records=results.map(w=>{
-    const row=w[kind]||{};
-    const label=[weekDate(w.week,lang),format(row.score,lang),row.rank>0?'#'+format(row.rank,lang):'',partial(w)?partialWeek[lang]:''].filter(Boolean).join(' · ');
-    return {day:w.week,score:row.score,label};
-   });
-   const chart=records.some(r=>Number.isFinite(r.score))?scoreChart({records,days:7,lang,title:p[42],select}):null;
-   bars.setAttribute('role','group');bars.setAttribute('aria-label',c.history);
-   const best=Math.max(0,...results.map(w=>w[kind]?.score||0));
-   for(const [index,week] of results.entries()){
-    const score=week[kind]?.score;
-    const b=button(null,()=>select(index));
-    b.setAttribute('aria-label',[records[index].label,vs&&teamLabel(week.opponent)].filter(Boolean).join(' · '));
-    const track=el('span','md-track'),fill=el('span');
-    fill.style.width=(best&&score?100*score/best:0)+'%';track.append(fill);
-    const caption=el('span','',weekDate(week.week,lang));
-    const info=[vs&&teamLabel(week.opponent),partial(week)&&partialWeek[lang]].filter(Boolean);
-    if(info.length)caption.append(el('small','',info.join(' · ')));
-    b.append(caption,track,el('bdi','',format(score,lang)));
-    bars.append(b);
-   }
-   function select(index){
-    const chosen=results[index];
-    state.week=chosen.week;
-    const summary=scoreCard(chosen,kind,weekDate(chosen.week,lang),lang);
-    if(partial(chosen))summary.querySelector('.md-value').append(el('small','md-muted',partialWeek[lang]));
-    if(panel.firstChild)panel.firstChild.replaceWith(summary);
-    else panel.append(summary);
-    if(chart){
-     // Keep the chart mounted across selections so keyboard focus stays put.
-     if(!chart.root.isConnected)panel.append(chart.root);
-     chart.setSelected(index);
-    }
-    for(const row of bars.children)row.setAttribute('aria-pressed',String(row===bars.children[index]));
-    const row=bars.children[index];
-    if(row.offsetTop<bars.scrollTop||row.offsetTop+row.offsetHeight>bars.scrollTop+bars.clientHeight)
-     bars.scrollTop=row.offsetTop-(bars.clientHeight-row.offsetHeight)/2;
-   }
-   layout.append(panel,bars);content.append(layout);
-   select(Math.max(0,results.findIndex(w=>w.week===state.week)));
-   if(initial){revealScores(layout,'progress-'+kind);initial=false}
+  state.query=query.value;
+  const {rows}=weeks.find(w=>w.day===state.week);
+  const visible=contributionRows(rows,state,lang);
+  jump.disabled=!rows.some(r=>r.mine);
+  reset.disabled=!state.query&&state.sort===state.kind&&state.descending;
+  table.setAttribute('aria-label',period.selectedOptions[0].text);
+  for(const cell of head.cells){
+   const active=cell.firstChild.dataset.kind===state.sort;
+   if(active)cell.setAttribute('aria-sort',state.descending?'descending':'ascending');
+   else cell.removeAttribute('aria-sort');
   }
-  content.append(el('p','md-muted',c.recorded));
+  body.replaceChildren();
+  for(const row of visible){
+   const tr=body.insertRow(),name=el('th');name.scope='row';
+   name.append(el('bdi','',row.name));
+   if(row.mine){
+    tr.className='mine';tr.tabIndex=-1;name.append(el('span','nv-me',p[13]));
+   }
+   tr.append(name);
+   for(const score of [row.vs,row.donations]){
+    const value=tr.insertCell();
+    value.append(el('bdi','',format(score,lang)));
+   }
+  }
+  empty.hidden=!!visible.length;
+  scroll.scrollTop=0;
  }
  draw();
 }

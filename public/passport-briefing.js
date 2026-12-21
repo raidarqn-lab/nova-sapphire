@@ -1,3 +1,4 @@
+import {copy as performanceText} from './performance-copy.js';
 import {sectionNames} from './member-sections.js';
 import {posterLabels,memberPoster,posterText} from './night-express.mjs?v=swaps-1';
 import {homeCopy} from './passport-home-copy.js?v=1';
@@ -79,14 +80,17 @@ function jump(node){
 
 export function mountBriefing(host,{profile,edit,community,performancePanel,selectBoard,showTrain,refresh}){
  const root=el('div','brief'),greeting=el('div','brief-greeting'),hello=el('div');
- const avatar=action('brief-avatar',edit),picture=mountPassportAvatar(avatar);
+ const avatar=action('brief-avatar md-edit',edit),picture=mountPassportAvatar(avatar);
  const heading=el('div','brief-heading'),growth=action('',()=>navigate('journal'));
  heading.append(growth);greeting.append(avatar,hello,heading,community);
  const ticket=action('brief-ticket',()=>{}),info=el('div','brief-info'),weekly=el('div','brief-week');
- const sidebar=el('div','brief-side'),event=action('brief-event',()=>{});
- sidebar.append(info,event);
- root.classList.add('md');root.append(greeting,weekly,ticket);host.prepend(root,sidebar);
- const overview=mountOverview({weekly,greeting,profile,edit,open:(...args)=>performancePanel.open(...args),refresh});
+ const assignments=el('section','nv-assignments'),lineups=action('nv-lineups',()=>selectBoard('storms',true));
+ lineups.setAttribute('aria-controls','dashboard-storms');
+ const header=el('div','nv-section-head'),label=el('h2');
+ header.append(label,lineups);assignments.append(header,weekly,info);
+ const summary=el('section','md-summary');
+ root.classList.add('md');root.append(greeting,ticket,assignments,summary);host.prepend(root);
+ const overview=mountOverview({weekly,summary,greeting,profile,open:(...args)=>performancePanel.open(...args)});
  const tabs=document.querySelector('.view-tabs'),top=document.querySelector('.top');
  const tab=name=>tabs.querySelector('[data-view="'+name+'"]');
  const bar=el('nav','brief-nav'),menu=action('brief-menu',toggleMenu);
@@ -122,12 +126,13 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
  }
  function greet(lang,date){
   const c=briefCopy(lang),h=homeCopy(lang),member=profile();
+  label.textContent=c[3];lineups.textContent=stormLabels(lang)[0]+'  ›';
   const title=el('h2'),current=member?.current;
   title.append(el('bdi',null,member?.playerName));
   title.append(el('span',null,current?.profession?t(current.profession):'—'));
   const dateText=new Intl.DateTimeFormat(lang,{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00Z'));
   hello.replaceChildren(el('small',null,'NvSP   /   1616   ·   '+dateText),title);
-  avatar.setAttribute('aria-label',h[5]);picture.paint(member?.playerName,member?.avatarUrl);
+  avatar.title=h[5];avatar.setAttribute('aria-label',h[5]);picture.paint(member?.playerName,member?.avatarUrl);
   menu.setAttribute('aria-label',c[10]);
   const sections=sectionNames(lang);
   [h[0],sections.weekly,sections.performance,sections.trains,c[10]].forEach((label,i)=>links[i][0].lastChild.textContent=label);
@@ -135,53 +140,40 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
  }
  // Focus and visibility events can arrive together. The home controller
  // replaces snapshots only on change, so comparisons stay local to this view.
- let ticketState={},eventState={};
+ let ticketState={};
  function departure(lang,schedules){
   const c=briefCopy(lang),p=posterLabels(lang),next=nextTrain(schedules);
   if(ticketState.lang===lang&&ticketState.schedules===schedules&&ticketState.at===next?.at&&ticketState.minutes===next?.minutes)return;
   ticketState={lang,schedules,at:next?.at,minutes:next?.minutes};
   const text=el('span','ticket-copy'),kicker=el('span','ticket-next');
 
-  let title=c[12],subtitle=schedules===null?'…':schedules===false?p[9]:schedules.length?p[6]:p[8],name='';
+  let duration='',title=c[12],subtitle=schedules===null?'…':schedules===false?p[9]:schedules.length?p[6]:p[8],name='';
   if(next){
    const {day,slot,item,minutes}=next;
    const {head,rows}=posterText(memberPoster(item.week,item.rows,lang));
    const unit=minutes<60?'minute':'hour';
-   const duration=new Intl.NumberFormat(lang,{style:'unit',unit,unitDisplay:'short',maximumFractionDigits:1}).format(unit==='minute'?minutes:minutes/60);
-   kicker.append(briefIcon('clock'),c[1]+' · '+duration);
-   title=rows[day][slot*2][3]||head[slot*2];name=rows[day][slot*2][0];
-   subtitle=(slot?'06:00':'00:00')+' · '+head[1];
+   duration=new Intl.NumberFormat(lang,{style:'unit',unit,unitDisplay:'short',maximumFractionDigits:1}).format(unit==='minute'?minutes:minutes/60);
+   kicker.append(briefIcon('clock'),rows[day][slot*2][3]||head[slot*2]);
+   title=slot?'06:00':'00:00';name=rows[day][slot*2][0];
+   subtitle=head[1];
+   text.classList.add('scheduled');
    if(minutes>=1440)subtitle+=' · '+new Intl.DateTimeFormat(lang,{weekday:'short',day:'numeric',month:'short',timeZone:'Etc/GMT+2'}).format(next.at);
   }
   const detail=el('span','ticket-detail',subtitle);
-  if(name)detail.append(' · ',el('bdi',null,name));
-  text.append(kicker,el('strong',null,title),detail,el('span','ticket-link',schedules===false?p[9]:c[2]));
+  if(name)detail.append(' · ',performanceText(lang)[19]+' ',el('bdi',null,name));
+  const at=el('strong',null,title);
+  if(next)at.append(el('span','ticket-in',c[1]+' · '+duration));
+  text.append(kicker,at,detail,el('span','ticket-link',schedules===false?p[9]:c[2]));
   const arrow=el('i','nv-pulse');arrow.setAttribute('aria-hidden','true');
   text.lastChild.append(arrow);
   const scene=el('span','ticket-scene');scene.setAttribute('aria-hidden','true');
   scene.append(el('span','ticket-engine'));
   ticket.replaceChildren(scene,text);
-  ticket.onclick=schedules===false?refresh:()=>performancePanel?performancePanel.open('trains'):showTrain(next);
- }
- function upcoming(lang,board){
-  const s=stormLabels(lang),slot=nextStorm(board?.storms);
-  if(eventState.lang===lang&&eventState.board===board&&eventState.slot===slot)return;
-  eventState={lang,board,slot};
-  const copy=el('span','event-copy'),art=el('span','event-art');
-  event.dataset.mode=slot?.mode||'pending';
-  if(slot){
-   const date=new Intl.DateTimeFormat(lang,{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(slot.date+'T00:00Z'));
-   copy.append(el('strong',null,s[slot.mode==='desert'?2:1]),el('small',null,date),
-    el('span',null,[s[3]+' '+slot.team,slot.time||s[8],slot.provisional?seatLabels(lang)[3]:''].filter(Boolean).join(' · ')));
-  }else copy.append(el('strong',null,briefCopy(lang)[8]),el('span',null,board===false?posterLabels(lang)[9]:board?s[7]:'…'));
-  if(board)copy.append(el('span','event-link',s[0]+' ›'));
-  event.replaceChildren(art,copy);
-  event.onclick=board===false?refresh:()=>selectBoard('storms',true);
+  ticket.onclick=schedules===false?refresh:()=>showTrain(next);
  }
  function results(lang,board){
-  upcoming(lang,board);
   growth.textContent=homeCopy(lang)[2]+' ↗';
   overview(lang,board,briefCopy(lang));
  }
- return {greet,departure,results,upcoming,menuState};
+ return {greet,departure,results,menuState};
 }

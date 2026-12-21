@@ -8,10 +8,16 @@ const people=['Aspen','Orion','Cedar','Juniper Sky','Quill','Harbor','Iris',play
 const rows=people.map((name,i)=>({name,score:90400000-i*3012100,rank:i+1,ref:'ref'+i,mine:i===7,tag:'NvSP'}));
 const weeks=Array.from({length:12},(_,i)=>({
  week:new Date(Date.parse(week)-i*7*86400000).toISOString().slice(0,10),
- vs:{score:rows[7].score-i*1130000+(i%3)*4200000,rank:8+i,total:3746829934-i*200057,count:98,partial:i===0},
- donations:{score:36600-i*300+(i%3)*700,rank:13+i,total:2134930-i*2000,count:97,partial:i===0},
- opponent:{tag:i%2?'SOL':'HALO',server:1617,total:3234004123+i*127000000,count:96,partial:i===0}
+ vs:{score:rows[7].score-i*1130000+(i%3)*4200000},
+ donations:{score:36600-i*300+(i%3)*700}
 }));
+// Paired member rows retain missing readings, an explicit zero and duplicate
+// names without exposing any underlying player IDs or strategy fields.
+function contributions(w){
+ return rows.map(({name,mine,score},i)=>({name,mine,
+  vs:mine?w.vs.score:i===rows.length-1?null:score,
+  donations:mine?w.donations.score:i===0?null:i===1?0:43000-i*200}));
+}
 const storms=['canyon','desert'].map((mode,i)=>({mode,date:i?'2026-12-18':today,team:i?'B':'A',published:true,provisional:false,time:'18:00',
  signups:rows.map(r=>({name:r.name,mine:r.mine,seat:r.rank===8&&i?'sub':'starter'}))}));
 const meteoriteStandings=['2026-12-16','2026-12-09'].flatMap(date=>[1,2].flatMap(round=>[
@@ -25,12 +31,14 @@ const performance={...shared,weeks,meteoriteStandings,reports:[
    rows:[{score:1523040802-i*4132211+j*3243221,rank:i+2,mine:true}]}))),
  ...weeks.map((w,i)=>({kind:'rampage',day:w.week,time:'21:00',scope:'event',series:'event',observed:Date.parse(w.week+'T23:00Z')/1000,
    rows:[{score:2508123400-i*3182441,rank:i+3,mine:true}]})),
- ...weeks.flatMap(w=>['vs','donations'].map(kind=>({kind,scope:'week',day:w.week,rows:rows.map(r=>({...r,score:kind==='vs'?r.score:r.score/2000}))}))),
+ ...weeks.map(w=>({kind:'contributions',scope:'week',day:w.week,rows:contributions(w)})),
  ...['desert','canyon'].flatMap(kind=>['signup','alliance'].map(scope=>({kind,scope,day:scope==='signup'?today:'2026-12-11',rows})))
 ],trainLog:[{role:'vip',date:'2026-12-18',time:'06:00',upcoming:true,trainType:'rotation',name:playerName,mine:true},
  {role:'conductor',date:'2026-12-18',time:'06:00',upcoming:true,trainType:'rotation',name:'Cedar',mine:false},
  {role:'passenger',date:'2026-12-13',time:'06:00',carriage:3,upcoming:false,mine:true}]};
-const home={week:'2026-12-07',vs:rows.slice(0,5),donations:[],personal:{},meteorite:[],storms,meteoriteStandings:meteoriteStandings.filter(r=>r.date==='2026-12-16'),performance:{...shared,weeks:weeks.slice(0,2)}};
+const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})),donations:[],personal:{vs:weeks[0].vs,donations:weeks[0].donations},meteorite:[],storms,
+ meteoriteStandings:meteoriteStandings.filter(r=>r.date==='2026-12-16'),
+ performance:{...shared,weeks:weeks.slice(0,4).map((w,i)=>i===1?{...w,donations:{score:null}}:w)}};
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
@@ -80,8 +88,16 @@ const home={week:'2026-12-07',vs:rows.slice(0,5),donations:[],personal:{},meteor
  assert(scripts.includes('/intake.js'));
  assert.deepEqual(scripts.filter((file,i)=>scripts.indexOf(file)!==i),[]);
  assert(!scripts.some(file=>['/member-events.js','/member-trains.js','/member-bosses.js'].includes(file)));
+ assert.equal(await at('.nv-fold').getAttribute('aria-expanded'),'false');
+ assert.equal(await at('.md-stats').isVisible(),false);
+ await click('.nv-fold');
+ assert(await at('.md-stats').isVisible());
  assert.match(await at('.md-stats').innerText(),/182,345,120/);
- assert.match(await at('.md-score-vs').innerText(),/3,234,004,123/);
+ await click('.nv-fold');
+ assert((await at('.md-score-vs').innerText()).includes(weeks[0].vs.score.toLocaleString('en')));
+ assert.equal(await at('.md-score-vs .nv-trend').count(),1);
+ assert.equal(await at('.md-score-donations .nv-trend').count(),0,'A missing week must break the trend');
+ assert.equal(await at('#home .brief-event,#home .war-opening,#home .member-notices:visible').count(),0);
  assert.match(await at('.md-event-desert').innerText(),/Sub/);
  const screen=async width=>{
   await page.setViewportSize({width,height:width<600?900:1040});
@@ -107,7 +123,9 @@ const home={week:'2026-12-07',vs:rows.slice(0,5),donations:[],personal:{},meteor
   }
   await screen(1440);
  }
- await click('[aria-controls=dashboard-storms]');
+ const back=at('[aria-controls=dashboard-weekly]');
+ assert.equal(await back.isVisible(),false);
+ await click('.nv-lineups');
  assert.equal(await at('.signup-list .storm-mine').count(),2);
  await at('#dashboard-storms').scrollIntoViewIfNeeded();
  await click('.storm-choices [data-role=mine]');
@@ -116,23 +134,32 @@ const home={week:'2026-12-07',vs:rows.slice(0,5),donations:[],personal:{},meteor
  await click('.canyon .storm-link');
  await at('[data-kind=canyon][aria-pressed=true]').waitFor();
  await click('.view-tabs [data-view=home]');
- await click('[aria-controls=dashboard-weekly]');
- await click('.md-summary .md-switch button:last-child');
- assert.equal(await at('.md-summary table tbody tr').count(),2);
- await click('.md-summary .md-switch button:first-child');
+ if(await at('#dashboard-storms').isVisible())await back.click();
+ assert.equal(await back.isVisible(),false);
+ assert.equal(await at('.md-summary .md-switch,.md-summary table,.md-summary .md-teams').count(),0);
  await viewOnly('#home');
  assert.equal(await at('[aria-controls=dashboard-meteor],.md-event-meteorite').count(),0);
  await click('.md-score-vs');
  assert.equal(await at('.view-tabs [aria-pressed=true]').getAttribute('data-view'),'weekly');
  assert.equal(await at('[data-kind=meteorite],[data-kind=boss]').count(),0);
- await at('.md-bars').waitFor();await preview('vs-dark');
+ const table=at('.nv-contributions');
+ await table.locator('tbody tr.mine').waitFor();await preview('vs-dark');
  assert.equal(await at('.view-tabs [data-view=home]').innerText(),'Home');
- assert.equal(await at('.md-bars button').count(),12);
- await at('.md-toolbar input').fill('SOL');assert.equal(await at('.md-bars button').count(),6);
- await click('.md-toolbar .md-switch button:last-child');
- assert.equal(await at('.md-detail tbody tr').count(),6);
+ assert.equal(await at('#performance :is(select.nv-period,.nv-period select) option').count(),weeks.length);
+ const cells=async selector=>table.locator('tbody tr').filter({hasText:selector}).locator('td,th').allTextContents();
+ assert.deepEqual(await cells('Aspen'),['Aspen','90,400,000','—']);
+ assert.deepEqual(await cells('Orion'),['Orion','87,387,900','0']);
+ assert.deepEqual(await cells('Azure'),['Azure','—','40,400']);
+ const filter=at('#performance :is(input.nv-query,.nv-query input)');
+ await filter.fill('Juniper');
+ assert.equal(await table.locator('tbody tr').count(),2);
+ const mine=table.locator('tbody tr.mine');
+ assert.equal(await mine.locator('bdi').first().innerText(),playerName);
+ assert.deepEqual((await mine.locator('td,th').allTextContents()).slice(1),
+  [weeks[0].vs.score.toLocaleString('en'),'36,600']);
+ await filter.fill('');
+ assert.equal(await table.locator('tbody tr').count(),rows.length);
  await viewOnly('#performance');
- await click('.md-section button:last-child');await at('.perf-row.mine').waitFor();
  await click('.view-tabs [data-view=performance]');
  await at('[data-kind=canyon]').waitFor();
  assert.equal(await at('[data-kind=donations],[data-kind=vs]').count(),0);
@@ -149,7 +176,7 @@ const home={week:'2026-12-07',vs:rows.slice(0,5),donations:[],personal:{},meteor
  assert.equal(await at('.whole-week h3').count(),7);
  await page.evaluate(()=>document.fonts.ready);
  assert(await at('.whole-week h3').first().evaluate(el=>getComputedStyle(el).color!==getComputedStyle(el.closest('.home-trains')).backgroundColor));
- await click('[aria-controls=dashboard-weekly]');await click('.md-theme');
+ await back.click();await click('.md-theme');
  await click('.md-event-desert');await at('.me-board').waitFor();await preview('desert-light');
  await screen(390);await preview('desert-mobile');await fits('desert');
  await click('.view-tabs [data-view=home]');
@@ -171,7 +198,7 @@ const home={week:'2026-12-07',vs:rows.slice(0,5),donations:[],personal:{},meteor
  assert.equal(await at('.passport-trains canvas').count(),0);
  assert.equal(logs.filter(r=>r.action==='member-trains').length,1);
  assert.equal(logs.filter(r=>r.view==='passport-events').length,1);
- for(const [hash,section,content] of [['#weekly','weekly','.md-bars'],['#events','performance','.me-board'],['#trains','trains','.mt-ticket']]){
+ for(const [hash,section,content] of [['#weekly','weekly','.nv-contributions'],['#events','performance','.me-board'],['#trains','trains','.mt-ticket']]){
   await page.goto('https://passport.test/index.html?lang=en'+hash);
   await at('#performance[data-section='+section+'] '+content).first().waitFor();
   assert.equal(await at('.view-tabs [aria-pressed=true]').getAttribute('data-view'),section);

@@ -1,8 +1,7 @@
-import {mountAllianceChat} from './alliance-chat.js?v=2';
+import {mountAllianceChat} from './alliance-chat.js?v=weekly-1';
 import {mountAnnouncements} from './passport-announcements.js?v=board-1';
-import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=dashboard-1';
+import {mountBriefing,briefCopy} from './passport-briefing.js?v=dashboard-1';
 import {copy as performanceText} from './performance-copy.js';
-import {openingLink} from './war-opening.js';
 import {discordLink} from './passport-discord.js?v=1';
 import {stormSection,stormLabels} from './passport-storms.js?v=dashboard-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
@@ -40,7 +39,7 @@ export function roundEntries(board,n){
 }
 function scoreRow(entry,lang){
  const line=el('li'),score=el('bdi','score-value',entry.score.toLocaleString(lang));
- line.append(el('bdi','place','#'+entry.rank.toLocaleString(lang)),el('bdi','score-name',entry.name),score);
+ line.append(el('bdi','score-name',entry.name),score);
  return line;
 }
 
@@ -68,6 +67,8 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  function selectBoard(key,focus=false,metric){
   if(metric)selectMetric(metric);
   openPanel(key);
+  switcher.hidden=key==='weekly';
+  host.dataset.board=key;
 
   for(const [id,node] of Object.entries(panels)){
    node.hidden=id!==key;
@@ -76,12 +77,13 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   if(focus){
    const node=key==='storms'?panels.storms.querySelector('.home-storms')||panels.storms:panels[key];
    node.tabIndex=-1;node.focus({preventScroll:true});
-   if(node.getBoundingClientRect().top>innerHeight*.65)switcher.scrollIntoView({block:'start'});
+   if(node.getBoundingClientRect().top>innerHeight*.65||node.getBoundingClientRect().top<0)
+    (key==='weekly'?node:switcher).scrollIntoView({block:'start'});
   }
  }
  for(const [id,node] of Object.entries(panels)){
   node.id='dashboard-'+id;
-  const b=button('',null,()=>selectBoard(id));
+  const b=button('',null,()=>selectBoard(id,true));
   b.setAttribute('aria-controls',node.id);switcher.append(b);
  }
  host.append(switcher,...Object.values(panels));
@@ -90,6 +92,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   if(next){selected=next.item.week;day=next.day;full=false;drawTrains();}
   selectBoard('trains',true);
  }});
+ host.querySelector('.brief').append(leaders);
  const token=getMemberToken();
  let notices=null,noticePending=false,noticeTime=0;
  let offers=[],shopLoader;
@@ -204,25 +207,24 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    panel.replaceChildren();
    if(!board)panel.append(board===false?retry():el('p','home-notice','…'));
   }
+  leaders.classList.toggle('nv-empty',!!board&&!board.vs?.length&&!board.donations?.length);
   if(!board)return;
   const grid=el('div','home-boards'),tools=el('div','leader-tools');
-  tools.append(el('h3',null,posterRange(board.week,lang)));
+  const heading=el('div','nv-board-title');
+  heading.append(el('h2',null,c[8]),el('span',null,posterRange(board.week,lang)));
+  const metrics=el('div','nv-metric-switch');
+  tools.append(heading,metrics);
+  if(!board[metricView]?.length)metricView=board.vs?.length?'vs':board.donations?.length?'donations':'vs';
   for(const [key,text] of [['vs','VS'],['donations',dashboard[7]]]){
    const b=button('',text,()=>selectMetric(key));
-   b.dataset.selectMetric=key;b.setAttribute('aria-controls','weekly-'+key);tools.append(b);
+   b.dataset.selectMetric=key;b.setAttribute('aria-controls','weekly-'+key);metrics.append(b);
   }
   for(const [metric,title] of [['vs',c[9]],['donations',labels[3]]]){
-   const entries=board[metric],card=el('section','score-board');
+   const entries=(board[metric]||[]).filter(e=>e.name&&Number.isFinite(e.score)),card=el('section','score-board');
    card.dataset.metric=metric;
    card.id='weekly-'+metric;card.setAttribute('aria-label',title);
-   const mine=personalScore(board,metric);
-   if(mine){
-    const summary=el('p','weekly-mine',performanceText(lang)[13]+' · #'+mine.rank.toLocaleString(lang));
-    summary.append(el('bdi',null,mine.score.toLocaleString(lang)));
-    card.append(summary);
-   }
    if(!entries.length)card.append(el('p','home-notice',c[10]));
-   const list=el('ol','scores');
+   const list=el('ul','scores');
    list.append(...entries.map(entry=>scoreRow(entry,lang)));
    card.prepend(list);grid.append(card);
   }
@@ -242,7 +244,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   if(pending)return;
   refreshNotices();
   if(refreshClock()){brief.greet(lang,stamp);drawTrains();drawScores();}
-  else{brief.departure(lang,schedules);brief.upcoming(lang,board);}
+  else brief.departure(lang,schedules);
   if(Date.now()-last<90000)return;
   pending=true;
   const requestDay=stamp;
@@ -285,8 +287,6 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    const discord=discordLink(lang);
    discord.setAttribute('aria-label',discord.querySelector('strong').textContent);
    community.lang=lang;community.replaceChildren(discord);
-   host.querySelector('.war-opening')?.remove();
-   host.querySelector('.brief-side').append(openingLink(lang));
   }
   if(!active()){brief.menuState(false);return;}
   refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();return refresh();

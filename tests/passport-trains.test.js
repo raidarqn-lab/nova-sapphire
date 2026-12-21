@@ -30,6 +30,7 @@ test('Night Express moves the whole recognition across days and train types in e
   const before=posterText(memberPoster('2026-12-14',base,lang));
   const result=posterText(memberPoster('2026-12-14',base.map((r,i)=>({...r,departureIndex:i?0:7})),lang));
   assert.ok(result.mixed);
+  assert.doesNotMatch(JSON.stringify(result),/123,456|123456|VS points/);
   assert.deepEqual(result.rows[3][2],[...before.rows[0][0],before.head[0]]);
   assert.deepEqual(result.rows[0][0],[...before.rows[3][2],before.head[2]]);
   assert.deepEqual(result.rows.map(r=>r[1]),before.rows.map(r=>r[1]));
