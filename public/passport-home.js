@@ -148,7 +148,9 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  });
  let scoreTime=0,trainTime=0,scoreUpdated=0,trainUpdated=0,stale=false,trainStale=false;
  const active=()=>!host.hidden&&!host.closest('[hidden]');
- const chat=mountAllianceChat(newsroom,token,()=>active()||!newsroom.hidden,posts=>{chatPosts=posts;describeNews()});
+ const chat=mountAllianceChat(newsroom,token,()=>active()||!newsroom.hidden,(posts,hasMessages)=>{
+  chatPosts=posts;drawNotices.setChat(!!hasMessages);describeNews();
+ });
  const refreshClock=()=>{
   const now=new Date(),date=serverDate(now);
   const newScores=scoreDate()!==reportDate;

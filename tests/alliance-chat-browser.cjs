@@ -71,6 +71,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     await page.locator('#nv-nav [data-view=announcements]').click();
     const retry=box.locator('.chat-feed>button');
     await box.getByText(/active NvSP/).waitFor();
+    const deniedReads=reads.length;
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await page.waitForTimeout(100);
+    assert.equal(reads.length,deniedReads,'A denial must wait for an explicit retry');
     assert.equal(await rows.count(),0);
     for(const step of ['failure','wrong-feed','private','ready']){
      mode=step;await retry.click();
@@ -156,6 +160,25 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    assert.equal(await rows.nth(1).evaluate(e=>e===document.activeElement),true);
    assert.equal(reads.length,beforeOpen,'Expanding previews must reuse the existing response');
    await shot('reader');
+   const feed=box.locator('.chat-feed'),search=box.locator('.chat-search');
+   assert.equal(await feed.getAttribute('tabindex'),'0');
+   assert.equal(await rows.first().locator('.chat-day').innerText(),'Dec 20, 2026');
+   assert.equal(await rows.first().locator('time').innerText(),'12:00');
+   assert.equal(await rows.nth(6).locator('.chat-day').isVisible(),false);
+   assert.equal(await rows.nth(7).locator('.chat-day').innerText(),'Dec 19, 2026');
+   assert.match(await feed.evaluate(n=>getComputedStyle(n).backgroundImage),/conversation.svg/);
+   const height=await feed.evaluate(n=>n.clientHeight);
+   await search.fill('rally point');
+   assert.equal(await box.locator('.chat-day:visible').count(),1);
+   assert(await rows.nth(1).locator('.chat-day').isVisible());
+   await search.fill('no-match');
+   assert.equal(await feed.evaluate(n=>n.clientHeight),height);
+   assert.match(await feed.innerText(),/No matches/);
+   await search.press('Escape');
+   assert.equal(await rows.nth(1).locator('.chat-day').isVisible(),false);
+   assert.equal(await box.locator('select').evaluate(n=>n.clientHeight<48),true);
+   await feed.focus();await page.keyboard.press('PageDown');
+   await page.waitForFunction(()=>document.querySelector('.chat-feed').scrollTop>0);
    await rows.first().locator('.chat-copy').click();assert.equal(await page.evaluate(()=>window.copied),posts[0].text);
    const long=rows.nth(2).locator('button[aria-expanded]');
    await long.press('Space');assert.equal(await long.getAttribute('aria-expanded'),'true');
@@ -203,7 +226,20 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     assert.equal(await rows.nth(13).locator('[aria-expanded]').getAttribute('aria-expanded'),'true');
     await home.click();
     assert(await page.locator('.nv-messages').evaluate(n=>n.scrollTop>0));
+    // Refresh while the archive is hidden and verify text is measured when visible.
+    posts[1]={...posts[1],text:'Refresh while away. '+'Long text '.repeat(80)};
+    await page.clock.setFixedTime(new Date(Date.now()+124000));
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await page.locator('#home .nv-announce').filter({hasText:'Refresh while away'}).waitFor();
     await page.locator('.nv-news-title').click();
+    const refreshed=rows.nth(1).locator('button[aria-expanded]');
+    await refreshed.waitFor();await refreshed.click();
+    assert.equal(await refreshed.getAttribute('aria-expanded'),'true');
+    await page.setViewportSize({width:320,height:844});
+    await page.waitForFunction(()=>[...document.querySelectorAll('.chat-text.clamp')].every(n=>
+      n.scrollHeight<=n.clientHeight+1||n.closest('article').querySelector('button[aria-expanded]')));
+    assert.equal(await refreshed.getAttribute('aria-expanded'),'true');
+    await page.setViewportSize({width,height:960});
     mode='single';await page.reload();await rows.first().waitFor();
     assert.equal(await rows.count(),1);
     assert(await reader.isVisible());

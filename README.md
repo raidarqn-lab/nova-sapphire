@@ -5,7 +5,7 @@
 
 ## Player Passport
 
-1. On **Home**, check the next departure and conductor, then choose **Train schedule**. Read across a date to see both departures. Choose **One day** for a closer look. Swipe up inside **Announcements** to see more messages, or use the mouse wheel. With a keyboard, tab to a message and use the up and down arrows. Select a message to read it in full. Choose **Announcements** for the archive, pins, topics and search. **Older messages** extends the search.
+1. On **Home**, check the next departure and conductor, then choose **Train schedule**. Read across a date to see both departures. Choose **One day** for a closer look. Swipe up inside **Announcements** to see more messages, or use the mouse wheel. With a keyboard, tab to a message and use the up and down arrows. Select a message to read it in full. Choose **Announcements** for the conversation. Open **Shared notices** for posts by topic. Use **Pinned**, a label or search to narrow the alliance messages. **Older messages** extends the search.
 2. In **Your week in NvSP**, use the arrows beside the date to go back a week or return to this week. Switch between **VS points** and **Donations** without changing dates. A dash means the amount is unavailable. Zero is a recorded amount. The graph compares completed weeks. Expand **Daily VS** on a Hold week for your own points and confirmed caps.
 3. Choose **View week** to check published totals. Search by name, sort by amount or choose **Show my row**. **Your week in NvSP** returns to the private chart.
 4. Switch between **Canyon Storm** and **Desert Storm** to check registration and published assignments. **View full lineup** opens the dated roster. Open the latest Code Boss or Rampage Boss card to check the server time and NvSP counts where available.
@@ -13,6 +13,8 @@
 6. Choose **Player stats** for a quick check or your portrait to edit **Player Details**. Expand a section, make your changes and choose **Update My Passport**. Open **Growth** for the full history.
 
 ## Portal updates
+
+**December 21, 2026** · [Announcements](https://nova.join1616.com/intake.html#announcements) now groups messages by server date. Green bubbles mark pinned posts. Open **Shared notices** above the conversation to read the full notice or filter by topic.
 
 **December 21, 2026** · Scroll through announcements on the Daily brief. Open a message and return Home to pick up where you left off.
 
@@ -140,13 +142,13 @@ Weekly periods begin Sunday 19:00 Pacific (Monday 00:00 server). Week labels and
 
 Conductor history is durable versioned data in `conductorWeeks`, keyed by the Monday server date (for example `2026-09-21`). Add each new roster under a new key; do not overwrite previous weeks. Previous/next/current-week controls browse those records. No roster is invented for a missing week. The initial saved history is 21–27 September 2026; officer roster editing is not yet implemented.
 
-## Alliance announcements on the member homepage
+## Reading alliance announcements
 
 Signed-in NvSP members can open **All messages**, filter by **Pinned** or label and copy a post with its line breaks. Private and R4/R5-only posts stay out of this view.
 
 The coffee factory announcement opens the [Season 5 upgrade guide](https://join1616.com/S5/coffee-factories/) in the selected language. The link stays visible when the text is shortened. Copy still copies only the message. Opening the guide keeps your place in the feed.
 
-The expanded announcement feed shows a Frontier tank patrol in daylight or a Sapphire helicopter over a shielded base at night. The compact preview keeps the focus on message text. Only the selected SVG is requested. The CSS keeps the scene at the lower edge and the text on solid bubbles. The [paired gallery illustrations](https://join1616.com/Sapphire/#directory/nova/scenes) are separate, full-frame editions.
+The read-only conversation shows each sender’s name and portrait or initials. Date dividers and times use the server clock (UTC−2). The copy icon beside the time copies the full text. Use **Read more** for long messages. When shared notices and alliance messages are both available, shared notices start folded. Opening a notice from Home reveals the chosen post directly.
 
 Build with `node scripts/build-pages.js` and run `node tests/alliance-chat-browser.cjs` using the local Playwright and Chrome paths. The fixture intercepts requests and exercises both themes, labels, pins, copy and pagination.
 

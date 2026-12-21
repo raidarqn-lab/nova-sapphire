@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="334" height="284" viewBox="0 0 334 284" fill="none" stroke="#709789" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65">
+ <defs>
+  <path id="star" d="m0-7 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+  <path id="plus" d="M-3 0h6M0-3v6"/>
+  <g id="stars"><use href="#star"/><use href="#plus" x="10" y="-9"/><circle cx="-8" cy="9" r="1"/></g>
+  <path id="curl" stroke-dasharray="3 5" d="M0 0c-3 21 29 32 26 12C24-5-7 27 26 42"/>
+ </defs>
+ <g opacity=".22">
+  <g transform="translate(12 15) rotate(-13 16 12)">
+   <path d="M2 1h28q4 0 4 4v15q0 4-4 4H16l-8 7v-7H3q-4 0-4-4V5q0-4 3-4Z"/>
+   <path d="M8 9h17M8 15h10"/>
+  </g>
+  <use href="#stars" x="73" y="25"/>
+  <g transform="translate(115 27) rotate(18)">
+   <circle r="18"/><circle r="14" stroke-dasharray="2 5.33"/>
+   <path d="m-8 9 5-12 11-6-5 12ZM-3-3l6 6"/>
+  </g>
+  <use href="#curl" x="156" y="5" transform="rotate(-16 156 5)"/>
+  <g transform="translate(235 27) rotate(-20)">
+   <path d="M-17-3h27v11a9 9 0 0 1-9 9h-9q-9 0-9-9ZM10 0h4a5 5 0 0 1 0 10h-4M-20 20h33M-11-8c5-6-4-5 1-11M-3-8c5-6-4-5 1-11M5-8c4-5-3-4 0-9"/>
+   <path d="m-3 10-4-4c-4-5 2-7 4-3 2-4 8-2 4 3Z"/>
+  </g>
+  <path d="m284 27 39-15-12 31-11-11-4 7-1-9Z M295 30l17-10-12 12"/>
+  <use href="#plus" x="266" y="43"/><use href="#star" x="326" y="61"/>
+  <g transform="translate(31 86) rotate(11)">
+   <path d="M-17-2h7l18-10v27L-10 6h-7a4 4 0 0 1 0-8ZM-10-2v8l4 12h6L-4 9M14-6l5-5M14 1h8M14 8l5 5"/>
+  </g>
+  <g transform="translate(85 79) rotate(-18)">
+   <path d="M-19-11H3l14 14L2 18l-21-21Z"/><circle cx="-10" cy="-4" r="2.7"/><path d="M-12-5q-18-16-13 0"/>
+  </g>
+  <g transform="translate(153 84) rotate(-9)">
+   <path d="M-18 4q1-23 9-21l8 3 8-3q9-3 11 21M-18-1q18 6 36 0M-26 0q23 12 52 0c-1 22-53 21-52 0Z"/>
+   <use href="#star" transform="translate(0 6) scale(.65)"/>
+  </g>
+  <use href="#stars" x="206" y="76"/><use href="#plus" x="189" y="103"/>
+  <g transform="translate(248 90) rotate(15)">
+   <path d="M0-18c6 6 12 6 16 6 0 16-2 23-16 31-14-8-16-15-16-31q8 0 16-6Z"/>
+   <path d="m-8-1 6 6 10-11"/>
+  </g>
+  <use href="#curl" transform="translate(291 67) rotate(-6)"/>
+  <g transform="translate(14 132)"><use href="#stars"/></g>
+  <g transform="translate(61 146) rotate(17)">
+   <path d="M-5 15v-6q-13 0-13-11v-6a4 4 0 0 1 8 0v6q0 4 5 3v-16a5 5 0 0 1 10 0v10q5 0 5-3v-4a4 4 0 0 1 8 0v5q0 10-13 10v12M-13 16h25M0-10v9M0 5v4"/>
+  </g>
+  <g transform="translate(114 134) rotate(-17)">
+   <path d="M0 20s-14-15-14-24a14 14 0 1 1 28 0C14 5 0 20 0 20Z"/><circle cy="-4" r="6"/>
+  </g>
+  <path d="M147 148l16-23 7 9 8-12 17 26ZM157 134l6 4 5-5m4-2 6 5 5-5"/>
+  <use href="#plus" x="136" y="166"/><use href="#stars" x="222" y="137"/>
+  <g transform="translate(284 144) rotate(12)">
+   <rect x="-15" y="-19" width="30" height="33" rx="7"/>
+   <path d="M-10-10h20v10h-20ZM-5-15H5M-10 14l-6 7m26-7 6 7M-12 18h24"/>
+   <circle cx="-8" cy="7" r="2.2"/><circle cx="8" cy="7" r="2.2"/>
+  </g>
+  <use href="#plus" x="319" y="139"/>
+  <use href="#curl" x="16" y="176"/>
+  <path d="M83 184a16 16 0 1 0 15 21q-23 0-15-21Z"/><use href="#star" x="95" y="191"/>
+  <g transform="translate(149 199) rotate(18)">
+   <rect x="-19" y="-12" width="38" height="24" rx="3"/><path d="m-18-10 18 14 18-14M-17 10l10-10m24 10L7 0"/>
+  </g>
+  <g transform="translate(211 190) rotate(-15)">
+   <path d="m0 19-6-7C-42-20-6-24 0-9c6-15 42-11 6 21Z"/><path d="M-13-5q0-4 4-5"/>
+  </g>
+  <use href="#stars" x="256" y="197"/>
+  <g transform="translate(308 205) rotate(23)">
+   <path d="M-12 18v-37Q-6-24 3-18t14 0V1Q10 5 3 1t-15-1"/>
+   <use href="#star" transform="translate(2 -9) scale(.72)"/>
+  </g>
+  <g transform="translate(37 253) rotate(-17)">
+   <path d="m-22-4 9-10h26l9 10L0 17ZM-22-4h44M0 17-9-4l9-10L9-4 0 17Z"/>
+  </g>
+  <use href="#plus" x="73" y="242"/><use href="#stars" x="101" y="259"/>
+  <path d="m151 235-15 24h12l-4 17 19-26h-13Z"/>
+  <g transform="translate(197 247) rotate(-14)">
+   <circle cy="3" r="13"/><path d="M-5-15H5M0-15v5M0 3l5-6M0 3v-7m-13-8-4 4m2-2 4 4m24-6 4 4m-2-2-4 4"/>
+  </g>
+  <use href="#curl" transform="translate(248 232) rotate(14)"/>
+  <use href="#star" x="297" y="256"/><use href="#plus" x="320" y="240"/>
+ </g>
+</svg>

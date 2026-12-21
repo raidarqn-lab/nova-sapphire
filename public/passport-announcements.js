@@ -15,6 +15,11 @@ const labels = {
 };
 export const announcementLabels = lang => (labels[lang] || labels.en).split('|');
 
+const sharedLabels={
+ en:'Shared notices',fr:'Annonces partagées',es:'Avisos compartidos',pt:'Avisos compartilhados',
+ de:'Geteilte Mitteilungen',ar:'الإشعارات المشتركة',ko:'공유 공지',id:'Pengumuman bersama',
+ vi:'Thông báo chung','zh-CN':'共享公告','zh-TW':'共用公告'
+};
 const scrollHelp={
  en:'Scroll or use the up and down arrow keys to browse messages.',
  fr:'Faites défiler les messages ou utilisez les flèches haut et bas.',
@@ -119,8 +124,16 @@ export function mountAnnouncements(brief,retry,onPosts=()=>{}){
  box.setAttribute('role','region');box.id='portal-bulletins';
  const home=brief;
  let previous='',timer,category='',selected,first;
+ let chatPendingOrPresent=true,readerChoice=false;
+ // Leave room for the conversation, unless the member opens a shared notice.
+ render.setChat=present=>{
+  chatPendingOrPresent=present;
+  const feed=box.querySelector('.notice-feed');
+  if(feed&&!readerChoice)feed.open=!present;
+ };
  function render(rows,lang){
   const copy=announcementLabels(lang);
+  copy[0]=sharedLabels[lang]||sharedLabels.en;
   const items=rows && memberAnnouncements(rows,lang);
   clearTimeout(timer);
   const next=items?.length?items.reduce((a,b)=>Math.min(a,b.expires||Infinity),Infinity):Infinity;
@@ -151,8 +164,10 @@ export function mountAnnouncements(brief,retry,onPosts=()=>{}){
   if(box.parentElement!==brief)brief.prepend(box);
   const date=new Intl.DateTimeFormat(lang,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'});
   const feed=el('details','notice-feed');
-  feed.open=old?.open??true;
+  feed.open=old?.open??!chatPendingOrPresent;
   const top=el('summary','notice-toggle');
+  feed.addEventListener('click',()=>{readerChoice=true});
+  feed.addEventListener('focusin',()=>{readerChoice=true});
   const label=el('span','notice-label',copy[0]);
   label.append(el('span','notice-count',items.length.toLocaleString(lang)));
   const teaser=el('span','notice-teaser');
@@ -229,7 +244,7 @@ export function mountAnnouncements(brief,retry,onPosts=()=>{}){
   feed.append(deck);box.append(feed);
   render.read=id=>{
    if(!items.some(item=>item.id===id))return;
-   feed.open=true;category='';selected=id;showList();
+   readerChoice=true;feed.open=true;category='';selected=id;showList();
    rail.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
    story.tabIndex=-1;story.focus({preventScroll:true});story.scrollIntoView({block:'nearest'});
   };

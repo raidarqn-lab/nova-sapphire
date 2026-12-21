@@ -45,33 +45,40 @@
  #workspace .nv-reader button:not(.alliance-chat *){background:transparent;color:var(--md-accent);font:600 15px/1.28 var(--nv-text);min-height:42px;padding:7px 10px;border:0;border-radius:9px;text-align:start}
  #workspace .nv-reader button:not(.alliance-chat *):is(:hover,[aria-pressed=true]){background:var(--md-selected)}
  #workspace .nv-reader button[aria-pressed=true]{font-weight:750}
+ #workspace #announcements:not([hidden]){gap:10px;grid-template-columns:minmax(0,1fr)}
  #workspace #announcements .member-notices{border:1px solid var(--md-border);border-radius:15px;background:var(--md-surface);overflow:hidden;min-width:0}
  #announcements:has(.alliance-chat:not([hidden])) .nv-empty-news{display:none}
- #workspace #announcements :is(.notice-toggle,.notice-status){min-height:66px;padding:15px 20px;background:var(--md-soft);color:var(--md-ink)}
- #workspace #announcements :is(.notice-toggle,.notice-status):before,#workspace #announcements :is(.notice-toggle,.notice-status):after,.notice-feed[open] .notice-teaser{display:none}
- #workspace #announcements .notice-label{font:400 21px var(--head);letter-spacing:0}
- #workspace #announcements .notice-label:before{display:none}
- #workspace #announcements .notice-count,#workspace #announcements .notice-chevron{background:var(--md-selected);color:var(--md-accent);border:0}
- #workspace #announcements :is(.notice-teaser,.notice-heading .notice-topic,.notice-byline .notice-topic,.notice-byline time){color:var(--md-muted)}
+ #workspace #announcements :is(.notice-toggle,.notice-status){min-height:60px;padding:10px 16px;gap:2px 12px;background:var(--md-surface);color:var(--md-ink)}
+ #workspace #announcements :is(.notice-toggle,.notice-status):before,#workspace #announcements :is(.notice-toggle,.notice-status):after,
+ #workspace #announcements .notice-label:before,.notice-feed[open] .notice-teaser{display:none}
+ #workspace #announcements .notice-label{font:700 16px/1.25 var(--nv-text);letter-spacing:0;gap:7px;max-width:none}
+ #workspace #announcements .notice-count,#workspace #announcements .notice-chevron{background:var(--md-selected);color:var(--md-accent);border:0;border-radius:22px}
+ #workspace #announcements .notice-teaser{max-width:none;flex-wrap:nowrap;gap:6px;color:var(--md-muted);padding:0}
+ #workspace #announcements .notice-headline{font:500 15px/1.28 var(--nv-text);min-width:0}
+ #workspace #announcements .notice-teaser .level{flex:none}
+ #workspace #announcements :is(.notice-teaser,.notice-heading,.notice-byline) .notice-topic,#workspace #announcements .notice-byline time{color:var(--md-muted)}
+ #workspace #announcements .notice-teaser .notice-topic{color:var(--md-accent);flex:none}
+ #workspace #announcements .notice-toggle:hover{background:var(--md-soft)}
+ #workspace #announcements .notice-toggle:focus-visible{outline:2px solid var(--md-accent);outline-offset:-3px;border-radius:15px}
  #workspace .notice-topics{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px;border-block:1px solid var(--md-border)}
- #workspace #announcements .notice-topics button{display:flex;align-items:center;gap:4px}
- #workspace #announcements .notice-post{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-width:0;padding:10px}
+ #workspace #announcements .notice-topics button{display:flex;align-items:center;gap:4px;border-radius:22px}
+ #workspace #announcements .notice-post{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-width:0;padding:10px}
+ #workspace #announcements .notice-post .bulletin-art{border-radius:50%;aspect-ratio:1}
  #workspace #announcements .notice-post[aria-pressed=true]{box-shadow:inset 3px 0 var(--md-accent)}
- #workspace #announcements .notice-deck{padding:18px;grid-template-columns:1fr}
- #workspace #announcements .notice-message{grid-template-columns:1fr;gap:12px}
+ #workspace #announcements .notice-deck{padding:16px;grid-template-columns:minmax(0,1fr);background:var(--paper) var(--doodles)}
+ #workspace #announcements .notice-rail:not(:empty){padding:6px;border:0;border-radius:13px;background:var(--bubble);box-shadow:var(--lift)}
+ #workspace #announcements .notice-message{
+  grid-template-columns:minmax(0,1fr);gap:10px;background:var(--bubble);border-radius:14px;border-start-start-radius:2px;
+  padding:15px 18px;color:var(--stream-ink);max-width:76ch;box-shadow:var(--lift)
+ }
  #workspace #announcements .notice-message .bulletin-art:not(:has(img)){display:none}
- #workspace #announcements .notice-message .bulletin-art{max-width:600px;justify-self:start;width:100%}
- #workspace #announcements .notice-copy h3{font:400 clamp(20px,2vw,26px)/1.22 var(--head);margin:13px 0}
- #workspace #announcements .notice-copy p{white-space:pre-wrap;margin:8px 0;font:400 17px/1.55 var(--nv-text);max-width:72ch}
+ #workspace #announcements .notice-message .bulletin-art{max-width:520px;justify-self:start;width:100%}
+ #workspace #announcements .notice-copy h3{font:700 20px/1.25 var(--nv-text);color:var(--md-accent);margin:9px 0 4px}
+ #workspace #announcements .notice-copy p{white-space:pre-wrap;margin:0;font:400 16px/1.45 var(--nv-text);max-width:72ch}
  #announcements .notice-expiry{color:var(--nv-warm);border-color:var(--md-border)}
- #announcements .notice-rail{border-color:var(--md-border)}
- #announcements .chat-feed{max-height:none;overflow:visible}
- #announcements .chat-avatar{align-self:start}
- #announcements .chat-strip:has(.chat-expand){padding:10px 16px}
- #workspace #announcements .chat-expand{font:700 18px var(--nv-text)}
 }
 @media screen and (min-width:925px){
- #workspace #announcements .notice-deck:has(.notice-post){grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr)}
+ #workspace #announcements .notice-deck:has(.notice-post){grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr);align-items:start}
 }
 @media screen and (max-width:999px){
  #nv-nav button{overflow-wrap:anywhere;white-space:normal}
@@ -88,7 +95,10 @@
 }
 @media screen and (max-width:560px){
  #workspace .nv-reader h1{font-size:24px}
- #workspace #announcements .notice-deck{padding:13px}
+ #workspace #announcements .notice-deck{padding:10px}
+ #workspace #announcements .notice-message{padding:12px}
+ #workspace #announcements .notice-teaser .notice-topic{display:none}
+ #workspace #announcements .notice-toggle{padding:10px 12px}
 }
 @media(prefers-reduced-motion:reduce){#home .nv-side button:hover .md-arrow{animation:none}}
 @media print{.nv-reader,.nv-main-row,.nv-today{display:none!important}}
