@@ -26,7 +26,7 @@ const meteoriteStandings=['2026-12-16','2026-12-09'].flatMap(date=>[1,2].flatMap
 ]));
 const profile={totalHeroPower:182345120,individualPower:342986551,kills:3478129,hqLevel:35,profession:'Engineer',professionLevel:91,giftLevel:27};
 const latestBoss={kind:'boss',day:'2026-12-13',time:'02:00:00',scope:'39',top100:43,top50:20};
-const shared={latestBoss,today,storms,profile,settings:{},trains:[],signups:[{kind:'desert',day:today,mine:true}]};
+const shared={latestBoss,today,storms,profile,settings:{},trains:[],signups:[{kind:'desert',day:'2026-12-18',mine:true},{kind:'canyon',day:today,mine:true}]};
 const performance={...shared,weeks,meteoriteStandings,reports:[
  ...weeks.flatMap((w,i)=>['39','64','87'].map((scope,j)=>({kind:'boss',scope,day:w.week,time:'18:00',source:'tool',
    rows:[{score:1523040802-i*4132211+j*3243221,rank:i+2,mine:true}]}))),
@@ -121,6 +121,8 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  assert(await at('.nv-schedule').isVisible());
  assert.equal(await at('#home .nv-growth,#home .nv-club').count(),0);
  assert(await at('.nv-storm-card').isVisible());
+ assert.equal(await at('.nv-storm-card .be-note').innerText(),'Place confirmed');
+ assert.match(await at('.nv-storm-card .be-open').innerText(),/Team A · Starter/);
  assert(await at('.nv-boss-card').isVisible());
  assert.equal(await at('.nv-boss-card .be-total bdi').innerText(),'43');
  await click('.nv-boss-card .be-total');
@@ -129,6 +131,7 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  await click('.nv-boss-card');
  assert.equal(await at('.nv-boss-card .be-extra').isVisible(),false);
  await click('.nv-storm-card [data-storm=desert]');
+ assert.equal(await at('.nv-storm-card .be-note').innerText(),'Place confirmed');
  assert.match(await at('.nv-storm-card .be-open').innerText(),/Sub/);
  const screen=async width=>{
   await page.setViewportSize({width,height:width<600?900:1040});
@@ -255,6 +258,17 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
   assert.equal(await at('[download],.md-export').count(),0);
   await fits('deep link '+name);
  }
+ // Reopen Home before a lineup has been released. A draft is never a place.
+ storms[0].provisional=true;
+ await page.goto('https://passport.test/intake.html?lang=en');
+ await at('.nv-storm-card .be-note').waitFor();
+ assert.equal(await at('.nv-storm-card .be-note').innerText(),'Requested to battle');
+ assert.equal(await at('.nv-storm-card .be-copy strong').innerText(),'Lineup pending');
+ await at('.nv-storm-card .be-open').press('Enter');
+ await at('.me-board').waitFor();
+ assert.equal(await at('.me [data-event-key=signup]').getAttribute('aria-pressed'),'true');
+ assert.equal(await at('.me tr[data-me] .me-status').innerText(),'Requested to battle');
+ assert.doesNotMatch(await at('.me').innerText(),/Place confirmed|Signed up|✓/);
  assert.deepEqual(errors,[]);console.log('Member Passport integration checks passed');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

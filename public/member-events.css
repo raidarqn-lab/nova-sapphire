@@ -43,6 +43,7 @@
 }
 .me .me-label {gap: 2px 8px}
 .me .me-guide {color: var(--md-accent); text-underline-offset: 3px}
+.me .me-info span {flex: 1 1 28rem}
 .me .me-info strong {color: var(--md-ink)}
 .me .me-cards {
   display: grid;
@@ -165,6 +166,7 @@
 .me .me-rank [data-medal="1"] {background: color-mix(in srgb,var(--md-gold) 27%,transparent)}
 .me .me-rank [data-medal="3"] {background: color-mix(in srgb,#ce6a26 20%,transparent)}
 .me .me-board td.me-name {font-weight: 700; white-space: normal}
+.me .me-board td.me-status {white-space: normal}
 .me .me-board[data-view=table] td.me-name {min-width: 130px}
 .me .me-board .me-name small {display: block; color: var(--md-muted); margin-top: 3px; font-size: 13px; font-weight: 500}
 .me .me-board .me-chip,.me .me-you {

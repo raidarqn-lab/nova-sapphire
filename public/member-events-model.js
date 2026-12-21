@@ -41,14 +41,26 @@ function meteorReports(data, reports) {
 function stormReports(data,kind,reports) {
   const lineups = new Map();
   for (const slot of data.storms || []) {
-    if (slot.mode !== kind || slot.published !== true || slot.provisional === true || !slot.date) continue;
-    const rows = (slot.signups || []).filter(p => ['starter','sub'].includes(p.seat))
+    if (slot?.mode !== kind || slot.published !== true || slot.provisional || !slot.date ||
+        !['A','B'].includes(slot.team) || !Array.isArray(slot.signups)) continue;
+    const rows = slot.signups.filter(p => ['starter','sub'].includes(p?.seat))
       .map(p => ({name:p.name,mine:p.mine === true,seat:p.seat,team:slot.team,time:slot.time}));
     if (!rows.length) continue;
     if (!lineups.has(slot.date)) lineups.set(slot.date,{day:slot.date,scope:'lineup',rows:[]});
     lineups.get(slot.date).rows.push(...rows);
   }
-  return [...lineups.values(),...reports.filter(r => ['signup','alliance'].includes(r.scope))];
+  // As on the Daily brief, conflicting personal matches cannot confirm a place.
+  for (const {rows} of lineups.values()) {
+    if (rows.filter(row => row.mine).length > 1) {
+      for (const row of rows) row.mine = false;
+    }
+  }
+  // Older payloads may include roster details. A request carries no seat or score.
+  const requests = reports.filter(r => r.scope === 'signup').map(({day,scope,kind,rows}) => ({
+    day,scope,kind,rows:rows.filter(r => r?.name && (r.mine === true || day <= data.today))
+      .map(r => ({name:r.name,mine:r.mine === true}))
+  }));
+  return [...lineups.values(),...requests,...reports.filter(r => r.scope === 'alliance')];
 }
 
 export function eventArchive(data,kind) {
@@ -61,8 +73,7 @@ export function eventArchive(data,kind) {
   return sections;
 }
 
-// A Storm signup can refer to next week while the latest published team is
-// still this week's. Each tab carries its own date, even before opening it.
+// A request and its lineup share an event date. Scores can arrive separately.
 export function eventSelection(sections,{scope,day,time,eventIndex},today) {
   const choices = {};
   const meteor = !!sections.round1;
@@ -75,6 +86,11 @@ export function eventSelection(sections,{scope,day,time,eventIndex},today) {
     choices[key] = current || upcoming || series[0];
   }
   let selected = choices[scope];
+  if (!meteor && day && ['signup','lineup'].includes(scope) && selected?.day !== day) {
+    // A withdrawn lineup can leave the request in place, and vice versa.
+    const sameDay = [choices.signup,choices.lineup].find(r => r?.day === day);
+    if (sameDay) selected = sameDay;
+  }
   if (!selected && meteor) {
     const rounds = roundScopes.map(key => choices[key]).filter(Boolean).sort(byDate);
     const date = rounds[0]?.day;
@@ -83,7 +99,24 @@ export function eventSelection(sections,{scope,day,time,eventIndex},today) {
     selected = [choices.lineup,choices.signup].find(r => r && r.day >= today)
       || [choices.alliance,choices.lineup,choices.signup].filter(Boolean).sort(byDate)[0];
   }
+  const {signup,lineup} = choices;
+  if (signup && lineup && signup.day !== lineup.day) {
+    // Keep the selected date's matching pair. Give an unmatched archive its own link.
+    const anchor = lineup.day === selected.day ? lineup : signup;
+    const other = anchor === lineup ? signup : lineup;
+    choices[other.scope] = sections[other.scope].find(r => r.day === anchor.day);
+    if (!choices[other.scope]) return {selected,choices,alternate:other};
+  }
   return {selected,choices};
+}
+
+export function requestConfirmed(sections,request) {
+  // A date alone can't identify which of several request reports was accepted.
+  const day = request.day;
+  if (sections.signup.filter(r => r.day === day).length !== 1 ||
+      request.rows.filter(row => row.mine === true).length !== 1) return false;
+  const published = sections.lineup.find(r => r.day === day);
+  return !!published && !!myResult(published.rows);
 }
 
 export function filterEventRows(rows,filters,lang) {

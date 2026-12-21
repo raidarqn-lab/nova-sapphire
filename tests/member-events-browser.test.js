@@ -57,6 +57,7 @@ test('Member event filters, keyboard focus, visible results and responsive layou
       {mode:'canyon',date:next,team:'B',time:'20:00',published:true,signups:players.slice(3).map((r,i) => ({...r,seat:i===1?'sub':'starter'}))},
       {mode:'canyon',date:next,team:'A',time:'20:00',published:false,signups:[{name:'Private Seat',mine:true,seat:'starter'}]}
     ]};
+    window.stormData = data;
     window.draw = (kind,scope,lang='en',theme='light',view='visual') => {
       const html = document.documentElement;
       html.lang = lang;
@@ -96,10 +97,52 @@ test('Member event filters, keyboard focus, visible results and responsive layou
   assert.equal(await visibleRows.count(),6);
   await key('signup').click();
   assert.equal(await page.locator('.me-guide').getAttribute('href'),'#rules-pvp');
+  assert.equal(await key('signup').locator('strong').innerText(),'Requested to battle');
+  assert.match(await key('lineup').innerText(),/Place confirmed/);
+  assert.match(await key('lineup').innerText(),/Team B · Sub/);
+  assert.equal(await visibleRows.locator('td.me-status').innerText(),'Place confirmed');
+  await key('date').selectOption('1');
+  assert.doesNotMatch(await page.locator('.me').innerText(),/Place confirmed|Team B · Sub/);
+  assert.equal(await visibleRows.first().locator('td.me-status').innerText(),'Requested to battle');
+  await key('date').selectOption('0');
   await key('alliance').click();
   assert.match(await page.locator('.me-info').innerText(),/2,405,600/);
   await key('table').click();
   assert.match(await page.locator('.me-board thead').innerText(),/Tactics/);
+
+  // A previous week's seat, a draft and another player's place never confirm this request.
+  await page.evaluate(() => {
+    const data = window.stormData;
+    data.storms.push({...data.storms[1],date:'2026-12-17'});
+    data.storms[0].published = false;
+    data.storms[1].provisional = true;
+    window.draw('canyon','signup');
+  });
+  assert.equal(await key('signup').locator('strong').innerText(),'Requested to battle');
+  assert.equal(await key('lineup').locator('strong').innerText(),'Lineup pending');
+  assert.doesNotMatch(await page.locator('.me').innerText(),/✓|Signed up|Place confirmed|Confirmed lineup|Private Seat/);
+  assert.match(await page.locator('.me-info').innerText(),/published lineup/);
+  await key('table').click();
+  assert.equal(await visibleRows.locator('td.me-status').innerText(),'Requested to battle');
+  await key('otherDate').press('Enter');
+  assert.match(await key('lineup').innerText(),/Dec 17/);
+  assert.match(await key('lineup').innerText(),/Team B · Sub/);
+  assert.doesNotMatch(await key('signup').innerText(),/Requested to battle/);
+  await key('alliance').click();
+  assert.doesNotMatch(await key('signup').innerText(),/Requested to battle/);
+  await key('otherDate').press('Enter');
+  assert.equal(await key('lineup').locator('strong').innerText(),'Lineup pending');
+  await page.evaluate(() => {
+    window.stormData.storms[0].published = true;
+    window.draw('canyon','signup');
+  });
+  assert.equal(await key('lineup').locator('strong').innerText(),'No confirmed place');
+  assert.doesNotMatch(await page.locator('.me').innerText(),/Place confirmed/);
+  await page.evaluate(() => {
+    window.stormData.storms[1].provisional = false;
+    window.stormData.storms.pop();
+    window.draw('canyon','lineup');
+  });
 
   for (const width of [320,390,560,900,1350]) {
     await page.setViewportSize({width,height:920});

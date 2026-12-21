@@ -12,12 +12,14 @@ The public sign-in screen contains no member results. A signed-in member can ope
 | `#journey` | Personal bests, squad growth, event records, saved seasons and train roles |
 | `#alliance` | Recorded weekly totals, complete duel days, collective squad change and Storm results |
 | `#weekly` | One selected week with player names, VS totals and donation totals |
-| `#events` | Canyon and Desert Storm sign-ups, confirmed teams and scores, boss damage, other event standings and the Meteorite archive |
+| `#events` | Canyon and Desert Storm battle requests, published lineups and scores, boss damage, other event standings and the Meteorite archive |
 | `#trains` | Confirmed rotations, personal rides and alliance history |
 
 The train card stays in place when a notice arrives. Scroll inside **Announcements** with a swipe, wheel or the up and down arrow keys. The list combines active notices in editorial order with text messages from the first 25 alliance posts, pinned messages first. The count shows how many previews are available. Select a bubble to read that post. Return Home to resume scrolling, or select the heading to browse the archive. The navigation dot indicates available content. Audience, expiry and permissions apply to previews and full messages. The archive is read-only. Open **Shared notices** to browse notices by topic. The conversation groups alliance posts by server day (UTC−2), including when a search hides the first post of a day. Use **Pinned** or choose a label, then search the loaded messages, names and labels. Load older messages to extend the search. Select **Read more** to expand long posts. The copy icon beside the time copies only the original text.
 
-Switch between **Canyon Storm** and **Desert Storm** to view the matching registration and published seat. A signup alone does not establish a team. Open the dated lineup to check the full roster.
+Switch between **Canyon Storm** and **Desert Storm** and check the date beside **Battle requests**. **Requested to battle** means Nova recorded the request. Until the event is marked complete, you can see only your own request.
+
+**Lineup pending** means the lineup for that date has yet to be published. **Place confirmed** shows your team and role when a published lineup identifies you as a starter or substitute. **No confirmed place** means Nova could not match you to a unique place in the published lineup. Open **View full lineup** to check the roster. A lineup from another date has its own dated link.
 
 Open **Train schedule** from the next departure on Home or **Weekly trains** from Trains. The [weekly grid](train-schedule.md) uses the same verified schedule as the ticket and rules. It requests current portrait copies for the displayed week on demand. Missing photos leave initials, and empty assignments have their own label. Switching weeks checks the published crew again before showing any signed image. **This week’s lineups** opens the published Storm teams. The daily VS heading reveals a short planning prompt. Check the live event screen for timing. The prompts use the [Alliance Duel guide](https://www.lastwartutorial.com/duel-vs/) and [Arms Race guide](https://www.lastwartutorial.com/arms-race/). Expanding **Favourites** lets members change two local shortcuts.
 

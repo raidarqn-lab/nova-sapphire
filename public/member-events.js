@@ -1,5 +1,5 @@
 import {eventLabels} from './member-events-copy.js';
-import {eventArchive,eventSelection,filterEventRows,missingPlaces,myResult,ownAlliance,scoreValue} from './member-events-model.js';
+import {eventArchive,eventSelection,filterEventRows,missingPlaces,myResult,ownAlliance,requestConfirmed,scoreValue} from './member-events-model.js';
 import {el as node,button as actionButton,viewSwitch} from './member-ui.js';
 
 function button(label,key,action,pressed) {
@@ -40,25 +40,30 @@ function formatters(lang) {
 }
 
 function overview(ctx,choices,choose) {
-  const {c,fmt,selected,meteor} = ctx;
+  const {c,fmt,selected,meteor,today} = ctx;
   const cards = node('div','me-cards');
   for (const [scope,report] of Object.entries(choices)) {
     if (meteor && !report) continue;
     const card = button(null,scope,() => choose(report,scope),selected === report && !!report);
     const label = node('span','me-label',c[scope]);
-    if (report) label.append(node('time',null,fmt.date(report,true)));
+    const dated = report || (scope === 'lineup' ? choices.signup : scope === 'signup' ? choices.lineup : null);
+    if (dated) label.append(node('time',null,fmt.date(dated,true)));
     card.append(label);
     if (!report) {
       card.disabled = true;
-      card.append(node('strong',null,scope === 'lineup' ? c.pending : scope === 'signup' ? c.noSignup : c.noPoints));
+      const missing = scope === 'lineup' ? (dated?.day < today ? c.noLineup : c.pending)
+        : scope === 'signup' ? c.requestUnknown : c.noPoints;
+      card.append(node('strong',null,missing));
     } else {
       const mine = myResult(report.rows);
       let message;
-      if (scope === 'lineup') message = mine ? c.team+' '+mine.team+' · '+c[mine.seat]+' · '+(mine.time || c.timePending)
-        : c.players+' · '+fmt.num.format(report.rows.length);
-      else if (scope === 'signup') message = mine ? '✓ '+c.signed : c.noSignup;
+      if (scope === 'lineup') message = mine ? c.confirmed : c.noSeat;
+      else if (scope === 'signup') message = mine ? c.requested : c.noSignup;
       else message = mine ? c.you+' · '+fmt.result(mine) : c.noResult;
       card.append(node('strong',null,message));
+      if (scope === 'lineup') card.append(node('small',null,mine
+        ? c.team+' '+mine.team+' · '+c[mine.seat]+' · '+(mine.time || c.timePending)
+        : c.players+' · '+fmt.num.format(report.rows.length)));
       const team = scope === 'listed' && report.total != null ? {rank:report.rank,score:report.total} : report.alliances?.find(ownAlliance);
       if (team) card.append(node('small',null,'NvSP · '+fmt.result(team)));
     }
@@ -101,9 +106,9 @@ function matchResult({selected,c,fmt}) {
   return [typeof won === 'boolean' && (won ? c.win : c.loss),'NvSP '+fmt.score(home),c.opponent+' '+fmt.score(away)].filter(Boolean).join(' · ');
 }
 
-function dataColumns({c,signup,lineup,alliance,round,selected}) {
+function dataColumns({c,signup,lineup,alliance,round,selected,confirmed}) {
   const player = ['name',alliance ? c.club : c.player,r => r.name];
-  if (signup) return [player,['status',c.status,() => c.signed]];
+  if (signup) return [player,['status',c.status,row => row.mine === true && confirmed ? c.confirmed : c.requested]];
   if (lineup) return [player,['team',c.team,r => r.team],['time',c.serverTime,r => r.time || '—'],['seat',c.role,r => c[r.seat]]];
   const cols = [['rank',c.rank,r => r.rank],player];
   if (round) {
@@ -286,7 +291,7 @@ export function drawMemberEvents(host,data,lang,state={}) {
   const sections = eventArchive(data,kind);
   const c = eventLabels(lang),fmt = formatters(lang);
   function render(focus) {
-    const {choices,selected} = eventSelection(sections,state,data.today);
+    const {choices,selected,alternate} = eventSelection(sections,state,data.today);
     const root = node('section','me');
     const head = node('div','me-head'),heading = node('h3',null,c[kind]);
     const icon = node('img');
@@ -311,7 +316,8 @@ export function drawMemberEvents(host,data,lang,state={}) {
     const title = [c[kind],c[scope],round && (alliance ? c.alliances : c.players)].filter(Boolean).join(' · ');
     const filterKey = kind + scope + alliance;
     if (state.eventFilters?.key !== filterKey) state.eventFilters = {key:filterKey};
-    const ctx = {lang,c,fmt,meteor,selected,round,alliance,visual,lineup,signup,title,filters:state.eventFilters};
+    const ctx = {lang,c,fmt,meteor,selected,round,alliance,visual,lineup,signup,title,filters:state.eventFilters,
+      today:data.today,confirmed:signup && requestConfirmed(sections,selected)};
     function choose(r,key) {
       Object.assign(state,{scope:r.scope,day:r.day,time:r.time,eventIndex:sections[r.scope].indexOf(r)});
       render(key);
@@ -333,6 +339,8 @@ export function drawMemberEvents(host,data,lang,state={}) {
       else if (lineup) info.append(node('span',null,c.serverTime+' · UTC−2'));
       else info.append(node('strong',null,matchResult(ctx)));
       info.append(guide);
+      if (alternate) info.append(button(c[alternate.scope]+' · '+fmt.date(alternate),'otherDate',
+        () => choose(alternate,alternate.scope)));
       root.append(info);
     }
     if (round && selected.alliances.length && selected.rows.length) {
