@@ -1,4 +1,4 @@
-import {arrive} from './content-flow.js?v=1';
+import {arrive,settlePage,selectContent} from './content-flow.js?v=1';
 import {checked,memberRead,transient,scoreAccess,scoreDate,denied} from './passport-reads.js';
 import {readLabels,updateNotice} from './brief-status.js';
 import {insightCopy} from './passport-insights-copy.js';
@@ -44,7 +44,7 @@ function reportRenderer(kind){
  if(kind==='trains')return import('./member-trains.js').then(m=>m.drawMemberTrains);
  if(['meteorite','desert','canyon'].includes(kind))return import('./member-events.js').then(m=>m.drawMemberEvents);
 }
-export function drawPerformance(host,data,lang,pick={},openSchedule,openChart){
+export function drawPerformance(host,data,lang,pick={},openSchedule,openChart,enter=arrive){
  const c=copy(lang),t=controlsCopy(lang),labels=labelSet(lang,c),state=pick;
  const format=n=>n==null?'—':n.toLocaleString(lang,{maximumFractionDigits:1});
  const card=el('div','perf-card'),top=el('div','perf-top'),nav=el('div','perf-kinds');
@@ -76,7 +76,8 @@ export function drawPerformance(host,data,lang,pick={},openSchedule,openChart){
    if(current===key)return;
    const view=state.view;
    for(const k of Object.keys(state))delete state[k];
-   Object.assign(state,{kind:key,view});repaint();
+   Object.assign(state,{kind:key,view});settlePage();
+   drawPerformance(host,data,lang,state,openSchedule,openChart,selectContent);
    host.querySelector('.perf-kinds button[aria-pressed=true]')?.focus({preventScroll:true});
   });
   b.dataset.kind=key;b.setAttribute('aria-pressed',String(key===current));
@@ -86,11 +87,12 @@ export function drawPerformance(host,data,lang,pick={},openSchedule,openChart){
  host.replaceChildren(top,...(group==='performance'?[nav]:[]),card);
  const renderer=reportRenderer(current);
  if(renderer){
-  card.append(el('p','perf-note','…'));
+  const pending=el('p','nv-waiting',readLabels(lang)[1]);
+  pending.setAttribute('role','status');card.append(pending);
   return renderer.then(draw=>{
    if(!card.isConnected||host.hidden)return;
    card.replaceChildren();draw(card,data,lang,state,{openSchedule});
-   arrive('report-'+current,card);
+   enter('report-'+current,card);
   }).catch(()=>{
    if(card.isConnected)card.replaceChildren(el('p','perf-note',c[44]),btn(c[30],repaint));
   });
@@ -110,7 +112,7 @@ export function drawPerformance(host,data,lang,pick={},openSchedule,openChart){
  });
  sub.append(range);
  card.append(sub);
- arrive('report-'+current,card);
+ enter('report-'+current,card);
  const empty=()=>card.append(el('p','perf-note',c[16]));
  const series=seriesFor(reports,current,scope,state.days,data.today);
  if(!series.length){empty();return}

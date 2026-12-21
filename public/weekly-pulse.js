@@ -33,11 +33,10 @@ function header(id,c){
 // language never restarts a finished trace. Each series animates independently.
 function reveal(state,node,key){
  if(state.shown.has(key))return;
- if(matchMedia('(prefers-reduced-motion: reduce)').matches||!window.IntersectionObserver){
+ if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.IntersectionObserver){
   state.shown.add(key);return;
  }
  node.dataset.motion=key;
- // Show the finished graphic if a viewport callback is delayed or unavailable.
  state.observer.observe(node);
 }
 function weeklyPath(points){
@@ -284,7 +283,7 @@ export function renderWeeklyPulse(container,{performance,lang='en',selected,open
    if(!isIntersecting||!container.contains(target))continue;
    state.observer.unobserve(target);
    const key=target.dataset.motion;
-   if(!state.shown.has(key))target.classList.add('play');
+   if(!document.hidden&&!state.shown.has(key)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)target.classList.add('play');
    state.shown.add(key);delete target.dataset.motion;
   }
  });

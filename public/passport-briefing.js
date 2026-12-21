@@ -1,5 +1,4 @@
 import {arrive} from './content-flow.js?v=1';
-import {helpText} from './passport-help-copy.js?v=zh-1';
 import {insightCopy} from './passport-insights-copy.js';
 import {announcementLabels} from './passport-announcements.js?v=board-1';
 import {copy as performanceText} from './performance-copy.js';
@@ -153,14 +152,27 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
  // replaces snapshots only on change, so comparisons stay local to this view.
  const usingTicket=()=>!ticket.hidden&&(ticket.matches(':focus,:active')||
   (matchMedia('(hover:hover)').matches&&ticket.matches(':hover')));
- let ticketState={},pendingSeason=false;
+ let ticketState={},pendingSeason=false,waitingForNews=true,pendingDeparture;
  function departure(lang,schedules){
-  const c=briefCopy(lang),p=posterLabels(lang),next=nextTrain(schedules);
-  if(ticketState.lang===lang&&ticketState.schedules===schedules&&ticketState.at===next?.at&&ticketState.minutes===next?.minutes)return;
-  ticketState={lang,schedules,at:next?.at,minutes:next?.minutes};
+  const waiting=waitingForNews||schedules===null;
+  if(ticketState.waiting&&!waiting&&usingTicket()){
+   ticketState.schedules=schedules;
+   pendingDeparture=[lang,schedules];return;
+  }
+  pendingDeparture=null;
+  const c=briefCopy(lang),p=posterLabels(lang),next=waiting?null:nextTrain(schedules);
+  if(ticketState.lang===lang&&ticketState.waiting===waiting&&ticketState.schedules===schedules&&ticketState.at===next?.at&&ticketState.minutes===next?.minutes)return;
+  if(waiting&&ticketState.waiting&&ticketState.lang===lang){
+   ticketState.schedules=schedules;return;
+  }
+  ticketState={lang,schedules,waiting,at:next?.at,minutes:next?.minutes};
   const text=el('span','ticket-copy'),kicker=el('span','ticket-next');
 
-  let duration='',title=c[12],subtitle=schedules===null?helpText(lang,21):schedules===false?p[9]:schedules.length?p[6]:p[8],name='';
+  let duration='',title=c[12],subtitle=waiting?'':schedules===false?p[9]:schedules.length?p[6]:p[8],name='';
+  if(waiting){
+   kicker.textContent='NvSP  ·  1616';
+   title='';text.classList.add('ticket-pending');
+  }
   if(next){
    const {day,slot,item,minutes}=next;
    const {head,rows}=posterText(memberPoster(item.week,item.rows,lang));
@@ -176,12 +188,16 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   if(name)detail.append(' · ',performanceText(lang)[19]+' ',el('bdi',null,name));
   const at=el('strong',null,title);
   if(next)at.append(el('span','ticket-in',c[1]+' · '+duration));
-  text.append(kicker,at,detail,el('span','ticket-link',schedules===false?p[9]:c[2]));
+  text.append(kicker,at,detail,el('span','ticket-link',waiting?c[12]:schedules===false?p[9]:c[2]));
   const arrow=el('i','nv-pulse');arrow.setAttribute('aria-hidden','true');
   text.lastChild.append(arrow);
   const scene=el('span','ticket-scene');scene.setAttribute('aria-hidden','true');
   scene.append(el('span','ticket-engine'));
   ticket.replaceChildren(scene,text);
+  if(waiting){
+   ticket.onclick=()=>showTrain(nextTrain(ticketState.schedules));
+   return;
+  }
   if(schedules)arrive('departure',at,detail);
   ticket.onclick=schedules===false?retryTrain:()=>showTrain(next);
   pendingSeason=!next&&Array.isArray(schedules)&&usingTicket();
@@ -194,7 +210,7 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   }
  }
  // A late notice must not swap the action under a finger, pointer or keyboard focus.
- let pendingNews;
+ let pendingNews,shownPost,shownLang;
  function releaseTicket(){
   if(usingTicket())return;
   if(pendingSeason){
@@ -202,17 +218,24 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
    ticketState={};departure(lang,schedules);
   }
   if(pendingNews)news(...pendingNews);
+  if(pendingDeparture)departure(...pendingDeparture);
  }
  ticket.addEventListener('pointerleave',releaseTicket);
  ticket.addEventListener('blur',releaseTicket);
- function news(lang,post,open){
+ function news(lang,post,open,pending){
   pendingNews=null;
   if(post&&usingTicket()){
-   pendingNews=[lang,post,open];return;
+   pendingNews=[lang,post,open,pending];return;
   }
+  if(post&&post===shownPost&&lang===shownLang)return;
+  waitingForNews=pending;
+  shownPost=post;shownLang=lang;
   bulletin.hidden=!post;ticket.hidden=!!post;
   bulletin.replaceChildren();
-  if(!post)return;
+  if(!post){
+   if(ticketState.lang)departure(lang,ticketState.schedules);
+   return;
+  }
   const a=announcementLabels(lang),c=insightCopy(lang);
   const scene=el('span','ticket-scene'),text=el('span','ticket-copy'),kicker=el('span','ticket-next');
   const marker=post.priority?a[post.priority]:post.pinned;

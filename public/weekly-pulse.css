@@ -129,7 +129,11 @@
 @media(pointer:coarse){
  :is(#home,.weekly-pulse) .wp-card button{min-height:44px}
 }
-@media(prefers-reduced-motion:no-preference){
+@media screen and (prefers-reduced-motion:no-preference){
+ /* Keep the full hit area observable until the trace starts. A clip on
+    the observed box would also clip its intersection with the viewport. */
+ .wp-line[data-motion]:not(.wp-bands){opacity:0}
+ .wp-days[data-motion] .wp-bar,.wp-line[data-motion] .wp-stick{transform-origin:50% 100%;transform:translateX(-50%) scaleY(0)}
  .wp-line.play:not(.wp-bands){animation:wp-trace .9s ease-out both}
  .wp-days.play .wp-bar,.wp-line.play .wp-stick{transform-origin:50% 100%;animation:wp-rise .8s cubic-bezier(.22,.6,.25,1) both}
 }
