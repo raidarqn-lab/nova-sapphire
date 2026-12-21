@@ -49,7 +49,7 @@ Always include English, French, Spanish, Portuguese, Vietnamese, Korean, and Ger
 | KO | 한국어 |
 | DE | Deutsch |
 
-The website shows one selected language at a time and offers all seven. English is the proposed editorial source. Portuguese, French, and Spanish regional preferences remain open. Review first-pass translations with fluent members before launch.
+Use Brazilian Portuguese (você), French with vous, and Spanish with tú. Choose French and Spanish wording that members across regions can understand. The Passport uses one translation per language. Regional links such as pt-PT, fr-CA and es-MX use the same pt, fr and es catalogs as other regional variants. A member can change the page language independently of their preferred language on their profile.
 
 Translate the title, required action, deadline, warnings, image descriptions, and supporting information. Preserve NOVA, player names, URLs, and numbers. Check game terminology against the corresponding in-game language. Keep all editions on the same revision; mark any fallback clearly.
 

@@ -62,3 +62,27 @@ test('Chinese locales retain the selected writing system',async()=>{
  for(const tag of ['zh','zh_CN','zh-SG','zh-Hans-CN'])assert.equal(languageCode(tag),'zh-CN');
  for(const tag of ['zh-TW','zh_HK','zh-Hant','zh-Hant-MO'])assert.equal(languageCode(tag),'zh-TW');
 });
+
+test('regional Passport links use the shared account and sign-in translations',async()=>{
+ const {languageCode}=await import('../public/passport-language.js');
+ const {translations}=await import('../public/intake-i18n.js');
+ for(const [code,tags,label] of [
+  ['pt',['pt-BR','pt_PT'],'Nome de usuário'],
+  ['fr',['fr-FR','fr_CA'],'Nom d’utilisateur'],
+  ['es',['es-MX','es_ES','es-419'],'Nombre de usuario']
+ ]){
+  for(const tag of tags)assert.equal(languageCode(tag),code);
+  assert.equal(translations[code].username,label);
+  for(const key of ['loginPrompt','usernameChanged','newUsername','changeUsername','usernameTaken']){
+   assert.ok(translations[code][key].toLowerCase().includes(label.toLowerCase()),code+' '+key);
+  }
+  assert.ok(translations[code].preferredLanguageHelp);
+ }
+});
+test('sign-in and both Passport imports load the same version of the translations',async()=>{
+ const read=file=>readFile(new URL('../public/'+file,import.meta.url),'utf8');
+ const login=await read('login.js'),html=await read('intake.html');
+ const modulePath=login.match(/from '(\.\/intake-i18n\.js\?v=[^']+)'/)[1];
+ const {imports}=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
+ for(const version of ['zh-1','stacked-2'])assert.equal(imports['./intake-i18n.js?v='+version],modulePath);
+});
