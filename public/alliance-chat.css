@@ -55,6 +55,7 @@
 #home .chat-copy{margin-inline-start:auto}
 #home .alliance-chat :is(.chat-more,.chat-expand){display:block;margin:3px auto;min-height:38px}
 #home .alliance-chat [hidden]{display:none!important}
+#home .alliance-chat .chat-feed>button{justify-self:center;border-color:var(--md-accent);background:var(--md-surface)}
 #home .chat-empty{text-align:center;margin:0;font-size:15px}
 @container chat (max-width:570px){
  #home .alliance-chat .chat-tools{padding:12px;gap:6px}

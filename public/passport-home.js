@@ -1,4 +1,4 @@
-import {mountAllianceChat} from './alliance-chat.js?v=1';
+import {mountAllianceChat} from './alliance-chat.js?v=2';
 import {mountAnnouncements} from './passport-announcements.js?v=board-1';
 import {mountBriefing,personalScore,briefCopy} from './passport-briefing.js?v=dashboard-1';
 import {copy as performanceText} from './performance-copy.js';
@@ -236,9 +236,11 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   return response.json();
  }
  async function refresh(force=false){
-  if(!active()||document.hidden||pending)return;
+  if(!active()||document.hidden)return;
   if(!token||token!==getMemberToken()){host.replaceChildren();return;}
-  chat(lang);refreshNotices();
+  chat(lang);
+  if(pending)return;
+  refreshNotices();
   if(refreshClock()){brief.greet(lang,stamp);drawTrains();drawScores();}
   else{brief.departure(lang,schedules);brief.upcoming(lang,board);}
   if(Date.now()-last<90000)return;

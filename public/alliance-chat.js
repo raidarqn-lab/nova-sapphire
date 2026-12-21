@@ -1,3 +1,5 @@
+import {announcementLabels} from './passport-announcements.js?v=board-1';
+import {helpText} from './passport-help-copy.js?v=zh-1';
 import {avatarInitials} from './passport-summary.js?v=zh-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
@@ -14,6 +16,19 @@ const words={
  vi:'Chuẩn bị Mùa 5|Thông báo liên minh|Tất cả|Đã ghim|Tất cả nhãn|Sao chép|Đã chép|Tin cũ hơn|Thu gọn|Đọc thêm|Chưa có tin nhắn|Thử lại|Ảnh không có sẵn|Đã sửa|Thành viên liên minh',
  'zh-CN':'第5赛季备战|联盟公告|全部|置顶|所有标签|复制|已复制|更早的消息|收起|展开|暂无消息|重试|照片暂不可用|已编辑|联盟成员',
  'zh-TW':'第5賽季備戰|聯盟公告|全部|置頂|所有標籤|複製|已複製|更早的訊息|收起|展開|暫無訊息|重試|相片暫時無法使用|已編輯|聯盟成員'
+};
+const membership={
+ en:'Sign in with an active NvSP member or leadership account to read announcements.',
+ es:'Inicia sesión con una cuenta activa de miembro o líder de NvSP para ver los anuncios.',
+ fr:'Connectez-vous avec un compte actif de membre ou de responsable NvSP pour lire les annonces.',
+ pt:'Entre com uma conta ativa de membro ou líder da NvSP para ler os avisos.',
+ de:'Melde dich mit einem aktiven NvSP-Mitglieds- oder Leitungskonto an, um Ankündigungen zu lesen.',
+ ar:'سجل الدخول بحساب عضو أو قائد نشط في NvSP لقراءة الإعلانات.',
+ ko:'활성 NvSP 연맹원 또는 운영진 계정으로 로그인하면 공지를 읽을 수 있습니다.',
+ id:'Masuk dengan akun anggota atau pemimpin NvSP yang aktif untuk membaca pengumuman.',
+ vi:'Đăng nhập bằng tài khoản thành viên hoặc lãnh đạo NvSP đang hoạt động để đọc thông báo.',
+ 'zh-CN':'请使用有效的 NvSP 成员或管理账号登录以阅读公告。',
+ 'zh-TW':'請使用有效的 NvSP 成員或管理帳號登入以閱讀公告。'
 };
 function el(tag,cls,text){
  const node=document.createElement(tag);node.className=cls;
@@ -81,7 +96,9 @@ export function mountAllianceChat(brief,token,active){
  labels.onchange=()=>{label=labels.value;filter(pinned);};
  more.className='chat-more';expand.className='chat-expand';
  bar.append(all,pin,labels);top.append(title,bar);
- box.hidden=true;box.append(top,feed,more,expand);brief.querySelector('.md-profile').after(box);
+ box.hidden=true;box.append(top,feed,more,expand);
+ const profile=brief.querySelector('.md-profile');
+ if(profile)profile.after(box);else brief.prepend(box);
  function paint(){
   w=(words[lang]||words.en).split('|');season.textContent=w[0];
   title.textContent=w[1];box.setAttribute('aria-label',w[1]);
@@ -92,10 +109,18 @@ export function mountAllianceChat(brief,token,active){
  function clear(){
   generation++;box.hidden=true;feed.replaceChildren();labels.replaceChildren();label=last='';latest=0;
  }
+ function notice(text,retry){
+  bar.hidden=more.hidden=expand.hidden=true;
+  const status=el('p','chat-empty',text);status.setAttribute('role','status');
+  feed.replaceChildren(status);
+  if(retry)feed.append(btn(w[11],load));
+  box.hidden=false;
+ }
  async function load(){
   if(!token||token!==getMemberToken()){clear();return;}
   if(!active()||document.hidden)return;
   latest=Date.now();
+  if(!last)notice(helpText(lang,21),false);
   const id=++generation,rows=[];
   try{
    let data,before;
@@ -106,7 +131,8 @@ export function mountAllianceChat(brief,token,active){
     if(!res.ok)throw Error();
     data=await res.json();
     if(id!==generation)return;
-    if(token!==getMemberToken()||data?.allowed===false){clear();return;}
+    if(token!==getMemberToken()){clear();return;}
+    if(data?.allowed===false){clear();paint();notice(membership[lang]||membership.en,true);return;}
     if(data?.allowed!==true||data.canManage!==false||!Array.isArray(data.posts)||data.posts.some(p=>p.private!==undefined))throw Error();
     rows.push(...data.posts);before=rows.at(-1)?.ref;
    }while(data.more&&data.posts.length&&rows.length<limit);
@@ -121,15 +147,15 @@ export function mountAllianceChat(brief,token,active){
    const rendered=displayed.map(p=>message(p,w,lang));
    feed.replaceChildren(...rendered.map(r=>r.article));
    if(!displayed.length)feed.append(el('p','chat-empty',w[10]));
-   box.hidden=false;more.hidden=limit===2||!data.more;
+   box.hidden=bar.hidden=false;more.hidden=limit===2||!data.more;
    expand.hidden=limit===2&&rows.length<=2&&!data.more;
    expand.textContent=limit===2?w[2]+' · '+data.total+'  ›':w[8];
    for(const r of rendered)r.measure();
    feed.scrollTop=old;last=key;
   }catch{
    if(id!==generation)return;
-   clear();box.hidden=false;more.hidden=expand.hidden=true;
-   feed.append(btn(w[11],load));
+   clear();paint();
+   if(token===getMemberToken())notice(announcementLabels(lang)[4],true);
   }
  }
  return function update(locale){

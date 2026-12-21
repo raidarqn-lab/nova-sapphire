@@ -9,7 +9,7 @@ import {contactCopy} from './discord-contact-copy.js?v=discord-panel-1';
 import {detailSearchEntries} from './passport-details-index.js?v=stacked-2';
 import {mountMatches} from './passport-win-win.js?v=entry-1';
 import {mountClocks} from './passport-clocks.js?v=1';
-import {mountHome} from './passport-home.js?v=alliance-1';
+import {mountHome} from './passport-home.js?v=alliance-2';
 import {mountPerformance} from './passport-performance.js?v=loading-1';
 import {copy as eventCopy} from './performance-copy.js';
 import {mountPassportAvatar} from './passport-summary.js?v=zh-1';
