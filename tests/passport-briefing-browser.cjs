@@ -221,7 +221,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await at('#dashboard-trains').getByText('No published trains yet').waitFor();
  await back.click();
  state='offline';await page.reload();await at('.nv-retry').waitFor();
- assert.equal(await at('.weekly-pulse').isVisible(),false);
+ assert.equal(await at('.weekly-pulse .wp-card').count(),0);
+ assert(await at('.weekly-pulse .nv-retry').isVisible());
  state='paired';await at('.nv-retry').press('Enter');
  await at('.wp-mine').waitFor();
  assert.equal(await at('.nv-retry').count(),0);

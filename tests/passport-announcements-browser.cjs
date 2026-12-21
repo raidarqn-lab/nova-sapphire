@@ -27,7 +27,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   if(action==='member-leaderboards')json={home:{week:'2026-12-07',vs:[],donations:[],personal:{},storms:[],meteorite:[]}};
   // Chat previews and portal notices are independent consumers of member-content.
   if(action==='member-content'&&kind==='nvsp-announcements')return r.fulfill({json:{allowed:false}});
-  if(action==='member-content' && ++tries===1)return r.fulfill({status:503,json:{error:'Unavailable'}});
+  if(action==='member-content' && ++tries<=2)return r.fulfill({status:503,json:{error:'Unavailable'}});
   if(action==='member-content')json=[
     {id:'2',kind:'announcement',title:'Weekly awards',body:'Look at this week’s winners.',payload:{announcementCategory:'rewards'},status:'published'},
     {id:'1',kind:'announcement',title:'Train schedule for Sunday',status:'published',updatedAt:'2026-12-10T23:15:00Z',body:'Check the conductor list before reset.\nIf you’re away, update your availability in Player Details.',endsAt:'2026-12-12T07:19:00Z',payload:{announcementCategory:'trains',priority:'urgent',imageUrl:'https://passport.test/assets/frontier/train.webp'}},
@@ -41,15 +41,20 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.emulateMedia({reducedMotion:"reduce"});
  await page.clock.install({time:new Date('2026-12-12T07:17:55Z')});
  await page.clock.pauseAt(new Date('2026-12-12T07:18:00Z'));
+ const failed=page.waitForResponse(r=>r.status()===503);
  await page.goto('https://passport.test/announcements.html');
 
  const box=page.locator('#announcements .member-notices');
  await page.waitForURL('**/intake.html#announcements');
  await page.locator('#announcements').waitFor();
  assert.equal(await page.locator('#home .member-notices').count(),0);
+ // Keep the temporary failure through one bounded automatic retry.
+ await failed;
+ await page.waitForTimeout(100);
+ await page.clock.fastForward(1500);
  await box.locator('.notice-status button').click();
  await box.locator('.notice-toggle').waitFor();
- assert.equal(tries,2);
+ assert.equal(tries,3);
  assert.equal(await box.locator('.notice-post').count(),2);
  assert.equal(await box.locator('.notice-heading .notice-topic svg').count(),2);
  assert.deepEqual(await box.locator('.notice-heading .notice-topic').allTextContents(),['Trains','Rewards']);
@@ -87,7 +92,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.doesNotMatch(await preview.innerText(),/Secret test|Train schedule/);
  await preview.press('Enter');
  await box.waitFor();
- assert.equal(tries,2,'Reopening announcements must reuse the existing read');
+ assert.equal(tries,3,'Reopening announcements must reuse the existing read');
  assert.deepEqual(errors,[]);
  console.log('Reader passed');
  }finally{await browser.close();}

@@ -80,7 +80,7 @@ function jump(node){
  node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:'start'});
 }
 
-export function mountBriefing(host,{profile,edit,community,performancePanel,selectBoard,showTrain,refresh}){
+export function mountBriefing(host,{profile,edit,community,performancePanel,selectBoard,showTrain,refresh,retryTrain}){
  const root=el('div','brief'),greeting=el('div','brief-greeting'),hello=el('div');
  const avatar=action('brief-avatar md-edit',edit),picture=mountPassportAvatar(avatar);
  const heading=el('div','brief-heading'),growth=action('',()=>navigate('journal'));
@@ -178,7 +178,7 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   const scene=el('span','ticket-scene');scene.setAttribute('aria-hidden','true');
   scene.append(el('span','ticket-engine'));
   ticket.replaceChildren(scene,text);
-  ticket.onclick=schedules===false?refresh:()=>showTrain(next);
+  ticket.onclick=schedules===false?retryTrain:()=>showTrain(next);
   if(!next&&Array.isArray(schedules)){
    const season=document.querySelector('.season-prep');
    kicker.textContent='NvSP  ·  1616';
@@ -208,9 +208,9 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   const link=el('span','ticket-link',c.read);link.append(el('i','nv-pulse'));text.append(link);
   bulletin.dataset.priority=post.priority||0;bulletin.append(scene,text);bulletin.onclick=open;
  }
- function results(lang,board,selected){
+ function results(lang,board,selected,staleAt){
   growth.textContent=homeCopy(lang)[2]+' ↗';
-  overview(lang,board,briefCopy(lang),selected);
+  overview(lang,board,briefCopy(lang),selected,staleAt);
  }
  return {greet,departure,news,results,menuState};
 }

@@ -1,3 +1,5 @@
+import {checked,memberRead,transient} from './passport-reads.js';
+import {updateNotice} from './brief-status.js';
 import {announcementLabels} from './passport-announcements.js?v=board-1';
 import {avatarInitials} from './passport-summary.js?v=zh-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
@@ -111,7 +113,7 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
  const bar=el('div','chat-filter'),feed=el('div','chat-feed');
  const season=document.querySelector('.season-prep');
  let lang='en',w,latest=0,generation=0,pinned=false,limit=25,last='',label='';
- let open=false,posts=[],hasMore=false,scroll=0,headline,failed=false;
+ let filterKey,loadedAt,open=false,posts=[],hasMore=false,scroll=0,headline,failed=false;
  const all=btn('',()=>filter(false)),pin=btn('',()=>filter(true)),labels=el('select','');
  const expand=btn('',()=>toggle(!open));
  const more=btn('',()=>{limit+=25;load(true)});
@@ -184,6 +186,7 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
   searchLoaded();feed.scrollTop=scroll;
  }
  function clear(){
+  updateNotice(box);filterKey=loadedAt=null;
   headline=null;failed=false;onHeadline(null);generation++;box.hidden=true;open=false;scroll=0;posts=[];hasMore=false;
   feed.replaceChildren();previews.replaceChildren();labels.replaceChildren();
   label=last=search.value='';matches.hidden=true;pinned=false;limit=25;latest=0;
@@ -199,17 +202,20 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
  async function load(append=false){
   if(!token||token!==getMemberToken()){clear();return}
   if(!active()||document.hidden)return;
+  const scope=JSON.stringify([lang,pinned,label]);
   latest=Date.now();
+  if(box.querySelector(':scope > .brief-update'))updateNotice(box,lang,loadedAt,null,w[11],true);
   reader.setAttribute('aria-busy','true');more.disabled=true;
   const id=++generation,rows=append?[...posts]:[];
   try{
    let data,before=rows.at(-1)?.ref;
    do{
-    const res=await fetch(bountyConnection.endpoint,{method:'POST',redirect:'error',cache:'no-store',credentials:'omit',
+    data=await memberRead(token,async()=>{
+     const res=await fetch(bountyConnection.endpoint,{method:'POST',redirect:'error',cache:'no-store',credentials:'omit',
      headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},
      body:JSON.stringify({action:'member-content',kind:'nvsp-announcements',pinned,label,before}),signal:AbortSignal.timeout(15000)});
-    if(!res.ok)throw Error();
-    data=await res.json();
+     return checked(res).json();
+    },{priority:brief.hidden?-1:2,current:()=>id===generation});
     if(id!==generation)return;
     if(token!==getMemberToken()){clear();return}
     if(data?.allowed===false){clear();paint();notice(membership[lang]||membership.en);return}
@@ -217,6 +223,7 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
     rows.push(...data.posts);before=rows.at(-1)?.ref;
    }while(data.more&&data.posts.length&&rows.length<(open?limit:2));
    const key=JSON.stringify([lang,pinned,label,data.more,data.pins,data.labels,rows.map(({portrait,...p})=>p)]);
+   filterKey=scope;loadedAt=Date.now();updateNotice(box);
    if(key===last)return;
    if(open)scroll=feed.scrollTop;
    pin.textContent=w[3]+' · '+data.pins.length;
@@ -233,8 +240,12 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
    posts=rows;hasMore=Boolean(data.more&&data.posts.length);
    draw();last=key;
    if(!brief.hidden&&!open&&posts.length)toggle(true);
-  }catch{
+  }catch(error){
    if(id!==generation)return;
+   if(scope===filterKey&&posts.length&&transient(error)&&token===getMemberToken()){
+    updateNotice(box,lang,loadedAt,()=>load(append),w[11]);
+    return;
+   }
    clear();paint();
    if(token===getMemberToken())notice(announcementLabels(lang)[4]);
   }finally{

@@ -14,6 +14,8 @@
 
 ## Portal updates
 
+Home loads weekly results and train schedules independently. A temporary failure gets one automatic retry. If a refresh still fails, check the time of the last successful update and use **Try again** in the affected section. If the first sign-in check is interrupted, retry from the same screen.
+
 Announcements have a permanent home and a featured spot on the daily brief. Personal comparisons use up to six completed weeks. Two weeks fill the chart, a single reading appears as a bar and gaps stay visible. Verified leaders can use their own chart when entering through the Hub. Hold charts are private to the linked player. The shared weekly list contains names and overall VS and donation amounts. The Portal updates guide is available in all 11 Passport languages.
 
 ## Publishing Player Passport
@@ -139,3 +141,9 @@ Signed-in NvSP members can open **All messages**, filter by **Pinned** or label 
 The expanded announcement feed shows a Frontier tank patrol in daylight or a Sapphire helicopter over a shielded base at night. The compact preview keeps the focus on message text. Only the selected SVG is requested. The CSS keeps the scene at the lower edge and the text on solid bubbles. The [paired gallery illustrations](https://join1616.com/Sapphire/#directory/nova/scenes) are separate, full-frame editions.
 
 Build with `node scripts/build-pages.js` and run `node tests/alliance-chat-browser.cjs` using the local Playwright and Chrome paths. The fixture intercepts requests and exercises both themes, labels, pins, copy and pagination.
+
+### Checking loading and recovery
+
+Home limits concurrent reads to two per page. Private results stay in the current session and are cleared on access loss. Sign-out, alerts and saves bypass the queue. Never replay a save or a sign-in callback.
+
+Run `npm test` for queue and application checks. For the offline recovery suite, use Node 24, Playwright with Chromium and PGlite. Set `PLAYWRIGHT_MODULE`, `CHROME_BIN` and `PGLITE_MODULE` if installed outside the project, then run `npm run test:recovery`. This builds Pages, intercepts requests in the browser and compares brief and expanded results in an in-memory database.
