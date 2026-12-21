@@ -1,6 +1,7 @@
 import {arrive} from './content-flow.js?v=1';
-import {checked,memberRead,transient} from './passport-reads.js';
+import {checked,denied,memberRead,transient} from './passport-reads.js';
 import {updateNotice} from './brief-status.js';
+import {searchCopy} from './passport-search.js';
 import {announcementLabels} from './passport-announcements.js?v=board-1';
 import {avatarInitials} from './passport-summary.js?v=zh-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
@@ -20,8 +21,8 @@ const words={
  'zh-TW':'第5賽季備戰|聯盟公告|全部|置頂|所有標籤|複製|已複製|更早的訊息|收起|展開|暫無訊息|重試|相片暫時無法使用|已編輯|聯盟成員'
 };
 const searchLabels={
- en:'Search loaded messages',fr:'Rechercher dans les messages chargés',es:'Buscar en los mensajes cargados',
- pt:'Pesquisar nas mensagens carregadas',de:'Geladene Nachrichten durchsuchen',id:'Cari di pesan yang dimuat',
+ en:'Search loaded messages',fr:'Chercher dans les messages chargés',es:'Buscar en mensajes cargados',
+ pt:'Buscar nas mensagens carregadas',de:'Geladene Nachrichten suchen',id:'Cari di pesan yang dimuat',
  vi:'Tìm trong tin nhắn đã tải',ar:'بحث في الرسائل المحمّلة',ko:'불러온 메시지 검색',
  'zh-CN':'搜索已加载的消息','zh-TW':'搜尋已載入的訊息'
 };
@@ -76,7 +77,7 @@ function localizeGuide(guide,lang){
  guide.textContent=factoryLabels[code];
  guide.href='https://join1616.com/S5/coffee-factories/?lang='+code;
 }
-function message(post,w,lang){
+function message(post,w,lang,dates){
  const article=el('article','chat-row'),face=el('span','chat-avatar',avatarInitials(post.name));
  face.setAttribute('aria-hidden','true');
  // Only accept signed copies in Nova's own private portrait bucket.
@@ -88,15 +89,19 @@ function message(post,w,lang){
  const bubble=el('div','chat-bubble'),head=el('div','chat-head'),foot=el('div','chat-foot');
  const body=el('div','chat-text',post.text);body.dir='auto';body.translate=false;
  const name=el('bdi','',post.name==='Alliance member'?w[14]:post.name);name.translate=false;
+ // The accent is decorative. Only the verified name and portrait identify a sender.
+ let tint=0;
+ for(const char of name.textContent)tint=(tint*31+char.codePointAt(0))%7;
+ article.dataset.tint=tint;
  head.append(name);
- if(post.pinned)head.append(el('span','chat-tag',w[3]));
- if(post.edited)head.append(el('small','',w[13]));
- const date=new Date(post.sent),time=el('time','',date.toLocaleString(lang,{
-  timeZone:'Etc/GMT+2',month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
- }));
- time.dateTime=date.toISOString();head.append(time);
+ if(post.pinned)head.append(el('span','chat-tag chat-pin',w[3]));
+ for(const label of post.labels)head.append(el('bdi','chat-tag',label));
+ const date=new Date(post.sent),day=el('span','chat-day',dates.day.format(date));
+ const time=el('time','',dates.clock.format(date));
+ time.dateTime=date.toISOString();
+ time.title=day.textContent+' · '+time.textContent+' UTC−2';
+ time.setAttribute('aria-label',time.title);
  bubble.append(head);
- for(const label of post.labels)bubble.append(el('bdi','chat-tag',label));
  bubble.append(body);
  if(post.factoryGuide){
   const guide=el('a','chat-guide');
@@ -109,20 +114,25 @@ function message(post,w,lang){
  if(post.text){
   const copy=btn(w[5],async()=>{
    try{
-    await navigator.clipboard.writeText(post.text);copy.textContent=w[6];
-    setTimeout(()=>copy.textContent=w[5],1800);
+    await navigator.clipboard.writeText(post.text);
+    copy.title=copy.textContent=w[6];copy.classList.add('copied');
+    setTimeout(()=>{copy.title=copy.textContent=w[5];copy.classList.remove('copied')},1800);
    }catch{
     body.classList.remove('clamp');
     const r=document.createRange(),s=window.getSelection();
     r.selectNodeContents(body);s.removeAllRanges();s.addRange(r);
    }
   });
-  copy.className='chat-copy';copy.setAttribute('aria-live','polite');foot.append(copy);
+  copy.title=w[5];copy.className='chat-copy';copy.setAttribute('aria-live','polite');foot.append(copy);
  }
- bubble.append(foot);article.append(face,bubble);
- return {article,measure(){
-  body.classList.add('clamp');
-  if(body.scrollHeight<=body.clientHeight+1)return;
+ if(post.edited)foot.append(el('small','',w[13]));
+ foot.append(time);bubble.append(foot);article.append(day,face,bubble);
+ body.classList.add('clamp');
+ return {article,body,measure(){
+  if(!body.classList.contains('clamp')||!body.clientWidth)return;
+  const current=foot.querySelector('[aria-expanded]');
+  if(body.scrollHeight<=body.clientHeight+1){current?.remove();return}
+  if(current)return;
   const expand=btn(w[9],()=>{
    const clipped=body.classList.toggle('clamp');
    expand.setAttribute('aria-expanded',String(!clipped));expand.textContent=clipped?w[9]:w[8];
@@ -150,27 +160,46 @@ export function mountAllianceChat(brief,token,active,onPosts=()=>{}){
  const box=el('section','alliance-chat'),strip=el('div','chat-strip'),title=el('h2','');
  const previews=el('div','chat-previews'),reader=el('div','chat-reader');
  const bar=el('div','chat-filter'),feed=el('div','chat-feed');
+ feed.setAttribute('role','region');feed.tabIndex=0;
+ // Recheck clamped text after a narrow resize or a refresh behind another page.
+ let blocked=false;
+ const measureText=new WeakMap();
+ const measurements=new ResizeObserver(entries=>{
+  for(const entry of entries){
+   if(entry.contentRect.width)measureText.get(entry.target)?.();
+  }
+ });
  const season=document.querySelector('.season-prep');
  let lang='en',w,latest=0,generation=0,pinned=false,limit=25,last='',label='';
  let requested,filterKey,loadedAt,open=false,posts=[],hasMore=false,scroll=0,failed=false;
  const all=btn('',()=>filter(false)),pin=btn('',()=>filter(true)),labels=el('select','');
- const expand=btn('',()=>toggle(!open));
+ const expand=btn('',()=>toggle(!open)),groupName=el('span','chat-name');
+ const group=el('span','chat-group');
+ group.append(groupName,el('small','','NvSP · 1616'));expand.append(group);
  const more=btn('',()=>{limit+=25;load(true)});
  labels.onchange=()=>{label=labels.value;filter(pinned)};
- more.className='chat-more';expand.className='chat-expand';
+ more.className='chat-more';expand.className='chat-expand';pin.className='chat-pins';
  reader.id='alliance-reader';expand.setAttribute('aria-controls',reader.id);
  reader.hidden=box.hidden=true;
  const search=el('input','chat-search'),matches=el('output','chat-matches');
  search.type='search';search.autocomplete='off';matches.hidden=true;
- bar.append(all,pin,labels,search,matches);reader.append(bar,feed,more);
+ const find=el('div','chat-find'),noMatch=el('p','chat-empty');
+ find.append(search,matches);bar.append(all,pin,labels,find);reader.append(bar,feed,more);
  function searchLoaded(){
   const term=search.value.trim().toLocaleLowerCase(lang);
-  let count=0;
+  let count=0,lastDate;
   for(const [i,post] of posts.entries()){
    const row=feed.children[i];if(!row)continue;
-   row.hidden=!!term&&![post.name,post.text,...post.labels].some(v=>v?.toLocaleLowerCase(lang).includes(term));
-   if(!row.hidden)count++;
+   row.hidden=!!term&&![post.name==='Alliance member'?w[14]:post.name,post.text,...post.labels].some(v=>v?.toLocaleLowerCase(lang).includes(term));
+   if(!row.hidden){
+    const day=row.querySelector('.chat-day');
+    day.hidden=day.textContent===lastDate;
+    lastDate=day.textContent;count++;
+   }
   }
+  if(posts.length&&!count){
+   noMatch.textContent=(searchCopy[lang]||searchCopy.en)[3];feed.append(noMatch);
+  }else noMatch.remove();
   matches.hidden=!term||!posts.length;
   matches.textContent=matches.hidden?'':count.toLocaleString(lang)+' / '+posts.length.toLocaleString(lang);
  }
@@ -183,7 +212,7 @@ export function mountAllianceChat(brief,token,active,onPosts=()=>{}){
   for(const guide of feed.querySelectorAll('.chat-guide'))localizeGuide(guide,lang);
   w=(words[lang]||words.en).split('|');season.textContent=w[0];
   search.placeholder=searchLabels[lang]||searchLabels.en;search.setAttribute('aria-label',search.placeholder);
-  box.setAttribute('aria-label',w[1]);expand.textContent=w[1];
+  box.setAttribute('aria-label',w[1]);groupName.textContent=w[1];feed.setAttribute('aria-label',pinned?w[3]:w[2]);
   all.textContent=w[2];pin.textContent=w[3];labels.setAttribute('aria-label',w[4]);more.textContent=w[7];
   all.setAttribute('aria-pressed',String(!pinned));pin.setAttribute('aria-pressed',String(pinned));
  }
@@ -197,13 +226,15 @@ export function mountAllianceChat(brief,token,active,onPosts=()=>{}){
   row.tabIndex=-1;row.focus({preventScroll:true});
   row.scrollIntoView({block:full?(row.offsetHeight>feed.clientHeight?'start':'center'):'nearest'});
  }
- function toggle(value,index,full=false){
+ // Opening the page automatically must not move focus out of another control.
+ function openReader(){toggle(true,null,false,false)}
+ function toggle(value,index,full=false,focus=true){
   if(token!==getMemberToken()){clear();return}
   if(open)scroll=feed.scrollTop;
   open=value;
   draw();
   if(index!=null)focusRow(index,full);
-  else expand.focus({preventScroll:true});
+  else if(focus)expand.focus({preventScroll:true});
   if(open&&posts.length<limit&&hasMore)load(true);
  }
  reader.onkeydown=e=>{
@@ -216,6 +247,7 @@ export function mountAllianceChat(brief,token,active,onPosts=()=>{}){
   box.classList.toggle('open',open);
   reader.hidden=!open;previews.hidden=open;
   bar.hidden=false;more.hidden=!open||!hasMore;
+  measurements.disconnect();
   previews.replaceChildren();feed.replaceChildren();matches.hidden=true;
   if(box.hidden)return;
   if(!posts.length){
@@ -225,13 +257,22 @@ export function mountAllianceChat(brief,token,active,onPosts=()=>{}){
    previews.append(...posts.slice(0,2).map((post,i)=>preview(post,w,lang,()=>toggle(true,i))));
    return;
   }
-  const rendered=posts.map(post=>message(post,w,lang));
+  // Dates and times share the server day boundary, including after a search.
+  const dates={
+   day:new Intl.DateTimeFormat(lang,{day:'numeric',month:'short',year:'numeric',timeZone:'Etc/GMT+2'}),
+   clock:new Intl.DateTimeFormat(lang,{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Etc/GMT+2'})
+  };
+  const rendered=posts.map(post=>message(post,w,lang,dates));
   feed.append(...rendered.map(r=>r.article));
-  for(const r of rendered)r.measure();
+  for(const {body,measure} of rendered){
+   measureText.set(body,measure);measurements.observe(body);
+   measure();
+  }
   searchLoaded();feed.scrollTop=scroll;
   arrive('messages',feed);
  }
  function clear(){
+  measurements.disconnect();
   updateNotice(box);requested=filterKey=loadedAt=null;
   failed=false;onPosts([]);generation++;box.hidden=true;open=false;scroll=0;posts=[];hasMore=false;
   feed.replaceChildren();previews.replaceChildren();labels.replaceChildren();
@@ -242,14 +283,14 @@ export function mountAllianceChat(brief,token,active,onPosts=()=>{}){
   failed=true;onPosts(false);box.classList.remove('open');
   title.textContent=w[1];bar.hidden=more.hidden=previews.hidden=true;
   const status=el('p','chat-empty',text);status.setAttribute('role','status');
-  feed.replaceChildren(status,btn(w[11],()=>load()));
+  feed.replaceChildren(status,btn(w[11],()=>{blocked=false;load()}));
   box.hidden=reader.hidden=false;
  }
  function showRecent(rows){
   // Pin previews without changing the order of the archive or loading older pages.
   onPosts(rows.slice(0,25).filter(p=>p.ref!=null&&p.text?.trim())
    .sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned))
-   .map(p=>({ref:p.ref,title:p.text,name:p.name==='Alliance member'?w[14]:p.name,date:p.sent,pinned:p.pinned?w[3]:''})));
+   .map(p=>({ref:p.ref,title:p.text,name:p.name==='Alliance member'?w[14]:p.name,date:p.sent,pinned:p.pinned?w[3]:''})),rows.length>0);
  }
  async function load(append=false){
   if(!token||token!==getMemberToken()){clear();return}
@@ -273,7 +314,7 @@ export function mountAllianceChat(brief,token,active,onPosts=()=>{}){
     },{priority:brief.hidden?-1:2,current:()=>id===generation});
     if(id!==generation)return;
     if(token!==getMemberToken()){clear();return}
-    if(data?.allowed===false){clear();paint();notice(membership[lang]||membership.en);return}
+    if(data?.allowed===false){blocked=true;clear();paint();notice(membership[lang]||membership.en);return}
     if(data?.allowed!==true||data.canManage!==false||!Array.isArray(data.posts)||data.posts.some(p=>p.private!==undefined))throw Error();
     const page=await Promise.all(data.posts.map(withAcademyGuide));
     if(id!==generation)return;
@@ -298,14 +339,14 @@ export function mountAllianceChat(brief,token,active,onPosts=()=>{}){
    posts=rows;hasMore=Boolean(data.more&&data.posts.length);
    draw();last=key;
    if(selected!=null&&focused)focusRow(posts.findIndex(post=>post.ref===selected),!!focused.querySelector('[aria-expanded=true]'));
-   if(!brief.hidden&&!open&&posts.length)toggle(true);
+   if(!brief.hidden&&!open&&posts.length)openReader();
   }catch(error){
    if(id!==generation)return;
    if(scope===filterKey&&posts.length&&transient(error)&&token===getMemberToken()){
     updateNotice(box,lang,loadedAt,()=>load(append),w[11]);
     return;
    }
-   clear();paint();
+   blocked=denied(error);clear();paint();
    if(token===getMemberToken())notice(announcementLabels(lang)[4]);
   }finally{
    if(id===generation){
@@ -318,8 +359,8 @@ export function mountAllianceChat(brief,token,active,onPosts=()=>{}){
   const changed=lang!==locale;lang=locale;
   if(changed||!w)paint();
   if(!token||token!==getMemberToken()){clear();return}
-  if(changed||Date.now()-latest>25000)load();
-  if(!brief.hidden&&!failed&&!open&&posts.length)toggle(true);
+  if(!blocked&&(changed||Date.now()-latest>25000))load();
+  if(!brief.hidden&&!failed&&!open&&posts.length)openReader();
  };
 
  function openRequested(){
@@ -338,7 +379,7 @@ export function mountAllianceChat(brief,token,active,onPosts=()=>{}){
  };
  update.enter=()=>{
   requested=null;
-  if(!failed&&!open&&posts.length)toggle(true);
+  if(!failed&&!open&&posts.length)openReader();
  };
  return update;
 }
