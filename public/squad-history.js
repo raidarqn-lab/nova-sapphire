@@ -14,10 +14,20 @@ export function renderSquadHistory(root,record){root.replaceChildren();root.clas
   const last=observed.at(-1);let start=points.indexOf(last);while(start>0&&points[start-1].squad?.type===last.squad.type&&known(points[start-1].squad.power))start--;const first=points[start];
   const summary=el('div');summary.className='growth-summary';for(const [label,value] of [[t('latest'),fmt(last.squad.power)],[t('change'),first===last?t('baseline'):(last.squad.power-first.squad.power>=0?'+':'')+fmt(last.squad.power-first.squad.power)],[t('type'),t(last.squad.type)]]){const item=el('div',label);item.append(el('strong',value));summary.append(item);}chart.append(summary);
   if(observed.length<2){chart.append(el('p',t('firstReading')));return;}
-  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.classList.add('growth-chart');svg.setAttribute('viewBox','0 0 720 260');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('squad',{n:slot+1})+' · '+t('chartHelp'));
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.classList.add('growth-chart');svg.setAttribute('viewBox','65 38 625 180');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('squad',{n:slot+1})+' · '+t('chartHelp'));
   const node=(tag,attrs,text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;svg.append(n);return n;};
   const lo=Date.parse(observed[0].at),hi=Date.parse(observed.at(-1).at),max=Math.max(1,...observed.map(p=>p.squad.power))*1.1;const x=p=>65+(Date.parse(p.at)-lo)/Math.max(1,hi-lo)*625,y=p=>218-p.squad.power/max*180;
-  for(let i=0;i<=4;i++){const v=max*i/4,yy=218-v/max*180;node('line',{x1:65,x2:690,y1:yy,y2:yy,stroke:'#d9ceb6'});node('text',{x:55,y:yy+4,'text-anchor':'end',fill:'#625c4f','font-size':12},fmt(v));}
+  // Keep the scale and dates at reading size even on a narrow phone.
+  const plot=el('div'),scale=el('div'),dates=el('div');
+  plot.className='growth-plot';plot.dir='ltr';
+  scale.className='growth-scale';dates.className='growth-dates';
+  for(let i=4;i>=0;i--){
+   const yy=218-i*45;
+   node('line',{x1:65,x2:690,y1:yy,y2:yy,'vector-effect':'non-scaling-stroke'});
+   const value=el('bdi',fmt(max*i/4));value.style.top=(4-i)*25+'%';scale.append(value);
+  }
+  dates.append(el('bdi',date(observed[0].at)),el('bdi',date(last.at)));
+  plot.append(scale,svg,dates);
   const fade=node('linearGradient',{id:'growth-ink',x1:0,y1:0,x2:0,y2:1});
   for(const [offset,opacity] of [[0,.25],[1,.01]]){
    const stop=node('stop',{offset,'stop-color':'currentColor','stop-opacity':opacity});fade.append(stop);
@@ -32,14 +42,15 @@ export function renderSquadHistory(root,record){root.replaceChildren();root.clas
     const mid=(x(previous)+x(p))/2;
     const d='M'+x(previous)+' '+y(previous)+' C'+mid+' '+y(previous)+' '+mid+' '+y(p)+' '+x(p)+' '+y(p);
     series.append(node('path',{d:d+' V218 H'+x(previous)+' Z',fill:'url(#growth-ink)'}),
-     node('path',{d,stroke:'currentColor','stroke-width':3,fill:'none'}));
+     node('path',{d,stroke:'currentColor','stroke-width':2.5,'vector-effect':'non-scaling-stroke',fill:'none'}));
    }
-   const dot=node('circle',{cx:x(p),cy:y(p),r:changed?6:4,fill:changed?'var(--md-gold)':'currentColor'});
+   const dot=node('circle',{cx:x(p),cy:y(p),r:.5,'vector-effect':'non-scaling-stroke',stroke:changed?'var(--md-gold)':'currentColor','stroke-width':changed?9:6});
    const title=document.createElementNS(ns,'title');
    title.textContent=date(p.at)+' · '+t(p.squad.type)+' · '+fmt(p.squad.power);
    dot.append(title);series.append(dot);previous=p;
   }
-  node('text',{x:65,y:247,fill:'#625c4f','font-size':12},date(observed[0].at));node('text',{x:690,y:247,'text-anchor':'end',fill:'#625c4f','font-size':12},date(last.at));chart.append(svg,el('p',t('chartHelp')));
+  chart.append(plot,el('p',t('chartHelp')));
+
  };
  for(let i=0;i<4;i++){const b=el('button',t('squad',{n:i+1}));b.type='button';b.onclick=()=>draw(i);tabs.append(b);}draw(0);
  const details=el('details'),scroll=el('div'),table=el('table'),head=el('tr');scroll.className='history-scroll';details.append(el('summary',t('allUpdates')));for(const text of [t('savedAt'),t('profession'),t('preferredLanguage'),t('thp'),t('professionLevel'),t('kills'),t('hqLevel'),...Array.from({length:4},(_,i)=>t('squad',{n:i+1})),t('coupons')])head.append(el('th',text));table.append(head);

@@ -39,7 +39,13 @@ const posts=['Please check your shields before reset.','Check your team and arri
 
 function response({action,view,kind}){
  switch(action){
-  case 'member-intake-get':return {playerName,current:{...profile,updatedAt:'2026-12-16T01:00:00Z',squads:[]}};
+  case 'member-intake-get':return {playerName,
+   current:{...profile,updatedAt:'2026-12-16T01:00:00Z',squads:[{type:'Tank',power:22000000}]},
+   history:[15000000,null,19000000,22000000].map((power,i)=>({
+    revision:i+1,savedAt:'2026-12-'+(13+i)+'T01:00:00Z',
+    data:{...profile,squads:power==null?[]:[{type:'Tank',power}]}
+   }))
+  };
   case 'member-leaderboards':return view==='passport-events'?{performance}:view==='passport-home'?{home}:undefined;
   case 'member-content':return kind==='nvsp-announcements'?
    {allowed:true,canManage:false,total:posts.length,labels:['CS/DS'],pins:[],posts,more:false}:[];
@@ -201,6 +207,19 @@ async function run(browser,width,theme){
    await at('.md-score-vs').click();
    await checkAnimation('#performance .perf-draw .perf-plot svg','perf-draw');
   }
+  assert.deepEqual(errors,[]);
+  if(width===390)await at('.brief-menu').click();
+  await at('#nv-nav [data-view=journal]').click();
+  await ready();
+  assert.equal(await at('.growth-scale bdi').count(),5);
+  assert.equal(await at('.growth-chart circle').count(),3);
+  assert.equal(await at('.growth-chart path[stroke]').count(),1,'Missing squad must break the line');
+  assert(!/NaN|Infinity/.test(await at('#journal').innerText()));
+  const scale=await at('.growth-scale bdi').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height));
+  assert(scale.every(h=>h>=12),'Tick labels must stay readable at phone width');
+  await at('#journal summary').press('Enter');
+  assert.equal(await at('#journal details[open] table').isVisible(),true);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
   assert.deepEqual(errors,[]);
   console.log(label,{homeMs,weeklyMs});
  }finally{

@@ -60,10 +60,22 @@
  #workspace #journal .password-card>p{color:var(--md-muted)}
  #journal .squad-history>h2{display:none}
  #workspace #journal :is(.growth-summary,.squad-current)>div{background:var(--md-soft);border:1px solid var(--md-border);border-radius:12px;color:var(--md-muted)}
- #workspace #journal .growth-chart{background:var(--md-surface);color:var(--md-accent);border-color:var(--md-border)}
- #journal .growth-chart text{fill:var(--md-muted)}
+ #journal #growth .squad-current{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-bottom:20px}
+ #journal #growth .growth-summary{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:9px}
+ #journal #growth :is(.growth-summary,.squad-current)>div{padding:11px 14px;font:600 14px/1.2 var(--nv-text);overflow-wrap:anywhere}
+ #journal #growth .growth-summary>div{display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+ #journal #growth .growth-summary strong{font:700 21px/1.15 var(--nv-text)}
+ #journal #growth h3{margin:12px 0}
+ #journal #growth .growth-plot{
+  display:grid;grid-template-columns:max-content minmax(0,1fr);gap:14px 12px;
+  align-items:stretch;margin:24px 9px 12px 0;color:var(--md-muted);font:600 13px/1.2 var(--nv-text)
+ }
+ #workspace #journal .growth-chart{display:block;min-width:0;width:100%;height:clamp(165px,22vw,270px);overflow:visible;color:var(--md-accent)}
  #journal .growth-chart line{stroke:var(--md-border)}
- #journal .growth-chart circle{stroke:var(--md-surface);stroke-width:2px}
+ #journal .growth-scale{display:grid;grid-template-rows:1fr}
+ #journal .growth-scale bdi{position:relative;grid-area:1/1;align-self:start;justify-self:end;transform:translateY(-50%);white-space:nowrap}
+ #journal .growth-dates{grid-column:2;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+ #journal .growth-plot+p{color:var(--md-muted);font-size:14px}
  #journal .growth-tabs{display:flex;gap:4px;padding:4px;background:var(--md-soft);border:1px solid var(--md-border);border-radius:14px;flex-wrap:wrap}
  #journal .growth-tabs button{flex:1;min-width:65px;min-height:44px}
  #workspace #journal :is(summary,.history-scroll,th,td){background:var(--md-surface);color:var(--md-ink);border-color:var(--md-border)}
@@ -83,6 +95,11 @@
  #workspace #details #squads .squad-row>.squad-number{grid-column:auto}
 }
 @media screen and (max-width:580px){
+ #journal #growth .squad-current{grid-template-columns:repeat(auto-fit,minmax(min(100%,122px),1fr));gap:6px}
+ #journal #growth .growth-summary{gap:6px;grid-template-columns:1fr 1.25fr .95fr}
+ #journal #growth :is(.growth-summary,.squad-current)>div{padding:9px 8px;font-size:13px}
+ #journal #growth .growth-summary strong{font-size:17px}
+ #journal #growth .growth-plot{font-size:12px}
  #workspace #details .passport-cover{padding:12px}
  #workspace #buddy{padding:16px;gap:13px;align-items:start}
  .nv-pair:before{width:34px}
