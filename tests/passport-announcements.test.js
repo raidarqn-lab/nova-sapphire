@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {languages} from '../public/passport-language.js';
-import {announcementLabels, memberAnnouncements} from '../public/passport-announcements.js';
+import {announcementLabels, announcementScrollHelp, memberAnnouncements} from '../public/passport-announcements.js';
 
 const post={kind:'announcement',title:'Weekend',status:'published',body:'Line one\nLine two',id:1};
 test('Member notices exclude other tools, drafts, leadership, trash and out-of-window messages',()=>{
@@ -27,7 +27,10 @@ test('announcement controls cover every member language',()=>{
   const copy=announcementLabels(lang);
   assert.equal(copy.length,6);
   assert.ok(copy.every(Boolean));
-  if(lang!=='en')assert.notDeepEqual(copy,announcementLabels('en'));
+  if(lang!=='en'){
+   assert.notDeepEqual(copy,announcementLabels('en'));
+   assert.notEqual(announcementScrollHelp(lang),announcementScrollHelp('en'));
+  }
  }
 });
 

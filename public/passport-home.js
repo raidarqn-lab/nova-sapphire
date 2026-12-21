@@ -92,13 +92,15 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  overview.append(host.querySelector('.brief'));
  const newsroom=document.getElementById('announcements');
  const newsButton=document.querySelector('[data-view=announcements]');
- let portalPost,chatPost;
+ let portalPosts=[],chatPosts;
+ function openNews(post){
+  newsButton.click();
+  if(post.id!=null)drawNotices.read?.(post.id);
+  else chat.read(post.ref);
+ }
  function describeNews(){
-  const posts=[];
-  if(portalPost)posts.push({post:portalPost,open:()=>{newsButton.click();drawNotices.read?.()}});
-  if(chatPost)posts.push({post:chatPost,open:()=>{newsButton.click();chat.read()}});
-  brief.news(lang,posts,notices===null||chatPost===undefined,notices===false||chatPost===false);
-  newsButton.classList.toggle('nv-has-news',posts.length>0);
+  brief.news(lang,portalPosts,chatPosts||[],notices===null||chatPosts===undefined,notices===false||chatPosts===false,openNews);
+  newsButton.classList.toggle('nv-has-news',!!(portalPosts.length||chatPosts?.length));
  }
  const token=getMemberToken();
  let notices=null,noticePending=false,noticeTime=0,noticeUpdated=0,noticeStale=false;
@@ -110,7 +112,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
    if(token===getMemberToken())draw(offers,lang);
   }).catch(()=>{shopLoader=null;});
  }
- const drawNotices=mountAnnouncements(newsroom,()=>refreshNotices(true),post=>{portalPost=post;describeNews()});
+ const drawNotices=mountAnnouncements(newsroom,()=>refreshNotices(true),posts=>{portalPosts=posts;describeNews()});
  function paintNews(){
   drawNotices(notices,lang);refreshShop();
   arrive('notices',newsroom.querySelector('.notice-feed'));
@@ -146,7 +148,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  });
  let scoreTime=0,trainTime=0,scoreUpdated=0,trainUpdated=0,stale=false,trainStale=false;
  const active=()=>!host.hidden&&!host.closest('[hidden]');
- const chat=mountAllianceChat(newsroom,token,()=>active()||!newsroom.hidden,post=>{chatPost=post;describeNews()});
+ const chat=mountAllianceChat(newsroom,token,()=>active()||!newsroom.hidden,posts=>{chatPosts=posts;describeNews()});
  const refreshClock=()=>{
   const now=new Date(),date=serverDate(now);
   const newScores=scoreDate()!==reportDate;

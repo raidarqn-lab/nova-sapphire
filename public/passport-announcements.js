@@ -15,6 +15,21 @@ const labels = {
 };
 export const announcementLabels = lang => (labels[lang] || labels.en).split('|');
 
+const scrollHelp={
+ en:'Scroll or use the up and down arrow keys to browse messages.',
+ fr:'Faites défiler les messages ou utilisez les flèches haut et bas.',
+ es:'Desplázate o usa las flechas arriba y abajo para ver los mensajes.',
+ pt:'Role a lista ou use as setas para cima e para baixo para ver as mensagens.',
+ de:'Scrolle durch die Nachrichten oder nutze die Pfeiltasten nach oben und unten.',
+ ar:'مرّر أو استخدم مفتاحي السهم لأعلى ولأسفل لتصفّح الرسائل.',
+ ko:'스크롤하거나 위아래 방향키로 메시지를 확인하세요.',
+ id:'Gulir atau gunakan tombol panah atas dan bawah untuk melihat pesan.',
+ vi:'Cuộn hoặc dùng phím mũi tên lên và xuống để xem tin nhắn.',
+ 'zh-CN':'滚动或使用上下方向键浏览消息。',
+ 'zh-TW':'捲動或使用上下方向鍵瀏覽訊息。'
+};
+export const announcementScrollHelp=lang=>scrollHelp[lang]||scrollHelp.en;
+
 const categoryPaths={
  general:'M3 9h5l11-5v16L8 15H3zM8 9v6l2 6H6l-2-6M22 10v4',
  events:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h2m3 0h3m-8 3h2',
@@ -99,7 +114,7 @@ function priority(item,copy){
  return el('span','level level-'+item.priority,copy[item.priority]);
 }
 
-export function mountAnnouncements(brief,retry,onHeadline=()=>{}){
+export function mountAnnouncements(brief,retry,onPosts=()=>{}){
  const box=el('div','member-notices');
  box.setAttribute('role','region');box.id='portal-bulletins';
  const home=brief;
@@ -115,7 +130,7 @@ export function mountAnnouncements(brief,retry,onHeadline=()=>{}){
   const key=JSON.stringify([lang,items]);
   if(key===previous)return;
   previous=key;
-  onHeadline(items?.[0]||null,items?.length||0);
+  onPosts(items||[]);
   const old=box.querySelector('.notice-feed');
   const focus=box.contains(document.activeElement)?document.activeElement:null;
   box.setAttribute('aria-label',copy[0]);box.replaceChildren();
@@ -212,8 +227,10 @@ export function mountAnnouncements(brief,retry,onHeadline=()=>{}){
   deck.append(story,rail);
   feed.append(top);if(filters.childElementCount)feed.append(filters);
   feed.append(deck);box.append(feed);
-  render.read=()=>{
-   feed.open=true;category='';selected=first;showList();
+  render.read=id=>{
+   if(!items.some(item=>item.id===id))return;
+   feed.open=true;category='';selected=id;showList();
+   rail.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
    story.tabIndex=-1;story.focus({preventScroll:true});story.scrollIntoView({block:'nearest'});
   };
   if(focus){

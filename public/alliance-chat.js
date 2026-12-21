@@ -146,13 +146,13 @@ function preview(post,w,lang,open){
  return item;
 }
 
-export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
+export function mountAllianceChat(brief,token,active,onPosts=()=>{}){
  const box=el('section','alliance-chat'),strip=el('div','chat-strip'),title=el('h2','');
  const previews=el('div','chat-previews'),reader=el('div','chat-reader');
  const bar=el('div','chat-filter'),feed=el('div','chat-feed');
  const season=document.querySelector('.season-prep');
  let lang='en',w,latest=0,generation=0,pinned=false,limit=25,last='',label='';
- let filterKey,loadedAt,open=false,posts=[],hasMore=false,scroll=0,headline,failed=false;
+ let requested,filterKey,loadedAt,open=false,posts=[],hasMore=false,scroll=0,failed=false;
  const all=btn('',()=>filter(false)),pin=btn('',()=>filter(true)),labels=el('select','');
  const expand=btn('',()=>toggle(!open));
  const more=btn('',()=>{limit+=25;load(true)});
@@ -190,15 +190,20 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
  function filter(value){
   pinned=value;limit=25;scroll=0;feed.scrollTop=0;paint();return load();
  }
- function toggle(value,index){
+ function focusRow(index,full){
+  const row=feed.children[index];
+  if(!row||row.hidden)return;
+  if(full)row.querySelector('button[aria-expanded=false]')?.click();
+  row.tabIndex=-1;row.focus({preventScroll:true});
+  row.scrollIntoView({block:full?(row.offsetHeight>feed.clientHeight?'start':'center'):'nearest'});
+ }
+ function toggle(value,index,full=false){
   if(token!==getMemberToken()){clear();return}
   if(open)scroll=feed.scrollTop;
   open=value;
   draw();
-  if(index!=null){
-   const row=feed.children[index];
-   if(row){row.tabIndex=-1;row.focus({preventScroll:true});row.scrollIntoView({block:'nearest'})}
-  }else expand.focus({preventScroll:true});
+  if(index!=null)focusRow(index,full);
+  else expand.focus({preventScroll:true});
   if(open&&posts.length<limit&&hasMore)load(true);
  }
  reader.onkeydown=e=>{
@@ -227,23 +232,32 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
   arrive('messages',feed);
  }
  function clear(){
-  updateNotice(box);filterKey=loadedAt=null;
-  headline=null;failed=false;onHeadline(null);generation++;box.hidden=true;open=false;scroll=0;posts=[];hasMore=false;
+  updateNotice(box);requested=filterKey=loadedAt=null;
+  failed=false;onPosts([]);generation++;box.hidden=true;open=false;scroll=0;posts=[];hasMore=false;
   feed.replaceChildren();previews.replaceChildren();labels.replaceChildren();
   label=last=search.value='';matches.hidden=true;pinned=false;limit=25;latest=0;
   reader.removeAttribute('aria-busy');
  }
  function notice(text){
-  failed=true;onHeadline(false);box.classList.remove('open');
+  failed=true;onPosts(false);box.classList.remove('open');
   title.textContent=w[1];bar.hidden=more.hidden=previews.hidden=true;
   const status=el('p','chat-empty',text);status.setAttribute('role','status');
   feed.replaceChildren(status,btn(w[11],()=>load()));
   box.hidden=reader.hidden=false;
  }
+ function showRecent(rows){
+  // Pin previews without changing the order of the archive or loading older pages.
+  onPosts(rows.slice(0,25).filter(p=>p.ref!=null&&p.text?.trim())
+   .sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned))
+   .map(p=>({ref:p.ref,title:p.text,name:p.name==='Alliance member'?w[14]:p.name,date:p.sent,pinned:p.pinned?w[3]:''})));
+ }
  async function load(append=false){
   if(!token||token!==getMemberToken()){clear();return}
   if(!active()||document.hidden)return;
-  const scope=JSON.stringify([lang,pinned,label]);
+  // A saved archive filter must not prevent the Home list from refreshing.
+  const homeOnly=brief.hidden&&!append&&(pinned||!!label);
+  const query=homeOnly?{pinned:false,label:''}:{pinned,label};
+  const scope=JSON.stringify([lang,query.pinned,query.label]);
   latest=Date.now();
   if(box.querySelector(':scope > .brief-update'))updateNotice(box,lang,loadedAt,null,w[11],true);
   reader.setAttribute('aria-busy','true');more.disabled=true;
@@ -254,7 +268,7 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
     data=await memberRead(token,async()=>{
      const res=await fetch(bountyConnection.endpoint,{method:'POST',redirect:'error',cache:'no-store',credentials:'omit',
      headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},
-     body:JSON.stringify({action:'member-content',kind:'nvsp-announcements',pinned,label,before}),signal:AbortSignal.timeout(15000)});
+     body:JSON.stringify({action:'member-content',kind:'nvsp-announcements',...query,before}),signal:AbortSignal.timeout(15000)});
      return checked(res).json();
     },{priority:brief.hidden?-1:2,current:()=>id===generation});
     if(id!==generation)return;
@@ -265,8 +279,11 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
     if(id!==generation)return;
     if(token!==getMemberToken()){clear();return}
     rows.push(...page);before=rows.at(-1)?.ref;
-   }while(data.more&&data.posts.length&&rows.length<(open?limit:2));
+   }while(!homeOnly&&data.more&&data.posts.length&&rows.length<(open?limit:2));
+   if(homeOnly){showRecent(rows);return}
    const key=JSON.stringify([lang,pinned,label,data.more,data.pins,data.labels,rows.map(({portrait,...p})=>p)]);
+   const focused=scope===filterKey&&!brief.hidden&&feed.querySelector('.chat-row:focus');
+   const selected=focused&&posts[Array.prototype.indexOf.call(feed.children,focused)]?.ref;
    filterKey=scope;loadedAt=Date.now();updateNotice(box);
    if(key===last)return;
    if(open)scroll=feed.scrollTop;
@@ -277,12 +294,10 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
    labels.hidden=!data.labels.length;labels.value=label;
    // Reuse the initial page on expand. Fetch older pages only on demand.
    failed=false;
-   if(!pinned&&!label){
-    headline=rows.find(p=>p.pinned&&p.text?.trim())||rows.find(p=>p.text?.trim());
-    onHeadline(headline?{title:headline.text,name:headline.name==='Alliance member'?w[14]:headline.name,date:headline.sent,pinned:headline.pinned?w[3]:''}:null);
-   }
+   if(!pinned&&!label)showRecent(rows);
    posts=rows;hasMore=Boolean(data.more&&data.posts.length);
    draw();last=key;
+   if(selected!=null&&focused)focusRow(posts.findIndex(post=>post.ref===selected),!!focused.querySelector('[aria-expanded=true]'));
    if(!brief.hidden&&!open&&posts.length)toggle(true);
   }catch(error){
    if(id!==generation)return;
@@ -293,7 +308,10 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
    clear();paint();
    if(token===getMemberToken())notice(announcementLabels(lang)[4]);
   }finally{
-   if(id===generation){reader.removeAttribute('aria-busy');more.disabled=false}
+   if(id===generation){
+    reader.removeAttribute('aria-busy');more.disabled=false;
+    if(requested!=null&&!brief.hidden&&!pinned&&!label&&!failed)openRequested();
+   }
   }
  }
  function update(locale){
@@ -304,18 +322,23 @@ export function mountAllianceChat(brief,token,active,onHeadline=()=>{}){
   if(!brief.hidden&&!failed&&!open&&posts.length)toggle(true);
  };
 
- update.read=async()=>{
-  if(!headline||failed)return;
-  search.value='';
+ function openRequested(){
+  const index=posts.findIndex(post=>post.ref===requested);
+  requested=null;
+  if(index>=0)toggle(true,index,true);
+ }
+ update.read=ref=>{
+  if(failed)return;
+  search.value='';requested=ref;
   if(pinned||label){
-   label=labels.value='';open=true;await filter(false);
-   if(!headline||failed||brief.hidden)return;
+   label=labels.value='';open=true;filter(false);
+  }else if(!reader.hasAttribute('aria-busy')||filterKey===JSON.stringify([lang,false,''])){
+   openRequested();
   }
-  toggle(true,posts.indexOf(headline));
-  const row=feed.children[posts.indexOf(headline)];
-  const read=row?.querySelector('button[aria-expanded=false]');
-  if(read)read.click();
  };
- update.enter=()=>{if(!failed&&!open&&posts.length)toggle(true)};
+ update.enter=()=>{
+  requested=null;
+  if(!failed&&!open&&posts.length)toggle(true);
+ };
  return update;
 }

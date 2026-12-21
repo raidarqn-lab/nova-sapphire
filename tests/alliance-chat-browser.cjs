@@ -6,12 +6,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
  for(const width of [1270,390,800,320]){
-  const page=await browser.newPage({viewport:{width,height:960},serviceWorkers:'block',reducedMotion:'reduce',colorScheme:'light'});
+  const page=await browser.newPage({viewport:{width,height:960},hasTouch:width===320,serviceWorkers:'block',reducedMotion:'reduce',colorScheme:'light'});
   const errors=[],unexpected=[],reads=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(5000);
   const session=width===390?'lm_'+'7'.repeat(64):'8'.repeat(64);
-  let mode=width===390?'denied':'ready';
+  let delayed,mode=width===390?'denied':'ready';
   await page.addInitScript(token=>{
    sessionStorage.setItem('nova-member-session-v1',JSON.stringify({token}));
    Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t;}}});
@@ -51,6 +51,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     if(mode==='failure')return route.fulfill({status:503,json:{error:'Unavailable'}});
     if(mode==='wrong-feed')return route.fulfill({json:[]});
     if(mode==='private')return route.fulfill({json:{allowed:true,canManage:false,posts:[{...posts[0],private:true}]}});
+    if(delayed)await delayed.promise;
     const source=mode==='empty'?[]:mode==='single'?posts.slice(0,1):posts;
     const matching=source.filter(p=>(!pinned||p.pinned)&&(!label||p.labels.includes(label)));
     const from=before?matching.findIndex(p=>p.ref===before)+1:0;
@@ -61,7 +62,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   try{
    await page.goto(width===1270?'https://passport.test/intake.html':'https://passport.test/');
    const box=page.locator('#announcements .alliance-chat'),rows=box.locator('.chat-row');
-   const preview=page.locator('#home .nv-announce');
+   const previews=page.locator('#home .nv-announce'),preview=previews.first();
    await page.locator('#nova-entry').waitFor({state:'hidden'});
    assert.equal(await page.locator('#home .alliance-chat').count(),0);
    if(width===390){
@@ -79,7 +80,31 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     await preview.waitFor();
     assert.match(await preview.innerText(),/rally point/i,'The pinned post takes priority over the newer post');
     const beforeOpen=reads.length;
-    await preview.press('Enter');
+    assert.equal(await previews.count(),25,'All recent messages should be reachable from Home');
+    const list=page.locator('#home .nv-messages');
+    assert(await list.evaluate(n=>n.scrollHeight>n.clientHeight&&n.scrollWidth===n.clientWidth));
+    assert.equal(await page.locator('.nv-news-count').innerText(),'25');
+    const heading=page.locator('.nv-news-title'),initial=await heading.boundingBox();
+    if(width===320){
+     const finger=await page.context().newCDPSession(page);
+     const {x,y}=await list.boundingBox();
+     const touch=(type,offset)=>finger.send('Input.dispatchTouchEvent',{type,touchPoints:offset?[{x:x+60,y:y+offset}]:[]});
+     await touch('touchStart',135);
+     for(const offset of [110,85,60,35,10])await touch('touchMove',offset);
+     await page.waitForFunction(()=>document.querySelector('.nv-messages').scrollTop>0);
+     await touch('touchEnd');
+     assert.deepEqual(await heading.boundingBox(),initial);
+    }
+    await preview.focus();
+    await page.keyboard.press('End');
+    assert(await previews.last().evaluate(e=>e===document.activeElement&&e.tabIndex===0));
+    assert.equal(await list.locator('button[tabindex="0"]').count(),1);
+    assert(await list.evaluate(n=>n.scrollTop>0));
+    assert.deepEqual(await heading.boundingBox(),initial);
+    await page.keyboard.press('ArrowUp');
+    assert(await previews.nth(23).evaluate(e=>e===document.activeElement));
+    await page.keyboard.press('Home');
+    await page.keyboard.press('Enter');
     await box.waitFor();
     assert.equal(reads.length,beforeOpen,'Navigating from the preview must reuse the same feed');
    }
@@ -151,6 +176,34 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    assert.equal(await rows.count(),1);assert.equal(await rows.locator('.chat-text b').count(),0);
    assert.equal(await box.evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
    if(width===1270){
+    // A second choice while the archive is clearing its filter wins.
+    const home=page.locator('#nv-nav [data-view=home]');
+    await home.click();
+    delayed=Promise.withResolvers();
+    const initialReads=reads.length;
+    await previews.nth(8).click();
+    await home.click();
+    await previews.nth(12).click();
+    delayed.resolve();delayed=null;
+    await rows.nth(24).waitFor();
+    assert.equal(reads.length,initialReads+1);
+    const selected=rows.nth(12);
+    assert(await selected.evaluate(e=>e===document.activeElement));
+    assert.equal(await selected.locator('[aria-expanded]').getAttribute('aria-expanded'),'true');
+    assert(await selected.evaluate(e=>{
+     const r=e.getBoundingClientRect(),feed=e.parentElement.getBoundingClientRect();
+     return r.y>=feed.y-1&&r.y<feed.bottom&&r.y<innerHeight;
+    }));
+    // An incoming post cannot collapse or redirect the message being read.
+    posts.unshift({...posts[1],ref:'new',text:'New arrival'});
+    await page.clock.setFixedTime(new Date(Date.now()+62000));
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await rows.first().getByText('New arrival').waitFor();
+    assert(await rows.nth(13).evaluate(e=>e===document.activeElement));
+    assert.equal(await rows.nth(13).locator('[aria-expanded]').getAttribute('aria-expanded'),'true');
+    await home.click();
+    assert(await page.locator('.nv-messages').evaluate(n=>n.scrollTop>0));
+    await page.locator('.nv-news-title').click();
     mode='single';await page.reload();await rows.first().waitFor();
     assert.equal(await rows.count(),1);
     assert(await reader.isVisible());

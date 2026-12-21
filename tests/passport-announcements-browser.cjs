@@ -71,8 +71,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await box.locator('[data-filter=trains]').click();
  assert.equal(await box.locator('.notice-heading').count(),0);
  assert.equal(await box.locator('.notice-message h3').textContent(),'Train schedule for Sunday');
- await box.locator('[data-filter=""]').click();
+ await page.locator('.view-tabs [data-view=home]').click();
+ const messages=page.locator('#home .nv-announce');
+ assert.equal(await messages.count(),2);
+ await messages.last().click();
+ assert.equal(await box.locator('.notice-story h3').textContent(),'Weekly awards');
  assert.equal(await box.locator('.notice-heading').count(),2);
+ await box.locator('.notice-heading').first().click();
  for(const width of [390,320,1280]){
   await page.setViewportSize({width,height:850});
   await page.evaluate(()=>document.fonts.ready);

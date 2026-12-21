@@ -271,7 +271,7 @@ async function run(browser,width,theme,{handoff=false,monday=false,retry=false}=
   }
   const pulse=at('#home .weekly-pulse');
   await pulse.locator('.wp-mine').waitFor();
-  await at('.nv-news .nv-announce').waitFor();
+  await at('.nv-news .nv-announce').first().waitFor();
   const homeMs=await ready();
   assert.equal(await at('html').getAttribute('data-theme'),theme);
   assert.deepEqual(views,['passport-home']);
@@ -477,8 +477,13 @@ async function run(browser,width,theme,{handoff=false,monday=false,retry=false}=
    if(width===390&&kind==='vs')await menu.tap();
   }
   assert.deepEqual(views,['passport-home','passport-events'],'Returning to the graph must reuse loaded reports');
-  await activate(at('.nv-news .nv-announce'));
-  await at('#announcements .chat-row').nth(1).waitFor();
+  const previews=at('.nv-news .nv-announce');
+  assert.equal(await previews.count(),3);
+  await activate(previews.last());
+  const chosen=at('#announcements .chat-feed .chat-row').last();
+  await chosen.waitFor();
+  assert(await chosen.evaluate(e=>e===document.activeElement));
+  assert.match(await chosen.innerText(),/train schedule/);
   assert.equal(new URL(page.url()).hash,'#announcements');
   assert.match(await at('#announcements').innerText(),/shields before reset/);
   await check('announcements');
@@ -494,7 +499,7 @@ async function run(browser,width,theme,{handoff=false,monday=false,retry=false}=
   assert.equal(await hits.count(),3);
   await searchPosts.fill('Moss');
   await view('home');
-  await activate(at('.nv-news .nv-announce'));
+  await activate(at('.nv-news .nv-announce').first());
   assert.equal(await searchPosts.inputValue(),'');
   assert.match(await hits.first().innerText(),/shields/);
   for(const name of ['journey','alliance']){
