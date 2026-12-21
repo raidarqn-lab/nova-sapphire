@@ -50,6 +50,10 @@ test('only an explicit negative registration can show no sign-up',()=>{
  }
  assert.equal(briefStorm(home({signups:[{...signup,mine:false}]}),'canyon').registration,false);
 });
+test('an upcoming request takes precedence over an earlier confirmed place in the week',()=>{
+ const board=home({storms:[{...slot,date:'2026-12-15'}]});
+ assert.deepEqual(briefStorm(board,'canyon'),{day,published:false,registration:true,assignment:null});
+});
 
 const code={kind:'boss',scope:'39',day:today,time:'04:00:00',top100:15,top50:8};
 const rampage={kind:'rampage',scope:'boss',bossLabel:'0',day:today,time:'06:00',top100:12,top50:null};

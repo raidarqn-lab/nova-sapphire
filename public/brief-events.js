@@ -2,7 +2,6 @@ import {arrive} from './content-flow.js?v=1';
 import {el,button,icon} from './member-ui.js';
 import {eventLabels} from './member-events-copy.js';
 import {bossLabels} from './member-bosses-copy.js';
-import {dashboardCopy} from './member-copy-dashboard.js';
 import {readLabels,lastUpdate} from './brief-status.js';
 import {homeStorms} from './member-week-model.js';
 import {codes} from './member-bosses-model.js';
@@ -25,7 +24,9 @@ export function briefStorm(board,kind){
  const storms=list(perf?.storms??board?.storms).filter(s=>s?.mode===kind&&dayOK(s.date)&&
   ['A','B'].includes(s.team)&&list(s.signups).some(r=>['starter','sub'].includes(r?.seat)));
  const slots=homeStorms({performance:{today,storms}});
- const dates=(slots.length?slots.map(s=>s.date):signups.map(r=>r.day)).sort();
+ const dates=slots.map(s=>s.date);
+ if(!dates.some(day=>day>=today))dates.push(...signups.map(r=>r.day));
+ dates.sort();
  const day=dates.find(d=>d>=today)||dates.at(-1);
  const published=slots.filter(s=>s.date===day);
  const seats=published.flatMap(s=>s.signups.filter(r=>r?.mine===true&&['starter','sub'].includes(r.seat))
@@ -83,11 +84,12 @@ export function mountBriefEvents(side,{open}){
   }
   const {day,published,registration,assignment}=briefStorm(board,kind);
   const copy=el('span','be-copy');
-  const signed=registration===true?e.signed:registration===false?e.noSignup:c.registration;
-  const seat=assignment?e.team+' '+assignment.team+' · '+e[assignment.seat]:published?dashboardCopy(lang).pending:e.pending;
+  const request=registration===true?e.requested:registration===false?e.noSignup:e.requestUnknown;
+  const seat=assignment?e.team+' '+assignment.team+' · '+e[assignment.seat]:published?e.noSeat:
+   day<board?.performance?.today?e.noLineup:e.pending;
   if(loading)copy.textContent=readLabels(lang)[1];
   else if(!board)copy.textContent=c.unavailable;
-  else copy.append(el('span','be-note',signed),el('strong','',seat));
+  else copy.append(el('span','be-note',assignment?e.confirmed:request),el('strong','',seat));
   const time=assignment?.time?' · '+assignment.time+' '+e.serverTime:'';
   const date=el('span','be-date',day?calendar(day,lang)+time:'');
   const foot=link(published?c.lineup:c.event);

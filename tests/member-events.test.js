@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {languages} from '../public/passport-language.js';
 import {eventLabels} from '../public/member-events-copy.js';
-import {eventArchive,eventSelection,filterEventRows,missingPlaces,myResult,ownAlliance,scoreValue} from '../public/member-events-model.js';
+import {eventArchive,eventSelection,filterEventRows,missingPlaces,myResult,ownAlliance,requestConfirmed,scoreValue} from '../public/member-events-model.js';
 
 const day = '2026-12-17';
 const older = '2026-12-10';
@@ -70,9 +70,27 @@ test('only published Storm seats appear and a signup never implies a confirmed s
   assert.deepEqual(filterEventRows(boards.lineup[0].rows,{seat:'sub',team:'B'},'en'),[seat]);
   assert.equal(myResult(boards.lineup[1].rows),undefined);
   assert.equal(eventSelection(boards,{},day).selected.scope,'lineup');
-  assert.equal(eventSelection(boards,{scope:'signup'},day).selected,signup);
-  assert.equal(eventSelection(boards,{},next).selected,signup);
+  assert.deepEqual(eventSelection(boards,{scope:'signup'},day).selected,signup);
+  assert.deepEqual(eventSelection(boards,{},next).selected,signup);
   assert.equal(eventArchive({storms:[]},'canyon').lineup.length,0);
+});
+
+test('withdrawing a lineup keeps its request and an older place stays on its own date',() => {
+  const slot = {mode:'canyon',date:day,team:'B',published:true,signups:[{...mine,seat:'sub'}]};
+  const request = {kind:'canyon',scope:'signup',day:next,rows:[{...mine,seat:'starter'},other]};
+  const boards = eventArchive({today:day,storms:[slot],reports:[request]},'canyon');
+  const pending = eventSelection(boards,{scope:'lineup',day:next},day);
+  assert.equal(pending.selected,boards.signup[0]);
+  assert.deepEqual(pending.selected.rows,[{name:'Willow',mine:true}]);
+  assert.equal(pending.choices.lineup,undefined);
+  assert.equal(pending.alternate,boards.lineup[0]);
+  const previous = eventSelection(boards,{scope:'signup',day},day);
+  assert.equal(previous.selected,boards.lineup[0]);
+  assert.equal(previous.choices.signup,undefined);
+  assert.equal(previous.alternate,boards.signup[0]);
+  const conflicting = eventArchive({storms:[slot,{...slot,team:'A'}]},'canyon');
+  assert.equal(myResult(conflicting.lineup[0].rows),undefined);
+  assert.equal(slot.signups[0].mine,true);
 });
 
 test('Canyon history keeps individual results separate from match totals and same-day reports',() => {
@@ -91,6 +109,23 @@ test('Canyon history keeps individual results separate from match totals and sam
   assert.equal(eventSelection(duplicate,{scope:'alliance',day,time:'18:00',eventIndex:1},day).selected,second);
 });
 
+test('only a unique request and a matching published personal place confirm a request row',() => {
+  const request = {kind:'canyon',scope:'signup',day,rows:[mine]};
+  const slot = {mode:'canyon',date:day,team:'A',published:true,signups:[{...mine,seat:'starter'}]};
+  function confirmed(storms,reports=[request]) {
+    const boards = eventArchive({today:day,storms,reports},'canyon');
+    return requestConfirmed(boards,boards.signup[0]);
+  }
+  assert.equal(confirmed([slot]),true);
+  assert.equal(confirmed([slot],[request,request]),false);
+  assert.equal(confirmed([slot],[{...request,rows:[mine,mine]}]),false);
+  assert.equal(confirmed([slot,{...slot,team:'B'}]),false);
+  for (const change of [{mode:'desert'},{date:older},{published:false},{provisional:true},{team:'?'},
+    {signups:[{...mine,mine:false,seat:'starter'}]}]) {
+    assert.equal(confirmed([{...slot,...change}]),false);
+  }
+});
+
 test('all Passport languages have localized event names, controls and guidance',() => {
   for (const lang of Object.keys(languages)) {
     const labels = eventLabels(lang);
@@ -99,4 +134,21 @@ test('all Passport languages have localized event names, controls and guidance',
   }
   assert.equal(eventLabels('ko').meteorite,'운철 쟁탈전');
   assert.equal(eventLabels('fr').desert,'Tempête du Désert');
+});
+
+test('Storm requests and confirmed places use distinct terms in every member dictionary',() => {
+  const en = eventLabels('en');
+  assert.equal(en.signup,'Battle requests');
+  assert.equal(en.requested,'Requested to battle');
+  assert.equal(en.confirmed,'Place confirmed');
+  assert.equal(en.lineup,'Lineup');
+  for (const lang of Object.keys(languages)) {
+    const c = eventLabels(lang);
+    const states = ['requested','noSignup','pending','confirmed','noSeat','noLineup','requestUnknown'];
+    assert.equal(new Set(states.map(key => c[key])).size,states.length,lang);
+    for (const key of [...states,'visibility','signup','guide']) {
+      assert.ok(c[key],lang+' '+key);
+      if (lang !== 'en') assert.notEqual(c[key],en[key],lang+' '+key);
+    }
+  }
 });
