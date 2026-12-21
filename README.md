@@ -1,8 +1,24 @@
 # Nova Sapphire
 
 
-An independent alliance community hub for server 1616, built for the Nova Sapphire brand. Owned by **raidarqn-lab**, intended for a future subdomain of **join1616.com**. No ChatGPT hosting dependency.
+[Nova Sapphire](https://nova.join1616.com/) is the member site for the NvSP alliance on server 1616. The public entry is sign-in. Member information is available only after account verification.
 
+## Player Passport
+
+1. Start on **Home**. The daily brief shows the next train, your Storm assignments and alliance announcements. Open **Player stats** for your latest numbers. On a phone, **More** opens search, language, appearance and shortcuts.
+2. Open **Schedule** for train records, or choose an event to review its sign-up or published lineup. Check the date, team and seat together.
+3. Open **VS points** or **Donations** from Favourites. Select a week on the graph or in the history list. The table view shows precise totals. Choose **Rankings** to find your row and switch between daily and weekly VS results when available.
+4. Open **Player Details** to update your record. Expand a section to edit it and save with **Update My Passport**. Open **Growth** to compare saved entries or expand the full history.
+
+## Portal updates
+
+The daily brief brings departures, Storm seats and recent announcements together. The two appearance options have separate artwork for sign-in and the train feature. Weekly history has interactive charts, table views and expandable ranking filters. The footer contains a short guide in all 11 Passport languages.
+
+## Publishing Player Passport
+
+GitHub Pages builds the current site from `public/` with `node scripts/build-pages.js`. The build creates `dist/index.html` from `public/intake.html`. The `Publish website` workflow tests and publishes the result on pushes to `main`. See [member views, data and checks](docs/passport-dashboard-data.md). To roll back this interface release, revert its commit and let Pages republish. This release has no database migration.
+
+The following sections describe the original Node application, which has its own local preview and invitation system.
 
 ## First version
 
@@ -118,6 +134,6 @@ Conductor history is durable versioned data in `conductorWeeks`, keyed by the Mo
 
 Signed-in NvSP members can open **All messages**, filter by **Pinned** or label and copy a post with its line breaks. Private and R4/R5-only posts stay out of this view.
 
-The existing theme switch picks a Frontier tank patrol in daylight or a Sapphire helicopter over a shielded base at night. Only the selected SVG is requested. The CSS keeps the scene at the lower edge and the text on solid bubbles. The [paired gallery illustrations](https://join1616.com/Sapphire/#directory/nova/scenes) are separate, full-frame editions.
+The expanded announcement feed shows a Frontier tank patrol in daylight or a Sapphire helicopter over a shielded base at night. The compact preview keeps the focus on message text. Only the selected SVG is requested. The CSS keeps the scene at the lower edge and the text on solid bubbles. The [paired gallery illustrations](https://join1616.com/Sapphire/#directory/nova/scenes) are separate, full-frame editions.
 
 Build with `node scripts/build-pages.js` and run `node tests/alliance-chat-browser.cjs` using the local Playwright and Chrome paths. The fixture intercepts requests and exercises both themes, labels, pins, copy and pagination.

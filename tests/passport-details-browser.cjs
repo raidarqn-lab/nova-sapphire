@@ -2,10 +2,11 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,
+  args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
  for(const width of [390,1440]){
-  const page=await browser.newPage({viewport:{width,height:850}});
+  const page=await browser.newPage({viewport:{width,height:850},serviceWorkers:'block'});
   page.setDefaultTimeout(3500);
   const files=[],errors=[],writes=[];
   let release,fail=width===1440;
@@ -78,8 +79,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.ok((await at('#details-account-title').textContent()).trim());
   assert.equal(await at('#details-coupons #details-gifts').count(),1);
   for(const selector of ['#details-form','#details-form .squad-row','#details-form .field-grid','#details-form .availability-block-day']){
-   for(const value of await at(selector).evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).map(n=>getComputedStyle(n).gridTemplateColumns)))assert.equal(value.split(' ').length,1,selector);
+   const expected=selector==='#details-form .squad-row'&&width>=740?3:1;
+   const layouts=await at(selector).evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).map(n=>getComputedStyle(n).gridTemplateColumns));
+   for(const value of layouts)assert.equal(value.split(' ').length,expected,selector);
   }
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.deepEqual(errors,[]);
   console.log(width+'px lazy editor passed');
   await page.close();

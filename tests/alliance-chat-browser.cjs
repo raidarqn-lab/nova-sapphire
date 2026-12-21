@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
  for(const width of [1270,390,800,320]){
-  const page=await browser.newPage({viewport:{width,height:960},serviceWorkers:'block',reducedMotion:'reduce'});
+  const page=await browser.newPage({viewport:{width,height:960},serviceWorkers:'block',reducedMotion:'reduce',colorScheme:'light'});
   const errors=[],unexpected=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(5000);
@@ -62,13 +62,20 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    await rows.nth(1).waitFor();
    assert.equal(await page.locator('.view-tabs .season-prep').getAttribute('href'),'https://join1616.com/S5');
    assert.equal(await rows.count(),2);
-   const scene=()=>box.locator('.chat-feed').evaluate(el=>getComputedStyle(el).backgroundImage);
+   const scene=()=>box.locator('.chat-feed').evaluate(el=>{
+    const style=getComputedStyle(el);
+    return [style.backgroundImage,style.backgroundColor,style.color];
+   });
    const toggle=()=>page.locator('button.md-theme').evaluate(el=>el.click());
-   assert.match(await scene(),/alliance-sky[.]svg/);
+   // The illustrated scene is on the train ticket. Check that the feed still
+   // follows the theme, with its original colours restored on the second switch.
+   const light=await scene();
+   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
    await toggle();
-   assert.match(await scene(),/alliance-night[.]svg/);
+   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+   assert.notDeepEqual(await scene(),light);
    await toggle();
-   assert.match(await scene(),/alliance-sky[.]svg/);
+   assert.deepEqual(await scene(),light);
    if(process.env.NOTICE_SHOTS)await page.screenshot({path:path.join(process.env.NOTICE_SHOTS,'members-'+width+'.png')});
    await rows.first().locator('.chat-copy').click();assert.equal(await page.evaluate(()=>window.copied),posts[0].text);
    await box.locator('.chat-filter button').last().click();await rows.first().getByText(posts[1].name).waitFor();

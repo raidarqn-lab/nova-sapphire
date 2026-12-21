@@ -155,7 +155,9 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   }
   const detail=el('span','ticket-detail',subtitle);
   if(name)detail.append(' · ',el('bdi',null,name));
-  text.append(kicker,el('strong',null,title),detail,el('span','ticket-link',schedules===false?p[9]:c[2]+' ›'));
+  text.append(kicker,el('strong',null,title),detail,el('span','ticket-link',schedules===false?p[9]:c[2]));
+  const arrow=el('i','nv-pulse');arrow.setAttribute('aria-hidden','true');
+  text.lastChild.append(arrow);
   const scene=el('span','ticket-scene');scene.setAttribute('aria-hidden','true');
   scene.append(el('span','ticket-engine'));
   ticket.replaceChildren(scene,text);

@@ -1,3 +1,4 @@
+import {mountShell} from './nova-shell.js?v=redesign-1';
 import {sections,sectionRoute,absenceTab} from './member-sections.js';
 import {overviewSearch} from './member-overview.js';
 import {mountTheme} from './member-theme.js';
@@ -39,8 +40,9 @@ const performancePanel=mountPerformance({host:$('performance'),locale,
  openSchedule:()=>{view('home');paintHome.showWeek()}});
 const paintHome=mountHome($('home'),{locale,performancePanel,profile:()=>record,edit:()=>{
  view('details');document.querySelector('.view-tabs [data-view="details"]').focus({preventScroll:true});
- document.querySelector('.view-tabs').scrollIntoView({block:'start'});
+ window.scrollTo(0,0);
 }});
+const paintShell=mountShell(performancePanel);
 const rules=mountAllianceRules($('rules'),locale,{mountPassportTrains,onNavigate:()=>view('rules'),
  trainLanguage:()=>posterFollowsUI?locale():record?.current?.preferredLanguage||record?.preferredLanguage||locale()});
 let pairRequest=0;
@@ -80,7 +82,7 @@ function openDetails(){
  // Load only when requested. Concurrent shortcuts share the same pending editor.
  openingDetails=Promise.all([
   import('./passport-details.js?v=power-check-2'),
-  fetch('./passport-details.html?v=power-check-2',{mode:'same-origin',signal:AbortSignal.timeout(15000)}).then(response=>{
+  fetch('./passport-details.html?v=redesign-1',{mode:'same-origin',signal:AbortSignal.timeout(15000)}).then(response=>{
    if(!response.ok)throw Error('Details unavailable');
    return response.text();
   })
@@ -171,17 +173,19 @@ function restoreAbsences(){
  view('absences');
  const heading=$('absences').querySelector('h2');
  heading.tabIndex=-1;heading.focus({preventScroll:true});
- document.querySelector('.view-tabs').scrollIntoView({block:'start'});
+ window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',()=>{if(sectionRoute(location.hash)&&record)view(sectionRoute(location.hash));else restoreAbsences()});
 document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.onclick=()=>{
+ if(b.dataset.view==='home'&&document.body.classList.contains('brief-open'))document.querySelector('.brief-menu').click();
  if(b.dataset.view==='rules')rules.open();else view(b.dataset.view);
+ window.scrollTo(0,0);
 });
 $('signout').onclick=()=>{if((details?.dirty||contact.dirty||absences.dirty)&&!confirm(t('leave')))return;leaving=true;logoutMember();login();};
 function paint(){
  translate();
  const discordHeading=$('dc-title');if(discordHeading)discordHeading.lastChild.textContent=detailsText(locale(),'discord');
- paintClocks();
+ paintClocks();paintShell(locale());
  const homeReady=paintHome();performancePanel.paint();
  rules.paint();
  details?.paint();

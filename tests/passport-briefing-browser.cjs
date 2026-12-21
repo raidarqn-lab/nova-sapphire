@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
- const page=await browser.newPage({viewport:{width:390,height:844}});
+ const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
  page.setDefaultTimeout(3600);
  const errors=[];
  page.on('pageerror',e=>{if(!errors.length)console.log(e.stack);errors.push(e.message)});
@@ -19,7 +19,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   if(!file.startsWith(path.resolve('dist')+'/')||!fs.existsSync(file))return r.abort();
   return r.fulfill({path:file});
  }
- if(req.method()==='POST'){
+ if(url.hostname==='dycbjythqwumyzseskfh.supabase.co'&&req.method()==='POST'){
   const {action,view}=req.postDataJSON();
   if(view==='passport-events')return r.fulfill({json:{performance:{today:'2026-12-12',trains:[],reports:[]}}});
   let json={};
@@ -74,13 +74,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.equal(await at('.brief-event').getAttribute('data-mode'),'desert');
   assert.equal(await at('.home-boards .score-board:visible').count(),1);
   assert.match(await at('.md-cards').innerText(),/#12/);
-  const duel=at('.md-score-vs img.duel-badge');
-  assert(await duel.isVisible());
-  await duel.evaluate(img=>img.decode());
-  assert.equal(await duel.getAttribute('alt'),'');
+  assert(await at('.md-score-vs .md-score-label').isVisible());
+  assert.match(await at('.md-score-vs .md-score-label').innerText(),/VS points/);
+  assert.equal(await at('.md-score-vs .duel-badge:visible').count(),0);
   assert.equal(await root.count(),0);
-  assert((await at('.md-stats').boundingBox()).y<390);
-  assert(await at('.md-cards').evaluate(n=>n.getBoundingClientRect().bottom<innerHeight-54));
+  assert(await at('.brief-ticket').evaluate(n=>n.getBoundingClientRect().bottom<innerHeight-54));
+  assert(await at('.nv-title').evaluate(n=>n.offsetHeight<=parseFloat(getComputedStyle(n).lineHeight)*2+1));
+  const stats=at('.md-stats'),fold=at('.nv-fold'),expanded=await stats.isVisible();
+  assert.equal(await fold.getAttribute('aria-expanded'),String(expanded));
+  if(!expanded)await fold.press('Enter');
+  assert((await stats.boundingBox()).y<390);
+  assert.match(await stats.innerText(),/130,000,000/);
+  if(!expanded)await fold.press('Enter');
   assert.equal(await at('#home>section:visible').count(),1);
  }
  await page.setViewportSize({width:320,height:800});

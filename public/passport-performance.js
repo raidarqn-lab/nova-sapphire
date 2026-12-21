@@ -1,4 +1,5 @@
 import {drawMemberWeeks} from './member-weeks.js';
+import {scoreChart,revealScores} from './performance-series.js';
 import {dashboardCopy} from './member-copy-dashboard.js';
 import {sections,sectionFor,sectionNames,activityNames} from './member-sections.js';
 import {bossLabels} from './member-bosses-copy.js';
@@ -9,7 +10,7 @@ import {readMemberTrains} from './passport-trains.js?v=loading-1';
 import {bountyConnection} from './nova-bounty-config.js';
 import {stormLabels} from './passport-storms.js?v=dashboard-1';
 import {copy} from './performance-copy.js';
-import {controlsCopy} from './performance-controls-copy.js';
+import {controlsCopy,rankingCopy} from './performance-controls-copy.js';
 import {personal,seriesFor,trend,alertsFor,performanceRows,filterPerformanceRows} from './performance-model.js?v=week-comparison-1';
 
 const art={mg:'marshals-guard',siege:'zombie-siege',street:'street-rush',meteorite:'meteorite',
@@ -47,14 +48,24 @@ export function drawPerformance(host,data,lang,pick={},openSchedule){
  if(group==='weekly')t[3]=eventLabels(lang).rank;
  host.classList.add('md');
  const heading=el('h2',null,group==='weekly'?briefCopy(lang)[5]:group==='trains'?labels.trains:c[0]);top.append(heading);
+ nav.setAttribute('role','group');nav.setAttribute('aria-label',heading.textContent);
  const repaint=()=>drawPerformance(host,data,lang,state,openSchedule);
  for(const key of sections[group].kinds){
   const label=labels[key];
-  const b=btn(null,()=>{const view=state.view;for(const k of Object.keys(state))delete state[k];Object.assign(state,{kind:key,view});repaint();host.querySelector('.perf-kinds button[aria-pressed=true]')?.focus({preventScroll:true})});
-  b.dataset.kind=key;b.setAttribute('aria-pressed',String(key===current));b.append(image(key),el('span',null,label));nav.append(b);
+  const b=btn(null,()=>{
+   if(current===key)return;
+   const view=state.view;
+   for(const k of Object.keys(state))delete state[k];
+   Object.assign(state,{kind:key,view});repaint();
+   host.querySelector('.perf-kinds button[aria-pressed=true]')?.focus({preventScroll:true});
+  });
+  b.dataset.kind=key;b.setAttribute('aria-pressed',String(key===current));
+  if(group!=='weekly')b.append(image(key));
+  b.append(el('span',null,label));nav.append(b);
  }
  card.classList.add('md-detail');
- host.replaceChildren(top,...(group==='trains'?[]:[nav]),card);
+ if(group==='weekly')top.append(nav);
+ host.replaceChildren(top,...(group==='performance'?[nav]:[]),card);
  const renderer=reportRenderer(current);
  if(renderer){
   card.append(el('p','perf-note','…'));
@@ -67,9 +78,14 @@ export function drawPerformance(host,data,lang,pick={},openSchedule){
  }
  if(['vs','donations'].includes(current)){
   const section=el('div','md-section');
+  section.setAttribute('role','group');section.setAttribute('aria-label',labels[current]);
   const weekly=state.weekly??(state.scope!=='day');
   for(const [label,selected] of [[c[8],true],[c[7],false]]){
-   const b=btn(label,()=>{state.weekly=selected;repaint();host.querySelector('.md-section [aria-pressed=true]').focus({preventScroll:true})});
+   const b=btn(label,()=>{
+    if(weekly===selected)return;
+    state.weekly=selected;repaint();
+    host.querySelector('.md-section [aria-pressed=true]').focus({preventScroll:true});
+   });
    b.setAttribute('aria-pressed',String(weekly===selected));section.append(b);
   }
   card.append(section);
@@ -80,51 +96,94 @@ export function drawPerformance(host,data,lang,pick={},openSchedule){
  const available=new Set(reports.map(r=>r.scope));
  const scopes=['week','day','alliance','server'].filter(s=>available.has(s));
  const scope=state.scope=scopes.includes(state.scope)?state.scope:scopes[0];
- const sub=el('div','perf-controls'),title=el('h3',null,labels[current]);sub.append(title);
+ const rankings=group==='weekly',text=rankingCopy(lang);
+ const sub=el('div','perf-controls perf-ranges');
+ if(!rankings)sub.append(el('h3',null,labels[current]));
+ else if(scopes.length===1)sub.append(el('h3',null,scope==='day'?c[5]:c[6]));
  const scopeNames={day:c[5],week:c[6],alliance:'NvSP',server:'1616 · Top 100'};
- if(scopes.length>1)sub.append(combo(c[43],scopes.map(v=>[v,scopeNames[v]]),scope,v=>{state.scope=v;repaint()}));
- const range=combo(c[17],[[0,c[17]],...[7,30,90,365].map(n=>[n,n+' '+c[18]])],state.days||0,v=>{state.days=+v;repaint()});
- sub.append(range);card.append(sub);
- const statBox=(pairs)=>{
-  const wrap=el('div','perf-stats');
-  for(const [label,value] of pairs){const box=el('div');box.append(el('small',null,label),el('strong',null,value));wrap.append(box)}
-  card.append(wrap);
- };
+ if(scopes.length===2&&available.has('day')&&available.has('week')){
+  const tabs=el('div','perf-scopes');
+  tabs.setAttribute('role','group');tabs.setAttribute('aria-label',c[43]);
+  for(const value of ['day','week']){
+   const tab=btn(scopeNames[value],()=>{
+    if(state.scope===value)return;
+    state.scope=value;state.weekly=false;delete state.day;delete state.time;
+    repaint();host.querySelector('.perf-scopes [aria-pressed=true]')?.focus({preventScroll:true});
+   });
+   tab.setAttribute('aria-pressed',String(value===scope));tabs.append(tab);
+  }
+  sub.append(tabs);
+ }else if(scopes.length>1)sub.append(combo(c[43],scopes.map(v=>[v,scopeNames[v]]),scope,v=>{state.scope=v;repaint()}));
+ const range=combo(c[17],[[0,c[17]],...[7,30,90,365].map(n=>[n,n+' '+c[18]])],state.days||0,v=>{
+  state.days=+v;repaint();host.querySelector('.perf-ranges select:last-child')?.focus({preventScroll:true});
+ });
+ sub.append(range);
+ if(rankings){
+  const header=el('div','perf-rank-head');
+  header.append(card.querySelector('.md-section'),sub);card.append(header);
+ }else card.append(sub);
  const empty=()=>card.append(el('p','perf-note',c[16]));
  const series=seriesFor(reports,current,scope,state.days,data.today);
  if(!series.length){empty();return}
  const date=r=>displayDate(r.day,lang)+(r.time?' · '+r.time:'');
  const unit=current==='street'?' m':current==='siege'?' / 20':'';
- const score=x=>format(x)+unit;
- const {points,best,average,latest}=trend(series);
+ const score=x=>x==null?'—':format(x)+unit;
+ const rankText=n=>n>0?'#'+format(n):'—';
+ const {points,best,average}=trend(series);
  const controls=el('div','perf-controls'),table=el('div','perf-table'),note=el('div','perf-note');
  const graph=el('div','perf-bars');graph.dir='ltr';
+ const board=el('div','perf-board'),insights=el('div','perf-personal'),list=el('div','perf-list');
+ const stats=el('div','perf-stats');
+ const title=el('h4');
+ const stat=(label,value)=>{
+  const box=el('div');box.append(el('small',null,label),el('strong',null,value));stats.append(box);
+ };
+ if(rankings){card.append(board);board.append(list,insights)}
+ else card.append(insights,list);
 
+ let chart;
  let selected=Math.max(0,series.findIndex(r=>r.day===state.day&&r.time===state.time));
+ function select(index){
+  selected=index;period.value=String(index);state.day=series[index].day;state.time=series[index].time;
+  const option=card.querySelector('.perf-readout');
+  if(option)option.textContent=describe(series[index]);
+  renderRows();
+ }
+ function describe(report){
+  const row=personal(report);
+  return date(report)+' · '+(row?rankText(row.rank)+' · '+score(row.score):c[37]);
+ }
  if(points.length){
-  card.append(el('h4',null,c[8]+' · '+(current==='siege'?c[36]:current==='street'?'m':c[42])+' · '+date(points[0].report)));
-  const comparison=performanceRows(points[0].report,data.reports,data.today),weeklyChange=comparison.rows.find(row=>row.mine)?.movement.delta;
-  statBox([[c[9],score(latest)],[c[10],score(best)],[c[11],score(average)],[comparison.partial?t[32]:t[22],weeklyChange==null?'—':(weeklyChange>0?'+':'')+format(weeklyChange)]]);
-  const readout=el('div','perf-readout');
-  const describe=p=>date(p.report)+' · #'+format(p.row.rank)+' · '+score(p.row.score);
-  readout.textContent=personal(series[selected])?describe({report:series[selected],row:personal(series[selected])}):describe(points[0]);
-  if(points.length>1){
+  insights.append(title,stats);
+  if(group==='weekly'&&series.length>1&&new Set(series.map(r=>r.day)).size===series.length){
+   const records=series.map(report=>({day:report.day,score:personal(report)?.score,label:describe(report)}));
+   chart=scoreChart({records,lang,title:c[8],days:scope==='week'?7:1,select});
+   insights.append(chart.root);revealScores(chart.root,current+'-'+scope);
+  }else if(points.length>1){
+   const readout=el('div','perf-readout');
+   const restore=()=>{readout.textContent=describe(series[selected])};
+   restore();
    for(const p of [...points].reverse()){
     const index=series.indexOf(p.report);
-    const b=btn(null,()=>{selected=index;period.value=String(index);state.day=series[index].day;state.time=series[index].time;renderRows();readout.textContent=describe(p)});
-    b.dataset.index=index;b.setAttribute('aria-label',describe(p));b.title=describe(p);
-    b.onfocus=b.onmouseenter=()=>readout.textContent=describe(p);
+    const b=btn(null,()=>select(index));
+    b.dataset.index=index;b.setAttribute('aria-label',describe(p.report));b.title=describe(p.report);
+    b.onfocus=b.onmouseenter=()=>readout.textContent=describe(p.report);
+    b.onblur=b.onmouseleave=restore;
     const bar=el('i');bar.style.height=(best?100*p.row.score/best:0)+'%';
     b.append(bar,el('span',null,displayDate(p.report.day,lang,true)));graph.append(b);
    }
-   card.append(graph,readout);
+   insights.append(graph,readout);revealScores(graph,current+'-'+scope);
    requestAnimationFrame(()=>graph.scrollLeft=graph.scrollWidth);
   }
- }else card.append(el('p','perf-note',c[37]));
+ }else insights.append(el('p','perf-note',c[37]));
  const query=el('input');query.type='search';query.placeholder=c[15];query.setAttribute('aria-label',c[15]);query.value=state.query||'';
- const period=combo(c[43],series.map((r,i)=>[i,date(r)]),selected,v=>{selected=+v;state.day=series[selected].day;state.time=series[selected].time;renderRows();const mine=personal(series[selected]);const detail=card.querySelector('.perf-readout');if(detail)detail.textContent=mine?date(series[selected])+' · #'+mine.rank+' · '+score(mine.score):c[37]});
+ const period=combo(c[43],series.map((r,i)=>[i,date(r)]),selected,v=>select(+v));
  const jump=btn(c[14],()=>{query.value='';state.query='';state.rank='all';state.alliance='';state.status='all';for(const [field,input] of Object.entries(filterInputs))input.value=state[field]||'';renderRows();const row=table.querySelector('.mine');if(row){table.scrollTop=row.offsetTop-table.clientHeight/2;row.focus({preventScroll:true})}});
  const head=el('h4'),filters=el('div','perf-filters'),ticker=el('div','perf-ticker'),plan=el('div','perf-plan'),filterInputs={};
+ const options=el('details','perf-options'),toggle=el('summary'),active=el('span');
+ options.open=Boolean(state.options);
+ options.ontoggle=()=>{state.options=options.open};
+ toggle.append(text.filters,active);options.append(toggle,filters);
  head.setAttribute('aria-live','polite');
  const filter=(key,label,options,initial)=>{
   const field=el('label','perf-filter'),caption=el('span',null,label);
@@ -135,32 +194,54 @@ export function drawPerformance(host,data,lang,pick={},openSchedule){
  filter('rank',t[3],[['all',t[11]],['10','1–10'],['25','1–25'],['50','1–50']],'all');
  const alliances=[...new Set(series.flatMap(r=>r.rows.map(x=>x.tag||'NvSP')))];
  if(alliances.length>1)filter('alliance',t[8],[['',t[12]],...alliances.sort().map(v=>[v,v])],'');
+ else state.alliance='';
  if(current==='vs')filter('status',t[9],[['all',t[13]],['on',t[14]],['below',t[15]],['over',t[16]],['missing',t[17]]],'all');
  filter('group',t[6],[['none',t[7]],['alliance',t[8]],['movement',t[10]],...(current==='vs'?[['status',t[9]]]:[])],'none');
- filters.append(btn(t[31],()=>{state.query='';state.rank='all';state.status='all';state.alliance='';state.group='none';query.value='';for(const [field,input] of Object.entries(filterInputs))input.value=state[field];renderRows()}));
- controls.append(head,period,query,jump);
- card.append(controls,filters,plan,ticker,note,table);
+ filters.append(btn(t[31],()=>{state.query='';state.rank='all';state.status='all';state.alliance='';state.group='none';state.sort='rank';query.value='';for(const [field,input] of Object.entries(filterInputs))input.value=state[field];renderRows()}));
+ controls.append(head,period,jump);
+ const search=el('div','perf-search');search.append(query,options);
+ list.append(controls,search,plan,ticker,table);
+ if(points.length)insights.append(note);
+ table.tabIndex=0;table.setAttribute('role','region');table.setAttribute('aria-label',c[7]);
  const statusLabel=status=>({on:t[14],below:t[15],over:t[16],missing:t[17],none:'—',up:t[18],down:t[19],unchanged:t[20],unknown:t[21]})[status]||status;
  const signed=n=>(n>0?'+':n<0?'−':'±')+format(Math.abs(n));
  function renderRows(){
   const r=series[selected],mine=personal(r),calculated=performanceRows(r,data.reports,data.today),hold=r.kind==='vs'&&r.strategy?.mode==='hold';
   if(filterInputs.status){filterInputs.status.disabled=!hold;if(!hold){state.status='all';filterInputs.status.value='all';}}
   if(state.sort==='strategy'&&r.strategy?.mode!=='hold'){state.sort='rank';filterInputs.sort.value='rank';}
+  if(filterInputs.status){
+   filterInputs.status.parentElement.hidden=!hold;
+   filterInputs.sort.querySelector('[value=strategy]').disabled=!hold;
+   filterInputs.group.querySelector('[value=status]').disabled=!hold;
+   if(!hold&&state.group==='status'){state.group='none';filterInputs.group.value='none'}
+  }
+  active.textContent=Object.values(filterInputs).filter(input=>input.selectedIndex>0)
+   .map(input=>input.getAttribute('aria-label')+' · '+input.selectedOptions[0].text).join(' / ');
+  chart?.setSelected(selected);
   for(const b of graph.children)b.setAttribute('aria-pressed',String(+b.dataset.index===selected));
   state.query=query.value;const rows=filterPerformanceRows(calculated.rows,state);
-  head.textContent=c[7]+' · '+rows.length+' / '+r.rows.length;
-  note.textContent=mine?c[13]+' · '+mine.name+ ' · #'+format(mine.rank)+' · '+score(mine.score):c[37];
+  head.textContent=c[7]+' · '+format(rows.length)+' / '+format(r.rows.length);
+  title.textContent=c[8]+' · '+date(r);
+  stats.replaceChildren();
+  stat(current==='siege'?c[36]:current==='street'?'m':c[42],score(mine?.score));
+  stat(t[3],rankText(mine?.rank));stat(c[10],score(best));stat(c[11],score(average));
+  note.textContent=mine?t[21]:c[37];
   jump.disabled=!mine;plan.replaceChildren();
-  if(current==='vs'){
-   const title=el('strong',null,hold?c[27]:r.strategy?.mode==='win'?t[26]:t[27]);plan.append(title);
+  if(current==='vs'&&(hold||r.strategy?.mode==='win')){
+   plan.append(el('strong',null,hold?c[27]:t[26]));
    if(hold){plan.append(el('span',null,t[24]+': '+format(r.strategy.target)+' · '+t[25]+': '+format(r.strategy.cap)),el('p',null,t[28]));}
    plan.dataset.mode=r.strategy?.mode||'unset';
   }
   ticker.replaceChildren();
   const movement=calculated.rows.find(x=>x.mine)?.movement;
-  const comparisonLabel=calculated.partial?t[32]:t[22];
-  ticker.append(el('strong',null,comparisonLabel),el('span',null,calculated.partial?displayDate(calculated.comparisonStart,lang)+' – '+displayDate(calculated.comparisonEnd,lang):calculated.previous?date(calculated.previous):t[23]));
-  if(movement?.delta!=null){const change=el('bdi','perf-change '+(movement.delta>0?'up':movement.delta<0?'down':'unchanged'),signed(movement.delta)+unit+(movement.percent==null?'':' ('+signed(movement.percent)+'%)'));ticker.append(change);}
+  const comparisonLabel=calculated.partial?t[32]:scope==='day'?text.sameDay:t[22];
+  if(calculated.partial||calculated.previous){
+   ticker.append(el('strong',null,comparisonLabel),el('span',null,calculated.partial?displayDate(calculated.comparisonStart,lang)+' – '+displayDate(calculated.comparisonEnd,lang):date(calculated.previous)));
+  }else ticker.append(el('span',null,t[23]));
+  if(movement?.delta!=null){
+   note.textContent=comparisonLabel+' · ';
+   note.append(el('bdi','perf-change '+(movement.delta>0?'up':movement.delta<0?'down':'unchanged'),signed(movement.delta)+unit+(movement.percent==null?'':' ('+signed(movement.percent)+'%)')));
+  }
   const max=Math.max(1,...r.rows.map(x=>x.score||0));table.replaceChildren();let lastGroup=null;
   for(const x of rows){
    if(state.group!=='none'&&x.groupKey!==lastGroup){lastGroup=x.groupKey;table.append(el('h4','perf-group',state.group==='alliance'?lastGroup:statusLabel(lastGroup)));}
@@ -168,10 +249,18 @@ export function drawPerformance(host,data,lang,pick={},openSchedule){
    const who=el('div','perf-player');who.append(el('bdi',null,(x.tag?'['+x.tag+'] ':'')+x.name+(x.mine?' · '+c[13]:'')));
    if(hold){const status=el('span','perf-status '+x.hold.status,statusLabel(x.hold.status));who.append(status);for(const day of x.hold.days.filter(d=>d.status==='over'))who.append(el('small','perf-over-date',displayDate(day.day,lang,true)+' · '+format(day.score)+' / '+format(r.strategy.cap)));}
    const track=el('span','perf-line'),fill=el('i');fill.style.width=100*(x.score||0)/max+'%';track.append(fill);
-   const rank=el('span',null,hold&&state.sort==='strategy'?(x.strategyRank?'#'+format(x.strategyRank):'—'):'#'+format(x.rank));
+   const rank=el('span',null,rankText(hold&&state.sort==='strategy'?x.strategyRank:x.rank));
    rank.title=hold&&state.sort==='strategy'?t[5]:t[3];
    const value=el('div','perf-value');value.append(el('bdi',null,score(x.score)));
-   const movement=x.movement,change=el('small','perf-change '+(movement.delta>0?'up':movement.delta<0?'down':'unchanged'),movement.delta==null?'—':signed(movement.delta)+unit+(movement.percent==null?'':' ('+signed(movement.percent)+'%)'));change.title=movement.delta==null?t[21]:comparisonLabel;value.append(change);if(movement.rankChange!=null)value.append(el('small','perf-rank-change',t[29]+': '+signed(movement.rankChange)));
+   const movement=x.movement;
+   if(movement.delta!=null){
+    const change=el('small','perf-change '+(movement.delta>0?'up':movement.delta<0?'down':'unchanged'),signed(movement.delta)+unit+(movement.percent==null?'':' ('+signed(movement.percent)+'%)'));
+    change.dir='ltr';change.title=comparisonLabel;value.append(change);
+   }
+   if(movement.rankChange){
+    const delta=el('small','perf-rank-change',signed(movement.rankChange));
+    delta.dir='ltr';delta.title=t[29];delta.setAttribute('aria-label',t[29]+' '+delta.textContent);rank.append(delta);
+   }
    row.append(rank,who,track,value);table.append(row);
   }
   if(!rows.length)table.append(el('p','perf-note',c[16]));
@@ -183,7 +272,7 @@ export function drawPerformance(host,data,lang,pick={},openSchedule){
 export function mountPerformance({host,locale,id,navigate,openSchedule}){
  const choices=Object.fromEntries(Object.entries(sections).map(([name,{kinds}])=>[name,{kind:kinds[0]}]));
  let board,data,schedules=[],stamp=0,pending=false,choice=choices.performance,last='',muted=new Set();
- const token=getMemberToken(),notice=el('aside','perf-toast');notice.hidden=true;notice.setAttribute('role','status');document.body.append(notice);
+ const token=getMemberToken(),notice=el('aside','perf-toast');notice.hidden=true;notice.setAttribute('role','status');
  function select(name){choice=choices[name]}
  function open(kind,scope){
   const group=sectionFor(kind);
@@ -229,6 +318,10 @@ export function mountPerformance({host,locale,id,navigate,openSchedule}){
   const prefix='passport-reminder-v1:'+id()+':';
   const visible=alertsFor(board).find(a=>{try{return !muted.has(a.id)&&!localStorage.getItem(prefix+a.id)}catch{return !muted.has(a.id)}});
   if(!visible){notice.hidden=true;return}
+  if(!notice.isConnected){
+   const home=document.getElementById('home');
+   home?.insertBefore(notice,home.querySelector(':scope > .board-switch'));
+  }
   const a=visible;
   const fingerprint=a.id+lang+(a.hold?JSON.stringify(a.hold):'');
   if(last===fingerprint&&!notice.hidden)return;

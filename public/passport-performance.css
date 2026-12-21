@@ -1,4 +1,3 @@
-@media(min-width:761px){.passport-page .view-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.passport-page .view-tabs button{padding-inline:4px;gap:5px}}
 #performance{--gold:#e9a62b;--border:#dad7bf;--ink:#07565b;color:#392c23;font:16px/1.35 FrontierText,sans-serif;font-variant-numeric:tabular-nums;min-width:0;padding-bottom:64px}
 #performance :is(h2,h3,h4){font-family:FrontierText,sans-serif;color:var(--ink);margin:0;letter-spacing:normal;font-weight:700}
 #performance h2{font-size:28px;margin:12px 0}
@@ -72,3 +71,247 @@
 .perf-status{font-size:13px;font-weight:600;width:fit-content;padding:3px 7px;border-radius:6px;background:#f0eddf}.perf-status.on{background:#deeee0;color:#175f3c}.perf-status.over,.perf-over-date{color:#993c21}.perf-status.over{background:#ffead5}.perf-status.below{background:#f8e6e2;color:#963a30}
 #performance .perf-group{position:sticky;top:0;padding:10px;background:#e5efea;z-index:1;border-block:1px solid #c8d7cc}
 @media(max-width:760px){.perf-filters{gap:8px}.perf-filter{flex-basis:calc(50% - 8px)}.perf-ticker>.perf-change{margin-inline-start:0;width:100%}.perf-value{max-width:145px}.perf-value small{font-size:12px}.perf-row{grid-template-columns:36px minmax(0,1fr) minmax(90px,auto)}}
+
+/* Performance is measured against its column inside the member shell. */
+#performance.md{
+ container:performance / inline-size;
+ --perf-body:var(--nv-text,FrontierText,system-ui,sans-serif);
+ --perf-display:var(--head,Frontier,'Noto Sans Arabic','Noto Sans KR',sans-serif);
+ --perf-line:#147875;--perf-mark:#ad6615;--perf-tint:#eedab5;
+ font-family:var(--perf-body);font-variant-numeric:tabular-nums;
+}
+[data-theme=dark] #performance.md{
+ --perf-line:#6ed6de;--perf-mark:#a6d6ff;--perf-tint:#254a76;
+}
+#performance.md[data-section] :is(h2,h3,h4,button,input,select,.md-score-label){font-family:var(--perf-body)}
+#performance.md[data-section] :is(h2,h3,h4){overflow-wrap:anywhere}
+#performance.md[data-section] .perf-top{gap:10px 24px;flex-wrap:wrap;margin:0 0 16px}
+#performance.md[data-section] .perf-top h2{font:400 clamp(23px,3.3cqi,32px)/1.25 var(--perf-display);color:var(--md-accent);margin:0}
+[data-theme=dark] #performance.md[data-section] .perf-top h2{color:var(--md-ink);letter-spacing:.02em;font-size:clamp(26px,4cqi,36px)}
+#performance.md[data-section] :is(input,select){font-weight:500;min-height:42px}
+#performance.md[data-section] :is(input,select):hover{border-color:var(--perf-line)}
+#performance.md input::placeholder{color:var(--md-muted);opacity:1}
+#performance.md[data-section] .perf-card{padding:clamp(13px,2.35cqi,24px);min-width:0}
+#performance.md[data-section] :is(.perf-controls,.md-toolbar,.perf-filters){gap:8px 10px}
+#performance.md[data-section] button{overflow-wrap:anywhere}
+#performance.md[data-section] :is(button,select,input):focus-visible{outline:2px solid var(--md-accent);outline-offset:1px}
+
+/* The metric changes the whole page. Progress and rankings share its context. */
+#performance.md[data-section=weekly] :is(.perf-kinds,.perf-scopes,.md-section){
+ display:flex;width:fit-content;max-width:100%;padding:4px;gap:3px;margin:0;
+ background:color-mix(in srgb,var(--md-soft) 72%,var(--md-surface));border:1px solid var(--md-border);border-radius:14px;
+}
+#performance.md[data-section=weekly] :is(.perf-kinds,.perf-scopes,.md-section) button{
+ padding:7px clamp(12px,2.3cqi,24px);min-height:40px;background:none;
+ color:var(--md-muted);border:1px solid transparent;border-radius:10px;font-weight:500;box-shadow:none;flex:1 1 auto;
+}
+#performance.md[data-section=weekly] :is(.perf-kinds,.perf-scopes,.md-section) button:hover{
+ color:var(--md-accent);background:var(--md-selected);
+}
+#performance.md[data-section=weekly] :is(.perf-kinds,.perf-scopes,.md-section) button[aria-pressed=true]{
+ border-color:var(--md-border);color:var(--md-accent);background:var(--md-surface);
+ font-weight:700;box-shadow:var(--md-shadow),inset 0 -2px var(--perf-line);
+}
+#performance.md[data-section=weekly] .perf-kinds button[aria-pressed=true]{background:var(--md-action);color:var(--md-contrast);box-shadow:var(--md-shadow)}
+#performance.md[data-section=weekly] .perf-kinds button[aria-pressed=true]:focus-visible{outline-color:var(--perf-mark)}
+#performance.md[data-section=weekly] .md-section{margin-block-end:16px}
+#performance.md[data-section=weekly] .md-toolbar{margin:0 0 16px}
+#performance.md[data-section=weekly] .md-toolbar :is(input,select){flex:1 1 auto;width:auto;max-width:100%}
+#performance.md[data-section=weekly] .md-toolbar input{flex:2 1 180px}
+#performance.md[data-section=weekly] .md-toolbar .perf-reset{border:0;color:var(--md-accent);padding:6px;text-decoration:underline;text-underline-offset:4px}
+#performance.md[data-section=weekly] .md-toolbar .perf-reset[hidden]{display:none}
+#performance.md[data-section=weekly] .md-toolbar h3{font-size:19px}
+#performance.md[data-section=weekly] .md-switch{margin-inline-start:auto}
+#performance.md[data-section=weekly] .md-chart-layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(12px,2.2cqi,22px);align-items:stretch}
+.perf-week{
+ display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+ background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--perf-tint) 52%,transparent),transparent 54%),
+ linear-gradient(145deg,var(--md-surface),color-mix(in srgb,var(--md-selected) 48%,var(--md-surface)));
+ border:1px solid var(--md-border);border-radius:14px;padding:clamp(14px,2.2cqi,24px);min-width:0;
+}
+#performance.md .perf-week .md-score{display:contents}
+#performance.md .perf-week .md-score-label{font-size:17px;gap:8px}
+#performance.md .perf-week .duel-badge{width:26px;height:24px}
+#performance.md .perf-week .md-value{order:1;margin-block-start:-6px}
+#performance.md .perf-week .md-value>bdi{font-size:clamp(25px,4.3cqi,38px);line-height:1.12}
+#performance.md .perf-week .brief-rank{border:1px solid var(--md-border);border-radius:8px}
+#performance.md .perf-week .md-track{order:3;height:6px}
+#performance.md .perf-week .md-score-vs .md-track:not(.md-unrecorded){background:var(--perf-tint)}
+#performance.md .perf-week .md-track span,#performance.md .md-bars .md-track span{background:var(--perf-line)}
+#performance.md .perf-week .md-teams{order:4;flex-wrap:wrap;min-width:0;margin-block-start:-5px}
+#performance.md .md-teams>span{min-width:0;overflow-wrap:anywhere}
+#performance.md .md-teams bdi:nth-child(2){font-size:clamp(14px,2.1cqi,17px)}
+#performance.md .md-bars{
+ position:relative;overflow-y:auto;align-content:start;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;gap:2px;
+ max-height:416px;scrollbar-color:var(--md-border) transparent;scrollbar-width:thin;
+}
+#performance.md[data-section=weekly] .md-bars button{
+ grid-template-columns:minmax(0,1.5fr) minmax(20px,1fr) minmax(0,1.3fr);
+ border:1px solid transparent;min-height:48px;height:auto;background:none;padding:8px 11px;font-size:15px;
+}
+#performance.md[data-section=weekly] .md-bars small{display:block;font-weight:400;color:var(--md-muted);line-height:1.4}
+#performance.md[data-section=weekly] .md-bars button bdi{font-weight:700}
+#performance.md[data-section=weekly] .md-bars button:hover{background:var(--md-soft)}
+#performance.md[data-section=weekly] .md-bars button[aria-pressed=true]{
+ border-color:color-mix(in srgb,var(--perf-line) 45%,var(--md-border));background:var(--md-selected);
+ color:var(--md-accent);border-inline-start:4px solid var(--perf-line);padding-inline-start:8px;
+}
+#performance.md[data-section=weekly] .md-bars button:focus-visible{outline-offset:-3px}
+#performance.md .md-bars .md-track{height:5px}
+#performance.md .md-week-body>p{margin:12px 0 0}
+
+/* Curves occupy a calendar axis. Text and points remain interactive during reveal. */
+.perf-chart{
+ position:relative;color:var(--perf-line);margin-block:12px 22px;min-width:0;
+ display:grid;grid-template-columns:auto minmax(0,1fr);--perf-height:clamp(104px,15cqi,154px);
+}
+.perf-week .perf-chart{order:2;margin:0}
+.perf-viewport{overflow-x:auto;min-width:0;scrollbar-width:thin;scrollbar-color:var(--md-border) transparent}
+.perf-paper{padding:17px 16px 0}
+.perf-scale{font-size:12px;color:var(--md-muted);display:flex;justify-content:space-between;flex-direction:column;height:calc(var(--perf-height) + 16px);margin-top:9px;text-align:right}
+.perf-plot{
+ position:relative;height:var(--perf-height);margin:0 0 12px;
+ background:linear-gradient(var(--md-border) 1px,transparent 1px) top / 100% 25%;
+ border-bottom:1px solid var(--md-border);
+}
+.perf-plot svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.perf-axis{grid-column:2;display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;color:var(--md-muted);font-size:13px;padding-inline:8px}
+.perf-axis bdi:only-child{margin:auto}
+.perf-chart-detail{grid-column:1/-1;font-weight:600;font-size:14px;text-align:center;color:var(--md-accent);margin-top:6px}
+#performance.md .perf-plot button.perf-point{
+ position:absolute;transform:translate(-50%,-50%);width:24px;min-height:0;height:32px;padding:0;
+ border:0;border-radius:12px;background:none;display:grid;place-items:center;outline-offset:-3px;
+}
+#performance.md .perf-point::before{
+ content:"";display:block;box-sizing:border-box;width:9px;height:9px;
+ background:var(--md-surface);border:2px solid var(--perf-line);border-radius:50%;
+}
+#performance.md .perf-point:is(:hover,:focus-visible,[aria-pressed=true])::before{
+ width:13px;height:13px;background:var(--perf-mark);border:2px solid var(--md-surface);
+ box-shadow:0 0 0 1px var(--perf-mark),0 0 0 6px color-mix(in srgb,var(--perf-mark) 15%,transparent);
+}
+#performance.md .perf-point:is(:hover,:focus-visible){z-index:1}
+#performance.md .perf-stats{gap:0;background:linear-gradient(125deg,var(--md-soft),var(--md-selected));border-radius:12px;border:1px solid var(--md-border)}
+#performance.md .perf-stats>div{background:none;border-inline-start:1px solid var(--md-border);border-radius:0}
+#performance.md .perf-stats>div:first-child{border:0}
+#performance.md .perf-stats small{color:var(--md-muted)}
+#performance.md .perf-bars{background:repeating-linear-gradient(to top,transparent 0 31px,var(--md-border) 31px 32px)}
+#performance.md .perf-bars i,#performance.md .perf-line i{background:var(--perf-line)}
+#performance.md .perf-bars :is([aria-pressed=true],:hover) i,#performance.md .perf-row.mine .perf-line i{background:var(--perf-mark)}
+#performance.md .perf-row.mine{box-shadow:none;border-inline-start:3px solid var(--perf-mark)}
+#performance.md .perf-player bdi{text-align:start}
+#performance.md .perf-row :is(.perf-rank-change,.perf-change.unchanged){color:var(--md-muted)}
+#performance.md .perf-ticker{margin:10px 0;border-radius:10px;border:0}
+#performance.md .perf-filter{color:var(--md-muted)}
+#performance.md .perf-plan{padding-block:10px}
+#performance.md .perf-filters button{color:var(--md-accent)}
+#performance.md .perf-controls button:not(.perf-scopes button){color:var(--md-contrast);background:var(--md-action)}
+#performance.md .perf-controls button:not(.perf-scopes button):hover{box-shadow:inset 0 -3px var(--perf-line)}
+@media(prefers-reduced-motion:no-preference){
+ .perf-wait .perf-plot svg{clip-path:inset(-10px 100% -10px -10px)}
+ .perf-draw .perf-plot svg{animation:perf-draw .92s cubic-bezier(.27,.55,.41,1)}
+ .perf-wait .md-track span{transform:scaleX(0)}
+ .perf-wait.perf-bars i{transform:scaleY(0)}
+ .perf-draw .md-track span{transform-origin:left center;animation:perf-extend .8s ease-out}
+ [dir=rtl] .perf-draw .md-track span{transform-origin:right center}
+ .perf-draw.perf-bars i{transform-origin:bottom;animation:perf-rise .8s ease-out}
+}
+@keyframes perf-draw{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
+@keyframes perf-extend{from{transform:scaleX(0)}}
+@keyframes perf-rise{from{transform:scaleY(0)}}
+@container performance (max-width:800px){
+ #performance.md[data-section=performance] .perf-kinds{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #performance.md[data-section=weekly] .md-toolbar h3{flex-basis:100%}
+ #performance.md[data-section=weekly] .md-chart-layout{grid-template-columns:minmax(0,1fr)}
+ #performance.md .md-bars{max-height:330px}
+ #performance.md .perf-week .md-teams{flex-wrap:wrap}
+ #performance.md .perf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #performance.md .perf-stats>div:nth-child(odd){border:0}
+ #performance.md .perf-row{grid-template-columns:42px minmax(0,1fr) minmax(90px,auto);gap:6px;padding:10px 6px;font-size:14px}
+ #performance.md .perf-row .perf-line{grid-area:2/2/3/4;height:4px}
+}
+@container performance (max-width:560px){
+ #performance.md[data-section] .perf-top{margin-bottom:12px}
+ #performance.md[data-section=weekly] :is(.perf-kinds,.md-section){width:100%}
+ #performance.md[data-section=weekly] :is(.perf-kinds,.md-section) button{flex:1 1 0;padding-inline:6px}
+ #performance.md[data-section=weekly] .md-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #performance.md[data-section=weekly] .md-toolbar h3{grid-area:1/1/2/2}
+ #performance.md[data-section=weekly] .md-toolbar .md-switch{grid-area:1/2/2/3}
+ #performance.md[data-section=weekly] .md-toolbar input{grid-column:1/-1;width:100%}
+ #performance.md[data-section=weekly] .md-toolbar .perf-reset{grid-column:1/-1;padding:0}
+ #performance.md[data-section=weekly] .md-bars .md-track{display:none}
+ #performance.md[data-section=weekly] .md-bars button{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+ #performance.md[data-section] :is(input,select){font-size:16px}
+ #performance.md .md-score .brief-rank{padding:3px 6px}
+ #performance.md .perf-axis{font-size:12px;grid-column:1/-1;padding-inline:0}
+ #performance.md .perf-controls h3{font-size:19px}
+ #performance.md .perf-controls :is(input,select){flex:1 1 165px}
+ #performance.md .perf-filter{flex:1 1 140px}
+ #performance.md .perf-value{max-width:120px}
+ #performance.md .perf-controls button:not(.perf-scopes button){width:100%}
+ #performance.md[data-section=performance] .perf-kinds button{font-size:13px}
+}
+
+/* The ranking stays in view alongside the member’s selected result. */
+#performance.md[data-section=weekly] .perf-rank-head{
+ display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;
+}
+#performance.md[data-section=weekly] .perf-rank-head :is(.md-section,.perf-controls){margin:0}
+#performance.md .perf-ranges h3{width:auto}
+#performance.md .perf-board{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(12px,2cqi,22px);align-items:start}
+#performance.md .perf-board .perf-personal{
+ min-width:0;border:1px solid var(--md-border);border-radius:13px;padding:14px;
+ background:linear-gradient(145deg,var(--md-surface),color-mix(in srgb,var(--md-selected) 70%,var(--md-surface)));
+}
+#performance.md .perf-personal .perf-stats{background:none}
+#performance.md .perf-board .perf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#performance.md .perf-board .perf-stats>div{padding:10px}
+#performance.md .perf-board .perf-stats>div:nth-child(odd){border:0}
+#performance.md .perf-board .perf-stats>div:nth-child(n+3){border-top:1px solid var(--md-border)}
+#performance.md .perf-board .perf-chart{margin-block-end:10px}
+#performance.md .perf-board .perf-note{margin:6px 0 0;text-align:center}
+#performance.md .perf-board .perf-axis{grid-column:1/-1;padding:0}
+#performance.md .perf-list{min-width:0}
+#performance.md .perf-list .perf-controls{margin-bottom:8px}
+#performance.md .perf-list .perf-controls h4{width:auto}
+#performance.md .perf-list .perf-controls button{width:auto}
+#performance.md .perf-search{display:flex;align-items:start;gap:6px 12px;flex-wrap:wrap}
+#performance.md .perf-search input{flex:1 1 155px}
+#performance.md .perf-options{max-width:100%;border:none;margin:0;background:none;padding:0}
+#performance.md .perf-options[open]{flex-basis:100%}
+#performance.md .perf-options summary{
+ list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere;
+ color:var(--md-accent);cursor:pointer;min-height:42px;border-radius:9px;font-size:15px;font-weight:600;padding:6px;
+}
+#performance.md .perf-options summary::-webkit-details-marker{display:none}
+#performance.md .perf-options summary:hover{background:var(--md-soft)}
+#performance.md .perf-options summary:after{
+ content:"";flex:none;width:7px;height:7px;margin-inline:4px;border-inline-end:2px solid;border-bottom:2px solid;transform:rotate(45deg);direction:ltr;
+}
+#performance.md .perf-options[open] summary:after{transform:rotate(-135deg)}
+#performance.md .perf-options summary span{font-size:13px;font-weight:500;color:var(--md-muted)}
+#performance.md .perf-options .perf-filters{margin:0 0 12px}
+#performance.md .perf-plan:empty{display:none}
+#performance.md .perf-list .perf-plan:not(:empty){margin-top:10px}
+#performance.md .perf-list .perf-ticker{padding:8px 10px;font-size:14px;gap:3px 8px;border-radius:7px;color:var(--md-muted);margin-bottom:0}
+#performance.md .perf-list .perf-rank-change{display:block;font-size:13px}
+#performance.md .perf-list .perf-row{padding:10px 5px;grid-template-columns:42px minmax(0,1fr) minmax(40px,.5fr) minmax(100px,auto);gap:6px}
+#performance.md .perf-list .perf-row .perf-line{height:5px}
+#performance.md .perf-board .perf-table{max-height:425px}
+#performance.md .perf-table:focus-visible{outline-offset:-2px}
+@container performance (max-width:910px){
+ #performance.md .perf-board{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ #performance.md .perf-list .perf-row{grid-template-columns:36px minmax(0,1fr) minmax(83px,auto)}
+ #performance.md .perf-list .perf-row .perf-line{display:none}
+ #performance.md .perf-list .perf-controls h4{width:100%}
+}
+@container performance (max-width:760px){
+ #performance.md .perf-board{grid-template-columns:minmax(0,1fr)}
+ #performance.md .perf-rank-head .perf-ranges{flex:1 1 240px}
+ #performance.md .perf-rank-head .perf-ranges select{flex:1 1 110px}
+ #performance.md .perf-board .perf-table{max-height:365px}
+ #performance.md .perf-list .perf-row{padding-block:8px}
+ #performance.md .perf-list .perf-controls select{flex:1 1 152px}
+ #performance.md .perf-list .perf-controls button{flex:1 1 auto}
+ #performance.md .perf-search input{flex-basis:145px}
+}

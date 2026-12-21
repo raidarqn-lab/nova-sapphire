@@ -1,0 +1,166 @@
+@font-face{font-family:Anton;src:url(assets/type/Anton-Regular.woff2) format('woff2');font-display:swap}
+@media screen{
+ html[data-theme=light]{
+  --md-bg:#f5f3ed;--md-surface:#fffefa;--md-soft:#f7f4e9;--md-selected:#e1efea;
+  --md-ink:#203c3d;--md-muted:#586665;--md-accent:#095e60;--md-border:#d9dfd7;
+  --md-gold:#d6a65d;--md-action:#115c5c;--md-contrast:#fffdf8;--nv-warm:#8d531e;
+  --nv-nav:#fffdf6;--nv-land:url(assets/brief/ridge.jpg);--nv-haze:#e7d5b74d;
+  --nv-display:Frontier,'Noto Sans Arabic','Noto Sans KR',sans-serif;
+  --nv-text:FrontierText,'Noto Sans Arabic','Noto Sans KR',sans-serif;
+  --md-shadow:0 2px 3px #24463705,0 8px 24px #5c492408;
+ }
+ html[data-theme=dark]{
+  --md-bg:#101d2f;--md-surface:#182c44;--md-soft:#1e3652;--md-selected:#214761;
+  --md-border:#304961;--md-ink:#f1f6fc;--md-muted:#b7c9db;--md-accent:#8de1eb;
+  --md-gold:#dab476;--md-action:#245675;--md-contrast:#f4fcff;--nv-warm:#ffcf88;
+  --nv-nav:#14273d;--nv-land:url(assets/brief/summit.jpg);--nv-haze:#468fbd21;
+  --nv-display:Anton,'Noto Sans Arabic','Noto Sans KR',sans-serif;
+  --nv-text:'Noto Sans',FrontierText,'Noto Sans Arabic','Noto Sans KR',sans-serif;
+ }
+ html[data-theme] body.passport-page{
+  --head:var(--nv-display);--nv-side:clamp(182px,16vw,235px);--nv-pad:clamp(16px,2.45vw,42px);
+  --nv-offset:max(0px,(100vw - 1650px)/2);--line:var(--md-border);
+  margin:0 auto;max-width:1650px;min-height:100svh;font-family:var(--nv-text);color:var(--md-ink);
+  background:radial-gradient(ellipse at 96% 0,var(--nv-haze),transparent 52%),var(--md-bg);
+ }
+ html[data-theme] body.passport-page :where(button,input,select,textarea){font-family:inherit}
+ html[data-theme] .passport-page :focus-visible{outline:3px solid var(--md-accent);outline-offset:2px}
+ html[data-theme] .passport-page :where(input,select,button,a){transition:background-color .18s,border-color .18s,box-shadow .18s}
+ html[data-theme] .passport-page :is(select,input[type=search]){border-radius:11px;font-family:var(--nv-text)}
+ html[data-theme] .passport-page select:is(:hover,:focus){border-color:var(--md-accent);box-shadow:0 0 0 3px var(--md-selected)}
+ html[data-theme] .passport-page :is(.search-panel,dialog,.md-help[open]>span){
+  border:1px solid var(--md-border);background:var(--md-surface);color:var(--md-ink);
+  box-shadow:0 12px 40px #081f3826,0 2px 5px #1c465610;border-radius:15px
+ }
+ html[data-theme] .passport-page .search-panel{padding:6px;max-height:min(65vh,470px);overflow:auto}
+ html[data-theme] .top .search-panel button{border:0;border-radius:9px;color:var(--md-ink);padding:10px 13px}
+ html[data-theme] .top .search-panel button:is(:hover,[aria-selected=true]){background:var(--md-selected)}
+ html[data-theme] .passport-page dialog::backdrop{background:#0415297a;backdrop-filter:blur(4px)}
+ html[data-theme] body.passport-page .top{border:0;border-bottom:1px solid var(--md-border);background:transparent;box-shadow:none}
+ html[data-theme] .top :is(#language,.md-theme,#signout,.passport-search input){min-height:42px;border-radius:13px}
+ html[data-theme] .top .md-theme{order:1}
+ html[data-theme] .top #signout{order:2}
+ html[data-theme] .top #signout:hover{background:var(--md-selected)}
+ html[data-theme] body #passport-clocks{border:0;background:transparent;box-shadow:none}
+ html[data-theme] #passport-clocks>div:where(:first-child,:last-child),html[data-theme] #passport-clocks>div:first-child{
+  color:var(--md-accent);background:none;border:0;padding:0 15px
+ }
+ html[data-theme] #passport-clocks>div+div{border-inline-start:1px solid var(--md-border)}
+ html[data-theme] #passport-clocks :is(span,small){font:600 13px/1.2 var(--nv-text);color:var(--md-muted)}
+ html[data-theme] #passport-clocks time{font:700 16px/1.2 var(--nv-text);color:var(--md-ink);font-variant-numeric:tabular-nums}
+ #nv-nav .nv-brand{display:none}
+ #nv-nav .nv-favourites{display:grid;grid-column:1/-1;align-content:start;gap:3px;margin-top:11px;padding-top:10px;border-top:1px solid var(--md-border)}
+ #nv-nav .nv-favourites strong{padding:6px 13px;font:650 13px/1.3 var(--nv-text);color:var(--md-muted);letter-spacing:.045em}
+ #nv-nav .nv-favourites button:before{content:'✧';font-size:19px;color:var(--nv-warm);line-height:1}
+ #nv-nav .season-prep{grid-column:auto;justify-content:start;text-align:start;min-width:0}
+ #nv-nav .season-prep:after{order:-1;width:20px;text-align:center}
+ #nv-nav :is(button,.season-prep){font-family:var(--nv-text);color:var(--md-ink);background:none;border:0;box-shadow:none;border-radius:11px}
+ #nv-nav :is(button,.season-prep):hover{background:var(--md-selected);color:var(--md-accent)}
+ #nv-nav button[aria-pressed=true]{background:var(--md-selected);color:var(--md-accent);font-weight:750;box-shadow:inset 3px 0 var(--md-accent)}
+ [dir=rtl] #nv-nav button[aria-pressed=true]{box-shadow:inset -3px 0 var(--md-accent)}
+ html[data-theme] .passport-page .site-foot{background:none;border-color:var(--md-border);color:var(--md-muted)}
+}
+@media screen and (min-width:1000px){
+ html[data-theme] body.passport-page:has(#workspace:not([hidden])){padding-inline-start:var(--nv-side)}
+ html[data-theme] body.passport-page[data-passport-view] main{width:100%;max-width:none;margin:0;padding:19px var(--nv-pad) 28px}
+ html[data-theme] body.passport-page[data-passport-view] .top{
+  display:grid;grid-template-areas:'search clocks actions';grid-template-columns:minmax(140px,1fr) auto auto;
+  position:relative;gap:12px;padding:13px var(--nv-pad);width:100%;max-width:none;z-index:16
+ }
+ html[data-theme] .passport-page .top .player-identity{display:none}
+ html[data-theme] body .top #passport-search-root{width:100%;max-width:465px}
+ html[data-theme] .passport-page .top .header-actions{display:flex;align-items:center;flex-wrap:nowrap;gap:10px}
+ html[data-theme] .passport-page .top .language{display:block}
+ html[data-theme] .passport-page .top .language span{display:none}
+ html[data-theme] body.passport-page #nv-nav{
+  position:fixed;display:flex;flex-direction:column;align-items:stretch;gap:4px;
+  inset-block:0;inset-inline-start:var(--nv-offset);width:var(--nv-side);height:100dvh;
+  z-index:20;overflow:auto;margin:0;padding:20px clamp(12px,1.2vw,20px) 32px;
+  border:0;border-inline-end:1px solid var(--md-border);border-radius:0;
+  background:var(--nv-nav);isolation:isolate;
+  box-shadow:5px 0 26px #0d312907
+ }
+ #nv-nav:before{
+  content:'';position:absolute;inset:auto 0 0;height:min(36vh,325px);z-index:-1;pointer-events:none;
+  background:linear-gradient(to top,transparent,var(--nv-nav) 97%),var(--nv-land) center bottom/cover no-repeat
+ }
+ #nv-nav .nv-brand{display:flex;align-items:center;gap:8px;color:var(--md-ink);font:400 24px/1 var(--head);text-decoration:none;padding:0 7px 20px;margin-bottom:7px;border-bottom:1px solid var(--md-border);direction:ltr}
+ #nv-nav .nv-brand img{object-fit:contain;filter:drop-shadow(0 3px 4px #10202c1c)}
+ #nv-nav .nv-brand small{display:block;font:700 11px/1.2 var(--nv-text);letter-spacing:.21em;color:var(--md-accent)}
+ [data-theme=dark] #nv-nav .nv-brand{font-size:29px;letter-spacing:.06em}
+ #nv-nav :is(button,.season-prep){display:flex;align-items:center;justify-content:start;text-align:start;width:100%;gap:11px;padding:10px 13px;min-height:44px;flex:none;font-size:16px;line-height:1.18;font-weight:600}
+ #nv-nav button svg{display:block;flex:none;width:20px;height:20px;color:var(--md-accent)}
+ #nv-nav button[data-view=details]{margin-top:14px}
+ #nv-nav .nv-favourites{border-radius:0 0 10px 10px;background:linear-gradient(var(--nv-nav),color-mix(in srgb,var(--nv-nav) 82%,transparent))}
+}
+@media screen and (min-width:1000px) and (max-width:1190px){
+ #nv-nav :is(button,.season-prep){font-size:15px;padding-inline:10px}
+ html[data-theme] .top #signout span,html[data-theme] .top #passport-clocks small{display:none}
+ html[data-theme] #passport-clocks>div{min-width:0;padding-inline:9px}
+}
+@media screen and (max-width:999px){
+ #nv-nav{border-radius:14px;padding:6px;background:var(--md-surface)}
+ #nv-nav .nv-favourites{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px;padding-top:4px}
+ #nv-nav .nv-favourites strong{display:none}
+ #nv-nav .nv-favourites :is(button,.season-prep){display:flex;justify-content:center;gap:4px;font-size:13px;padding:6px;line-height:1.15}
+}
+@media screen and (max-width:800px){
+ .passport-page[data-passport-view=performance]:not(.brief-open) #nv-nav .nv-favourites{display:none}
+ html[data-theme] body.passport-page .top{position:relative;z-index:12}
+ html[data-theme] .passport-page .top .brand{line-height:1.25}
+ html[data-theme] .passport-page .top .brief-menu{border-radius:12px}
+ html[data-theme] .passport-page .top .brief-menu[aria-expanded=true]{background:var(--md-selected)}
+ #nv-nav :is(button,.season-prep){min-height:44px}
+ html[data-theme] .passport-page #home .brief-nav{background:var(--md-surface);box-shadow:0 -3px 15px #12232d0a;border-top:1px solid var(--md-border)}
+ html[data-theme] .passport-page #home .brief-nav button{color:var(--md-muted)}
+ html[data-theme] .passport-page #home .brief-nav button[aria-current]{color:var(--md-accent);background:var(--md-selected)}
+}
+@media(prefers-reduced-motion:reduce){
+ .passport-page *:not(#nova-entry a),.passport-page *:before,.passport-page *:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}
+}
+@media screen{
+ #home .brief.md{reading-flow:grid-rows}
+ #workspace #details .save-bar :is(small,p,span){color:var(--md-muted)}
+ #workspace #journal summary,.passport-page .nv-updates summary{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;list-style:none;
+  font:600 16px/1.35 var(--nv-text);min-height:44px;color:var(--md-accent);cursor:pointer
+ }
+ #workspace #journal summary:after,.passport-page .nv-updates summary:after{
+  content:'';width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)
+ }
+ .passport-page details.nv-updates[open]>summary:after{transform:rotate(225deg)}
+ #workspace #journal details[open]>summary:after{transform:rotate(225deg)}
+ html[data-theme] .passport-page .site-foot{display:flex;align-items:center;flex-direction:column;gap:2px;padding:10px 12px 22px}
+ .passport-page .nv-updates{max-width:680px;padding:0 16px;text-align:start}
+ .passport-page .nv-updates[open]{background:var(--md-surface);border:1px solid var(--md-border);border-radius:14px}
+ .passport-page .nv-updates summary{font-size:14px}
+ .passport-page .nv-updates p{margin:0 0 14px;font:400 15px/1.45 var(--nv-text);color:var(--md-ink)}
+}
+/* The native list remains available in browsers without a styleable picker. */
+@supports (appearance:base-select){
+ html[data-theme] .passport-page :is(.top,#home,#performance) select:not([multiple]),
+ html[data-theme] .passport-page :is(.top,#home,#performance) select:not([multiple])::picker(select){appearance:base-select}
+ html[data-theme] .passport-page :is(.top,#home,#performance) select:not([multiple]){
+  align-items:center;gap:8px;padding-inline:12px;background-image:none;min-width:0
+ }
+ html[data-theme] .passport-page :is(.top,#home,#performance) select::picker-icon{
+  color:var(--md-accent);font-size:13px
+ }
+ html[data-theme] .passport-page select::picker(select){
+  padding:5px;margin-block:5px;max-width:calc(100vw - 20px);max-height:min(385px,55svh);
+  border:1px solid var(--md-border);border-radius:14px;box-shadow:0 10px 28px #04192428;
+  background:var(--md-surface);color:var(--md-ink);font:500 15px/1.3 var(--nv-text)
+ }
+ html[data-theme] .passport-page select option{border-radius:9px;min-height:40px;padding:9px 12px;white-space:normal;overflow-wrap:anywhere}
+ html[data-theme] .passport-page select option:checked{background:var(--md-selected);color:var(--md-accent);font-weight:700}
+ html[data-theme] .passport-page select option:is(:hover,:focus-visible){color:var(--md-contrast);background:var(--md-action)}
+ html[data-theme] .passport-page select option::checkmark{order:1;margin-inline-start:auto}
+}
+@supports (appearance:base-select){
+ html[data-theme] .passport-page .top .language:after{display:none}
+}
+@media screen{
+ #home .perf-toast img[src$="alliance-duel-vs.svg"]{display:none}
+ #home .brief.md .md-stats{font-variant-numeric:tabular-nums}
+ .passport-page #nv-nav button:focus-visible{outline-offset:-2px}
+}

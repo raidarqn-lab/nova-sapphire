@@ -25,3 +25,21 @@ const partialLabels={
  'zh-TW':'本週截至今日 · 對比上週相同日期範圍'
 };
 export const controlsCopy=lang=>[...(messages[lang]||messages.en).split('|'),partialLabels[lang]||partialLabels.en];
+
+const rankingLabels={
+ en:['Sort and filter','Same day last week'],
+ fr:['Trier et filtrer','Même jour la semaine dernière'],
+ es:['Ordenar y filtrar','Mismo día de la semana pasada'],
+ de:['Sortieren und filtern','Gleicher Tag der Vorwoche'],
+ pt:['Ordenar e filtrar','Mesmo dia da semana passada'],
+ id:['Urutkan dan filter','Hari yang sama pekan lalu'],
+ vi:['Sắp xếp và lọc','Cùng ngày tuần trước'],
+ ko:['정렬 및 필터','지난주 같은 요일'],
+ ar:['الترتيب والتصفية','اليوم نفسه من الأسبوع الماضي'],
+ 'zh-CN':['排序和筛选','上周同一天'],
+ 'zh-TW':['排序和篩選','上週同一天']
+};
+export function rankingCopy(lang){
+ const [filters,sameDay]=rankingLabels[lang]||rankingLabels.en;
+ return {filters,sameDay};
+}

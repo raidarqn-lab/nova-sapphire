@@ -1,7 +1,7 @@
 /* Season 5 artwork 133 and the original S5bg fonts, served locally. */
-@font-face{font-family:Frontier;src:url(assets/frontier/bevan-Bevan-Regular.ttf);font-display:swap}
-@font-face{font-family:FrontierText;src:url(assets/frontier/SourceSans3-Regular.ttf);font-display:swap}
-@font-face{font-family:FrontierText;src:url(assets/frontier/SourceSans3-Semibold.ttf);font-weight:600 900;font-display:swap}
+@font-face{font-family:Frontier;src:url(assets/type/bevan-Bevan-Regular.woff2);font-display:swap}
+@font-face{font-family:FrontierText;src:url(assets/type/SourceSans3-Regular.woff2);font-display:swap}
+@font-face{font-family:FrontierText;src:url(assets/type/SourceSans3-Semibold.woff2);font-weight:600 900;font-display:swap}
 .passport-page{--paper:#fff5df;--ivory:#fff8e8;--brass:#d6ae65;--line:#d6ae6580;--brown:#6b5843;--head:Frontier,'Noto Sans Arabic','Noto Sans KR',serif;font-family:FrontierText,'Noto Sans Arabic','Noto Sans KR',sans-serif}
 .passport-page .brand{font-family:var(--head)}
 .passport-page .top{background:var(--ivory)}

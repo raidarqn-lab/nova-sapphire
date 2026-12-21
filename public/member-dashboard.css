@@ -36,8 +36,6 @@ html[data-theme=dark] .login-page #submit{background:#27dde8;color:#082b50;borde
 html[data-theme=dark] .login-page #status:not(:empty){color:#ffe2af;background:#493522}
 html[data-theme=dark] .passport-page main:has(#workspace[hidden]) :is(h1,p){color:var(--md-ink)}
 html[data-theme=dark] .passport-page main:has(#workspace[hidden]) #status{background:var(--md-surface)}
-html[data-theme=dark] .passport-content>:is(#journal,#details,#absences,#rules):not([hidden]){background:#f8f5ed;padding:clamp(8px,2vw,22px);border-radius:16px;color-scheme:light}
-html[data-theme=dark] .passport-page .passport-content>:is(#details,#rules,#absences) select{background-image:revert}
 #performance.md,#home .brief.md{color:var(--md-ink);--ink:var(--md-accent);--border:var(--md-border);font:16px/1.35 FrontierText,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .md-icon{display:inline-flex;align-items:center;flex:none}
 .md-icon svg{width:19px;height:19px}

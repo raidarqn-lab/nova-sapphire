@@ -1,4 +1,4 @@
-import {memberVista} from './member-vista.js';
+import {addChart,animateBrief} from './nova-charts.js?v=redesign-1';
 import {t} from './intake-i18n.js?v=stacked-2';
 import {thpCopy} from './thp-copy.js';
 import {copy} from './performance-copy.js';
@@ -32,11 +32,11 @@ export function mountOverview({weekly,greeting,profile,edit,open,refresh}){
  const panel=el('div','md-profile'),stats=el('dl','md-stats');
  const actions=el('div','md-actions'),change=button(null,edit,'md-edit');
  change.append(icon('edit'));actions.append(change);
- greeting.prepend(memberVista());greeting.before(panel);panel.append(greeting,stats);
+ greeting.before(panel);panel.append(greeting,stats);
  greeting.querySelector('.brief-heading').prepend(actions);
  let view='visual';
  try{if(localStorage.getItem('nvsp-overview')==='table')view='table'}catch{}
- const state={view};
+ const state={view,shown:new Set()};
  return function draw(lang,board,titles){
   const p=copy(lang),c=dashboardCopy(lang),h=homeCopy(lang),s=stormLabels(lang);
   const member=profile(),snapshot=profileStats(member,board?.performance);
@@ -66,7 +66,12 @@ export function mountOverview({weekly,greeting,profile,edit,open,refresh}){
    if(state.view==='table'){
     details.append(dataTable(columns,rows.map((row,i)=>[button(row[0],()=>open(i?'donations':'vs','week')),...row.slice(1)]),lang));
    }else{
-    for(const [i,key] of ['vs','donations'].entries())details.append(scoreCard(week,key,titles[6+i],lang,()=>open(key,'week')));
+    for(const [i,key] of ['vs','donations'].entries()){
+     const card=scoreCard(week,key,titles[6+i],lang,()=>open(key,'week'));
+     if(board)addChart(card,week,key,board.performance,lang);
+     details.append(card);
+    }
+    if(board)animateBrief(details,state.shown);
    }
    if(board)details.append(el('span','md-footnote',footnote));
   }

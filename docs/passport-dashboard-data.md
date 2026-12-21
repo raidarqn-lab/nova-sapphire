@@ -16,7 +16,13 @@ The home board has Weekly leaders, Schedule and This week’s lineups. The weekl
 
 The dashboard is for on-screen viewing. It provides no file downloads, data sharing or bulk copy commands. The private views and the timetable are excluded from browser print layouts. Sharing the public train rules sends only the public rules URL. A browser can still capture visible information, so access control and data minimization belong in the server projections.
 
-## Release order
+## Reading the daily brief
+
+The home response is sufficient for the brief. Two consecutive weekly readings appear as paired bars, each labelled with its week and score. Longer series can show a trend. The donation ring uses the member score divided by the recorded alliance total. Missing scores stay blank and a zero denominator has no ring. A partial week can change as more results arrive.
+
+Open a score to load the full report on demand. In Weekly, select a plotted point or a history row to review its period, then use Rankings for the player list. Daily VS compares the selected day with the same day one week earlier. A break in the line indicates missing dates. The table and controls remain available with reduced motion enabled.
+
+## Original data release order
 
 1. Apply `supabase/migrations/20261220190000_passport_dashboard.sql` to the shared Nova database after Passport event comparisons, Hub lineup publication, train gifts and passenger manifests, the VS opponent and daily totals tables, and Scout profile readings and stat history. It extends two internal functions and adds a private table and trigger for published lineups. It leaves the public action and the member login flow unchanged. If a function guard fails, review the deployed definition before applying a revised patch.
 2. Apply `supabase/migrations/20261220190100_passport_dashboard_legend.sql` once the private LW Fields Legend and Scout mail report importer are installed. This update corrects event mail entries that still have no storage or Scout mapping. It adds six Code Boss fields under the NOVA Tracker export context. These paths describe the Hub's import contract. The raw game field names are unknown. Existing edits, unrelated entries and prior references are preserved.
@@ -59,3 +65,6 @@ With Node 24 and an existing local PGlite installation, run `node tests/passport
 
 
 For the site checks, build with `node scripts/build-pages.js` and run `node tests/member-dashboard-browser.cjs`. Set `PLAYWRIGHT_MODULE` and `CHROME_BIN` when using local installations outside the checkout. The test intercepts page requests and uses synthetic accounts. It covers both themes, navigation, personal highlights, all supported languages, responsive widths, protected links and print restrictions. Run `node --test tests/*.test.js` with those environment variables for model checks and the dedicated event, train and boss browser suites.
+
+
+Run `node tests/login-browser.cjs` and `node tests/passport-redesign-browser.cjs` against the built site to check sign-in, shortcuts, player stats, keyboard selection, rankings and motion. The browser fixtures intercept requests locally. Set `LOGIN_PREVIEW` or `QA_PREVIEW` to a directory outside the published site to save sample screens.

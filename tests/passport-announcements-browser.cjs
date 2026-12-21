@@ -3,9 +3,10 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,
+  args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
- const page=await browser.newPage({viewport:{width:390,height:844}});
+ const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
  page.setDefaultTimeout(3600);
  const errors=[];
  page.on('pageerror',e=>{if(!errors.length)console.log(e.stack);errors.push(e.message)});
@@ -19,10 +20,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   return r.fulfill({path:file});
  }
  if(req.method()==='POST'){
-  const {action}=req.postDataJSON();
+  const {action,kind}=req.postDataJSON();
   let json={};
   if(action==='member-intake-get')json={playerName:'Sage',current:{profession:'Engineer',totalHeroPower:130000000,squads:[],updatedAt:new Date().toISOString()}};
   if(action==='member-leaderboards')json={home:{week:'2026-12-07',vs:[],donations:[],personal:{},storms:[],meteorite:[]}};
+  // Chat previews and portal notices are independent consumers of member-content.
+  if(action==='member-content'&&kind==='nvsp-announcements')return r.fulfill({json:{allowed:false}});
   if(action==='member-content' && ++tries===1)return r.fulfill({status:503,json:{error:'Unavailable'}});
   if(action==='member-content')json=[
     {id:'2',kind:'announcement',title:'Weekly awards',body:'Look at this week’s winners.',payload:{announcementCategory:'rewards'},status:'published'},
@@ -41,8 +44,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 
  const box=page.locator('.member-notices');
  await page.waitForURL('**/intake.html#announcements');
- await box.locator('button').click();
+ await box.locator('.notice-status button').click();
  await box.locator('.notice-toggle').waitFor();
+ assert.equal(tries,2);
  assert.equal(await box.locator('.notice-post').count(),2);
  assert.equal(await box.locator('.notice-heading .notice-topic svg').count(),2);
  assert.deepEqual(await box.locator('.notice-heading .notice-topic').allTextContents(),['Trains','Rewards']);
