@@ -318,11 +318,11 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   else if(!keep)fillPhotos();
   trainNotice();
  }
- function refresh(){
+ function refresh(event){
   if(document.hidden)return;
   if(!token||token!==getMemberToken()){document.dispatchEvent(new Event('passport-expired'));return;}
   if(!newsroom.hidden){chat(lang);refreshNotices();return}
-  if(!active())return;
+  if(!active())return performancePanel?.refreshWeekly?.(!!event);
   if(refreshClock()){brief.greet(lang,stamp);drawTrains();drawScores();}
   else if(markedDeparture!==nextTrain(schedules)?.at)drawTrains();
   else brief.departure(lang,schedules);
