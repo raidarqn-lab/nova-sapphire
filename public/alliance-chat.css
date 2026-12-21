@@ -27,11 +27,16 @@
 #home .alliance-chat select{border-color:var(--md-border);max-width:min(65cqi,230px);padding-inline-end:24px;background-color:var(--md-surface)}
 #home .alliance-chat button:is(:hover,[aria-pressed=true]){background:var(--md-selected);border-color:var(--md-border)}
 #home .alliance-chat .chat-feed{
- display:grid;gap:14px;padding:15px 20px;align-content:start;
- background-color:color-mix(in srgb,var(--md-selected) 68%,var(--md-soft));
- background-image:radial-gradient(color-mix(in srgb,var(--md-accent) 12%,transparent) 1px,transparent 1px);
- background-size:17px 17px
+ display:grid;gap:14px;padding:18px 20px 35px;align-content:start;
+ background-color:#deeffd;background-position:right bottom;background-repeat:no-repeat;
+ background-image:url("./alliance-sky.svg"),linear-gradient(117deg,#e4f7f4,#daedff 72%,#d0f1f5);
+ background-size:max(100%,420px) auto,cover
 }
+html[data-theme=dark] #home .alliance-chat .chat-feed{
+ background-color:#092348;
+ background-image:url("./alliance-sky.svg"),linear-gradient(117deg,#071a34,#0b2d56 72%,#0a4460)
+}
+#home .alliance-chat .chat-empty{justify-self:center;background:var(--md-surface);border-radius:13px;padding:8px 14px}
 #home .alliance-chat.open .chat-feed{max-height:64svh;overflow:auto}
 #home .alliance-chat .chat-row{display:flex;align-items:flex-start;gap:14px;min-width:0}
 #home .alliance-chat .chat-avatar{
@@ -60,13 +65,16 @@
 @container chat (max-width:570px){
  #home .alliance-chat .chat-tools{padding:12px;gap:6px}
  #home .alliance-chat h2{font-size:19px;width:100%}
- #home .alliance-chat .chat-feed{padding:12px 10px;gap:12px}
+ #home .alliance-chat .chat-feed{padding:14px 10px clamp(41px,9.5cqi,52px);gap:12px}
  #home .alliance-chat .chat-avatar{width:29px;font-size:12px}
  #home .alliance-chat .chat-row{gap:10px}
  #home .alliance-chat .chat-bubble{min-width:calc(100% - 39px);max-width:calc(100% - 39px);padding:9px 11px 4px}
  #home .alliance-chat .chat-text{font-size:15px}
  #home .alliance-chat :is(button,select){padding:6px 8px;font-size:13px}
  #home .alliance-chat select{max-width:100%;padding-inline-end:22px}
+}
+@container chat (min-width:571px){
+ #home .alliance-chat .chat-feed{padding-right:min(11cqi,146px);padding-bottom:clamp(32px,3.6cqi,46px)}
 }
 @container chat (min-width:800px){
  #home .alliance-chat:not(.open) .chat-feed:has(.chat-row + .chat-row){grid-template-columns:1fr 1fr;gap:24px}
