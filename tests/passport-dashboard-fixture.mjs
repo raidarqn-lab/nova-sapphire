@@ -200,6 +200,8 @@ async function testEvents({db,a,b,get,brief}) {
 }
 
 async function testTrips({db,a,b,get}) {
+ const calendar=migration("20261222090800_passport_train_departures.sql");
+ await db.exec(calendar);await db.exec(calendar);
  await db.exec(`begin;
   delete from train_weeks;
   alter table train_weeks add column draft jsonb;
@@ -217,6 +219,7 @@ async function testTrips({db,a,b,get}) {
  `);
  const x=(await get(a)).performance, y=(await get(b)).performance;
  assert.equal(x.trainLog.length,4);
+ assert.equal(x.trainLog.find(r=>r.role==="vip").date,(await db.query("select (current_date-8)::text as d")).rows[0].d);
  assert.equal(x.trainLog.find(r=>r.role==='conductor'&&!r.upcoming).mine,false);
  assert.equal(x.trainLog.find(r=>r.role==='vip').mine,true);
  assert.equal(x.trainLog.find(r=>r.role==='vip').time,'00:00');

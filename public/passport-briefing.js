@@ -1,3 +1,4 @@
+import {trainStart} from './train-calendar.js';
 import {arrive} from './content-flow.js?v=1';
 import {insightCopy} from './passport-insights-copy.js';
 import {announcementLabels,announcementScrollHelp} from './passport-announcements.js?v=board-1';
@@ -27,11 +28,11 @@ const copy={
 };
 export const briefCopy=lang=>(copy[lang]||copy.en).split('|');
 
-// The masthead uses fixed UTC−2. The Pacific publication rollover is separate.
+// The masthead uses fixed UTC−2. Train labels precede departure by one day.
 export function nextTrain(weeks,now=new Date()){
  let next=null;
  for(const item of weeks||[]){
-  const start=Date.parse(item.week+'T02:00Z');
+  const start=trainStart(item.week);
   for(let day=0;day<7;day++)for(const slot of [0,1]){
    const at=start+(day*24+slot*6)*3600000;
    if(at>+now&&(!next||at<next.at))next={item,day,slot,at,minutes:Math.ceil((at-now)/60000)};

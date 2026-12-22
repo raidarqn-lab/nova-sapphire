@@ -11,14 +11,15 @@ test('daily briefing labels cover all Passport locales',()=>{
   if(lang!=='en')assert.notDeepEqual(words,briefCopy('en'));
  }
 });
-test('featured train follows the displayed UTC−2 clock across week boundaries and gaps',()=>{
+test('featured train runs Monday seats on Tuesday and Sunday seats on the following Monday across week boundaries and gaps',()=>{
  const first={week:'2026-12-07'},second={week:'2026-12-14'};
  const at=time=>nextTrain([second,first],new Date(time));
- assert.deepEqual(at('2026-12-13T07:18Z'),{item:first,slot:1,day:6,minutes:42,at:Date.parse('2026-12-13T08:00Z')});
- assert.deepEqual(at('2026-12-13T08:00Z'),{item:second,slot:0,day:0,minutes:1080,at:Date.parse('2026-12-14T02:00Z')});
- assert.equal(at('2026-12-14T01:59:59Z').minutes,1);
- assert.equal(at('2026-12-14T02:00Z').slot,1);
- assert.equal(nextTrain([first],new Date('2026-12-13T10:30Z')),null);
+ assert.deepEqual(at('2026-12-14T07:18Z'),{item:first,slot:1,day:6,minutes:42,at:Date.parse('2026-12-14T08:00Z')});
+ assert.deepEqual(at('2026-12-14T08:00Z'),{item:second,slot:0,day:0,minutes:1080,at:Date.parse('2026-12-15T02:00Z')});
+ assert.equal(at('2026-12-15T01:59:59Z').minutes,1);
+ assert.deepEqual(at('2026-12-15T02:00Z'),{item:second,slot:1,day:0,minutes:360,at:Date.parse('2026-12-15T08:00Z')});
+ assert.deepEqual(at('2026-12-15T08:00Z'),{item:second,slot:0,day:1,minutes:1080,at:Date.parse('2026-12-16T02:00Z')});
+ assert.equal(nextTrain([first],new Date('2026-12-14T10:30Z')),null);
  for(const weeks of [null,false,[]])assert.equal(nextTrain(weeks),null);
 });
 test('weekly scores require a server-provided personal rank, including outside the top five',()=>{

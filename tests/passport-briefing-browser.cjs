@@ -61,7 +61,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    }
   }
   if(action==='member-trains'){
-   const row={day:5,slot:2,playerKey:'a',currentName:'Willow',vipPlayerKey:'b',vipName:'Pine'};
+   const row={day:4,slot:2,playerKey:'a',currentName:'Willow',vipPlayerKey:'b',vipName:'Pine'};
    if(portraitWeek){
     assert.equal(portraitWeek,'2026-12-07');batches++;
     const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2P4//8/AwAI/AL+KDvZAAAAAElFTkSuQmCC';
@@ -182,7 +182,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert(await face.evaluate((el,role)=>getComputedStyle(el,'::after').backgroundImage.includes('/'+role+'.svg'),role));
  }
  await at('.rail-single').press('Enter');
- assert.equal(await at('.rail-days button[aria-pressed=true] bdi').innerText(),'12');
+ assert.equal(await at('.rail-days button[aria-pressed=true] bdi').innerText(),'11');
  assert.equal(await at('.rail-seat').count(),2);
  await at('.rail-days button').first().press('Space');
  assert.equal(await at('.rail-date time').getAttribute('datetime'),'2026-12-07');

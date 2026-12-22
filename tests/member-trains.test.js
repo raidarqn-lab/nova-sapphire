@@ -76,11 +76,11 @@ test('Legacy published schedules preserve swaps, gifted conductors, privacy and 
     {...raw, status:'excused'}, {...raw, status:'no-show'}, {...raw, trainType:'purchased'},
     {...raw, playerKey:'', backupName:'Backup', status:'recorded'}
   ]}, {week:'2026-12-21', published:false, rows:[raw]}];
-  const data = trainDataset({schedules, trains:fixture.trains}, now);
-  assert.equal(data.today, '2026-12-20');
+  const data = trainDataset({schedules, trains:fixture.trains}, Date.parse('2026-12-21T02:01:00Z'));
+  assert.equal(data.today, '2026-12-21');
   assert.equal(data.rotations.length, 1);
   const [trip] = data.rotations;
-  assert.equal(trip.date, '2026-12-20');
+  assert.equal(trip.date, '2026-12-21');
   assert.equal(trip.time, '06:00');
   assert.equal(trip.conductor.name, 'Cedar');
   assert.equal(trip.vip.name, 'Iris');
