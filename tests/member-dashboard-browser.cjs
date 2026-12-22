@@ -269,6 +269,20 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  assert.equal(await at('.me [data-event-key=signup]').getAttribute('aria-pressed'),'true');
  assert.equal(await at('.me tr[data-me] .me-status').innerText(),'Requested to battle');
  assert.doesNotMatch(await at('.me').innerText(),/Place confirmed|Signed up|✓/);
+ // Old Home responses can still include a personal result for an enabled event.
+ const listed={kind:'meteorite',scope:'listed',day:'2026-12-16',rank:18,score:942520};
+ home.performance.settings={meteorite:true};
+ home.performance.results=[listed];
+ performance.reports.push({kind:listed.kind,scope:listed.scope,day:listed.day,rank:1,total:53896230,
+   rows:[{name:playerName,mine:true,rank:listed.rank,score:listed.score}]});
+ await page.goto('https://passport.test/intake.html?lang=en');
+ const reminder=at('#home .perf-toast button').first();
+ await reminder.waitFor();
+ assert.match(await reminder.innerText(),/#18 in NvSP · 942,520/);
+ await reminder.click();
+ await at('[data-event-key=listed][aria-pressed=true]').waitFor();
+ assert.equal(await at('[data-event-key=listed] strong').innerText(),'You · #18 in NvSP · 942,520');
+ assert.equal(await at('.me-board th.me-rank').innerText(),'NvSP rank');
  assert.deepEqual(errors,[]);console.log('Member Passport integration checks passed');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
