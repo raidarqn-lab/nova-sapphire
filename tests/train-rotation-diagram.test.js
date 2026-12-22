@@ -5,20 +5,30 @@ import {splitRuleSections} from '../public/alliance-rules.js';
 import {overviewPlan} from '../public/train-overview.js';
 import {rotationDiagramPlan} from '../public/train-rotation-diagram.js';
 const source=JSON.parse(await readFile(process.env.PUBLISHED_GUIDES_FILE||new URL('./member-guides.fixture.json',import.meta.url),'utf8'));
-test('train diagram and overview preserve published queue text with and without Hold rules',()=>{
- for(const [lang,guide] of Object.entries(source.translations)){
-  const sections=splitRuleSections(guide.train);
-  assert.ok(rotationDiagramPlan(sections,lang),lang+' current source');
-  assert.ok(overviewPlan(sections,lang),lang+' current overview');
-  if(sections[4].lines.length===9)sections[4].lines.splice(4,1);
-  for(const hold of [false,true]){
-   const current=structuredClone(sections),line='- **Hold weeks.** Current published hold rule.';
-   if(hold)current[4].lines.splice(4,0,line);
-   const diagram=rotationDiagramPlan(current,lang),overview=overviewPlan(current,lang);
-   assert.ok(diagram,lang);assert.ok(overview,lang);
-   assert.equal(diagram.regular[1],current[4].lines.at(-1).replace(/^- /,'').replaceAll('**',''));
-   assert.equal(diagram.hold,hold?'Hold weeks. Current published hold rule.':null);
-   assert.match(diagram.separate,new RegExp(current[4].lines[hold?5:4].replace(/^- /,'').replaceAll('**','').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
-  }
+const clean=line=>line.replace(/^- /,'').replaceAll('**','').trim();
+function verify(sections,lang){
+ const diagram=rotationDiagramPlan(sections,lang),overview=overviewPlan(sections,lang);
+ assert.ok(diagram,lang+' queue');
+ assert.ok(overview,lang+' overview');
+ const bullets=i=>sections[i].lines.filter(l=>l.startsWith('- ')).map(clean);
+ const queue=bullets(4),vs=bullets(2);
+ assert.deepEqual(overview.rows[0].awardRules.slice(0,vs.length),vs);
+ assert.deepEqual(diagram.regular,[queue[2],queue.at(-1),queue.at(-3),queue[3]]);
+ assert.deepEqual(diagram.monday,queue.slice(0,2));
+ assert.equal(diagram.separate,queue.at(-4));
+ assert.equal(diagram.attendance,queue.at(-2));
+ assert.deepEqual(diagram.penalties,queue.slice(4,-4));
+ for(const row of overview.rows.slice(1))assert.deepEqual(row.rotationRules,[queue[2],queue.at(-4),...queue.slice(4,-4),bullets(3)[2]]);
+}
+test('all published VS and queue rules survive in each language',()=>{
+ for(const [lang,guide] of Object.entries(source.translations))verify(splitRuleSections(guide.train),lang);
+});
+test('legacy, Hold and Conserve guides keep penalties separate from queue mechanics',()=>{
+ for(const [vsCount,extra] of [[3,0],[3,1],[4,3],[6,4]]){
+  const sections=splitRuleSections(source.translations.en.train);
+  sections[2].lines=Array.from({length:vsCount},(_,i)=>'- **VS** '+i);
+  const queue=sections[4].lines.filter(l=>l.startsWith('- '));
+  sections[4].lines=[...queue.slice(0,4),...['Which days count','Hold','Win (Conserve)','Excused days'].slice(0,extra).map(s=>'- '+s),...queue.slice(-4)];
+  verify(sections,'en');
  }
 });

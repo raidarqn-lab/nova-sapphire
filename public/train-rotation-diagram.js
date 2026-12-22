@@ -15,9 +15,10 @@ const labels={
 const clean=line=>line.replace(/^- /,'').replaceAll('**','').trim();
 export function rotationDiagramPlan(sections,lang='en'){
  const lines=sections[4]?.lines.filter(line=>line.startsWith('- '));
- if(!lines||![8,9].includes(lines.length))return null;
- const offset=lines.length-8;
- return {labels:labels[lang]||labels.en,regular:[2,7+offset,5+offset,3].map(i=>clean(lines[i])),monday:[0,1].map(i=>clean(lines[i])),separate:clean(lines[4+offset]),attendance:clean(lines[6+offset]),hold:offset?clean(lines[4]):null};
+ if(!lines||![8,9,11,12].includes(lines.length))return null;
+ const rules=lines.map(clean);
+ return {labels:labels[lang]||labels.en,regular:[rules[2],rules.at(-1),rules.at(-3),rules[3]],
+  monday:rules.slice(0,2),separate:rules.at(-4),attendance:rules.at(-2),penalties:rules.slice(4,-4)};
 }
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;};
 export function showRotationDiagram(sections,lang){
@@ -29,5 +30,7 @@ export function showRotationDiagram(sections,lang){
  const track=el('ol',undefined,'rotation-track');
  plan.regular.forEach((text,index)=>{const item=el('li',text),number=el('span',String(index+1),'rotation-step');number.setAttribute('aria-hidden','true');item.prepend(number);track.append(item);});
  const caption=el('p',plan.separate,'rotation-separate'),note=el('p',plan.attendance,'rotation-attendance');
- figure.append(title,monday,el('h3',c[1]),track);if(plan.hold)figure.append(el('p',plan.hold,'rotation-hold'));figure.append(caption,note);return figure;
+ figure.append(title,monday,el('h3',c[1]),track);
+ for(const rule of plan.penalties)figure.append(el('p',rule,'rotation-hold'));
+ figure.append(caption,note);return figure;
 }

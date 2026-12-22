@@ -34,13 +34,13 @@ export function overviewPlan(sections,lang){
  const days=sections[1]?.lines.filter(l=>l.startsWith('|')).map(l=>l.split('|').slice(1,3).map(clean))||[];
  const vs=bullets(2),eligibility=bullets(3),queue=bullets(4);
  // Fall back to the complete published text if a new guide changes structure.
- if(days.length!==7||days.some(d=>d.length!==2)||vs.length!==3||eligibility.length!==3||![8,9].includes(queue.length))return null;
- const queueOffset=queue.length-8;
+ if(days.length!==7||days.some(d=>d.length!==2)||![3,4,6].includes(vs.length)||eligibility.length!==3||![8,9,11,12].includes(queue.length))return null;
+ // Strategy-specific queue rules sit between four fixed opening and closing bullets.
  const awards=[c[4],c[5],standout,c[6],standout,leadershipLabel(lang),leadershipLabel(lang)];
  return {c,rows:days.map(([day,rule],i)=>({
   day,awards:awards[i],rotation:i?c[8]:c[7],
   awardRules:[...(i===0?vs:[i===6?days[5][1]:rule]),...([2,4].includes(i)?[examples[lang]||examples.en]:[]),...eligibility.slice(0,2)],
-  rotationRules:i?[queue[2],queue[4+queueOffset],...(queueOffset?[queue[4]]:[]),eligibility[2]]:[c[9],queue[0],queue[1],queue[2],eligibility[2]]
+  rotationRules:i?[queue[2],queue.at(-4),...queue.slice(4,-4),eligibility[2]]:[c[9],queue[0],queue[1],queue[2],eligibility[2]]
  }))};
 }
 const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
@@ -71,7 +71,7 @@ export function showOverview(root,plan,dayLabel){
     for(const rule of rotation?row.rotationRules:row.awardRules)list.append(el('li',rule));
     detail.replaceChildren(el('small',row.day+' · '+(rotation?'06:00':'00:00')),el('h4',b.textContent),list);
    };
-   b.onpointerenter=e=>{if(e.pointerType==='mouse')show();};
+   b.onpointermove=e=>{if(e.pointerType==='mouse')show();};
    b.onfocus=show;b.onclick=()=>{show();if(matchMedia('(max-width: 840px)').matches)detail.scrollIntoView({block:'nearest'});};
    if(!i&&rotation)show();
   }
