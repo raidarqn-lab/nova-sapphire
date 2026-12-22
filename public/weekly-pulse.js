@@ -141,12 +141,29 @@ function daily(container,days,ctx,live=false){
  }
  const key=live?'liveDays':'days';
  const body=disclosure(container,state.id+'-'+key,c.daily,note,state[key],show=>state[key]=show);
+ const weekdayName=new Intl.DateTimeFormat(lang,{timeZone:'UTC',weekday:'long'});
+ for(const {day,warning,score,min,max} of days){
+  if(!warning)continue;
+  const high=warning==='high',threshold=high?max:min;
+  const row=el('div','wp-warning is-'+warning);
+  row.dataset.day=day;
+  const signal=el('div','wp-signal');
+  signal.innerHTML='<svg aria-hidden="true" viewBox="0 0 40 40" fill="currentColor"><path d="M20 4 38 35H2Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M18 14h4l-1 11h-2z"/><circle cx="20" cy="30" r="2"/></svg>';
+  signal.append(c.warning);
+  const detail=el('div','wp-detail');
+  detail.append(el('span','wp-day',weekdayName.format(new Date(day))),
+   el('strong','wp-delta',c[warning].replace('{n}',amount(Math.abs(score-threshold)))),
+   amount(score)+' VS · '+(high?c.limit:c.minimum).replace('{n}',amount(threshold)));
+  row.append(signal,detail);
+  container.append(row);
+ }
+ if(days.some(d=>d.warning))container.append(el('div','wp-penalty',c.penalty));
  const grid=el('div','wp-days'),readout=el('div','wp-reading');
  readout.hidden=true;readout.setAttribute('role','status');
  body.append(grid,readout);
  const scale=Math.max(1,...days.flatMap(d=>[d.score,d.max]))*1.1;
  for(const [i,{score,max}] of days.entries()){
-  const caption=[labels[i],format(score,lang)+' '+c.vs,days[i].known?(max===null?c.uncapped:limit(format(max,lang))):''].filter(Boolean).join(' · ');
+  const caption=[labels[i],format(score,lang)+' '+c.vs,days[i].min!==null?c.minimum.replace('{n}',format(days[i].min,lang)):'',days[i].known?(max===null?c.uncapped:limit(format(max,lang))):''].filter(Boolean).join(' · ');
   const col=button(null,()=>{
    const close=col.getAttribute('aria-pressed')==='true';
    state[key+'Date']=close?null:days[i].day;
@@ -244,7 +261,7 @@ function comparison(card,calendar,ctx,openWeek){
   next.setAttribute('aria-disabled',String(!w.next));
   mine.textContent=format(v.score,lang);median.textContent=format(v.median,lang);
   median.parentNode.hidden=w.current||!peers;
-  phase.textContent=w.current?(w.hold&&kind==='vs'?c.partial+' · '+c.hold:c.partial):'';
+  phase.textContent=w.current?(w.hold&&kind==='vs'?c.partial+' · '+c[running.mode]:c.partial):'';
   empty.hidden=v.score!==null;
   status.hidden=!w.current&&(v.score!==null||peers);
   count.hidden=w.current||!peers;

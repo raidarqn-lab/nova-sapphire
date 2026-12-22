@@ -16,12 +16,23 @@ function unique(list,key){
  }
  return map;
 }
-function holdDays(week,plan){
+const planModes=['hold','conserve','win'];
+function holdDays(week,plan,mode=plan?.mode){
+ if(mode!=null&&(!planModes.includes(mode)||mode!=='hold'&&mode!==plan?.mode))return null;
+ if(plan?.mode!=null&&mode!==plan.mode)return null;
  if(!Array.isArray(plan?.days)||plan.week&&plan.week!==week)return null;
  const rows=unique(plan.days,'day');
  const days=Array.from({length:6},(_,i)=>{
   const dayKey=iso(Date.parse(week)+i*day),row=rows.get(dayKey);
-  return {day:dayKey,score:score(row?.score),max:score(row?.max),known:row?.max===null||score(row?.max)!==null};
+  const value=score(row?.score),min=score(row?.min),max=score(row?.max);
+  const known=row?.max===null||max!==null;
+  // A partial score can cross a ceiling. Only a closed day can miss a minimum.
+  let warning=null;
+  if(week>='2026-12-21'&&value!==null&&known&&min!==null&&(max===null||min<=max)){
+   if(max!==null&&value>max)warning='high';
+   else if(row.complete===true&&value<min)warning='low';
+  }
+  return {day:dayKey,score:value,max,min,known,warning};
  });
  return days.some(d=>d.max!==null||d.score!==null)?days:null;
 }
@@ -55,7 +66,7 @@ export function pulseWeeks(performance){
   const vs=score(row?.vs?.score),donations=score(row?.donations?.score);
   const hold=live?.week===current?holdDays(current,live):null;
   // A new server week is a valid selection before its first recorded total.
-  if(serverWeek||vs!==null||donations!==null||hold)running={week:current,vs,donations,hold};
+  if(serverWeek||vs!==null||donations!==null||hold)running={week:current,vs,donations,hold,...(hold?{mode:live.mode??'hold'}:{})};
  }
  // Keep calendar gaps between observations but don't spend four of six
  // positions on the empty Mondays before the first publication.
@@ -64,8 +75,8 @@ export function pulseWeeks(performance){
  for(let i=5;i>=0&&Number.isFinite(end);i--){
   const week=iso(end-i*7*day),w=published.get(week),own=personal.get(week);
   const vs=reading(w?.vs,own?.vs),donations=reading(w?.donations,own?.donations);
-  const hold=w?.mode!=='win'?holdDays(week,w?.hold):null;
-  const mode=hold?'hold':['hold','win'].includes(w?.mode)?w.mode:null;
+  const hold=holdDays(week,w?.hold,w?.mode);
+  const mode=planModes.includes(w?.mode)?w.mode:hold?w.hold.mode??'hold':null;
   completed.push({week,vs,donations,hold,mode});
  }
  const measured=w=>metrics.some(key=>w[key].score!==null||w[key].median!==null)||w.hold?.some(d=>d.score!==null);

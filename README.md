@@ -6,7 +6,7 @@
 ## Player Passport
 
 1. On **Home**, check the next departure and conductor, then choose **Train schedule**. Read across a date to see both departures. Choose **One day** for a closer look. Swipe up inside **Announcements** to see more messages, or use the mouse wheel. With a keyboard, tab to a message and use the up and down arrows. Select a message to read it in full. Choose **Announcements** for the conversation. Open **Shared notices** for posts by topic. Use **Pinned**, a label or search to narrow the alliance messages. **Older messages** extends the search.
-2. In **Your week in NvSP**, use the arrows beside the date to go back a week or return to this week. Switch between **VS points** and **Donations** without changing dates. A dash means the amount is unavailable. Zero is a recorded amount. The graph compares completed weeks. Expand **Daily VS** on a Hold week for your own points and confirmed caps.
+2. In **Your week in NvSP**, use the arrows beside the date to go back a week or return to this week. Switch between **VS points** and **Donations** without changing dates. A dash means the amount is unavailable. Zero is a recorded amount. The graph compares completed weeks. Expand **Daily VS** for your own scores and the confirmed limits. From December 21, 2026, a warning appears above the daily maximum or below the minimum after the day closes. Two overages or two shortfalls in one week carry train rotation or rank penalties, or both. Missing scores do not count.
 3. Choose **View week** or open [Weekly](docs/weekly-results.md). Select the dates, search by name, sort by amount or choose **Show my row**. **View my chart** returns to your private chart for that week.
 4. Switch between **Canyon Storm** and **Desert Storm** to check your battle request. **Lineup pending** means the team is still to be published. Look for **Place confirmed** with your team and role. **View full lineup** opens the dated roster. Open the latest Code Boss or Rampage Boss card to check the server time and NvSP counts where available.
 5. In **For you**, expand today’s VS theme, check your Win Win partner or open **This week’s lineups**. Find **Growth**, **Alliance** and **My journey** in the menu, under **More** on phones. Expand **Favourites** to choose two shortcuts on this device.
@@ -34,7 +34,7 @@ Once your account is verified, use the menu right away. On the Daily brief, the 
 
 Home loads weekly results and train schedules independently. A temporary failure gets one automatic retry. If a refresh still fails, check the time of the last successful update and use **Try again** in the affected section. If the first sign-in check is interrupted, retry from the same screen.
 
-Announcements have a permanent home and a featured spot on the daily brief. Personal comparisons use up to six completed weeks. Two weeks fill the chart, a single reading appears as a bar and gaps stay visible. Verified leaders can use their own chart when entering through the Hub. Hold charts are private to the linked player. The shared weekly list contains names and overall VS and donation amounts.
+Announcements have a permanent home and a featured spot on the daily brief. Personal comparisons use up to six completed weeks. Two weeks fill the chart, a single reading appears as a bar and gaps stay visible. Verified leaders can use their own chart when entering through the Hub. Daily VS charts are private to the linked player. The shared weekly list contains names and overall VS and donation amounts.
 
 ## Publishing Player Passport
 
