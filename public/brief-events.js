@@ -34,7 +34,8 @@ export function briefStorm(board,kind){
  const matching=signups.filter(r=>r.day===day);
  let registration=null;
  if(matching.length===1&&typeof matching[0].mine==='boolean')registration=matching[0].mine;
- return {day,published:published.length>0,registration,assignment:seats.length===1?seats[0]:null};
+ const unknown=published.length && !seats.length && published.some(s=>s.signups.some(r=>r?.mine!==false));
+ return {...(unknown||seats.length>1?{seatUnknown:true}:{}),day,published:published.length>0,registration,assignment:seats.length===1?seats[0]:null};
 }
 
 // The home projection has already verified alliance membership and server scope.
@@ -82,14 +83,14 @@ export function mountBriefEvents(side,{open}){
    tab.textContent=e[tab.dataset.storm];
    tab.setAttribute('aria-pressed',String(tab.dataset.storm===kind));
   }
-  const {day,published,registration,assignment}=briefStorm(board,kind);
+  const {day,published,seatUnknown,registration,assignment}=briefStorm(board,kind);
   const copy=el('span','be-copy');
-  const request=registration===true?e.requested:registration===false?e.noSignup:e.requestUnknown;
-  const seat=assignment?e.team+' '+assignment.team+' · '+e[assignment.seat]:published?e.noSeat:
+  const request=registration===true?e.requested:registration===false?(day>=board?.performance?.today?e.requestAction:e.noSignup):e.requestUnknown;
+  const seat=assignment?e.team+' '+assignment.team+' · '+e[assignment.seat]:published?(seatUnknown?e.seatUnknown:e.noSeat):
    day<board?.performance?.today?e.noLineup:e.pending;
   if(loading)copy.textContent=readLabels(lang)[1];
   else if(!board)copy.textContent=c.unavailable;
-  else copy.append(el('span','be-note',assignment?e.confirmed:request),el('strong','',seat));
+  else copy.append(el('span','be-note',assignment?e.confirmed:published?e.lineup:request),el('strong','',seat));
   const time=assignment?.time?' · '+assignment.time+' '+e.serverTime:'';
   const date=el('span','be-date',day?calendar(day,lang)+time:'');
   const foot=link(published?c.lineup:c.event);
