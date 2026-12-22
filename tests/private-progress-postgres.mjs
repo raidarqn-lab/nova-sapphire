@@ -47,6 +47,18 @@ try{
  assert.ok(!('season' in await home(a,true)));
  await testAccess();
  await testWeekly();
+ const bounds=read('20261222090200_private_vs_bounds.sql');
+ await db.exec(bounds);await db.exec(bounds);
+ const current=(await progress()).hold;
+ assert.equal(current.mode,'win');
+ assert.deepEqual(current.days.map(d=>d.complete),[true,true,false]);
+ assert.equal(current.days[0].min,1);
+ assert.equal(current.days[0].max,87654321);
+ await db.exec("update duel_week_strategy set mode='conserve',limits=limits||jsonb_build_object('conserve',limits->'hold') where week='2026-12-21'");
+ const own=await home(a,true);
+ assert.equal(own.progress.hold.mode,'conserve');
+ assert.equal(own.progress.hold.days[0].max,50);
+ assert.doesNotMatch(JSON.stringify(own.reports),/complete|conserve|staff-only|882222/);
  await testVerifiedSelf();
  await testContext();
  await testBudget(performanceSql);
