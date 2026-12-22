@@ -5,10 +5,11 @@ import {serverDate,homeWeeks} from '../public/passport-home.js';
 import {overviewPlan} from '../public/train-overview.js';
 import {ruleLanguages} from '../public/member-rule-source.js';
 
-test('home and train week switch at the Pacific evening reset, also in summer',()=>{
- assert.equal(serverDate(new Date('2026-12-14T02:59:59Z')),'2026-12-13');
- assert.equal(serverDate(new Date('2026-12-14T03:00:00Z')),'2026-12-14');
- assert.equal(serverDate(new Date('2026-07-06T02:00:00Z')),'2026-07-06');
+test('home train date changes at 02:00 UTC the following day in winter and summer',()=>{
+ assert.equal(serverDate(new Date('2026-12-15T01:59:59Z')),'2026-12-13');
+ assert.equal(serverDate(new Date('2026-12-15T02:00:00Z')),'2026-12-14');
+ assert.equal(serverDate(new Date('2026-07-07T01:59:59Z')),'2026-07-05');
+ assert.equal(serverDate(new Date('2026-07-07T02:00:00Z')),'2026-07-06');
  const weeks=['2026-12-21','2026-12-07','2026-12-14'].map(week=>({week,rows:[]}));
  assert.deepEqual(homeWeeks(weeks,'2026-12-07').map(x=>x.week),['2026-12-07','2026-12-14']);
  assert.deepEqual(homeWeeks(weeks,'2026-12-28'),[]);

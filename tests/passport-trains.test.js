@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import {serverMonday,chooseWeek,publishedWeeks} from '../public/passport-trains.js';
 import {posterLanguages,memberPoster,posterText} from '../public/night-express.mjs';
 import {languages} from '../public/passport-language.js';
-test('rolls to Monday at 19:00 Pacific and prefers the current published week',()=>{
- assert.equal(serverMonday(new Date('2026-12-14T02:59Z')),'2026-12-07');
- assert.equal(serverMonday(new Date('2026-12-14T03:00Z')),'2026-12-14');
- assert.equal(serverMonday(new Date('2026-07-06T02:00Z')),'2026-07-06');
+test('rolls to Monday on Tuesday at 02:00 UTC and prefers the current published week',()=>{
+ assert.equal(serverMonday(new Date('2026-12-15T01:59Z')),'2026-12-07');
+ assert.equal(serverMonday(new Date('2026-12-15T02:00Z')),'2026-12-14');
+ assert.equal(serverMonday(new Date('2026-07-07T01:59:59Z')),'2026-06-29');
+ assert.equal(serverMonday(new Date('2026-07-07T02:00Z')),'2026-07-06');
  const weeks=publishedWeeks([{week:'2026-12-07',rows:[]},{week:'2026-12-14',rows:[]},{week:'2026-12-21',draft:{rows:[]}}]);
  assert.equal(chooseWeek(weeks,'2026-12-07').week,'2026-12-07');
  assert.equal(chooseWeek(weeks,'2026-12-07','2026-12-14').week,'2026-12-14');

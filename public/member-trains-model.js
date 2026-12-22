@@ -1,5 +1,4 @@
-// Published assignments use the fixed UTC−2 game clock. Weekly editorial
-// rollovers follow the Pacific clock and do not change the departure time.
+// Published timetable dates precede physical departures by one server day.
 const dayMs = 86400000;
 const roles = ['conductor', 'vip', 'passenger'];
 const types = ['awards', 'rotation'];
@@ -29,7 +28,7 @@ function publishedSeats(schedules, now) {
       const slot = Number(row.slot ?? 1);
       const position = row.departureIndex ?? (row.day * 2 + slot - 1);
       if (![1, 2].includes(slot) || !Number.isInteger(position) || position < 0 || position > 13) continue;
-      const date = dateOf(Date.parse(week.week) + Math.floor(position / 2) * dayMs);
+      const date = dateOf(Date.parse(week.week) + (1 + Math.floor(position / 2)) * dayMs);
       const time = position % 2 ? '06:00' : '00:00';
       const upcoming = (row.status ?? 'scheduled') === 'scheduled';
       // A scheduled trip in the past isn't proof of a completed trip.

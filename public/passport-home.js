@@ -1,3 +1,4 @@
+import {trainDate as serverDate} from './train-calendar.js';
 import {arrive,settlePage} from './content-flow.js?v=1';
 import {checked,memberRead,transient,scoreAccess,scoreDate,denied} from './passport-reads.js';
 import {readLabels,updateNotice} from './brief-status.js';
@@ -15,11 +16,7 @@ import {posterLabels} from './night-express.mjs?v=swaps-1';
 import {homeCopy} from './passport-home-copy.js?v=1';
 
 const shift=(date,n)=>new Date(Date.parse(date+'T00:00Z')+86400000*n).toISOString().slice(0,10);
-export function serverDate(now=new Date()){
- const local=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'numeric',hourCycle:'h23'});
- const d=Object.fromEntries(local.formatToParts(now).map(part=>[part.type,part.value]));
- return shift(d.year+'-'+d.month+'-'+d.day,+d.hour>=19?1:0);
-}
+export {serverDate};
 export function homeWeeks(rows,week){
  return publishedWeeks(rows).filter(w=>w.published!==false&&w.draft!==true&&(w.week===week||w.week===shift(week,7))).reverse()
   .map(w=>({...w,rows:w.rows.filter(row=>row&&row.draft!==true&&row.published!==false&&row.trainType!=='purchased')}));
@@ -325,7 +322,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   if(!token||token!==getMemberToken()){document.dispatchEvent(new Event('passport-expired'));return;}
   if(!newsroom.hidden){chat(lang);refreshNotices();return}
   if(!active())return performancePanel?.refreshWeekly?.(!!event);
-  if(refreshClock()){brief.greet(lang,stamp);drawTrains();drawScores();}
+  if(refreshClock()){brief.greet(lang,scoreDate());drawTrains();drawScores();}
   else if(markedDeparture!==nextTrain(schedules)?.at)drawTrains();
   else brief.departure(lang,schedules);
   // Start the weekly card and timetable first. Neither owns the other's
@@ -353,7 +350,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
   }
   if(!active()){chartRequest=null;brief.menuState(false);return;}
   selectBoard('weekly');describeNews();
-  refreshClock();brief.greet(lang,stamp);drawTrains();drawScores();
+  refreshClock();brief.greet(lang,scoreDate());drawTrains();drawScores();
   arrive('brief',host.querySelector('.nv-today'),host.querySelector('.nv-news'),host.querySelector('.nv-main-row'));
   return refresh();
  }

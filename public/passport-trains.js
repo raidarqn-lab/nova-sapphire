@@ -1,12 +1,11 @@
+import {trainDate} from './train-calendar.js';
 import {memberRead,checked} from './passport-reads.js';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
 import {languages} from './passport-language.js?v=zh-1';
 
-// Same Pacific reset used by the server and the hub clock.
 export function serverMonday(now=new Date()){
- const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value]));
- const day=new Date(Date.UTC(+parts.year,parts.month-1,+parts.day,+parts.hour+5));
+ const day=new Date(trainDate(now));
  day.setUTCDate(day.getUTCDate()-(day.getUTCDay()+6)%7);
  return day.toISOString().slice(0,10);
 }
