@@ -1,9 +1,10 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--host-resolver-rules=MAP * ~NOTFOUND','--disable-background-networking']});
  try{
- const page=await browser.newPage();
+ const page=await browser.newPage({serviceWorkers:'block'});
+ await page.routeWebSocket('**/*',socket=>socket.close());
  page.setDefaultTimeout(3800);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -76,6 +77,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.reload();await at('#nova-entry').waitFor({state:'hidden'});
  assert.equal(await dialog.count(),0);
  await at('button.md-edit').click();
+ await at('#details-discord>summary').click();
  const field=at('#discord-info input');
  assert.equal(await field.inputValue(),'nova.sage');
  assert.equal(await field.getAttribute('aria-describedby'),'dc-profile-hint dc-profile-hint-optional');
@@ -120,7 +122,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  dig={enabled:true,pending:false};
  await page.reload();await at('#nova-entry').waitFor({state:'hidden'});
  assert.equal(await dialog.count(),0);
- await at('button.md-edit').click();
+ assert.equal(new URL(page.url()).hash,'#details');
+ await at('#details-discord>summary').click();
  const off=at('#dig-alerts button').first(),on=at('#dig-alerts button').last();
  await on.waitFor();
  assert.equal(await on.getAttribute('aria-pressed'),'true');
@@ -166,6 +169,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  dig={enabled:false,pending:false};
  await page.reload();await at('#nova-entry').waitFor({state:'hidden'});
  await at('button.md-edit').click();
+ await at('#details-discord>summary').click();
  await off.click();
  assert.equal(starts,0);
  await on.click();

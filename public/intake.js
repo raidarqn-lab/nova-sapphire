@@ -95,14 +95,14 @@ function openDetails(){
  if(openingDetails)return openingDetails;
  const host=$('details'),notice=document.createElement('p');
  notice.setAttribute('role','status');
- notice.className='nv-waiting';
+ notice.className='pd-waiting';
  notice.textContent=helpText(locale(),21);
  host.replaceChildren(notice);
  host.setAttribute('aria-busy','true');
  // Load only when requested. Concurrent shortcuts share the same pending editor.
  openingDetails=Promise.all([
-  import('./passport-details.js?v=power-check-2'),
-  fetch('./passport-details.html?v=redesign-1',{mode:'same-origin',signal:AbortSignal.timeout(15000)}).then(response=>{
+  import('./passport-details.js?v=3'),
+  fetch('./passport-details.html?v=3',{mode:'same-origin',signal:AbortSignal.timeout(15000)}).then(response=>{
    if(!response.ok)throw Error('Details unavailable');
    return response.text();
   })
@@ -111,17 +111,25 @@ function openDetails(){
   root.innerHTML=markup;
   if(!root.content.querySelector('#details-form'))throw Error('Missing details form');
   host.replaceChildren(root.content);
-  const editor=mountDetails(host,{profile:()=>record,call,onPairSaved,message,showError,reload:async()=>{performancePanel.reviewed();await load()}});
+  const editor=mountDetails(host,{profile:()=>record,call,onPairSaved,refreshPair,expire,reload:async()=>{
+   performancePanel.reviewed();
+   ++pairRequest;pairBusy=false;pairData=null;
+   refreshPair();
+   await load();
+  }});
   editor.fill(record.current);
   editor.paint();
   editor.paintPair(pairData,pairFailed);
   contact.mount(host);
   if(record.dig&&record.discord)dig=mountDig(host,{profile:()=>record,call,hasEdits:()=>contact.dirty||details?.dirty||absences.dirty});
-  const account=document.createElement('details');
-  account.id='details-account';account.className='folio account-folio';
-  account.innerHTML='<summary aria-labelledby="details-account-title"><span><strong id="details-account-title" data-details-copy="account">Account Details</strong></span><span class="chevron" aria-hidden="true">⌄</span></summary><div class="folio-body"></div>';
-  $('password').hidden=false;account.querySelector('.folio-body').append($('password'));host.append(account);
-  const discord=host.querySelector('#discord-settings');if(discord){host.insertBefore(discord,account);const heading=discord.querySelector('#dc-title');heading.lastChild.textContent=detailsText(locale(),'discord');}
+  $('password').hidden=false;
+  $('details-account').querySelector('.folio-body').append($('password'));
+  const discord=$('discord-settings');
+  if(discord){
+   $('details-discord').hidden=false;
+   $('details-discord').append(discord);
+   $('dc-title').lastChild.textContent=detailsText(locale(),'discord');
+  }
   paintDetailsCopy(host,locale());
   details=editor;
   return editor;
@@ -129,10 +137,11 @@ function openDetails(){
   const retry=document.createElement('button');
   retry.type='button';
   retry.textContent=posterLabels(locale())[9];
-  retry.onclick=()=>openDetails();
-  notice.className='';
-  notice.textContent=t('error');
-  host.replaceChildren(notice,retry);
+  retry.onclick=()=>view('details');
+  notice.className='pd-error';
+  notice.textContent=t('error')+' ';
+  notice.append(retry);
+  host.replaceChildren(notice);
   return null;
  }).finally(()=>{
   host.removeAttribute('aria-busy');
@@ -158,7 +167,11 @@ async function showDestination(result){
  const destination=result.kind==='field'||['buddy','password'].includes(result.target)?'details':result.target;
  const ready=view(destination);
  const requested=navigation;
- if(destination==='details'&&!(await ready))return;
+ if(destination==='details'&&!(await ready)){
+  const retry=$('details').querySelector('.pd-error button');
+  if(retry&&requested===navigation)retry.onclick=()=>showDestination(result);
+  return;
+ }
  if(requested!==navigation)return;
  if($('workspace').dataset.view!==destination)return;
  const target=result.target==='password'?$('details-account'):$(result.target);
@@ -185,10 +198,11 @@ document.addEventListener('passport-expired',expire);
 window.addEventListener('pageshow',checkSession);
 window.addEventListener('focus',checkSession);
 document.addEventListener('visibilitychange',checkSession);
-let absenceRead;
+let absenceRead,detailsScroll=0;
 function view(name,draw=true){
  if(name==='password')return showDestination({kind:'field',target:'password'});
  const previous=$('workspace').dataset.view;
+ if(previous==='details'&&name!=='details')detailsScroll=window.scrollY;
  if(previous!==name)settlePage();
  ++navigation;
  const hash=location.hash;
@@ -202,9 +216,9 @@ function view(name,draw=true){
  document.body.dataset.passportView=panel;$('workspace').dataset.view=name;
  for(const key of ['home','performance','details','journal','rules','absences',...extraRoutes])$(key).hidden=key!==panel;
  document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));
- if(extraRoutes.includes(name))history.replaceState(null,'',location.pathname+location.search+'#'+name);
+ if(name==='details'||extraRoutes.includes(name))history.replaceState(null,'',location.pathname+location.search+'#'+name);
  else if(section)history.replaceState(null,'',location.pathname+location.search+section.hash);
- else if(sectionRoute(location.hash)||extraRoute(location.hash))history.replaceState(null,'',location.pathname+location.search);
+ else if(location.hash==='#details'||sectionRoute(location.hash)||extraRoute(location.hash))history.replaceState(null,'',location.pathname+location.search);
  if(draw)paintHome();
  if(previous&&previous!==name&&draw)turnPage(name,$(panel==='home'?'dashboard-weekly':panel));
  performancePanel.paint();
@@ -214,10 +228,21 @@ function view(name,draw=true){
   absenceRead??=absences.load();
   absenceRead.then(ok=>{if(ok)arrive('absence-history',$('absences').querySelector('.member-absence-list'))});
  }
- if(name==='details')return openDetails().then(editor=>{
-  if(editor)arrive('details',$('details').querySelector('.passport-cover'),$('buddy'),$('details-squads'));
-  return editor;
- });
+ if(name==='details'){
+  const selected=document.querySelector('#nv-nav [data-view=details]');
+  if(matchMedia('(max-width:800px)').matches){
+   const nav=$('nv-nav');
+   nav.scrollLeft+=selected.getBoundingClientRect().left-nav.getBoundingClientRect().left+(selected.offsetWidth-nav.clientWidth)/2;
+  }
+  return openDetails().then(editor=>{
+   if(editor&&!$('details').hidden){
+    const stats=$('details').querySelector('.pd-stats'),squads=$('details-squads');
+    const group=matchMedia('(max-width:900px)').matches?[stats,squads]:[squads,stats];
+    arrive('details',$('details').querySelector('.passport-cover'),...group,$('buddy'));
+   }
+   return editor;
+  });
+ }
 }
 function restoreAbsences(){
  if(location.hash!=='#absences'||$('workspace').hidden)return;
@@ -226,11 +251,12 @@ function restoreAbsences(){
  heading.tabIndex=-1;heading.focus({preventScroll:true});
  window.scrollTo(0,0);
 }
-window.addEventListener('hashchange',()=>{if(record&&(sectionRoute(location.hash)||extraRoute(location.hash)))view(sectionRoute(location.hash)||extraRoute(location.hash));else restoreAbsences()});
+const linkedSection=()=>location.hash==='#details'?'details':sectionRoute(location.hash)||extraRoute(location.hash);
+window.addEventListener('hashchange',()=>{if(record&&linkedSection())view(linkedSection());else restoreAbsences()});
 document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.onclick=()=>{
  if(b.dataset.view==='home'&&document.body.classList.contains('brief-open'))document.querySelector('.brief-menu').click();
  if(b.dataset.view==='rules')rules.open();else view(b.dataset.view);
- window.scrollTo(0,0);
+ window.scrollTo(0,b.dataset.view==='details'?detailsScroll:0);
 });
 $('signout').onclick=()=>{if((details?.dirty||contact.dirty||absences.dirty)&&!confirm(t('leave')))return;leaving=true;logoutMember();login();};
 function paint(){
@@ -252,37 +278,68 @@ function paint(){
  paintPair();if(statusKey!==null)message(statusKey,statusError);else status.textContent=t('error');search.paint();return homeReady;}
 mountLanguage(()=>{posterFollowsUI=true;paint();});paint();
 async function load(initial=false){
- record=await memberRead(session.token,()=>call('member-intake-get'),{
+ const fresh=await memberRead(session.token,()=>call('member-intake-get'),{
   priority:3,retrying:()=>{if(initial)$('nova-entry').querySelector('[role=status]').textContent=readLabels(locale())[3]}
  });
- details?.fill(record.current);$('workspace').hidden=false;
- rules.restore();restoreAbsences();if(sectionRoute(location.hash)||extraRoute(location.hash))view(sectionRoute(location.hash)||extraRoute(location.hash),false);
+ if(!initial&&['sharedStatsSupported','baseCollectionSupported','canChangePassword','discord','dig'].some(key=>!!fresh[key]!==!!record[key])){
+  // A changed grant invalidates the mounted form and any pending draft.
+  return expire();
+ }
+ record=fresh;
+ if(!details?.hasDraft)details?.fill(record.current);
+ $('workspace').hidden=false;
+ rules.restore();restoreAbsences();if(initial&&linkedSection())view(linkedSection(),false);
  if(!$('workspace').dataset.view)view('home',false);
  $('password-form').hidden=!record.canChangePassword;
  $('username-form').hidden=!record.canChangePassword;
- $('username-form').elements.username.value=record.username||'';
+ if(initial)$('username-form').elements.username.value=record.username||'';
  message(record.temporaryPassword?'tempPassword':'');
  paint();
- const pairReady=refreshPair();
- if(initial)rules.preload();
- if(!initial)return pairReady;
+ if(initial){refreshPair();rules.preload();}
  // The member record is authorized and painted. Cards handle loading and
  // retries independently, including when the user immediately switches tabs.
 }
-for(const f of [$('password-form'),$('username-form')]){
- f.addEventListener('input',e=>e.target.setCustomValidity?.(''));
- f.addEventListener('invalid',e=>e.target.setCustomValidity(t('invalidDetails')),true);
-}
 window.addEventListener('beforeunload',e=>{if(!leaving&&(details?.dirty||contact.dirty||absences.dirty)){e.preventDefault();e.returnValue='';}});
-$('password-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');if(f.elements.next.value!==f.elements.confirm.value){message('mismatch',true);return;}b.disabled=true;try{await call('member-password-change',{currentPassword:f.elements.current.value,newPassword:f.elements.next.value});leaving=true;logoutMember();location.replace('./login.html?passwordChanged=1&lang='+locale());}catch(error){showError(error);}finally{f.reset();b.disabled=false;}};
-$('username-form').onsubmit=async e=>{e.preventDefault();if((details?.dirty||contact.dirty||absences.dirty)&&!confirm(t('leave')))return;const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;try{const result=await call('member-username-change',{username:f.elements.username.value,currentPassword:f.elements.currentPassword.value});if(result.unchanged){message('current');return;}leaving=true;logoutMember();location.replace('./login.html?usernameChanged=1&lang='+locale());}catch(error){showError(error);}finally{f.elements.currentPassword.value='';b.disabled=false;}};
+for(const form of [$('password-form'),$('username-form')]){
+ const feedback=document.createElement('p');
+ feedback.setAttribute('role','status');
+ form.append(feedback);
+ form.addEventListener('input',e=>{feedback.textContent='';e.target.setCustomValidity?.('')});
+ form.addEventListener('invalid',e=>e.target.setCustomValidity(t('invalidDetails')),true);
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const password=form.id==='password-form',fields=form.elements,button=form.querySelector('button');
+  feedback.classList.remove('error');
+  if(password&&fields.next.value!==fields.confirm.value){
+   feedback.classList.add('error');
+   feedback.textContent=t('mismatch');
+   fields.confirm.focus();
+   return;
+  }
+  if((details?.dirty||contact.dirty||absences.dirty)&&!confirm(t('leave')))return;
+  button.disabled=true;
+  try{
+   const result=password?
+    await call('member-password-change',{currentPassword:fields.current.value,newPassword:fields.next.value}):
+    await call('member-username-change',{username:fields.username.value,currentPassword:fields.currentPassword.value});
+   if(!password&&result.unchanged){feedback.textContent=t('current');return;}
+   leaving=true;logoutMember();
+   location.replace('./login.html?'+(password?'passwordChanged':'usernameChanged')+'=1&lang='+locale());
+  }catch(error){feedback.classList.add('error');feedback.textContent=errorText(error);}
+  finally{
+   if(password)form.reset();else fields.currentPassword.value='';
+   button.disabled=false;
+  }
+ };
+}
 // Own details older than 30 days: once per sign-in, open My Details with the fields marked.
 async function remindStale(){
  if(!staleDetails(record))return false;
  const key='nvsp-stale-reminder:'+(session.signedInAt||session.expiresAt||'');
  try{if(sessionStorage.getItem(key))return false;sessionStorage.setItem(key,'1');}catch{}
- const editor=await view('details');
- if(!editor)return false;
+ const ready=view('details'),requested=navigation;
+ const editor=await ready;
+ if(requested!==navigation||!editor)return true;
  editor.remind();
  const dialog=document.createElement('dialog'),title=document.createElement('h2'),text=document.createElement('p'),actions=document.createElement('div');
  dialog.className='stale-reminder';dialog.setAttribute('aria-labelledby','stale-reminder-title');title.id='stale-reminder-title';
@@ -295,7 +352,7 @@ async function remindStale(){
  dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();update.focus();
  return true;
 }
-if(!session)login(ruleRoute(location.hash)||sectionRoute(location.hash)||extraRoute(location.hash)?location.hash:'');
+if(!session)login(ruleRoute(location.hash)||linkedSection()?location.hash:'');
 else{
  const retry=$('entry-retry'),label=$('nova-entry').querySelector('[role=status]');
  // A Discord callback is single use. Only repeat the profile read.

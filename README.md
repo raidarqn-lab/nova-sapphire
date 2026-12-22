@@ -10,10 +10,13 @@
 3. Choose **View week** or open [Weekly](docs/weekly-results.md). Select the dates, search by name, sort by amount or choose **Show my row**. **View my chart** returns to your private chart for that week.
 4. Switch between **Canyon Storm** and **Desert Storm** to check your battle request. **Lineup pending** means the team is still to be published. Look for **Place confirmed** with your team and role. **View full lineup** opens the dated roster. Open the latest Code Boss or Rampage Boss card to check the server time and NvSP counts where available.
 5. In **For you**, expand today’s VS theme, check your Win Win partner or open **This week’s lineups**. Find **Growth**, **Alliance** and **My journey** in the menu, under **More** on phones. Expand **Favourites** to choose two shortcuts on this device.
-6. Choose **Player stats** for a quick check or your portrait to edit **Player Details**. Expand a section, make your changes and choose **Update My Passport**. Open **Growth** for the full history.
-7. Open **Events → Meteorite Iron War**. Choose a round to see its standings across alliances. Choose **Listed players** to see where you placed among the NvSP players in that report. Select **Show my row** to find your recorded score.
+6. Choose **Player stats** for a quick check. Select your portrait or open [Player Details](https://nova.join1616.com/intake.html#details) to update your squads. Select either saved amount to edit Total Hero Power or your coupon balance. Expand other sections as needed and choose **Update My Passport**.
+7. Use **Growth** to review past updates. Win Win, Discord and sign-in settings have separate controls. See the [Player Details guide](docs/player-details.md) for instructions in all member languages.
+8. Open **Events → Meteorite Iron War**. Choose a round to see its standings across alliances. Choose **Listed players** to see where you placed among the NvSP players in that report. Select **Show my row** to find your recorded score.
 
 ## Portal updates
+
+**December 22, 2026** · [Player Details](docs/player-details.md) now shows your last update, squad powers and quick edits for Total Hero Power and coupons. Open the page directly after sign-in. Switching sections keeps your draft. The Win Win partner, Discord and account controls stay separate from the Passport save.
 
 **December 21, 2026** · [Meteorite Iron War](https://nova.join1616.com/#events) now labels your rank within NvSP in **Listed players**. A note explains that the records may be missing your result even if you played.
 
