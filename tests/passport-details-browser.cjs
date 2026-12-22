@@ -56,13 +56,20 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   if(width===1440){await home.click();await edit.click();}
   release();
   const coupons=at('#details-form [name=coupons]');
+  if(width===1440){
+   await at('#details-form').waitFor();
+   assert.equal(await coupons.isVisible(),false,'An abandoned search must not reopen the editor');
+   await at('#edit-coupons strong').click();
+   assert.equal(await coupons.evaluate(el=>document.activeElement===el),true);
+  }
   await coupons.waitFor();
   if(width===390)assert.equal(await page.evaluate(()=>document.activeElement.id),'details-coupons');
   assert.equal(await coupons.inputValue(),'85');
   await coupons.fill('92');
   await home.click();
   await edit.click();
-  await at('#language').evaluate(el=>{el.value='fr';el.dispatchEvent(new Event('change'));});
+  if(width===390)await at('.brief-menu').click();
+  await at('#language').selectOption('fr');
   assert.equal(await coupons.inputValue(),'92');
   assert.equal(await at('#buddy-name').textContent(),'Juniper');
   await at('#save').click();
@@ -78,8 +85,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.equal(await at('#details #details-account #password-form').count(),1);
   assert.ok((await at('#details-account-title').textContent()).trim());
   assert.equal(await at('#details-coupons #details-gifts').count(),1);
-  for(const selector of ['#details-form','#details-form .squad-row','#details-form .field-grid','#details-form .availability-block-day']){
-   const expected=selector==='#details-form .squad-row'&&width>=740?3:1;
+  for(const selector of ['#details-form','#details-form .squad-row']){
+   const expected=selector==='#details-form .squad-row'?3:1;
    const layouts=await at(selector).evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).map(n=>getComputedStyle(n).gridTemplateColumns));
    for(const value of layouts)assert.equal(value.split(' ').length,expected,selector);
   }

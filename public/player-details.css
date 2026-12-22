@@ -1,0 +1,256 @@
+/* Member Passport. Keep the saved identity and the editable fields distinct. */
+@media screen {
+ #workspace #details {
+  --pd-gap:16px;--pd-pad:clamp(15px,1.55vw,23px);--pd-squad:1.05fr 1.25fr 1fr;
+  display:grid;grid-template-columns:minmax(0,1.65fr) minmax(345px,1fr);
+  grid-template-rows:auto auto 1fr;grid-template-areas:"cover cover" "form stats" "form more";
+  align-items:start;gap:var(--pd-gap) clamp(16px,1.6vw,28px);overflow-wrap:anywhere;
+  --pd-purple:#715692;--pd-blue:#296493;--pd-amber:#96601b;--pd-rose:#aa4f50;
+  --portal-surface:var(--md-surface);--portal-text:var(--md-ink);--portal-accent:var(--md-accent)
+ }
+ [data-theme=dark] #workspace #details{
+  --pd-purple:#c8b1ff;--pd-blue:#8ecaff;--pd-amber:#ffd08a;--pd-rose:#ffa8a9;
+  --md-action:#72ddea;--md-contrast:#08263a
+ }
+ #details>*{min-width:0}
+ #workspace #details .passport-cover{
+  grid-area:cover;isolation:isolate;position:relative;top:auto;display:flex;align-items:center;
+  gap:20px;min-height:138px;margin:0;padding:20px clamp(20px,2vw,32px);
+  color:var(--md-ink);border:1px solid #dbcbac;border-radius:18px;overflow:hidden;
+  background:linear-gradient(112deg,#fff9e9 11%,#f9eccf 55%,#f9e1ae)
+ }
+ #details .passport-cover:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url(alliance-sky.svg) right bottom/auto 100% no-repeat;
+  mask-image:linear-gradient(90deg,transparent 25%,#000 63%)
+ }
+ [dir=rtl] #details .passport-cover:before{transform:scaleX(-1)}
+ [data-theme=dark] #workspace #details .passport-cover{
+  background:linear-gradient(110deg,#122e4c,#103663 60%,#091e42);border-color:#34526c
+ }
+ [data-theme=dark] #details .passport-cover:before{background-image:url(alliance-night.svg)}
+ #details #details-avatar{
+  width:76px;aspect-ratio:1;flex:none;border-radius:22px;overflow:hidden;
+  display:grid;place-items:center;background:linear-gradient(140deg,#1e7574,#063b46);
+  color:#fff9e4;border:2px solid #f4c069;box-shadow:0 0 0 3px #91662728,0 5px 10px #09252618;
+  font:700 28px/1 var(--nv-text)
+ }
+ [data-theme=dark] #details #details-avatar{background:linear-gradient(135deg,#14668c,#102441);border-color:#84ddea;box-shadow:0 0 0 3px #65caf726}
+ #details-avatar img{width:100%;height:100%;object-fit:cover}
+ #details .pd-identity{width:60%;min-width:0}
+ #details #details-title,#workspace #buddy .eyebrow{
+  color:var(--md-accent);font:700 12px/1.3 var(--nv-text);letter-spacing:.12em;text-transform:uppercase;margin:0
+ }
+ #workspace #details #details-name{
+  font:400 clamp(24px,2.25vw,36px)/1.22 var(--nv-display);letter-spacing:0;margin:4px 0 8px;
+  color:var(--md-ink);text-align:match-parent;text-transform:none
+ }
+ #details .pd-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px 13px}
+ #details-role{border-radius:6px;padding:3px 9px;background:#146c6917;color:var(--md-accent);font:700 14px/1.3 var(--nv-text)}
+ [data-theme=dark] #details-role{background:#70e1ff1c}
+ #details-role:empty,#details #buddy-duty:empty{display:none}
+ .passport-page #workspace #details #saved{font:600 14px/1.4 var(--nv-text);color:var(--md-muted);text-align:start}
+ #details .pd-stats{grid-area:stats;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #workspace #details .pd-stats button{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;
+  text-align:start;gap:8px;padding:15px 16px;min-width:0;white-space:normal;
+  border:1px solid var(--md-border);border-radius:16px;box-shadow:var(--md-shadow);color:var(--md-muted);
+  font:600 15px/1.25 var(--nv-text)
+ }
+ #workspace #details .pd-stats button:hover{border-color:var(--md-accent);background:color-mix(in srgb,var(--md-surface),var(--md-selected) 35%)}
+ #workspace #details .pd-stats strong{margin-top:auto;font:700 clamp(20px,1.8vw,29px)/1.17 var(--nv-text);font-variant-numeric:tabular-nums;letter-spacing:-.03em;max-width:100%}
+ #details [data-symbol]{--tone:var(--md-accent)}
+ #details :is([data-symbol=coupons],[data-symbol=bases],[data-symbol=Missile]){--tone:var(--pd-amber)}
+ #details :is([data-symbol=profession],[data-symbol=discord],[data-symbol=Mixed]){--tone:var(--pd-purple)}
+ #details :is([data-symbol=hours],[data-symbol=Aircraft],[data-symbol=account]){--tone:var(--pd-blue)}
+ #details [data-symbol=alts]{--tone:var(--pd-rose)}
+ #details :is(.pd-symbol,.pd-mark,.pd-edit,.pd-watermark) svg{display:block;width:100%;height:100%}
+ #workspace #details #details-account>summary>.pd-symbol{flex:none}
+ #workspace #details .pd-symbol{
+  display:block;box-sizing:border-box;width:34px;height:34px;flex:none;padding:7px;border-radius:10px;
+  background:color-mix(in srgb,var(--tone) 11%,transparent);color:var(--tone)
+ }
+ #details .pd-watermark{position:absolute;inset-inline-end:-10px;bottom:-15px;width:82px;height:82px;color:var(--tone);opacity:.1;transform:rotate(-12deg);z-index:-1}
+ #details .pd-edit{width:26px;height:26px;padding:5px;border-radius:8px;position:absolute;top:14px;inset-inline-end:14px;background:var(--md-selected);color:var(--md-accent)}
+ #details .pd-more{grid-area:more;display:grid;gap:var(--pd-gap);grid-template-columns:minmax(0,1fr)}
+ #workspace #details #buddy{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:var(--pd-pad);
+  background:linear-gradient(125deg,color-mix(in srgb,var(--md-selected) 68%,var(--md-surface)),var(--md-surface) 95%);
+  border:1px solid var(--md-border);border-radius:16px;box-shadow:var(--md-shadow)
+ }
+ #details .pd-partner{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 15px}
+ #details .nv-pair{grid-row:1/3}
+ #details .nv-pair:before,#details .nv-pair:after{display:block;width:44px}
+ #workspace #details #buddy h3{margin:0;font:700 23px/1.15 var(--nv-text)}
+ #workspace #details #buddy-duty{font:400 15px/1.45 var(--nv-text);color:var(--md-muted);margin:0}
+ #workspace #details #buddy[aria-busy=true]{min-height:212px;align-content:start}
+ #workspace #details #buddy[aria-busy=true] #buddy-duty{display:block;min-height:43px;border-radius:6px;
+  background:linear-gradient(var(--md-border),var(--md-border)) 0 4px/92% 9px no-repeat,
+   linear-gradient(var(--md-border),var(--md-border)) 0 25px/63% 9px no-repeat;opacity:.6}
+ #workspace #details :is(#pair-choice>button,#pair-retry){min-height:44px;width:100%;font-size:15px}
+ #workspace #details #pair-choice>button:hover{border-color:var(--md-accent)}
+ #workspace #details #details-form{grid-area:form;gap:10px;min-width:0}
+ #workspace #details .folio{
+  margin:0;min-width:0;scroll-margin-block:18px 110px;border-radius:15px;
+  background:var(--md-surface);border:1px solid var(--md-border);box-shadow:var(--md-shadow)
+ }
+ #workspace #details .folio.needs-update{border-color:var(--md-gold);box-shadow:0 0 0 1px var(--md-gold)}
+ #workspace #details .folio>summary{
+  display:flex;align-items:center;gap:12px;cursor:pointer;min-height:62px;
+  padding:12px var(--pd-pad);background:transparent;border-radius:14px
+ }
+ #workspace #details .folio>summary>span:nth-child(2){flex:1;min-width:0}
+ #workspace #details .folio>summary strong{font:700 17px/1.24 var(--nv-text);color:var(--md-ink)}
+ #workspace #details .folio[open]>summary{border-radius:14px 14px 0 0}
+ #workspace #details .folio>summary:is(:hover,:focus-visible){background:var(--md-selected)}
+ #workspace #details .folio>summary:focus-visible{outline-offset:-3px}
+ #workspace #details .folio:not([open])>summary small{display:none}
+ #workspace #details .folio>summary small{margin-top:2px;font:400 14px/1.4 var(--nv-text)}
+ #workspace #details .folio>summary .chevron{
+  font-size:0;flex:none;width:10px;height:10px;border:solid var(--md-accent);
+  border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:5px
+ }
+ #workspace #details .folio[open]>summary .chevron{transform:rotate(225deg)}
+ #workspace #details .folio-body{border:0;padding:14px var(--pd-pad) 15px;animation:none}
+ #workspace #details-squads[open]>summary{padding-block:17px 10px}
+ #workspace #details #details-squads[open]>summary strong{font-size:21px}
+ #workspace #details #details-squads[open]{margin-bottom:5px}
+ #workspace #details #details-squads .folio-body{padding-block:5px 10px}
+ #workspace #details #squads .squad-row:not([hidden]),#details .pd-columns{
+  display:grid;grid-template-columns:var(--pd-squad);gap:12px;align-items:center
+ }
+ #details .pd-columns{padding-block:5px;color:var(--md-muted);font:600 14px/1.27 var(--nv-text)}
+ #details .pd-columns span:first-child{grid-column:2}
+ #workspace #details #squads .squad-row:not([hidden]){border:0;border-radius:0;border-top:1px solid var(--md-border);padding:10px 0;background:transparent;margin:0}
+ #workspace #details #squads .squad-row .squad-number{display:flex;align-items:center;gap:10px;grid-column:auto;color:var(--md-ink);font-size:16px}
+ #workspace #details #squads .squad-row label{display:block;min-width:0;margin:0}
+ #details #squads label>span{display:none}
+ #workspace #details #squads .squad-row :is(input,select){width:100%;font-size:16px;padding:9px 12px;font-variant-numeric:tabular-nums}
+ #workspace #details #squads .squad-row input{font-weight:700}
+ #workspace #details #details-squads .optional{display:flex;align-items:center;min-height:44px;gap:10px;margin:0;cursor:pointer;border-top:1px solid var(--md-border);padding-top:5px}
+ #workspace #details #fourth{margin:0;width:19px;min-height:19px;height:19px;accent-color:var(--md-accent)}
+ #workspace #details #details-form .save-bar{
+  position:sticky;bottom:max(10px,env(safe-area-inset-bottom));margin:2px 0 0;padding:10px 12px 10px var(--pd-pad);
+  display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--md-surface);border:1px solid var(--md-border);box-shadow:0 3px 20px #081d301a
+ }
+ #workspace #details .save-bar #dirty{flex:1 1 120px;font:600 14px/1.27 var(--nv-text);color:var(--md-accent)}
+ #workspace #details .save-bar #save{
+  display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;
+  font:700 16px/1.2 var(--nv-text);white-space:normal;max-width:100%;padding:11px 18px
+ }
+ #workspace #details #save span{color:inherit}
+ #details .pd-mark{display:block;width:19px;height:19px;flex:none}
+ #workspace #details :is(input,select,button,summary){scroll-margin-block:12px 100px}
+ #workspace #details .save-bar button{scroll-margin-block:0}
+ #workspace #details #details-form :is(.field-grid,.base-grid){grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));align-items:start}
+ #workspace #details #details-form .field-grid>p,#workspace #details #winwin-label{grid-column:1/-1}
+ #workspace #details #details-form .field-grid>label{margin-top:0}
+ #workspace #details #details-form .base-grid{grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr))}
+ #workspace #details #details-form .availability-block-slots{grid-template-columns:repeat(auto-fit,minmax(min(90px,100%),1fr))}
+ #workspace #details #details-form .availability-block{min-height:44px}
+ #workspace #details #details-form [data-state=usually]{background:var(--md-action);color:var(--md-contrast)}
+ #workspace #details #details-form [data-state=sometimes]{background:var(--md-selected);color:var(--md-accent);border-color:var(--md-accent);border-style:dashed}
+ #workspace #details :is(.availability-estimate,.availability-block-day,.planning-row,.base-feature,.base-card,.base-none,.thp-notice,.coupon-explainer,.base-choices label){
+  color:var(--md-ink);background:var(--md-soft);border-color:var(--md-border)
+ }
+ #workspace #details :is(.base-name,.base-help,.base-meta,.base-eyebrow,.base-count,.block-instructions,.block-legend,.availability-block-slots>span,.thp-notice,.help,.dc-note){color:var(--md-muted)}
+ #workspace #details :is(.base-choices label,.base-card):has(:checked){
+  background:var(--md-selected);border-color:var(--md-accent);box-shadow:inset 0 0 0 1px var(--md-accent)
+ }
+ #workspace #details .base-choices label{min-height:44px}
+ #workspace #details .block-legend span:before{background:var(--md-surface);border:1px solid var(--md-border)}
+ #workspace #details .block-legend .usually:before{background:var(--md-action);border-color:var(--md-action)}
+ #workspace #details .block-legend .sometimes:before{background:var(--md-selected);border:1px dashed var(--md-accent)}
+ #workspace #details .dig-choice{background:var(--md-soft);border-color:var(--md-border)}
+ #workspace #details button:disabled{opacity:.55;cursor:default}
+ #workspace #details .power-check-field{color:#66231a}
+ #workspace #details .power-check-warning{color:var(--pd-rose);font-weight:700;padding:5px;border-radius:6px}
+ #workspace #details .passport-stale strong{color:#603d03}
+ #workspace #details #discord-settings{margin:0;background:none;border:0}
+ #workspace #details .dc-head{justify-content:flex-start;flex-wrap:wrap;gap:8px;padding:0 var(--pd-pad)}
+ #workspace #details #dc-title{display:none}
+ #workspace #details #discord-info{grid-template-columns:minmax(0,1fr);gap:8px}
+ #workspace #details #discord-info .dc-actions{grid-column:1/-1;grid-row:auto}
+ #workspace #details #discord-settings :is(label,h3){color:var(--md-ink)}
+ #workspace #details .account-folio .password-card{padding:0;background:none;border:none;box-shadow:none}
+ #workspace #details .account-folio h2{font:700 18px/1.3 var(--nv-text)}
+ #workspace #details .account-folio form button{min-height:44px}
+ #workspace #details :is(.account-folio p,#pair-choice p,.discord-contact p){color:var(--md-muted)}
+ #workspace #details .save-bar #dirty:empty:before{content:attr(data-hint);font-weight:400;color:var(--md-muted)}
+ #workspace #details #details-account [role=status]:empty{display:none}
+ #workspace #details :is(#details-account [role=status].error,.save-bar #dirty.error){color:var(--pd-rose)}
+ #details .pd-error{grid-column:1/-1}
+ #details .pd-error button{min-height:44px}
+ #details .pd-waiting{grid-area:cover;min-height:138px;padding:48px 25px;margin:0;
+  background:var(--md-selected);border-radius:16px;color:var(--md-accent);font-weight:600}
+ #details[aria-busy=true]:has(.pd-waiting):before,#details[aria-busy=true]:has(.pd-waiting):after{
+  content:"";border-radius:16px;background:var(--md-surface)
+ }
+ #details[aria-busy=true]:before{grid-area:form;height:360px}
+ #details[aria-busy=true]:after{grid-area:stats;height:128px}
+}
+@media screen and (max-width:1160px){
+ #workspace #details{--pd-pad:15px;--pd-gap:12px;--pd-squad:.95fr 1.15fr 1fr}
+ #workspace #details .pd-stats button{padding:13px}
+ #workspace #details .pd-stats strong{font-size:20px}
+ #workspace #details #squads .squad-row .squad-number{gap:7px;font-size:15px}
+}
+@media screen and (max-width:900px){
+ #workspace #details{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"cover" "stats" "form" "more"}
+ #workspace #details .passport-cover,#details .pd-waiting{min-height:120px}
+ #details[aria-busy=true]:after{height:105px}
+ #workspace #details .pd-stats button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px}
+ #workspace #details .pd-stats .pd-symbol{grid-row:1/3}
+ #workspace #details .pd-stats button>span:nth-child(2){padding-inline-end:28px}
+ #workspace #details .pd-stats strong{font-size:23px}
+}
+@media screen and (max-width:800px){
+ html[data-theme] body.passport-page[data-passport-view=details]:not(.brief-open) #nv-nav{
+  display:flex;flex-wrap:nowrap;overflow-x:auto;padding:3px;gap:2px;scrollbar-width:none;margin:0 0 12px;border-radius:12px
+ }
+ html[data-theme] body.passport-page[data-passport-view=details] #nv-nav button[data-view]{
+  width:auto;flex:none;font-size:14px;line-height:1.25;padding:8px 12px
+ }
+ html[data-theme] body.passport-page[data-passport-view=details].brief-open #nv-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (max-width:580px){
+ #workspace #details{--pd-gap:10px;--pd-pad:13px;--pd-squad:minmax(49px,.55fr) 1.2fr 1.04fr}
+ #workspace #details .passport-cover{padding:15px;gap:12px;min-height:116px}
+ #workspace #details .passport-cover:before{background-size:auto 90px;mask-image:linear-gradient(90deg,transparent calc(100% - 147px),#000 calc(100% - 97px))}
+ #workspace #details #details-avatar{width:48px;border-radius:14px;font-size:18px;align-self:flex-start;margin-top:4px}
+ #workspace #details .pd-identity{width:calc(100% - 158px)}
+ #workspace #details #details-title{font-size:10px}
+ #workspace #details #details-name{font-size:21px;margin:4px 0 6px}
+ #details .pd-meta{gap:5px}
+ #details-role{font-size:12px;padding:2px 6px}
+ .passport-page #workspace #details #saved{font-size:12px;line-height:1.22}
+ #workspace #details .pd-stats{gap:10px}
+ #workspace #details .pd-stats button{display:flex;align-items:flex-start;gap:6px;padding:11px 12px;font-size:13px}
+ #workspace #details .pd-stats button>span:nth-child(2){padding:0}
+ #workspace #details .pd-stats strong{font-size:21px}
+ #workspace #details .pd-symbol{width:29px;height:29px;padding:6px;border-radius:8px}
+ #workspace #details .pd-edit{width:24px;height:24px;inset-inline-end:11px;top:11px}
+ #details .pd-watermark{width:62px;height:62px}
+ #workspace #details .folio>summary{gap:9px}
+ #workspace #details .folio>summary strong{font-size:16px}
+ #workspace #details .folio>summary small{font-size:13px}
+ #workspace #details #squads .squad-row:not([hidden]),#details .pd-columns{gap:8px}
+ #workspace #details #squads .squad-row :is(select,input){padding-inline:6px}
+ #workspace #details #squads input[type=number]::-webkit-inner-spin-button{appearance:none}
+ #workspace #details #squads .squad-row .squad-number{flex-direction:column;gap:2px;align-items:start;font-size:13px}
+ #workspace #details #squads .squad-row .pd-symbol{padding:3px;width:25px;height:25px}
+ #workspace #details #details-form .save-bar{padding:8px;gap:5px;bottom:max(5px,env(safe-area-inset-bottom))}
+ #workspace #details .save-bar #save{font-size:15px;flex:1 1 auto;padding-inline:12px}
+ #workspace #details .save-bar #dirty:empty{display:none}
+ #workspace #details .save-bar #dirty:not(:empty){padding-inline:5px;font-size:13px}
+ #workspace #details .save-bar #dirty:not(:empty)~#save{flex-basis:52%}
+ #workspace #details .save-bar:has(.save-check:not([hidden])) #dirty{display:none}
+}
+@media screen and (max-width:355px){
+ #workspace #details .pd-identity{width:calc(100% - 126px)}
+ #workspace #details .passport-cover:before{background-size:auto 65px;mask-image:linear-gradient(90deg,transparent calc(100% - 90px),#000 calc(100% - 68px))}
+ #workspace #details #details-name{font-size:18px}
+ #workspace #details .pd-stats strong{font-size:18px}
+ #workspace #details #squads .squad-row:not([hidden]),#details .pd-columns{gap:5px}
+}
