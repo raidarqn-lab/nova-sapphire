@@ -4,6 +4,8 @@
 [Nova Sapphire](https://nova.join1616.com/) is the member site for the NvSP alliance on server 1616. The public entry is sign-in. Member information is available only after account verification.
 
 ## Player Passport
+[Train rules](https://nova.join1616.com/train-rules.html) explains Monday’s award. Win (Conserve) checks all six daily limits before comparing qualifying members on the last recorded Save Week.
+
 
 1. On **Home**, check the next departure and conductor, then choose **Train schedule**. Read across a date to see both departures. Choose **One day** for a closer look. Swipe up inside **Announcements** to see more messages, or use the mouse wheel. With a keyboard, tab to a message and use the up and down arrows. Select a message to read it in full. Choose **Announcements** for the conversation. Open **Shared notices** for posts by topic. Use **Pinned**, a label or search to narrow the alliance messages. **Older messages** extends the search.
 2. In **Your week in NvSP**, use the arrows beside the date to go back a week or return to this week. Switch between **VS points** and **Donations** without changing dates. A dash means the amount is unavailable. Zero is a recorded amount. The graph compares completed weeks. Expand **Daily VS** for your own scores and the confirmed limits. From December 21, 2026, a warning appears above the daily maximum or below the minimum after the day closes. Two overages or two shortfalls in one week carry train rotation or rank penalties, or both. Missing scores do not count.
