@@ -152,13 +152,15 @@ test('Meteorite ranks identify NvSP and incomplete results have personal guidanc
 
 test('Storm requests and confirmed places use distinct terms in every member dictionary',() => {
   const en = eventLabels('en');
+  assert.equal(en.requestAction,'Request to battle');
+  assert.equal(en.noSeat,'Not Enlisted');
   assert.equal(en.signup,'Battle requests');
-  assert.equal(en.requested,'Requested to battle');
-  assert.equal(en.confirmed,'Place confirmed');
+  assert.equal(en.requested,'Requested');
+  assert.equal(en.confirmed,'Enlisted');
   assert.equal(en.lineup,'Lineup');
   for (const lang of Object.keys(languages)) {
     const c = eventLabels(lang);
-    const states = ['requested','noSignup','pending','confirmed','noSeat','noLineup','requestUnknown'];
+    const states = ['requestAction','seatUnknown','requested','noSignup','pending','confirmed','noSeat','noLineup','requestUnknown'];
     assert.equal(new Set(states.map(key => c[key])).size,states.length,lang);
     for (const key of [...states,'visibility','signup','guide']) {
       assert.ok(c[key],lang+' '+key);

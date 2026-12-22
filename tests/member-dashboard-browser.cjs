@@ -121,7 +121,7 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  assert(await at('.nv-schedule').isVisible());
  assert.equal(await at('#home .nv-growth,#home .nv-club').count(),0);
  assert(await at('.nv-storm-card').isVisible());
- assert.equal(await at('.nv-storm-card .be-note').innerText(),'Place confirmed');
+ assert.equal(await at('.nv-storm-card .be-note').innerText(),'Enlisted');
  assert.match(await at('.nv-storm-card .be-open').innerText(),/Team A · Starter/);
  assert(await at('.nv-boss-card').isVisible());
  assert.equal(await at('.nv-boss-card .be-total bdi').innerText(),'43');
@@ -131,7 +131,7 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
  await click('.nv-boss-card');
  assert.equal(await at('.nv-boss-card .be-extra').isVisible(),false);
  await click('.nv-storm-card [data-storm=desert]');
- assert.equal(await at('.nv-storm-card .be-note').innerText(),'Place confirmed');
+ assert.equal(await at('.nv-storm-card .be-note').innerText(),'Enlisted');
  assert.match(await at('.nv-storm-card .be-open').innerText(),/Sub/);
  const screen=async width=>{
   await page.setViewportSize({width,height:width<600?900:1040});
@@ -258,17 +258,32 @@ const home={week,vs:rows.slice(0,5).map(({name,score,mine})=>({name,score,mine})
   assert.equal(await at('[download],.md-export').count(),0);
   await fits('deep link '+name);
  }
+ // A verified omission is distinct from an unavailable identity mapping.
+ const mySeat=storms[0].signups.find(r=>r.mine);
+ for(const [mine,label] of [[false,'Not Enlisted'],[null,'Lineup status unavailable']]){
+  mySeat.mine=mine;
+  await page.goto('https://passport.test/intake.html?lang=en');
+  await at('.nv-storm-card .be-note').waitFor();
+  assert.equal(await at('.nv-storm-card .be-copy strong').innerText(),label);
+ }
+ mySeat.mine=true;
  // Reopen Home before a lineup has been released. A draft is never a place.
  storms[0].provisional=true;
+ const request=shared.signups.find(r=>r.kind==='canyon');
+ request.mine=false;
  await page.goto('https://passport.test/intake.html?lang=en');
  await at('.nv-storm-card .be-note').waitFor();
- assert.equal(await at('.nv-storm-card .be-note').innerText(),'Requested to battle');
+ assert.equal(await at('.nv-storm-card .be-note').innerText(),'Request to battle');
+ request.mine=true;
+ await page.goto('https://passport.test/intake.html?lang=en');
+ await at('.nv-storm-card .be-note').waitFor();
+ assert.equal(await at('.nv-storm-card .be-note').innerText(),'Requested');
  assert.equal(await at('.nv-storm-card .be-copy strong').innerText(),'Lineup pending');
  await at('.nv-storm-card .be-open').press('Enter');
  await at('.me-board').waitFor();
  assert.equal(await at('.me [data-event-key=signup]').getAttribute('aria-pressed'),'true');
- assert.equal(await at('.me tr[data-me] .me-status').innerText(),'Requested to battle');
- assert.doesNotMatch(await at('.me').innerText(),/Place confirmed|Signed up|✓/);
+ assert.equal(await at('.me tr[data-me] .me-status').innerText(),'Requested');
+ assert.doesNotMatch(await at('.me').innerText(),/Enlisted|Signed up|✓/);
  // Old Home responses can still include a personal result for an enabled event.
  const listed={kind:'meteorite',scope:'listed',day:'2026-12-16',rank:18,score:942520};
  home.performance.settings={meteorite:true};

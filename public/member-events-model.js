@@ -44,7 +44,7 @@ function stormReports(data,kind,reports) {
     if (slot?.mode !== kind || slot.published !== true || slot.provisional || !slot.date ||
         !['A','B'].includes(slot.team) || !Array.isArray(slot.signups)) continue;
     const rows = slot.signups.filter(p => ['starter','sub'].includes(p?.seat))
-      .map(p => ({name:p.name,mine:p.mine === true,seat:p.seat,team:slot.team,time:slot.time}));
+      .map(p => ({name:p.name,mine:typeof p.mine === "boolean" ? p.mine : null,seat:p.seat,team:slot.team,time:slot.time}));
     if (!rows.length) continue;
     if (!lineups.has(slot.date)) lineups.set(slot.date,{day:slot.date,scope:'lineup',rows:[]});
     lineups.get(slot.date).rows.push(...rows);
@@ -52,7 +52,7 @@ function stormReports(data,kind,reports) {
   // As on the Daily brief, conflicting personal matches cannot confirm a place.
   for (const {rows} of lineups.values()) {
     if (rows.filter(row => row.mine).length > 1) {
-      for (const row of rows) row.mine = false;
+      for (const row of rows) row.mine = null;
     }
   }
   // Older payloads may include roster details. A request carries no seat or score.

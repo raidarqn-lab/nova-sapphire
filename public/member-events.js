@@ -44,6 +44,10 @@ function formatters(lang,c) {
   return {date,score,rank,result,num};
 }
 
+function missingSeat(c,report) {
+  return report.rows.every(row => row.mine === false) ? c.noSeat : c.seatUnknown;
+}
+
 function overview(ctx,choices,choose) {
   const {c,fmt,selected,meteor,today} = ctx;
   const cards = node('div','me-cards');
@@ -63,8 +67,8 @@ function overview(ctx,choices,choose) {
     } else {
       const mine = myResult(report.rows);
       let message;
-      if (scope === 'lineup') message = mine ? c.confirmed : c.noSeat;
-      else if (scope === 'signup') message = mine ? c.requested : c.noSignup;
+      if (scope === 'lineup') message = mine ? c.confirmed : missingSeat(c,report);
+      else if (scope === 'signup') message = mine ? c.requested : !choices.lineup && report.day >= today ? c.requestAction : c.noSignup;
       else if (mine) message = c.you+' · '+fmt.result(mine,scope);
       else if (meteor && c.missingResult) {
         message = c.unrecorded;
@@ -121,9 +125,9 @@ function matchResult({selected,c,fmt}) {
   return [typeof won === 'boolean' && (won ? c.win : c.loss),'NvSP '+fmt.score(home),c.opponent+' '+fmt.score(away)].filter(Boolean).join(' · ');
 }
 
-function dataColumns({c,signup,lineup,alliance,round,selected,confirmed,rankLabel}) {
+function dataColumns({c,signup,lineup,alliance,round,selected,personalStatus,rankLabel}) {
   const player = ['name',alliance ? c.club : c.player,r => r.name];
-  if (signup) return [player,['status',c.status,row => row.mine === true && confirmed ? c.confirmed : c.requested]];
+  if (signup) return [player,['status',c.status,row => row.mine === true ? personalStatus : c.requested]];
   if (lineup) return [player,['team',c.team,r => r.team],['time',c.serverTime,r => r.time || '—'],['seat',c.role,r => c[r.seat]]];
   const cols = [['rank',rankLabel,r => r.rank],player];
   if (round) {
@@ -332,9 +336,12 @@ export function drawMemberEvents(host,data,lang,state={}) {
     const title = [c[kind],c[scope],round && (alliance ? c.alliances : c.players)].filter(Boolean).join(' · ');
     const filterKey = kind + scope + alliance;
     if (state.eventFilters?.key !== filterKey) state.eventFilters = {key:filterKey};
+    const roster = signup && sections.lineup.find(r => r.day === day);
+    const personalStatus = !roster ? c.requested : requestConfirmed(sections,selected)
+      ? c.confirmed : myResult(roster.rows) ? c.seatUnknown : missingSeat(c,roster);
     const ctx = {lang,c,fmt,meteor,selected,round,alliance,visual,lineup,signup,title,filters:state.eventFilters,
       rankLabel:scope === 'listed' && c.nvspRank ? c.nvspRank : c.rank,
-      today:data.today,confirmed:signup && requestConfirmed(sections,selected)};
+      today:data.today,personalStatus};
     function choose(r,key) {
       Object.assign(state,{scope:r.scope,day:r.day,time:r.time,eventIndex:sections[r.scope].indexOf(r)});
       render(key);
