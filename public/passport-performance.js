@@ -355,8 +355,10 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
   const close=()=>{muted.add(a.id);try{localStorage.setItem(prefix+a.id,'1')}catch{}notice.hidden=true};
   const action=btn(null,()=>{close();if(a.kind==='details')navigate('details');else open(a.kind,a.scope)});
   const title=a.train?c[41]:a.kind==='details'?c[24]:labels[a.kind];
+  const template=a.kind==='meteorite'&&a.scope==='listed'&&eventLabels(lang).inNvSP;
+  const place=template?template.replace('{rank}',a.rank>0?'#'+a.rank.toLocaleString(lang):'—'):'#'+a.rank;
   const detail=a.train?names(c)[a.train.role]+' · '+displayDate(a.train.date,lang)+' · '+a.train.time+' '+c[23]:
-   a.kind==='details'?c[25]:displayDate(a.day,lang)+' · #'+a.rank+' · '+a.score.toLocaleString(lang);
+   a.kind==='details'?c[25]:displayDate(a.day,lang)+' · '+place+' · '+a.score.toLocaleString(lang);
   const words=el('span');words.append(el('strong',null,title),el('span',null,detail));action.append(image(a.kind),words);
   const x=btn('×',()=>{close();remind()});x.setAttribute('aria-label',c[29]);notice.replaceChildren(action,x);notice.hidden=false;
  }

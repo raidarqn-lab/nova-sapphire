@@ -136,6 +136,20 @@ test('all Passport languages have localized event names, controls and guidance',
   assert.equal(eventLabels('fr').desert,'Tempête du Désert');
 });
 
+test('Meteorite ranks identify NvSP and incomplete results have personal guidance in every language',() => {
+  for (const lang of Object.keys(languages)) {
+    const c = eventLabels(lang);
+    assert.match(c.inNvSP,/NvSP/,lang);
+    assert.equal(c.inNvSP.split('{rank}').length,2,lang);
+    assert.match(c.nvspRank,/NvSP/,lang);
+    assert.notEqual(c.nvspRank,c.rank,lang);
+    if (lang !== 'en') {
+      assert.notEqual(c.missingResult,eventLabels('en').missingResult,lang);
+      assert.notEqual(c.unrecorded,eventLabels('en').unrecorded,lang);
+    }
+  }
+});
+
 test('Storm requests and confirmed places use distinct terms in every member dictionary',() => {
   const en = eventLabels('en');
   assert.equal(en.signup,'Battle requests');

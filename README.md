@@ -11,8 +11,11 @@
 4. Switch between **Canyon Storm** and **Desert Storm** to check your battle request. **Lineup pending** means the team is still to be published. Look for **Place confirmed** with your team and role. **View full lineup** opens the dated roster. Open the latest Code Boss or Rampage Boss card to check the server time and NvSP counts where available.
 5. In **For you**, expand today’s VS theme, check your Win Win partner or open **This week’s lineups**. Find **Growth**, **Alliance** and **My journey** in the menu, under **More** on phones. Expand **Favourites** to choose two shortcuts on this device.
 6. Choose **Player stats** for a quick check or your portrait to edit **Player Details**. Expand a section, make your changes and choose **Update My Passport**. Open **Growth** for the full history.
+7. Open **Events → Meteorite Iron War**. Choose a round to see its standings across alliances. Choose **Listed players** to see where you placed among the NvSP players in that report. Select **Show my row** to find your recorded score.
 
 ## Portal updates
+
+**December 21, 2026** · [Meteorite Iron War](https://nova.join1616.com/#events) now labels your rank within NvSP in **Listed players**. A note explains that the records may be missing your result even if you played.
 
 **December 21, 2026** · [Storm events](https://nova.join1616.com/#events) and the Daily brief now show **Requested to battle** when a request is recorded. **Place confirmed** appears only when the published lineup lists you as a starter or substitute for that date.
 

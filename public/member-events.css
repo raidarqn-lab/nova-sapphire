@@ -124,6 +124,7 @@
 .me .me-count {padding-block: 4px}
 #performance.md .me-results .me-label button {min-height: 28px; font-size: 13px; padding: 3px 9px}
 .me .me-notice {margin: 0; color: var(--md-muted); font-size: 14px}
+.me #me-missing-result {text-wrap: balance}
 .me .me-scroll {
   position: relative;
   max-height: min(65dvh,680px);
@@ -227,10 +228,12 @@
   #performance.md .me-cards:has(> :nth-child(3)) button > :not(.me-label) {text-align: end}
   .me .me-board[data-view=visual] {table-layout: fixed}
   .me .me-board[data-view=visual] .me-rank {width: 52px; padding-inline: 5px 0}
+  .me .me-board[data-view=visual][data-scope=listed] .me-rank {width: 68px}
   .me .me-board[data-view=visual] :is(.me-seat,.me-status) {width: 36%}
   .me .me-board[data-view=visual] :is(th,.me-score,.me-points bdi) {white-space: normal}
   .me .me-board[data-view=visual] .me-points {grid-template-columns: minmax(0,1fr)}
 }
 @container member-events (max-width: 315px) {
+  #performance.md .me-head h3:lang(de) {font-size: 17px}
   #performance.md .me-history button {flex-basis: calc((100% - 6px)/2)}
 }

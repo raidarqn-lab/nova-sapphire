@@ -23,7 +23,7 @@ function toggle(options,value,change) {
   return group;
 }
 
-function formatters(lang) {
+function formatters(lang,c) {
   const full = new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeZone:'UTC'});
   const short = new Intl.DateTimeFormat(lang,{day:'numeric',month:'short',timeZone:'UTC'});
   const num = new Intl.NumberFormat(lang);
@@ -35,13 +35,19 @@ function formatters(lang) {
     return value; // e.g. 3.10M from the original Meteorite board.
   };
   const rank = value => value > 0 ? '#'+num.format(value) : '—';
-  const result = row => row ? [row.rank && rank(row.rank),score(row.score),row.mvp === true && 'MVP'].filter(Boolean).join(' · ') : '—';
+  const result = (row,scope) => {
+    if (!row) return '—';
+    const place = row.rank && rank(row.rank);
+    const position = scope === 'listed' && place && c.inNvSP ? c.inNvSP.replace('{rank}',place) : place;
+    return [position,score(row.score),row.mvp === true && 'MVP'].filter(Boolean).join(' · ');
+  };
   return {date,score,rank,result,num};
 }
 
 function overview(ctx,choices,choose) {
   const {c,fmt,selected,meteor,today} = ctx;
   const cards = node('div','me-cards');
+  let note;
   for (const [scope,report] of Object.entries(choices)) {
     if (meteor && !report) continue;
     const card = button(null,scope,() => choose(report,scope),selected === report && !!report);
@@ -59,7 +65,13 @@ function overview(ctx,choices,choose) {
       let message;
       if (scope === 'lineup') message = mine ? c.confirmed : c.noSeat;
       else if (scope === 'signup') message = mine ? c.requested : c.noSignup;
-      else message = mine ? c.you+' · '+fmt.result(mine) : c.noResult;
+      else if (mine) message = c.you+' · '+fmt.result(mine,scope);
+      else if (meteor && c.missingResult) {
+        message = c.unrecorded;
+        note ??= node('p','me-notice',c.missingResult);
+        note.id = 'me-missing-result';
+        card.setAttribute('aria-describedby',note.id);
+      } else message = c.noResult;
       card.append(node('strong',null,message));
       if (scope === 'lineup') card.append(node('small',null,mine
         ? c.team+' '+mine.team+' · '+c[mine.seat]+' · '+(mine.time || c.timePending)
@@ -69,7 +81,10 @@ function overview(ctx,choices,choose) {
     }
     cards.append(card);
   }
-  return cards;
+  if (!note) return cards;
+  const group = document.createDocumentFragment();
+  group.append(cards,note);
+  return group;
 }
 
 function progress(ctx,series,choose) {
@@ -88,7 +103,7 @@ function progress(ctx,series,choose) {
   const max = best.value || 1;
   history.forEach(({report,row,value},i) => {
     const b = button(null,'history'+i,key => choose(report,key),selected === report);
-    b.title = fmt.date(report)+' · '+fmt.result(row);
+    b.title = fmt.date(report)+' · '+fmt.result(row,report.scope);
     b.setAttribute('aria-label',b.title);
     const fill = node('i');
     fill.style.setProperty('--me-pct',100*value/max+'%');
@@ -106,11 +121,11 @@ function matchResult({selected,c,fmt}) {
   return [typeof won === 'boolean' && (won ? c.win : c.loss),'NvSP '+fmt.score(home),c.opponent+' '+fmt.score(away)].filter(Boolean).join(' · ');
 }
 
-function dataColumns({c,signup,lineup,alliance,round,selected,confirmed}) {
+function dataColumns({c,signup,lineup,alliance,round,selected,confirmed,rankLabel}) {
   const player = ['name',alliance ? c.club : c.player,r => r.name];
   if (signup) return [player,['status',c.status,row => row.mine === true && confirmed ? c.confirmed : c.requested]];
   if (lineup) return [player,['team',c.team,r => r.team],['time',c.serverTime,r => r.time || '—'],['seat',c.role,r => c[r.seat]]];
-  const cols = [['rank',c.rank,r => r.rank],player];
+  const cols = [['rank',rankLabel,r => r.rank],player];
   if (round) {
     if (!alliance) cols.push(['tag',c.club,teamName]);
     cols.push(['server',c.server,r => r.server]);
@@ -129,6 +144,7 @@ function standings(ctx,visible,columns,peak) {
   const table = node('table','me-board');
   table.setAttribute('aria-label',title);
   table.dataset.view = visual ? 'visual' : 'table';
+  table.dataset.scope = ctx.selected.scope;
   const head = table.createTHead().insertRow(),body = table.createTBody();
   // In the chart view, combine identity and score details so each bar has
   // room on a phone. The table exposes each field as its own column.
@@ -240,7 +256,7 @@ function drawBoard(ctx) {
     controls.append(home);
   }
   const sorts = lineup ? [['published',c.published],['name',c.name]] :
-    [['rank',c.rank],['score',c.points],['name',c.name],...columns.filter(([id]) => ['battle','tactics','cooperation'].includes(id))];
+    [['rank',ctx.rankLabel],['score',c.points],['name',c.name],...columns.filter(([id]) => ['battle','tactics','cooperation'].includes(id))];
   if (!signup && rows.length > 1) filter('sort',c.sort,sorts);
   const reset = () => {
     search.value = '';
@@ -289,7 +305,7 @@ function drawBoard(ctx) {
 export function drawMemberEvents(host,data,lang,state={}) {
   const kind = state.kind || 'meteorite',meteor = kind === 'meteorite';
   const sections = eventArchive(data,kind);
-  const c = eventLabels(lang),fmt = formatters(lang);
+  const c = eventLabels(lang),fmt = formatters(lang,c);
   function render(focus) {
     const {choices,selected,alternate} = eventSelection(sections,state,data.today);
     const root = node('section','me');
@@ -317,6 +333,7 @@ export function drawMemberEvents(host,data,lang,state={}) {
     const filterKey = kind + scope + alliance;
     if (state.eventFilters?.key !== filterKey) state.eventFilters = {key:filterKey};
     const ctx = {lang,c,fmt,meteor,selected,round,alliance,visual,lineup,signup,title,filters:state.eventFilters,
+      rankLabel:scope === 'listed' && c.nvspRank ? c.nvspRank : c.rank,
       today:data.today,confirmed:signup && requestConfirmed(sections,selected)};
     function choose(r,key) {
       Object.assign(state,{scope:r.scope,day:r.day,time:r.time,eventIndex:sections[r.scope].indexOf(r)});

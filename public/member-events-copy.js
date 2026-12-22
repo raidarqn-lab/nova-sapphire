@@ -23,11 +23,28 @@ const labels = {
   'zh-TW': '隕鐵爭奪戰|活動日期|出戰陣容|暫無申請紀錄|如何在遊戲中申請出戰|只有列入已公布的陣容才算確認席位。活動標記為已結束前，你只能看到自己的申請。|全部隊伍|角色|陣容順序|戰鬥|戰術|協作|勝|負|排名|玩家|暫未公布積分|席位已確認|無法查看申請狀態|暫無已公布的陣容'
 };
 
+// The listed report ranks players within NvSP. Keep the rank placeholder
+// movable so each language can place the alliance name naturally.
+const meteoriteResults = {
+  en: ['{rank} in NvSP','NvSP rank','Your result isn’t listed','Your result may be missing from the records even if you played.'],
+  fr: ['{rank} au sein de NvSP','Rang dans NvSP','Votre résultat ne figure pas ici','Même si vous avez participé, votre résultat peut manquer dans les données de l’événement.'],
+  de: ['{rank} bei NvSP','Rang bei NvSP','Dein Ergebnis fehlt','Dein Ergebnis kann in den Aufzeichnungen fehlen, auch wenn du mitgespielt hast.'],
+  es: ['{rank} en NvSP','Puesto en NvSP','Tu resultado no figura aquí','Aunque hayas participado, es posible que tu resultado no figure en los registros del evento.'],
+  pt: ['{rank} na NvSP','Posição na NvSP','Seu resultado não consta aqui','Mesmo que você tenha participado, seu resultado pode não constar nos registros do evento.'],
+  id: ['{rank} di NvSP','Peringkat di NvSP','Hasilmu tidak tercantum','Hasilmu mungkin tidak tercatat meskipun kamu ikut bermain.'],
+  vi: ['{rank} trong NvSP','Hạng trong NvSP','Thiếu kết quả của bạn','Dữ liệu sự kiện có thể thiếu kết quả của bạn dù bạn đã tham gia.'],
+  ko: ['NvSP 내 {rank}','NvSP 내 순위','내 결과 없음','참여했더라도 이벤트 기록에 내 결과가 누락될 수 있습니다.'],
+  ar: ['{rank} ضمن NvSP','الترتيب ضمن NvSP','نتيجتك غير مدرجة','قد تغيب نتيجتك عن سجلات الفعالية حتى لو شاركت فيها.'],
+  'zh-CN': ['NvSP 内 {rank}','NvSP 内排名','没有你的成绩','即使你参加了活动，活动记录中也可能缺少你的成绩。'],
+  'zh-TW': ['NvSP 內 {rank}','NvSP 內排名','沒有你的成績','即使你參加了活動，活動紀錄中也可能缺少你的成績。']
+};
+
 export function eventLabels(lang) {
   const {signed:requested,pending:noSeat,opponent} = dashboardCopy(lang);
   const local = (labels[lang] || labels.en).split('|');
   const c = copy(lang), t = controlsCopy(lang), storm = stormLabels(lang), seat = seatLabels(lang);
   const [players,alliances,server,you,searchAll,gaps] = meteorLabels(lang);
+  const [inNvSP,nvspRank,unrecorded,missingResult] = meteoriteResults[lang] || meteoriteResults.en;
   return {
     ...Object.fromEntries(fields.map((key,i) => [key,local[i]])),
     requested,noSeat,opponent,players,alliances,server,you,searchAll,gaps,
@@ -35,7 +52,7 @@ export function eventLabels(lang) {
     noMatches:storm[10],pending:storm[11],starter:seat[1],sub:seat[2],
     signup:c[3],alliance:c[4],progress:c[8],best:c[10],jump:c[14],search:c[15],empty:c[16],
     round1:c[31]+' '+(1).toLocaleString(lang),round2:c[31]+' '+(2).toLocaleString(lang),
-    listed:c[32],roles:c[33],noResult:c[37],points:c[42],
+    listed:c[32],inNvSP,nvspRank,unrecorded,missingResult,roles:c[33],noResult:c[37],points:c[42],
     sort:t[0],name:t[1],club:t[8],status:t[9],shown:t[30],clear:t[31]
   };
 }
