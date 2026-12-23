@@ -94,3 +94,16 @@
 #details-form .base-grid{grid-template-columns:minmax(0,1fr)}
 
 #details .account-folio>summary .chevron{flex:0}
+
+#member-support summary {display:flex;justify-content:space-between;gap:1rem}
+#member-support .folio-body {max-width:50rem}
+#member-support form:not([hidden]) {display:grid;gap:1rem}
+#member-support p {margin:0 0 1rem}
+#member-support button {justify-self:start;background:#006969;color:white;border-color:transparent;font-weight:700}
+#member-support button:disabled {opacity:.65}
+#member-support [role=status]:not(:empty) {margin-block:.75rem}
+html[data-theme=dark] #member-support {background:#0c213a;border-color:#274966;color:#ebf7ff;color-scheme:dark}
+html[data-theme=dark] #member-support :is(summary,button) {background:#123351;color:#90efff;border-color:#325877}
+html[data-theme=dark] #member-support :is(p,label,strong) {color:inherit}
+html[data-theme=dark] #member-support :is(input,select) {background:#081b30;color:#f4fbff;border-color:#416788}
+#workspace #details #member-support summary .chevron {flex:0 0 10px!important;inline-size:10px!important;block-size:10px!important;min-width:0!important;align-self:center;justify-self:end}

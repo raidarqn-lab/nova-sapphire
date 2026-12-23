@@ -169,3 +169,9 @@ Build with `node scripts/build-pages.js` and run `node tests/alliance-chat-brows
 Home limits concurrent reads to two per page. Private results stay in the current session and are cleared on access loss. Sign-out, alerts and saves bypass the queue. Never replay a save or a sign-in callback.
 
 Run `npm test` for queue and application checks. For the offline recovery suite, use Node 24, Playwright with Chromium and PGlite. Set `PLAYWRIGHT_MODULE`, `CHROME_BIN` and `PGLITE_MODULE` if installed outside the project, then run `npm run test:recovery`. This builds Pages, intercepts requests in the browser, checks loading transitions and keyboard focus, and compares brief and expanded results in an in-memory database.
+
+### Game access and emergency contacts
+
+In Player Details, open Account Details and expand Game access & emergency contacts. Select who can use your game account. If you know their names, list them separated by commas. For emergencies, list players who can reach you privately. Never enter passwords, phone numbers or email addresses.
+
+Save to update your report. Leadership can see earlier entries. You can edit your latest report, but you cannot delete records or change leadership's assessment.

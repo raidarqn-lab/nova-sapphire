@@ -68,10 +68,10 @@
     }
     @media(prefers-reduced-motion:reduce){#nova-entry .nova-track::before{width:100%}}
   </style>
-<link rel="stylesheet" href="./intake.css?v=stacked-2"><link rel="stylesheet" href="./discord-contact.css?v=discord-panel-1"><script type="module">
+<link rel="stylesheet" href="./intake.css?v=support-1"><link rel="stylesheet" href="./discord-contact.css?v=discord-panel-1"><script type="module">
   import {getMemberSession} from './member-session.js?v=manual-20261023';
   import {locale} from './passport-language.js?v=zh-1';
-  if(getMemberSession())import('./intake.js?v=details-3');
+  if(getMemberSession())import('./intake.js?v=member-support-1');
   else{
     const hash=/^#(details|weekly|events|trains|announcements|journey|alliance|rules-(general|train|pvp)(-\d+)?)$/.test(location.hash)?location.hash:'';
     location.replace('./login.html?lang='+locale()+hash);

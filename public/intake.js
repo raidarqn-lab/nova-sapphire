@@ -1,3 +1,5 @@
+import {mountSupport} from './member-support.js';
+let support;
 import {arrive,settlePage,revealPage,turnPage} from './content-flow.js?v=1';
 import {checked,memberRead,transient} from './passport-reads.js';
 import {readLabels} from './brief-status.js';
@@ -121,7 +123,7 @@ function openDetails(){
   editor.paint();
   editor.paintPair(pairData,pairFailed);
   contact.mount(host);
-  if(record.dig&&record.discord)dig=mountDig(host,{profile:()=>record,call,hasEdits:()=>contact.dirty||details?.dirty||absences.dirty});
+  if(record.dig&&record.discord)dig=mountDig(host,{profile:()=>record,call,hasEdits:()=>contact.dirty||details?.dirty||absences.dirty||support?.dirty});
   $('password').hidden=false;
   $('details-account').querySelector('.folio-body').append($('password'));
   const discord=$('discord-settings');
@@ -130,6 +132,7 @@ function openDetails(){
    $('details-discord').append(discord);
    $('dc-title').lastChild.textContent=detailsText(locale(),'discord');
   }
+  support=mountSupport($('details-account'),call);
   paintDetailsCopy(host,locale());
   details=editor;
   return editor;
@@ -258,7 +261,7 @@ document.querySelectorAll('.view-tabs [data-view]').forEach(b=>b.onclick=()=>{
  if(b.dataset.view==='rules')rules.open();else view(b.dataset.view);
  window.scrollTo(0,b.dataset.view==='details'?detailsScroll:0);
 });
-$('signout').onclick=()=>{if((details?.dirty||contact.dirty||absences.dirty)&&!confirm(t('leave')))return;leaving=true;logoutMember();login();};
+$('signout').onclick=()=>{if((details?.dirty||contact.dirty||absences.dirty||support?.dirty)&&!confirm(t('leave')))return;leaving=true;logoutMember();login();};
 function paint(){
  translate();
  const discordHeading=$('dc-title');if(discordHeading)discordHeading.lastChild.textContent=detailsText(locale(),'discord');
@@ -268,7 +271,7 @@ function paint(){
  details?.paint();
  contact.paint();
  dig?.paint();
- absences.paint();
+ absences.paint();support?.paint();
  if(record){$('home-edit').hidden=false;$('player').textContent=record.playerName;playerAvatar.paint(record.playerName,record.avatarUrl);$('cover-profession').textContent=record.current?t(record.current.profession):'';renderSquadHistory($('growth'),record);$('password-hint').textContent=t(record.canChangePassword?'passwordHelp':'handoffHelp');}
  paintDetailsCopy(document,locale());
  document.querySelectorAll('[data-i18n=absences]').forEach(node=>node.textContent=detailsText(locale(),'absence'));
@@ -299,7 +302,7 @@ async function load(initial=false){
  // The member record is authorized and painted. Cards handle loading and
  // retries independently, including when the user immediately switches tabs.
 }
-window.addEventListener('beforeunload',e=>{if(!leaving&&(details?.dirty||contact.dirty||absences.dirty)){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(!leaving&&(details?.dirty||contact.dirty||absences.dirty||support?.dirty)){e.preventDefault();e.returnValue='';}});
 for(const form of [$('password-form'),$('username-form')]){
  const feedback=document.createElement('p');
  feedback.setAttribute('role','status');
@@ -316,7 +319,7 @@ for(const form of [$('password-form'),$('username-form')]){
    fields.confirm.focus();
    return;
   }
-  if((details?.dirty||contact.dirty||absences.dirty)&&!confirm(t('leave')))return;
+  if((details?.dirty||contact.dirty||absences.dirty||support?.dirty)&&!confirm(t('leave')))return;
   button.disabled=true;
   try{
    const result=password?
