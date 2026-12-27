@@ -19,3 +19,9 @@ console.log('GitHub Pages site prepared at '+fileURLToPath(out));
 await cp(new URL('intake.html',out),new URL('index.html',out));
 for(const file of ['events.html','shop.html','desert-storm.html','hall-of-fame.html','bounties.html','members.html'])await writeFile(new URL(file,out),'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>NvSP · Member Details</title><meta http-equiv="refresh" content="0;url=./intake.html"><a href="./intake.html">Open My Details</a>');
 await writeFile(new URL('announcements.html',out),'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>NvSP · Announcements</title><meta http-equiv="refresh" content="0;url=./intake.html#announcements"><a href="./intake.html#announcements">Announcements</a>');
+
+// Share only the public game calendar with Planning. No member feed or staff records.
+const {withCalendar}=await import('../public/daily-deals.js');
+const deals=withCalendar([],0).map(({payload:{aid},title,body,startsAt,endsAt,art})=>
+ ({aid,title,body,startsAt,endsAt,art}));
+await writeFile(new URL('hot-deals.json',out),JSON.stringify(deals));
