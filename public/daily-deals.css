@@ -1,0 +1,23 @@
+#home .brief .passport-shop.deals-panel{grid-column:1/-1;order:5;container-type:inline-size;background:#faf3e3;color:#35281e;--paper:#fffdf6;--ink:#19574c;--divider:#d8c8af;--shade:#665642;--scene:url(./assets/brief/deals-frontier.jpg);--active:#fff}
+[data-theme=dark] #home .brief .passport-shop.deals-panel{background:#101b2d;color:#eef4ff;--paper:#16263e;--ink:#abceff;--divider:#364962;--shade:#bbcde5;--scene:url(./assets/brief/deals-sapphire.jpg);--active:#0c192d;color-scheme:dark}
+#home .deals-panel>summary,#home .deals-panel>details>summary{color:var(--ink)}
+#home .deals-panel input{background:var(--paper);color:inherit;min-height:44px}
+#home .deals .deal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:10px 0}
+#home .deal-days button{display:block;min-width:0;padding:6px 0;border-radius:8px;min-height:46px;overflow-wrap:anywhere;text-transform:none;letter-spacing:0;font:inherit;font-size:13px}
+#home .deal-days b,#home .deal-list small{display:block}
+#home .deal-days button,#home .deal-list details{background:var(--paper);color:inherit;border:1px solid var(--divider)}
+#home .deal-days button[aria-pressed=true]{background:var(--ink);color:var(--active);font-weight:700}
+#home .deals h3{color:var(--ink);font:400 18px/1.4 var(--head,serif);margin:16px 0 6px}
+#home .deal-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:start}
+#home .deal-list details{border-radius:10px;overflow-wrap:anywhere}
+#home .deal-list summary{list-style:none;display:flex;align-items:center;gap:9px;min-height:48px;padding:8px;color:inherit;font-size:15px}
+#home .deal-list summary::-webkit-details-marker{display:none}
+#home .deal-list summary:after{content:'';margin-inline-start:auto;margin-inline-end:6px;width:7px;height:7px;flex:none;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#home .deal-list details[open] summary:after{transform:rotate(225deg)}
+#home .deal-list details:hover{border-color:var(--ink)}
+#home .deal-list small,#home .deal-list details div{color:var(--shade);font-size:13px;font-weight:400;line-height:1.5}
+#home .deal-list details div{padding:0 10px 10px}
+#home .deal-list i{width:82px;aspect-ratio:1.37;flex:none;border-radius:8px;background:var(--scene) var(--dx) var(--fy)/300% auto no-repeat}
+[data-theme=dark] #home .deal-list i{background-position:var(--dx) var(--sy)}
+@container(max-width:610px){#home .deal-list{grid-template-columns:1fr}#home .deal-list i{width:68px}}
+#home .deal-days button:disabled{opacity:.5;cursor:default}

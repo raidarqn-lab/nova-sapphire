@@ -103,10 +103,10 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  let notices=null,noticePending=false,noticeTime=0,noticeUpdated=0,noticeStale=false;
  let offers=[],shopLoader;
  function refreshShop(){
-  if(!shopLoader&&!offers.length)return;
-  shopLoader??=import('./passport-shop.js?v=planner-1').then(({mountShop})=>mountShop(host.querySelector('.brief')));
+  if(!shopLoader&&!Array.isArray(notices))return;
+  shopLoader??=import('./passport-shop.js?v=deals-2').then(({mountShop})=>mountShop(host.querySelector('.brief')));
   shopLoader.then(draw=>{
-   if(token===getMemberToken())draw(offers,lang);
+   if(token===getMemberToken())draw(offers,lang,Array.isArray(notices));
   }).catch(()=>{shopLoader=null;});
  }
  const drawNotices=mountAnnouncements(newsroom,()=>refreshNotices(true),posts=>{portalPosts=posts;describeNews()});
