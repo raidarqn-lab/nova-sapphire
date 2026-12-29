@@ -75,10 +75,10 @@
 [dir=rtl] .rail-upcoming{transform:translateX(50%)}
 .rail-accessible{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
 @container rail (min-width:760px){
- .train-lanes:not(.rail-mixed) .rail-seat>.rail-time,.rail-mixed .rail-seat>.rail-time bdi{
+ .train-lanes:not(.rail-variable,.rail-mixed) .rail-seat>.rail-time,.rail-mixed:not(.rail-variable) .rail-seat>.rail-time bdi{
   position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap
  }
- .rail-mixed .rail-seat>.rail-time{color:var(--md-accent);font-size:14px;font-weight:600;margin-bottom:10px}
+ :is(.rail-mixed,.rail-variable) .rail-seat>.rail-time{color:var(--md-accent);font-size:14px;font-weight:600;margin-bottom:10px}
 }
 @container rail (max-width:1010px){
  .train-lanes{--rail-gap:7px;--rail-cols:104px repeat(2,minmax(0,1fr));--train-portrait-size:48px}

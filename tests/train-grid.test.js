@@ -62,3 +62,13 @@ test('an optional portrait read shares in-flight work only for this session and 
  token='beta';await readTrainPhotos(item,token);assert.equal(calls,2);
  token='denied';await assert.rejects(readTrainPhotos(item,token),{status:403});assert.equal(calls,3);
 });
+
+test('custom times remain visible with both crew members and never leak rejected rows',()=>{
+ const rows=[{...base,departureTime:'23:59'},{day:3,slot:2,departureIndex:0,departureTime:'01:23'},
+  {day:0,slot:2,draft:true,departureTime:'05:11'}];
+ const {days,variable}=trainGridData({week,rows},'en');
+ assert.equal(variable,true);
+ assert.equal(days[3].trips[1].time,'23:59');
+ assert.equal(days[3].trips[1].vip.name,'Winter');
+ assert.deepEqual(days[0].trips.map(t=>t.time),['01:23','06:00']);
+});

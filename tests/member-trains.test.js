@@ -116,3 +116,13 @@ test('Every Passport locale has train controls, date, roles, guide and table hea
     }
   }
 });
+
+test('published seats and exports use custom departure time before cutoff',()=>{
+ const data={schedules:[{week:'2026-12-14',rows:[
+  {day:5,slot:1,departureTime:'01:45',playerKey:'z',name:'Pine',vipPlayerKey:'a',vipName:'Cedar'}]}]};
+ const {rotations}=trainDataset(data,now);
+ assert.equal(rotations.length,1);
+ assert.equal(rotations[0].vip.time,'01:45');
+ assert.equal(trainTable(rotations,'rotations',labels).rows[0][1],'01:45');
+ assert.equal(trainDataset(data,Date.parse('2026-12-20T03:45Z')).rotations.length,0);
+});

@@ -36,19 +36,19 @@ export function trainGridData(item,lang){
   const reason=donations?'Alliance donations':vs?'VS performance':
    ['Desert Storm','DS','Canyon Storm','CS','Desert Storm performance','Canyon Storm performance','Star of Desert Storm','Alliance Champion','Alliance Sponsor'].includes(row.reason)?row.reason:'';
   entries[source]={
-   day:row.day,slot,departureIndex:row.departureIndex,reason,
+   day:row.day,slot,departureIndex:row.departureIndex,departureTime:row.departureTime,reason,
    playerKey:key,name,
    conductor:key&&name?{name,key,photo:gift?row.giftPortrait:row.portrait}:null,
    vip:row.vipPlayerKey&&vip?{name:vip,key:row.vipPlayerKey,photo:row.vipPortrait}:null
   };
  }
  const poster=memberPoster(item.week,entries.filter(Boolean),lang);
- const {head,range,rows,mixed}=posterText(poster);
+ const {head,range,rows,mixed,times,variable}=posterText(poster);
  const order=poster.departures;
  const valid=order?.length===14&&new Set(order).size===14&&order.every(n=>Number.isInteger(n)&&n>=0&&n<14);
- return {head,range,mixed,days:poster.days.map(({date},index)=>({
+ return {head,range,mixed,variable,days:poster.days.map(({date},index)=>({
   date,game:rows[index][1][1],
-  trips:clock.map((time,col)=>{
+  trips:times.slice(index*2,index*2+2).map((time,col)=>{
    const dest=index*2+col,source=valid?order.indexOf(dest):dest;
    const row=entries[source],cell=rows[index][col*2];
    return {time,source,dest,type:cell[3]||head[col*2],conductor:row?.conductor||null,vip:row?.vip||null,
@@ -105,7 +105,7 @@ function departureTime(time,type){
  return heading;
 }
 export function trainGrid({item,lang,day,full,today,current,alternative,next,upNext,change}){
- const {head,range,days,mixed}=trainGridData(item,lang);
+ const {head,range,days,mixed,variable}=trainGridData(item,lang);
  const c=homeCopy(lang),labels=trainLabels(lang),[empty,thisWeek]=(messages[lang]||messages.en).split('|');
  const dateText=(date,options)=>new Intl.DateTimeFormat(lang,{timeZone:'UTC',...options}).format(new Date(date+'T00:00Z'));
  const out=document.createDocumentFragment(),faces=[];
@@ -133,11 +133,11 @@ export function trainGrid({item,lang,day,full,today,current,alternative,next,upN
   });
   out.append(rail);
  }
- const grid=el('div','train-lanes'+(full?' whole-week':'')+(mixed?' rail-mixed':''));
+ const grid=el('div','train-lanes'+(full?' whole-week':'')+(mixed?' rail-mixed':'')+(variable?' rail-variable':''));
  const columns=el('div','rail-columns');
  columns.setAttribute('aria-hidden','true');
  columns.append(el('span',null,labels.day),...clock.map((time,i)=>departureTime(time,mixed?'':head[i*2])));
- grid.append(columns);
+ if(!variable)grid.append(columns);
  days.forEach(({date,game,trips},i)=>{
   if(!full&&day!==i)return;
   const line=el('section','rail-pair'),heading=el('h3','rail-date');

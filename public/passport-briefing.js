@@ -1,3 +1,4 @@
+import {departureTimes} from './train-times.js';
 import {trainStart} from './train-calendar.js';
 import {arrive} from './content-flow.js?v=1';
 import {insightCopy} from './passport-insights-copy.js';
@@ -33,8 +34,10 @@ export function nextTrain(weeks,now=new Date()){
  let next=null;
  for(const item of weeks||[]){
   const start=trainStart(item.week);
+  const times=departureTimes(item.rows);
   for(let day=0;day<7;day++)for(const slot of [0,1]){
-   const at=start+(day*24+slot*6)*3600000;
+   const [hour,minute]=times[day*2+slot].split(':').map(Number);
+   const at=start+((day*24+hour)*60+minute)*60000;
    if(at>+now&&(!next||at<next.at))next={item,day,slot,at,minutes:Math.ceil((at-now)/60000)};
   }
  }
@@ -196,11 +199,11 @@ export function mountBriefing(host,{profile,edit,community,performancePanel,sele
   link.append(arrow);
   if(next){
    const {day,slot,item,minutes}=next;
-   const {head,rows}=posterText(memberPoster(item.week,item.rows,lang));
+   const {head,rows,times}=posterText(memberPoster(item.week,item.rows,lang));
    const cell=rows[day][slot*2],unit=minutes<60?'minute':'hour';
    const duration=new Intl.NumberFormat(lang,{style:'unit',unit,unitDisplay:'short',maximumFractionDigits:1}).format(unit==='minute'?minutes:minutes/60);
    kicker.append(briefIcon('clock'),cell[3]||head[slot*2]);
-   title.append(el('bdi',null,slot?'06:00':'00:00'),el('span','ticket-in',c[1]+' · '+duration));
+   title.append(el('bdi',null,times[day*2+slot]),el('span','ticket-in',c[1]+' · '+duration));
    detail.append(performanceText(lang)[19]+' ',el('bdi',null,cell[0]));
    const when=minutes>=1440?new Intl.DateTimeFormat(lang,{weekday:'short',day:'numeric',month:'short',timeZone:'Etc/GMT+2'}).format(next.at)+' · ':'';
    title.firstChild.title=when+head[1];

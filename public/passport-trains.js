@@ -42,21 +42,24 @@ export function chooseWeek(weeks,current,selected){
 }
 const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
 // Render the schedule as responsive text on all member screens.
-function memberSchedule({head,rows,mixed},renderer){
+function memberSchedule({head,rows,mixed,times,variable},renderer){
  const table=el('div');table.className='train-mobile';table.dir='ltr';
  const line=(tag,left,right)=>{
   const pair=el('div');
-  for(const [name,note] of [left,right]){
+  for(const [name,note,time] of [left,right]){
    const lane=el('div'),title=el(tag,name),reason=el('span',note);
-   title.dir=reason.dir='auto';lane.append(title,reason);pair.append(lane);
+   title.dir=reason.dir='auto';
+   if(time){const clock=el('b',time);clock.dir='ltr';lane.append(clock,el('br'));}
+   lane.append(title,reason);pair.append(lane);
   }
   table.append(pair);
  };
  table.append(el('strong',head[1]));
- line('b',['00:00',mixed?head[3]:head[0]+' · '+head[3]],['06:00',mixed?'':head[2]]);
- for(const [a,day,r] of rows){
+ if(!variable)line('b',['00:00',mixed?head[3]:head[0]+' · '+head[3]],['06:00',mixed?'':head[2]]);
+ for(const [i,[a,day,r]] of rows.entries()){
   const label=el('strong',day[0]+' · '+day[1]);label.dir='auto';
-  table.append(label);line('bdi',[a[0],renderer.trainCaption(a,mixed)],[r[0],renderer.trainCaption(r,mixed)]);
+  const lane=(cell,column)=>[cell[0],renderer.trainCaption(variable&&!mixed?[...cell,head[column*2]]:cell,mixed||variable),variable&&times[i*2+column]];
+  table.append(label);line('bdi',lane(a,0),lane(r,1));
  }
  return table;
 }

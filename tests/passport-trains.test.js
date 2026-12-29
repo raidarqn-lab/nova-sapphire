@@ -60,3 +60,18 @@ test('one train read per active member, with explicit refresh, failure recovery 
  await assert.rejects(readMemberTrains('alpha'));
  assert.deepEqual(await readMemberTrains(token),[6]);
 });
+
+test('server times stay with published destinations across swaps, invalid input and reset',()=>{
+ const rows=[{day:0,slot:1,departureIndex:7,departureTime:'23:59',playerKey:'a',name:'Pine'},
+             {day:3,slot:2,departureIndex:0,departureTime:'01:30',playerKey:'b',name:'Sage'},
+             {day:0,slot:2,departureTime:'24:00'},
+             {day:1,slot:1,departureTime:'12:45',trainType:'purchased'}];
+ for(const lang of Object.keys(posterLanguages)){
+  const data=posterText(memberPoster('2026-12-14',rows,lang));
+  assert.deepEqual(data.times.slice(0,3),['01:30','06:00','00:00']);
+  assert.equal(data.times[7],'23:59');
+  assert.equal(data.rows[3][2][0],'Pine');
+  assert.equal(data.rows[0][0][0],'Sage');
+ }
+ assert.equal(memberPoster('2026-12-14',rows.map(({departureTime,...row})=>row),'en').times,undefined);
+});
