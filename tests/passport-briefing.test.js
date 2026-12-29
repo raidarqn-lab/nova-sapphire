@@ -55,3 +55,15 @@ test('Home includes both announcement sources and keeps a reader in place during
  const revised={id:'2',title:'Revised'};
  assert.deepEqual([...briefMessages([revised],[],reading,true).values()],[revised]);
 });
+
+test('next train compares actual departure minutes even for reversed slots and late Sunday',()=>{
+ const week={week:'2026-12-07',rows:[
+  {day:0,slot:1,departureTime:'09:30'},{day:0,slot:2,departureTime:'08:15'},
+  {day:6,slot:2,departureTime:'23:59'}]};
+ const at=time=>nextTrain([week],new Date(time));
+ assert.equal(at('2026-12-08T10:14:00Z').minutes,1);
+ assert.equal(at('2026-12-08T10:15:00Z').slot,0);
+ assert.equal(at('2026-12-08T10:15:00Z').minutes,75);
+ assert.equal(at('2026-12-15T01:58:00Z').minutes,1);
+ assert.equal(at('2026-12-15T01:59:00Z'),null);
+});

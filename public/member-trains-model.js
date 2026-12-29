@@ -1,3 +1,4 @@
+import {trainTime} from './train-times.js';
 // Published timetable dates precede physical departures by one server day.
 const dayMs = 86400000;
 const roles = ['conductor', 'vip', 'passenger'];
@@ -29,7 +30,7 @@ function publishedSeats(schedules, now) {
       const position = row.departureIndex ?? (row.day * 2 + slot - 1);
       if (![1, 2].includes(slot) || !Number.isInteger(position) || position < 0 || position > 13) continue;
       const date = dateOf(Date.parse(week.week) + (1 + Math.floor(position / 2)) * dayMs);
-      const time = position % 2 ? '06:00' : '00:00';
+      const time = trainTime(row.departureTime, position);
       const upcoming = (row.status ?? 'scheduled') === 'scheduled';
       // A scheduled trip in the past isn't proof of a completed trip.
       if (upcoming !== (Date.parse(date + 'T' + time + ':00-02:00') > now)) continue;

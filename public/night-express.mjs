@@ -1,3 +1,4 @@
+import {departureTimes,slotTime,trainTime} from './train-times.js';
 // Night Express v1. Same local renderer on the portal and Passport. No network access.
 export const posterLanguages={shared:'Shared',en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어',id:'Bahasa Indonesia','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt'};
 const copy={
@@ -111,7 +112,10 @@ export function departureMap(rows){
  for(const row of rows){
   if(row.departureIndex!=null&&row.trainType!=='purchased')positions[row.day*2+(row.slot??1)-1]=row.departureIndex;
  }
- return positions.some((n,i)=>n!==i)?{departures:positions}:{};
+ const result=positions.some((n,i)=>n!==i)?{departures:positions}:{};
+ const times=departureTimes(rows);
+ if(times.some((time,i)=>time!==slotTime(i)))result.times=times;
+ return result;
 }
 export function posterText(promo){
  const code=Object.hasOwn(copy,promo.language)?promo.language:'en',lang=code==='shared'?'en':code;
@@ -137,7 +141,9 @@ export function posterText(promo){
   if(!reason||reason===title||/^R4 (conductor )?rotation[.]?$/i.test(reason)||reason==='Leadership Rotation')return [2,4].includes(i)?ui[5]:why[Math.min(i,5)];
   return reason;
  };
- const original={lang,head,range:posterRange(promo.week,lang),rows:promo.days.map((day,i)=>{
+ const times=Array.from({length:14},(_,i)=>trainTime(promo.times?.[i],i));
+ const variable=times.some((time,i)=>time!==slotTime(i));
+ const original={lang,head,times,variable,range:posterRange(promo.week,lang),rows:promo.days.map((day,i)=>{
   const d=new Date(day.date+'T00:00Z'),reason=clean(day.rotationReason);
   const hammer=labels[1].split(' · ')[0];
   const rotation=i===0?(!reason||['Selected by leadership.','Golden Hammer Award'].includes(reason)?hammer:
@@ -205,11 +211,15 @@ function lines(ctx,text,width){
 export function renderNightExpress(promo,createCanvas=()=>document.createElement('canvas')){
  const canvas=createCanvas(),ctx=canvas.getContext('2d');
  if(!ctx)throw Error('Image export is unavailable in this browser.');
- const {head,rows,lang,range,mixed}=posterText(promo);
+ const {head,rows,lang,range,mixed,times,variable}=posterText(promo);
  if(mixed){
   for(const row of rows)for(const i of [0,2])row[i][1]=trainCaption(row[i],true);
   head[0]=head[2]='';
  }
+ if(variable)rows.forEach((row,i)=>{
+  for(const col of [0,2])row[col][0]=times[i*2+col/2]+' · '+row[col][0];
+ });
+ const leftTime=variable?'':'00:00',rightTime=variable?'':'06:00';
  const width=1680,mid=434,edge=(width-mid)/2;
  const anchors=[edge-38,width/2,width-edge+38],align=['right','center','left'];
  function block(value,col,size,weight,color,symbol){
@@ -219,9 +229,9 @@ export function renderNightExpress(promo,createCanvas=()=>document.createElement
   return {parts,col,font,color,symbol,height:parts.length*Math.ceil(size*1.32),step:Math.ceil(size*1.32)};
  }
  const grid=[[
-  [block(head[0],0,29,700,colors[0],mixed?null:'trophy'),block('00:00',0,65,800,colors[0])],
+  [block(head[0],0,29,700,colors[0],mixed?null:'trophy'),block(leftTime,0,65,800,colors[0])],
   [block(head[1],1,29,700,'#fff8ec'),block(head[3]+' · 00:00',1,26,500,'#bcdbed')],
-  [block(head[2],2,29,700,colors[2],mixed?null:'train-front'),block('06:00',2,65,800,colors[2])]
+  [block(head[2],2,29,700,colors[2],mixed?null:'train-front'),block(rightTime,2,65,800,colors[2])]
  ],...rows.map(row=>row.map(([name,reason,symbol],col)=>[
   block(name,col,col===1?31:37,700,'#fff9ea'),block(reason,col,28,500,col===1?'#afe6e0':'#c5d8e2',symbol)
  ]))];
@@ -237,7 +247,7 @@ export function renderNightExpress(promo,createCanvas=()=>document.createElement
  write('N O V A   S A P P H I R E',96,52,'800 26px '+family,'#fff9ea','left');
  write(range,width-40,52,'700 30px '+family,colors[1],'right');
  canvas.setAttribute('role','img');canvas.setAttribute('lang',lang);
- canvas.setAttribute('aria-label',[range,head[0]+' 00:00',head[2]+' 06:00',head[1],...rows.flatMap(row=>row.flatMap(c=>c.slice(0,2)))].join(' · '));
+ canvas.setAttribute('aria-label',[range,head[0]+' '+leftTime,head[2]+' '+rightTime,head[1],...rows.flatMap(row=>row.flatMap(c=>c.slice(0,2)))].join(' · '));
  let y=100;
  grid.forEach((row,i)=>{
   const h=heights[i];

@@ -61,7 +61,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    }
   }
   if(action==='member-trains'){
-   const row={day:4,slot:2,playerKey:'a',currentName:'Willow',vipPlayerKey:'b',vipName:'Pine'};
+   const row={day:4,slot:2,departureTime:'06:47',playerKey:'a',currentName:'Willow',vipPlayerKey:'b',vipName:'Pine'};
    if(portraitWeek){
     assert.equal(portraitWeek,'2026-12-07');batches++;
     const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2P4//8/AwAI/AL+KDvZAAAAAElFTkSuQmCC';
@@ -107,6 +107,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.equal(await at('#home .war-opening,#home .brief-event,#home .member-notices:visible').count(),0);
   if(process.env.PD_PREVIEW)await page.screenshot({path:process.env.PD_PREVIEW+'-home'+width+'.png'});
   assert.match(await at('.nv-today').innerText(),/Willow/);
+  assert.match(await at('.nv-today').innerText(),/06:47/);
   assert(await at('.nv-lineups').isVisible());
   assert(await at('.nv-schedule').isVisible());
   assert.equal(await at('.home-boards .score-board,#weekly-vs,#weekly-donations').count(),0);
@@ -175,6 +176,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await click('.nv-today .brief-ticket:visible');
  assert.equal(await at('.whole-week .rail-pair').count(),7);
  assert.equal(await at('.whole-week .rail-seat').count(),14);
+ assert.equal(await at('.rail-next .rail-time bdi').innerText(),'06:47');
  assert.deepEqual(await at('.rail-next .rail-name').allTextContents(),['Willow','Pine']);
  for(const role of ['conductor','vip']){
   const face=at('.rail-next [data-portrait-role='+role+']');
