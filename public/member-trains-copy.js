@@ -6,7 +6,8 @@ import {controlsCopy} from './performance-controls-copy.js';
 
 // Role, time, search and schedule terminology is shared with the existing
 // Passport reports and guide. Each line below is one additional set of labels.
-const strings = {
+const strings = {pl:["Potwierdzone rotacje|Moja historia|Historia Sojuszu|Twój następny pociąg|Brak nadchodzących przydziałów|Moje przejazdy · Od początku", "Pociąg|Wszystkie pociągi|Nagrody|Rotacja Sojuszu|Rola|Pasażerowie|Data", "Karty|Szukaj nazwy lub daty|Pokaż więcej|Brak potwierdzonych odjazdów", "Liczbę pasażerów podajemy dla każdego odjazdu. Tylko Ty widzisz swój wagon w sekcji Moja historia."],
+
   en: [
     'Confirmed rotations|My history|Alliance history|Your next train|No upcoming assignment|My trips · All time',
     'Train|All trains|Awards|Alliance rotation|Role|Passengers|Date',

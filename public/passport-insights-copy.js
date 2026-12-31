@@ -1,6 +1,7 @@
 import {announcementLabels} from './passport-announcements.js?v=board-1';
 const keys='journey alliance read local season mutualAssistance cleanUp conquest defeat result counted next peer comparison records assigned firstPower days recent'.split(' ');
-const phrases={
+const phrases={pl:"Moje postępy|Sojusz|Przeczytaj wiadomość|Czas lokalny|Sezon|Wzajemna pomoc|Porządki|Podbój|Porażka|Wyniki pojedynku|Zapisane wyniki|Następny cel|Ten sam poziom Kwatery Głównej|Mediana|Rekordy osobiste|Moje przydziały|Moc pierwszego oddziału|Wygrane dni|Ostatnie wyniki",
+
  en:'My journey|Alliance|Read message|Local time|Season|Mutual Assistance|Clean Up|Conquest|Defeat|Duel results|Recorded totals|Next milestone|Same HQ|Median|Personal records|My assignments|First squad power|Days won|Latest results',
  es:'Mi trayectoria|Alianza|Leer mensaje|Hora local|Temporada|Ayuda mutua|Limpieza|Conquista|Derrota|Resultados del duelo|Totales registrados|Próximo hito|Mismo cuartel|Mediana|Récords personales|Mis puestos|Poder del primer escuadrón|Días ganados|Últimos resultados',
  fr:'Mon parcours|Alliance|Lire le message|Heure locale|Saison|Entraide|Nettoyage|Conquête|Défaite|Résultats du duel|Totaux enregistrés|Prochain palier|Même QG|Médiane|Records personnels|Mes affectations|Puissance du premier escadron|Jours gagnés|Derniers résultats',

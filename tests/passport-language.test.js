@@ -30,7 +30,7 @@ test('versioned Passport components share language changes and cannot reset page
   assert.equal(planning.errorText({code:'invalid_details'}),main.translations[lang].invalidDetails);
  }
  const {setLocale}=await import('../public/passport-language.js?v=zh-1');
- assert.equal(setLocale('unsupported'),false);assert.equal(main.locale(),'vi');
+ assert.equal(setLocale('unsupported'),false);assert.equal(main.locale(),'pl');
 });
 
 test('Passport loads refreshed components sharing the canonical language module',async()=>{
@@ -87,11 +87,11 @@ test('sign-in and both Passport imports load the same version of the translation
  for(const version of ['zh-1','stacked-2'])assert.equal(imports['./intake-i18n.js?v='+version],modulePath);
 });
 
-test('Game language includes Polish without adding an unsupported page locale',async()=>{
+test('Game and interface languages both include Polish',async()=>{
  const {playerLanguageName,languages}=await import('../public/intake-i18n.js');
  for(const code of ['ru','ja','nl','it','tr'])assert.notEqual(playerLanguageName(code),'—');
  assert.equal(playerLanguageName('pl'),'Polski');
- assert.equal(Object.hasOwn(languages,'pl'),false);
+ assert.equal(Object.hasOwn(languages,'pl'),true);
  for(const [code,name] of Object.entries(languages))assert.equal(playerLanguageName(code),name);
  for(const code of [null,'','unknown','constructor'])assert.equal(playerLanguageName(code),'—');
 });

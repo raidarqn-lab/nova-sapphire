@@ -33,7 +33,8 @@ export function withCalendar(published,now){
  });
  return rows.sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
 }
-const labels={
+const labels={pl:"Koniec|Zdarzenia czynne|Już podaję.|Widok tygodniowy",
+
  es:'Terminan|Eventos activos|Próximamente|Semana',en:'Ending|Active events|Coming up|Weekly view',de:'Endet|Laufende Events|Demnächst|Wochenansicht',
  fr:'Fin|En cours|À venir|Semaine',pt:'Terminam|Eventos ativos|Em breve|Semana',
  vi:'Kết thúc|Đang diễn ra|Sắp tới|Xem tuần',ko:'종료|진행 중|예정|주간 보기',

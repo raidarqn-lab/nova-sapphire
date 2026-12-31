@@ -49,7 +49,7 @@ test('no inferred wins, seats or personal best from incomplete or duplicated rep
  assert.deepEqual(privateBests(data),[]);
 });
 test('each server day has a distinct tip in each supported language',()=>{
- assert.equal(dashboardLanguages.length,11);
+ assert.equal(dashboardLanguages.length,12);
  for(const lang of dashboardLanguages){
   const tips=Array.from({length:7},(_,i)=>dayTip(lang,i));
   assert.equal(new Set(tips).size,7);assert(tips.every(Boolean));

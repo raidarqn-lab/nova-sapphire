@@ -1,6 +1,7 @@
 // Dashboard terms supplement intake, briefing, Storm and performance dictionaries.
 const keys='power gift opponent visuals table light dark share players week newest oldest history search recorded signed pending help metric trains'.split(' ');
-const messages={
+const messages={pl:"Moc indywidualna|Poziom prezentu|Przeciwnik|Wykresy|Tabela|Tryb jasny|Tryb ciemny|Twój udział|Gracze|Tydzień|Od najnowszych|Od najstarszych|Historia tygodniowa|Szukaj tygodnia lub przeciwnika|Sumy obejmują tylko zapisane wyniki.|Zgłoszono|Bez zgłoszenia|Wybierz punkty VS lub darowizny, aby zobaczyć cotygodniową historię i rankingi. Dash oznacza, że nie zarejestrowano żadnego wyniku.|Stat|Pociąg Sojuszu",
+
  en:'Individual power|Gift level|Opponent|Charts|Table|Light mode|Dark mode|Your share|Players|Week|Newest first|Oldest first|Weekly history|Search week or opponent|Totals include only recorded scores.|Requested|Not Enlisted|Select VS points or donations to see weekly history and rankings. A dash means no score was recorded.|Stat|Alliance train',
  fr:'Puissance individuelle|Niveau de Cadeau|Adversaire|Graphiques|Tableau|Mode clair|Mode sombre|Votre part|Joueurs|Semaine|Plus récentes|Plus anciennes|Historique hebdomadaire|Semaine ou adversaire|Seuls les scores enregistrés sont comptabilisés.|Demande envoyée|Non enrôlé|Sélectionnez les points VS ou les dons pour afficher l’historique hebdomadaire et le classement. Un tiret indique un score non enregistré.|Statistique|Train de l’alliance',
  es:'Poder individual|Nivel de Regalo|Rival|Gráficos|Tabla|Modo claro|Modo oscuro|Tu aporte|Jugadores|Semana|Más recientes|Más antiguas|Historial semanal|Buscar semana o rival|Los totales solo incluyen puntuaciones registradas.|Solicitado|Fuera de la alineación|Elige puntos VS o donaciones para consultar el historial semanal y la clasificación. Una raya indica que no se registró puntuación.|Estadística|Tren de alianza',
@@ -19,8 +20,10 @@ export function dashboardCopy(lang){
 }
 export const dashboardLanguages=Object.keys(messages);
 // Saved Alliance Hub localization review, game string 310176.
-export const totalKills={en:'Total kills',es:'Muertes Totales',pt:'Total de Abates',fr:'Nombre total de mise à mort',de:'Kills gesamt',vi:'Tổng Tiêu Diệt',ko:'총 처치',ar:'إجمالي القتل','zh-CN':'总击杀','zh-TW':'總擊殺',id:'Total eliminasi'};
+export const totalKills={pl:"Całkowita liczba zabójstw",
+en:'Total kills',es:'Muertes Totales',pt:'Total de Abates',fr:'Nombre total de mise à mort',de:'Kills gesamt',vi:'Tổng Tiêu Diệt',ko:'총 처치',ar:'إجمالي القتل','zh-CN':'总击杀','zh-TW':'總擊殺',id:'Total eliminasi'};
 
-export const partialWeek={
+export const partialWeek={pl:"Częściowy tydzień",
+
  en:'Partial week',es:'Semana parcial',pt:'Semana parcial',fr:'Semaine partielle',de:'Unvollständige Woche',id:'Pekan belum lengkap',vi:'Tuần chưa đủ dữ liệu',ko:'주간 일부 기록',ar:'أسبوع غير مكتمل','zh-CN':'本周数据不完整','zh-TW':'本週資料不完整'
 };

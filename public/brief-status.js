@@ -1,5 +1,6 @@
 // Short, live messages for cards that load independently.
-const labels={
+const labels={pl:"Wczytywanie wyników tygodnia…|Aktualizacja…|Pokazano ostatnie dostępne dane|Ponowne łączenie…",
+
  en:'Loading weekly results…|Updating…|Showing the last update|Reconnecting…',
  es:'Cargando resultados semanales…|Actualizando…|Se muestra la última actualización|Reconectando…',
  fr:'Chargement des résultats de la semaine…|Actualisation…|Dernière mise à jour affichée|Reconnexion…',

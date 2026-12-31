@@ -1,4 +1,5 @@
-const copy={
+const copy={pl:["Dobrzy ludzie.","Doskonałe towarzystwo.","DOBRA KREW"],
+
  en:['Good people.','Excellent company.','THE GOOD CREW'],
  fr:['Des gens formidables.','Une excellente compagnie.','UNE BELLE ÉQUIPE'],
  es:['Buena gente.','Excelente compañía.','UN GRAN EQUIPO'],

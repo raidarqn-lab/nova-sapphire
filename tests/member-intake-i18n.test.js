@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {languages,translations} from '../public/intake-i18n.js';
-test('matches the nine Passport languages and translates every member key',()=>{
- assert.deepEqual(Object.keys(languages).sort(),['ar','de','en','es','fr','id','ko','pt','vi','zh-CN','zh-TW']);
+test('matches the Passport languages and translates every member key',()=>{
+ assert.deepEqual(Object.keys(languages).sort(),['ar','de','en','es','fr','id','ko','pl','pt','vi','zh-CN','zh-TW']);
  const keys=Object.keys(translations.en).sort();
  for(const [lang,copy] of Object.entries(translations)){
   assert.deepEqual(Object.keys(copy).sort(),keys,lang);

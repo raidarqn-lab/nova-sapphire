@@ -1,5 +1,6 @@
 const keys=['title','help','spotlight','question','benefit','yes','no','unknown','browse','search','selected','none','other','otherHelp','empty','notReported','saved','source','unavailable'];
-const rows={
+const rows={pl:["Moja kolekcja baz","Którą skórę można teraz użyć?","SEASON 5 · BAZA FEATURED","Masz bazę z indykiem?","Ta skóra ma specjalne korzyści Sezon 5. Sprawdź Sezon Boost w grze na aktywne efekty.","Mam go.","Jeszcze nie.","Nie jestem pewien.","Pozostałe narty bazowe","Znajdź bazę o nazwie Adresat","{n} Wybrane","Nie mam innych skór.","Pozostałe / Niestandardowe narty bazowe","Brak skóry? Dodać jej nazwę tutaj. Włączyć tylko stałe lub obecnie aktywne skóry tymczasowe.","Żadne bazy nie pasują do twoich poszukiwań.","Nie zgłoszono jeszcze","Ostatnia aktualizacja {date}","Podstawy graficzne i nazwy","Kolekcja bazowa jest tymczasowo niedostępna. Pozostałe dane paszportowe mogą być nadal zapisywane."],
+
 "zh-CN":[
   "我的基础收藏",
   "现在可以使用哪些基础皮肤？",

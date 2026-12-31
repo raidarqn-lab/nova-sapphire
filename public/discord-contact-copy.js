@@ -1,5 +1,11 @@
 // Save name, prompt, field, help, mobile, desktop, invalid, skip, consent, example, account tip, nickname warning, display name, server nickname, optional.
-export const contactCopy={
+export const contactCopy={pl:["Zapisz nazwę","Dodaj nazwę użytkownika Discord","Nazwa użytkownika Discord","Gdzie go znajdę?",
+ "W telefonie komórkowym dotknij swojego awatara na dole Discord. Sprawdź pod swoim nazwiskiem na swoim profilu.",
+ "Na pulpicie otwórz Ustawienia użytkownika przy użyciu narzędzia obok nazwy użytkownika. Na Moje konto skopiuj nazwę użytkownika.",
+ "Użyj 2 support 32 liter a supporz, numery, podkreślenia lub okresy. Brak spacji, podwójne okresy lub stare # 1234 tagów.",
+ "Pomiń","Opcjonalnie. Możesz to edytować lub wyczyścić w szczegółach gracza. Zapisywanie nazwy nie powoduje włączania alarmów.","Przykład",
+ "Użyj głównego konta Discord.","Nie wprowadź nazwy wyświetlania lub pseudonimu serwera.","Wyświetl nazwę","Nazwa serwera","Opcjonalnie"],
+
  en:['Save name','Add your Discord username','Discord username','Where do I find it?',
  'On mobile, tap your avatar at the bottom of Discord. Look under your display name on your profile.',
  'On desktop, open User Settings with the gear beside your name. In My Account, copy Username.',

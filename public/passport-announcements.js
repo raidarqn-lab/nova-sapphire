@@ -1,6 +1,7 @@
 // Only the authenticated member-content feed is used here. Private leadership
 // posts, draft previews and upload paths never belong in the Passport.
-const labels = {
+const labels = {pl:"Ogłoszenia|Ważne|Pilne|Brak jeszcze ogłoszeń|Nie można wczytać ogłoszeń|Ponów",
+
  en: 'Announcements|Important|Urgent|No announcements yet|Could not load announcements|Retry',
  fr: 'Annonces|Important|Urgent|Aucune annonce pour le moment|Impossible de charger les annonces|Réessayer',
  es: 'Anuncios|Importante|Urgente|Aún no hay anuncios|No se pudieron cargar los anuncios|Reintentar',
@@ -15,12 +16,14 @@ const labels = {
 };
 export const announcementLabels = lang => (labels[lang] || labels.en).split('|');
 
-const sharedLabels={
+const sharedLabels={pl:"Wspólne ogłoszenia",
+
  en:'Shared notices',fr:'Annonces partagées',es:'Avisos compartidos',pt:'Avisos compartilhados',
  de:'Geteilte Mitteilungen',ar:'الإشعارات المشتركة',ko:'공유 공지',id:'Pengumuman bersama',
  vi:'Thông báo chung','zh-CN':'共享公告','zh-TW':'共用公告'
 };
-const scrollHelp={
+const scrollHelp={pl:"Przewiń lub użyj klawiszy strzałek w górę i w dół, aby przeglądać wiadomości.",
+
  en:'Scroll or use the up and down arrow keys to browse messages.',
  fr:'Faites défiler les messages ou utilisez les flèches haut et bas.',
  es:'Desplázate o usa las flechas arriba y abajo para ver los mensajes.',
@@ -42,7 +45,8 @@ const categoryPaths={
  rewards:'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C2 9 4-2 10 4l2 4c10 1 8-10 2-4z',
  reminders:'M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M12 2v1'
 };
-const categoryNames={
+const categoryNames={pl:"Ogólne|Wydarzenia|Pociągi|Nagrody|Przypomnienia",
+
  en:'General|Events|Trains|Rewards|Reminders',es:'General|Eventos|Trenes|Recompensas|Recordatorios',
  fr:'Général|Événements|Trains|Récompenses|Rappels',de:'Allgemein|Events|Züge|Belohnungen|Erinnerungen',
  ar:'عام|الفعاليات|القطارات|المكافآت|تذكيرات',pt:'Geral|Eventos|Trens|Recompensas|Lembretes',
@@ -56,7 +60,8 @@ function categoryBadge(key,lang){
  badge.append(categoryName(key,lang));
  return badge;
 }
-const expiryLabels={
+const expiryLabels={pl:"Wygasa · Czas serwera",
+
  en:'Expires · Server time',fr:'Expiration · Heure du serveur',es:'Caduca · Hora del servidor',
  de:'Läuft ab · Serverzeit',pt:'Expira · Horário do servidor',ar:'ينتهي · وقت الخادم',
  ko:'만료 · 서버 시간',vi:'Hết hạn · Giờ máy chủ',id:'Berakhir · Waktu server',
@@ -103,7 +108,8 @@ function el(tag,cls,text) {
  return node;
 }
 
-const allLabels={en:'All',fr:'Tout',es:'Todo',pt:'Tudo',de:'Alle',ar:'الكل',ko:'전체',id:'Semua',vi:'Tất cả','zh-CN':'全部','zh-TW':'全部'};
+const allLabels={pl:"Wszystko",
+en:'All',fr:'Tout',es:'Todo',pt:'Tudo',de:'Alle',ar:'الكل',ko:'전체',id:'Semua',vi:'Tất cả','zh-CN':'全部','zh-TW':'全部'};
 function cover(item,thumb=false){
  const art=el(thumb?'span':'div','bulletin-art');
  art.dataset.topic=item.category;

@@ -1,4 +1,5 @@
-const words={
+const words={pl:"Zobacz pełny skład|Zobacz wydarzenie|NvSP w pierwszej {n}|Niedostępne",
+
  en:'View full lineup|View event|NvSP in the top {n}|Unavailable',
  fr:'Voir la composition complète|Voir l’événement|NvSP dans le top {n}|Indisponible',
  es:'Ver alineación completa|Ver evento|NvSP entre los {n} mejores|No disponible',

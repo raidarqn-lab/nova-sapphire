@@ -1,7 +1,8 @@
 import {scoreSeries,curvePath} from './performance-series.js';
 import {el,format} from './member-ui.js';
 
-const completed={en:'Completed weeks',fr:'Semaines terminées',es:'Semanas completas',pt:'Semanas completas',de:'Abgeschlossene Wochen',
+const completed={pl:"Zakończone tygodnie",
+en:'Completed weeks',fr:'Semaines terminées',es:'Semanas completas',pt:'Semanas completas',de:'Abgeschlossene Wochen',
  id:'Minggu selesai',vi:'Các tuần đã kết thúc',ko:'완료된 주',ar:'الأسابيع المكتملة','zh-CN':'已结束的周','zh-TW':'已結束的週'};
 
 function svg(tag,attributes){

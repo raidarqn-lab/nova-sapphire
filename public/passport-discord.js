@@ -1,5 +1,6 @@
 export const discordInvite='https://discord.gg/xausNMeWU';
-const copy={
+const copy={pl:["Dołącz do naszego Discorda","Aktualizacje sojuszu, planowanie i czat głosowy"],
+
  en:['Join our Discord','Alliance updates, planning and voice chat'],
  fr:['Rejoindre notre Discord','Actualités de l’alliance, préparation et salons vocaux'],
  de:['Unserem Discord beitreten','Allianznews, Planung und Sprachchat'],

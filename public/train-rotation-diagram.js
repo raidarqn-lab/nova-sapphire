@@ -1,5 +1,6 @@
 // All policy text comes from the published guide, so the diagram follows edits.
-const labels={
+const labels={pl:["Rotacja w mgnieniu oka","Regularna rotacja","Zatrzymaj swoje miejsce.","Kolejka kontynuowana","Poniedziałek · Złoty Młot"],
+
  en:['Rotation at a glance','Regular rotation','Keep your place','Queue continues','Monday · Golden Hammer'],
  fr:['La rotation en un coup d’œil','Rotation régulière','Gardez votre place','La file continue','Lundi · Marteau d’or'],
  de:['Rotation auf einen Blick','Reguläre Rotation','Dein Platz bleibt','Die Warteschlange läuft weiter','Montag · Goldener Hammer'],

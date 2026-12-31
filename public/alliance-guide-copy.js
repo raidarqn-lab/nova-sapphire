@@ -1,5 +1,6 @@
 // All member-facing guide copy shares the Passport language selector.
-export const guideUI={
+export const guideUI={pl:["Przewodnik Sojuszu", "Jasne zasady, silniejszy zespół.", "Wybierz przewodnik i przejdź do interesującej Cię zasady.", "Na tej stronie", "Wróć na górę", "Ogólne", "Zasady dotyczące pociągów", "DS / CS", "Nasze zasady, uczestnictwo i obowiązki.", "Kolejka konduktorów, cotygodniowe nagrody i miejsca VIP.", "Zgłoszenia do walki, dobór drużyn, priorytet i obecność.", "Nie udało się wczytać przewodnika. Spróbuj ponownie.", "Spróbuj ponownie", "Dzień", "Konduktor pociągu z nagrodami", "Wydarzenie"],
+
 "zh-CN":[
   "联盟野外指南",
   "明确的期望。更强大的团队。",

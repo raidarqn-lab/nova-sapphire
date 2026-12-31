@@ -6,6 +6,25 @@ function page(text){
  return Object.fromEntries(keys.map((key,i)=>[key,values[i]]));
 }
 export const translations={
+ pl:page(`
+Język|Udostępnij|Kopiuj nazwę|Skopiowano|Sezon 5 · Dziki Zachód|Koordynator planowania wojny
+Jako R4 doradzasz, które banki i miasta Sapphire ma zdobyć, utrzymać lub przekazać. Na podstawie decyzji przygotowujesz mapę tygodnia i jasne zadania dla każdej drużyny.
+Zgłoś się do RaidARQN w NvSP.|Nie musisz należeć do NvSP, żeby się zgłosić.
+Twoje zadania
+Codziennie · Wskazuj zmiany|Sprawdzaj czasy ochrony, terminy deklaracji i pobliskie sojusze. Informuj dowództwo o zmianach, zagrożonych trasach i potrzebie korekty planu.
+Co tydzień · Planuj podboje|Zaznacz cele i trasę zapasową na mapie. Podaj godziny przejęcia i przekazania, sprawdź ustalenia z Nova Family i serwerem 1616 i oceń, które tereny zdołamy utrzymać.
+Przed bitwą · Rozdziel zadania|Porównaj zgłoszenia, moc oddziałów, odporność i umiejętności profesji. Potwierdź dowódców rajdów, garnizony i posiłki. Udostępnij współrzędne i godziny serwera. Uzgodnij z sojusznikami bitwy między serwerami, posterunki Strefy Wojny i Złoty Pałac.
+Podczas bitwy · Koordynuj zmiany|Ustal, kto wydaje rozkazy. Jeśli pojawi się mniej graczy, dostosuj zadania w ramach zatwierdzonego planu i opublikuj zmiany na Discordzie.
+Po bitwie · Aktualizuj plan|Zapisz zyski i straty, popraw mapę i przedstaw dowództwu wnioski na przyszłość.
+Przykład · Dwa cele naraz|Ochrona banku wygasa w chwili rozpoczęcia walki o miasto. Dostępny jest tylko jeden dowódca rajdu.
+Twoja rekomendacja|Nie rozdzielaj drużyny walczącej o miasto. Poproś sprzymierzeńców o osłonę banku i ustal plan awaryjny.
+Przykładowy wpis na Discordzie po zatwierdzeniu|„18:50 czasu serwera · Drużyna A, zbiórka przy znaczniku miasta. Drużyna B, potwierdźcie osłonę do 18:55. Jeśli sojusznicy nie mogą pomóc, zostańcie przy banku i czekajcie na rozkaz”.
+Czy to rola dla Ciebie?|Znasz sezon 5, zachowujesz spokój przy zmianach i jasno wyjaśniasz decyzje. Myślenie strategiczne jest ważniejsze niż moc.
+Wymagane|Regularne korzystanie z Discorda i umiejętność analizy danych graczy i sojuszy.
+Mile widziane|Doświadczenie w używaniu narzędzi AI do planowania lub analiz.
+Kto decyduje?|Wskazujesz cel, omawiasz konsekwencje i rozdzielasz zadania. R5 i dowództwo zatwierdzają najważniejsze deklaracje, zobowiązania dyplomatyczne i umowy terytorialne.
+Korzyści dla R4|Weekendowa rotacja pociągu z nagrodami bez okresu przerwy. Nadal możesz zdobyć nagrodę w dzień roboczy w tym samym tygodniu.|Wpływ na decyzje Sojuszu i swoboda ulepszania planów.|Prywatne rozmowy dowództwa, narzędzia panelu R4 i analizy graczy.|Bezpośrednia współpraca z liderami Nova Family i serwera 1616.
+`),
  de:page(`
 Sprache|Teilen|Name kopieren|Kopiert|Saison 5 · Wilder Westen|Leitung der Kriegsplanung
 Als R4 empfiehlst du, welche Banken und Städte Sapphire einnehmen, halten oder übergeben sollte. Daraus erstellst du eine Wochenkarte und klare Aufträge für jedes Team.

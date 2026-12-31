@@ -9,7 +9,8 @@ import {seatLabels,stormLabels} from './passport-storms.js?v=dashboard-1';
 // Storm request wording follows game terms 458004 and YiBianJinQu_participants_tips_7.
 // Enlisted / Not Enlisted follow Desert_strom_interface_1012 / 1013. Localize as statuses, not commands.
 const fields = 'meteorite|date|lineup|noSignup|guide|visibility|teams|role|published|battle|tactics|cooperation|win|loss|rank|player|noPoints|confirmed|requestUnknown|noLineup|requestAction|seatUnknown'.split('|');
-const labels = {
+const labels = {pl:"Wojna o Żelazo meteorytowe|Data wydarzenia|Skład|Brak zgłoszenia|Jak zgłosić się w grze|Przydział potwierdza dopiero opublikowany skład. Do zakończenia wydarzenia widzisz tylko swoje zgłoszenie.|Wszystkie drużyny|Rola|Kolejność w składzie|Walka|Taktyka|Współpraca|Wygrana|Przegrana|Miejsce|Gracz|Brak zapisanych punktów|Na liście|Status zgłoszenia niedostępny|Nie opublikowano składu|Zgłoś się do walki|Status składu niedostępny",
+
   en: 'Meteorite Iron War|Event date|Lineup|No request recorded|How to request a place in game|Only the published lineup confirms your place. Until the event is marked complete, you can see only your own request.|All teams|Role|Lineup order|Battle|Tactics|Cooperation|Win|Loss|Rank|Player|No points reported yet|Enlisted|Request status unavailable|No published lineup|Request to battle|Lineup status unavailable',
   fr: 'Guerre de Fer de Météorite|Date de l’événement|Composition|Aucune demande enregistrée|Comment demander à participer en jeu|Seule la composition publiée confirme votre place. Tant que l’événement n’est pas marqué comme terminé, vous ne voyez que votre demande.|Toutes les équipes|Rôle|Ordre de la liste|Combat|Tactique|Coopération|Victoire|Défaite|Rang|Joueur|Pas encore de points publiés|Enrôlé|Statut de la demande indisponible|Aucune composition publiée|Demande de Déploiement|Statut indisponible',
   de: 'Meteoreisenkrieg|Ereignisdatum|Aufstellung|Keine Anfrage erfasst|So fragst du im Spiel nach einem Platz|Erst die veröffentlichte Aufstellung bestätigt deinen Platz. Bis das Event als abgeschlossen markiert ist, siehst du nur deine eigene Anfrage.|Alle Teams|Rolle|Aufstellungsreihenfolge|Kampf|Taktik|Zusammenarbeit|Sieg|Niederlage|Rang|Spieler|Noch keine Punkte gemeldet|En la alineación|Anfragestatus nicht verfügbar|Keine Aufstellung veröffentlicht|Solicitud de despliegue|Estado no disponible',
@@ -25,7 +26,8 @@ const labels = {
 
 // The listed report ranks players within NvSP. Keep the rank placeholder
 // movable so each language can place the alliance name naturally.
-const meteoriteResults = {
+const meteoriteResults = {pl:["{rank} w NvSP", "Miejsce w NvSP", "Brak Twojego wyniku na liście", "Wynik może nie być zapisany mimo udziału w wydarzeniu."],
+
   en: ['{rank} in NvSP','NvSP rank','Your result isn’t listed','Your result may be missing from the records even if you played.'],
   fr: ['{rank} au sein de NvSP','Rang dans NvSP','Votre résultat ne figure pas ici','Même si vous avez participé, votre résultat peut manquer dans les données de l’événement.'],
   de: ['{rank} bei NvSP','Rang bei NvSP','Dein Ergebnis fehlt','Dein Ergebnis kann in den Aufzeichnungen fehlen, auch wenn du mitgespielt hast.'],

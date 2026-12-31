@@ -1,6 +1,7 @@
 import {t,translate,locale,errorText} from './intake-i18n.js?v=zh-1';
 
-const breakLabels={
+const breakLabels={pl:"Nawet bohaterowie potrzebują przerwy.",
+
  en:'Even heroes need a break.',fr:'Même les héros ont besoin de repos.',
  de:'Auch Helden brauchen eine Pause.',es:'Hasta los héroes necesitan descansar.',
  pt:'Até os heróis precisam descansar.',vi:'Anh hùng cũng cần nghỉ ngơi.',
@@ -9,17 +10,20 @@ const breakLabels={
 };
 export const absenceGreeting=language=>breakLabels[language]||breakLabels.en;
 
-const animationLabels={
+const animationLabels={pl:"Animacja plaży",
+
  en:'Beach animation',fr:'Animation de plage',de:'Strandanimation',es:'Animación de playa',
  pt:'Animação da praia',vi:'Hiệu ứng bãi biển',ko:'해변 애니메이션',ar:'حركة مشهد الشاطئ',
  id:'Animasi pantai','zh-CN':'海滩动画','zh-TW':'海灘動畫'
 };
-const historyLabels={
+const historyLabels={pl:"Moje nieobecności",
+
  en:'My absences',fr:'Mes absences',de:'Meine Abwesenheiten',es:'Mis ausencias',
  pt:'Minhas ausências',ar:'غياباتي',id:'Riwayat izin saya',ko:'내 부재 기록',
  vi:'Lịch vắng mặt của tôi','zh-CN':'我的缺席记录','zh-TW':'我的缺席紀錄'
 };
-const clearLabels={
+const clearLabels={pl:"Wyczyść formularz",
+
  en:'Clear form',fr:'Effacer',de:'Zurücksetzen',es:'Limpiar',pt:'Limpar',
  ar:'مسح النموذج',id:'Kosongkan',ko:'초기화',vi:'Xóa nội dung','zh-CN':'清空表单','zh-TW':'清空表單'
 };

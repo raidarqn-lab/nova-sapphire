@@ -180,3 +180,6 @@ Run `npm test` for queue and application checks. For the offline recovery suite,
 In Player Details, open Account Details and expand Game access & emergency contacts. Select who can use your game account. If you know their names, list them separated by commas. For emergencies, list players who can reach you privately. Never enter passwords, phone numbers or email addresses.
 
 Save to update your report. Leadership can see earlier entries. You can edit your latest report, but you cannot delete records or change leadership's assessment.
+
+### Polski
+W menu języka wybierz **Polski**. Wybór pozostaje zapisany w tej przeglądarce. Język gry widoczny w danych gracza aktualizuje się niezależnie. W sekcji **Zasady i wytyczne** znajdziesz zasady pociągów i wydarzeń DS / CS. Jeśli dowództwo nie opublikowało polskiej wersji zasad ogólnych, wyświetli się aktualna wersja angielska.

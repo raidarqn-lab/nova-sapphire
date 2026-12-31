@@ -14,7 +14,8 @@ import {readLabels} from './brief-status.js';
 import {mountPassportAvatar,avatarInitials} from './passport-summary.js?v=zh-1';
 import {stormLabels} from './passport-storms.js?v=dashboard-1';
 
-const copy={
+const copy={pl:"Witaj ponownie|Wkrótce|Harmonogram|Dla Ciebie|Wszystkie pary|Wyniki tygodnia|Punkty VS|Darowizny|Wydarzenia|Szczegóły|Więcej|Brak wyniku|Rozkład jazdy",
+
  en:'Welcome back|Up next|Schedule|For you|All pairs|Weekly results|VS points|Donations|Events|Details|More|No score recorded|Train schedule',
  fr:'Bon retour|À venir|Horaires|Pour vous|Binômes|Résultats de la semaine|Points VS|Dons|Événements|Profil|Plus|Aucun score enregistré|Horaires des trains',
  es:'Hola|Próximo|Horario|Para ti|Parejas|Resultados semanales|Puntos VS|Donaciones|Eventos|Perfil|Más|Sin puntuación|Horario de trenes',

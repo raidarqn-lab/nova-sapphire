@@ -21,7 +21,7 @@ test('saved full values round trip in every supported language without multiplyi
  assert.equal(stored,179254151);
  assert.equal(parseTotalHeroPower(formatTotalHeroPower(stored,'vi')),stored);
 });
-test('THP guidance covers all nine supported languages',()=>{
- assert.deepEqual(Object.keys(thpCopy).sort(),['ar','de','en','es','fr','id','ko','pt','vi','zh-CN','zh-TW']);
+test('THP guidance covers all supported languages',()=>{
+ assert.deepEqual(Object.keys(thpCopy).sort(),['ar','de','en','es','fr','id','ko','pl','pt','vi','zh-CN','zh-TW']);
  for(const [lang,copy] of Object.entries(thpCopy)){for(const key of ['label','help','preview','invalid','ranking'])assert.ok(copy[key]?.trim(),lang+':'+key);assert.equal((copy.preview.match(/\{value\}/g)||[]).length,1);}
 });

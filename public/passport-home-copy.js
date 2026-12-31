@@ -1,5 +1,6 @@
 // Navigation, actions and weekly headings. Train labels come from the poster.
-const labels={
+const labels={pl:"Strona główna|Dane gracza|Rozwój|Zasady i wytyczne|Witaj|Aktualizuj dane|Cały tydzień|Jeden dzień|Liderzy tygodnia|Pojedynek Sojuszu|Czekamy na wyniki|Pokaż wszystko|Pokaż mniej|Miejsce w wydarzeniu|Następny tydzień|Dzisiaj",
+
  en:'Home|Player Details|Growth|Rules & Guidelines|Welcome|Update my details|Full week|One day|Weekly leaders|Alliance Duel|Awaiting results|Show all|Show less|Event rank|Next week|Today',
  fr:'Accueil|Profil du joueur|Progression|Règles et conseils|Bienvenue|Modifier mon profil|Semaine entière|Un jour|Meilleurs de la semaine|Duel d’alliance|Résultats en attente|Tout afficher|Réduire|Rang de l’événement|Semaine prochaine|Aujourd’hui',
  es:'Inicio|Datos del jugador|Progreso|Reglas y pautas|Bienvenido|Editar mis datos|Semana completa|Un día|Líderes de la semana|Duelo de alianzas|Resultados pendientes|Ver todo|Ver menos|Puesto en el evento|Próxima semana|Hoy',

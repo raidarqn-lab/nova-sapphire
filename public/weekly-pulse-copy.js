@@ -1,6 +1,7 @@
 import {copy} from './performance-copy.js';
 const keys='private title vs median recorded missing hold win daily limit maximum uncapped report sample'.split(' ');
-const messages={
+const messages={pl:"Widok prywatny|Twój tydzień w NvSP|Punkty VS|Mediana NvSP|Mediana wyników tygodniowych (liczba wyników: {n})|Brak mediany|Hold|Wygrana|Dzienne punkty VS|{n} Max|Limit dzienny|Bez limitu|Pokaż tydzień|Zapisane wyniki",
+
  en:'Private view|Your week in NvSP|VS points|NvSP median|Median of {n} recorded weekly totals|Median unavailable|Hold|Win|Daily VS|{n} max|Daily maximum|No cap|View week|Recorded totals',
  fr:'Vue privée|Votre semaine chez NvSP|Points VS|Médiane NvSP|Médiane des totaux hebdomadaires enregistrés ({n})|Médiane indisponible|Réserve|Victoire|VS par jour|{n} max.|Plafond quotidien|Sans plafond|Voir la semaine|Totaux enregistrés',
  es:'Vista privada|Tu semana en NvSP|Puntos VS|Mediana de NvSP|Mediana de los totales semanales registrados ({n})|Mediana no disponible|Ahorro|Victoria|VS diario|Máx. {n}|Máximo diario|Sin límite|Ver semana|Totales registrados',
@@ -13,7 +14,8 @@ const messages={
  'zh-CN':'仅自己可见|你在 NvSP 的一周|VS 积分|NvSP 中位数|已记录的 {n} 份周总分的中位数|暂无中位数|囤积|争胜|每日 VS|上限 {n}|每日上限|无上限|查看本周|已记录总分',
  'zh-TW':'僅自己可見|你在 NvSP 的一週|VS 積分|NvSP 中位數|已記錄的 {n} 筆週總分的中位數|暫無中位數|儲備|爭勝|每日 VS|上限 {n}|每日上限|無上限|查看該週|已記錄總分'
 };
-const navigation={
+const navigation={pl:"Poprzedni tydzień|Następny tydzień|Tydzień w toku|Brak wyniku|Zakończone tygodnie",
+
  en:'Previous week|Next week|Week in progress|No total recorded|Completed weeks',
  fr:'Semaine précédente|Semaine suivante|Semaine en cours|Aucun total enregistré|Semaines terminées',
  es:'Semana anterior|Semana siguiente|Semana en curso|Sin total registrado|Semanas completas',
@@ -26,7 +28,8 @@ const navigation={
  'zh-CN':'上一周|下一周|本周进行中|暂无总分记录|已结束的周次',
  'zh-TW':'上一週|下一週|本週進行中|尚無總分紀錄|已結束的週次'
 };
-export const loadError={
+export const loadError={pl:"Nie udało się wczytać wyników tygodnia.",
+
  en:'Weekly results couldn’t load.',fr:'Impossible de charger les résultats de la semaine.',es:'No se pudieron cargar los resultados semanales.',
  de:'Die Wochenergebnisse konnten nicht geladen werden.',pt:'Não foi possível carregar os resultados semanais.',
  vi:'Không thể tải kết quả tuần.',ko:'주간 결과를 불러오지 못했습니다.',id:'Hasil mingguan gagal dimuat.',
@@ -40,7 +43,8 @@ export function pulseCopy(lang){
  return {...labels,hold,conserve,win,warning,high,low,minimum,penalty,you:p[13],donations:p[1],previous,next,partial,empty,history};
 }
 
-const notices={
+const notices={pl:"Oszczędzanie|Wygrana (oszczędzanie)|Wygrana (pełna mobilizacja)|UWAGA|O {n} powyżej limitu|O {n} poniżej minimum|{n} min|Przekroczenie dziennego limitu VS przez dwa dni lub nieosiągnięcie minimum przez dwa dni w tym samym tygodniu skutkuje karą dotyczącą kolejki pociągu, rangi członka lub obu.",
+
  en:'Save|Win (conserve)|Win (push)|WARNING|{n} above maximum|{n} below minimum|{n} min|Two days above the daily VS maximum or two days below the daily VS minimum in the same week will result in penalties to your train rotation, member rank, or both.',
  fr:'Économie|Victoire (économie)|Victoire (effort maximal)|ATTENTION|{n} au-dessus du plafond|{n} sous le minimum|Min. {n}|Dans une même semaine, dépasser le plafond VS deux jours ou manquer le minimum VS deux jours entraînera des sanctions sur votre tour de train, votre grade ou les deux.',
  es:'Ahorro|Victoria (ahorro)|Victoria (a fondo)|AVISO|{n} sobre el máximo|{n} bajo el mínimo|Mín. {n}|Superar el máximo diario de VS dos días o quedar por debajo del mínimo dos días en la misma semana conllevará penalizaciones en tu turno de tren, tu rango o ambos.',

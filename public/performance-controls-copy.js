@@ -1,4 +1,5 @@
-const messages={
+const messages={pl:"Sortuj według|Nazwa|Wynik|Miejsce w wydarzeniu|Zmiana tygodniowa|Strategia oszczędzania|Grupuj według|Bez grupowania|Sojusz|Status|Zmiana pozycji|Wszystkie rangi|Wszystkie sojusze|Wszystkie statusy|Cel osiągnięty|Poniżej celu|Powyżej limitu|Niepełne dane|W górę|W dół|Bez zmian|Brak porównania|względem poprzedniego tygodnia|Brak danych z poprzedniego tygodnia|Cel dzienny|Limit pon.–czw.|Tydzień wygranej|Nie ustalono strategii|Na podium w tygodniu oszczędzania trafiają gracze z najmniejszą nadwyżką ponad cel dzienny w granicach limitu. Każdy zakończony dzień musi mieć zapisany wynik spełniający warunki.|Zmiana miejsca|Wyświetlono|Wyczyść filtry",
+
  en:'Sort by|Name|Score|Event rank|Weekly change|Hold strategy|Group by|No groups|Alliance|Status|Movement|All ranks|All alliances|All statuses|On target|Below target|Over limit|Incomplete evidence|Up|Down|Unchanged|No comparison|vs previous week|Previous week unavailable|Daily target|Mon–Thu maximum|Win week|Strategy not set|Hold podium rewards the closest scores above the daily target, within the cap. Every elapsed day must be recorded and eligible.|Rank change|Shown|Clear filters',
  fr:'Trier par|Nom|Score|Rang|Évolution hebdomadaire|Stratégie de réserve|Grouper par|Aucun groupe|Alliance|Statut|Évolution|Tous les rangs|Toutes les alliances|Tous les statuts|Objectif atteint|Sous l’objectif|Limite dépassée|Données incomplètes|Hausse|Baisse|Stable|Sans comparaison|vs semaine précédente|Semaine précédente indisponible|Objectif quotidien|Maximum lun–jeu|Semaine de victoire|Stratégie non définie|Le podium récompense les scores les plus proches au-dessus de l’objectif, sous la limite. Chaque jour écoulé doit être enregistré et admissible.|Évolution du rang|Affichés|Effacer les filtres',
  es:'Ordenar por|Nombre|Puntuación|Rango|Cambio semanal|Estrategia de reserva|Agrupar por|Sin grupos|Alianza|Estado|Movimiento|Todos los rangos|Todas las alianzas|Todos los estados|Objetivo cumplido|Bajo el objetivo|Sobre el límite|Datos incompletos|Subida|Bajada|Sin cambios|Sin comparación|vs semana anterior|Semana anterior no disponible|Objetivo diario|Máximo lun–jue|Semana de victoria|Estrategia sin definir|El podio premia las puntuaciones más cercanas por encima del objetivo y dentro del límite. Cada día transcurrido debe tener datos válidos.|Cambio de rango|Mostrados|Borrar filtros',
@@ -11,7 +12,8 @@ const messages={
  'zh-CN':'排序|名称|分数|活动排名|每周变化|控分策略|分组|不分组|联盟|状态|变化|所有排名|所有联盟|所有状态|达到目标|低于目标|超过上限|记录不全|上升|下降|不变|无法比较|与上周相比|暂无上周记录|每日目标|周一至周四上限|争胜周|未设置策略|领奖台奖励在上限内最接近且达到每日目标的分数。每个已过日期都必须有合格记录。|排名变化|已显示|清除筛选',
  'zh-TW':'排序|名稱|分數|活動排名|每週變化|控分策略|分組|不分組|聯盟|狀態|變化|所有排名|所有聯盟|所有狀態|達到目標|低於目標|超過上限|記錄不全|上升|下降|不變|無法比較|與上週相比|暫無上週記錄|每日目標|週一至週四上限|爭勝週|未設定策略|領獎台獎勵在上限內最接近且達到每日目標的分數。每個已過日期都必須有合格記錄。|排名變化|已顯示|清除篩選'
 };
-const partialLabels={
+const partialLabels={pl:"Od tygodnia do dnia · te same dni w zeszłym tygodniu",
+
  en:'Week to date · same days last week',
  fr:'Semaine en cours · mêmes jours la semaine passée',
  es:'Semana hasta hoy · mismos días de la semana anterior',
@@ -26,7 +28,8 @@ const partialLabels={
 };
 export const controlsCopy=lang=>[...(messages[lang]||messages.en).split('|'),partialLabels[lang]||partialLabels.en];
 
-const rankingLabels={
+const rankingLabels={pl:["Sortuj i filtruj","Ten sam dzień w zeszłym tygodniu."],
+
  en:['Sort and filter','Same day last week'],
  fr:['Trier et filtrer','Même jour la semaine dernière'],
  es:['Ordenar y filtrar','Mismo día de la semana pasada'],

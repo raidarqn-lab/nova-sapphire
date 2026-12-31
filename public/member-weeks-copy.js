@@ -1,6 +1,7 @@
 // Shared event controls use ranking terminology in some languages. Weekly only lists totals.
 const keys=['vs','donations','chart','jump','none','unpublished','updated','earlier','later'];
-const labels={
+const labels={pl:"Twoje punkty VS|Twoje darowizny|Pokaż mój wykres|Pokaż mój wiersz|Nie znaleziono graczy|Nie opublikowano jeszcze wyników graczy za ten tydzień.|Ostatnia aktualizacja|Wcześniejsze wyniki|Późniejsze wyniki",
+
  en:'Your VS points|Your donations|View my chart|Show my row|No matching players|No player totals published for this week yet.|Updated|Earlier results|Later results',
  ar:'نقاط VS الخاصة بك|تبرعاتك|عرض مخططي|عرض صفّي|لا يوجد لاعبون مطابقون|لم تُنشر إجماليات اللاعبين لهذا الأسبوع بعد.|آخر تحديث|نتائج أقدم|نتائج أحدث',
  fr:'Vos points VS|Vos dons|Mon graphique|Ma ligne|Aucun joueur trouvé|Les totaux des joueurs pour cette semaine ne sont pas encore publiés.|Mis à jour à|Résultats précédents|Résultats suivants',

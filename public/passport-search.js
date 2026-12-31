@@ -1,4 +1,5 @@
-export const searchCopy={
+export const searchCopy={pl:["Przeszukaj swój paszport","Spróbuj kupony, pociąg lub priorytet","Wyniki wyszukiwania","Nie ma zapałek.","{n} Wyniki","Zamknij wyszukiwanie","Paszport","Zasady sojuszu"],
+
 "zh-CN":[
   "搜索您的护照",
   "试试兑换券、列车票或优先票……",

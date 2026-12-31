@@ -3,7 +3,8 @@ import {locale,t} from './intake-i18n.js?v=zh-1';
 const key='nova-dig-state';
 const endpoint='https://dycbjythqwumyzseskfh.supabase.co/functions/v1/sapphire-dig';
 const redirect='https://nova.join1616.com/intake.html';
-const copy={
+const copy={pl:["Wyszukaj alarmy","Pozwól na chwilę na aktualizację Discord.","Dołącz do Nova Family i spróbuj ponownie."],
+
  en:['Dig alerts','Allow a minute for Discord to update.','Couldn’t connect. Join Nova Family and try again.'],
  fr:['Alertes de fouilles','La mise à jour peut prendre une minute.','Échec de la connexion. Rejoignez Nova Family et réessayez.'],
  de:['Grabungsalarme','Die Aktualisierung kann eine Minute dauern.','Verbindung fehlgeschlagen. Tritt Nova Family bei und versuche es erneut.'],

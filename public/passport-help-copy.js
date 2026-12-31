@@ -1,4 +1,5 @@
-export const copy={
+export const copy={pl:["Zasady sojuszu","Ogólne","Zasady dotyczące pociągu","Zasady DS / CS","Co to jest?","Znajdź równowagę w sklepie z kuponami","Otwórz sklep w grze i wybierz sklep z kuponami.","Te kupony upominkowe mogą być odkupione dla baz i innych kuponów-store pozycji. Saldo różni się od pozycji zaniża cenę.","Przeczytaj dostępne saldo w prawym górnym rogu, nad zakładkami. Wpisz ten numer w swoim paszporcie, lub 0, jeśli nie masz żadnego.","Wybierz mojego partnera","Wybierz uprawnionego partnera","Zapisz tę parę","Anuluj","Bezpłatne","W połączeniu z {name}","Każdy, kto zostanie bez partnera, zostanie automatycznie dopasowany, gdy dostępny jest kwalifikowany partner. Inne pary pozostają razem.","Twój obecny partner: {name}","Pozwoli to również na zwolnienie: {name}","Para zachowana. Wyrzuceni członkowie zostali sprawdzeni pod kątem automatycznego dopasowania.","Nie ma jeszcze uprawnionych partnerów.","Inżynierowie muszą mieć otwarte Win Win.","Wczytywanie…","Pary się zmieniły. Przejrzyj listę odświeżonych i wybierz ponownie.","Źródło","Poniższe zasady dotyczące pociągu i DS / CS znajdują się w języku angielskim.","Zapisz swoje zmiany paszportowe przed wyborem partnera.","Sklep","Sklep z kuponami","Twoja równowaga","Wprowadź ten numer","Ilustracja · balans przykładowy"],
+
 "zh-CN":[
   "联盟规则",
   "一般的",

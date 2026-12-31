@@ -4,6 +4,7 @@ export const BASE_SKINS=[
   {
     "id": "10007",
     "names": {
+      "pl": "Zaczarowany grzyb",
       "zh-CN": "魔法蘑菇",
       "zh-TW": "魔法蘑菇",
       "id": "Jamur Ajaib",
@@ -22,6 +23,7 @@ export const BASE_SKINS=[
   {
     "id": "10008",
     "names": {
+      "pl": "Niebiańskie skrzydła",
       "zh-CN": "空中奇旅",
       "zh-TW": "空中奇旅",
       "id": "Sensasi Angkasa",
@@ -40,6 +42,7 @@ export const BASE_SKINS=[
   {
     "id": "10009",
     "names": {
+      "pl": "Działo zniszczenia",
       "zh-CN": "末日巨炮",
       "zh-TW": "末日巨炮",
       "id": "Meriam Kiamat",
@@ -58,6 +61,7 @@ export const BASE_SKINS=[
   {
     "id": "10010",
     "names": {
+      "pl": "Dyniowy Kocioł",
       "zh-CN": "南瓜魔锅",
       "zh-TW": "南瓜魔鍋",
       "id": "Kuali Labu",
@@ -76,6 +80,7 @@ export const BASE_SKINS=[
   {
     "id": "10011",
     "names": {
+      "pl": "Indycza platforma paradna",
       "zh-CN": "火鸡巡游花车",
       "zh-TW": "火雞巡遊花車",
       "id": "Mobil Hias Kalkun",
@@ -94,6 +99,7 @@ export const BASE_SKINS=[
   {
     "id": "10012",
     "names": {
+      "pl": "Zamek wiecznego mrozu",
       "zh-CN": "永霜城堡",
       "zh-TW": "永霜城堡",
       "id": "Kastel Es Abadi",
@@ -112,6 +118,7 @@ export const BASE_SKINS=[
   {
     "id": "10013",
     "names": {
+      "pl": "Baza podwójnego śmigła",
       "zh-CN": "双螺旋桨基地",
       "zh-TW": "雙螺旋槳基地",
       "id": "Markas Baling-Baling Ganda",
@@ -130,6 +137,7 @@ export const BASE_SKINS=[
   {
     "id": "10014",
     "names": {
+      "pl": "Najlepsze miasto smoków",
       "zh-CN": "至尊龙城",
       "zh-TW": "至尊龍城",
       "id": "Kota Naga Agung",
@@ -148,6 +156,7 @@ export const BASE_SKINS=[
   {
     "id": "10015",
     "names": {
+      "pl": "Łowca pisanek",
       "zh-CN": "彩蛋猎人",
       "zh-TW": "彩蛋獵人",
       "id": "Pemburu Telur Paskah",
@@ -166,6 +175,7 @@ export const BASE_SKINS=[
   {
     "id": "10016",
     "names": {
+      "pl": "Miau-lodia",
       "zh-CN": "喵喵旋律",
       "zh-TW": "喵喵旋律",
       "id": "Melodi Meong",
@@ -184,6 +194,7 @@ export const BASE_SKINS=[
   {
     "id": "10017",
     "names": {
+      "pl": "Wojownik srebrnego szpona",
       "zh-CN": "银爪战机",
       "zh-TW": "銀爪戰機",
       "id": "Petarung Cakar Perak",
@@ -202,6 +213,7 @@ export const BASE_SKINS=[
   {
     "id": "10018",
     "names": {
+      "pl": "Zamek lodowej wiwerny",
       "zh-CN": "冰翼飞龙城堡",
       "zh-TW": "冰翼飛龍城堡",
       "id": "Kastel Wyvern Es",
@@ -220,6 +232,7 @@ export const BASE_SKINS=[
   {
     "id": "10019",
     "names": {
+      "pl": "Doktor Gacha",
       "zh-CN": "扭蛋博士",
       "zh-TW": "扭蛋博士",
       "id": "Dokter Gacha",
@@ -238,6 +251,7 @@ export const BASE_SKINS=[
   {
     "id": "10020",
     "names": {
+      "pl": "Widmowy jeździec",
       "zh-CN": "幽灵骑士",
       "zh-TW": "幽靈騎士",
       "id": "Pengendara Hantu",
@@ -256,6 +270,7 @@ export const BASE_SKINS=[
   {
     "id": "10021",
     "names": {
+      "pl": "Kriostalowy T-Rex",
       "zh-CN": "寒钢霸王龙",
       "zh-TW": "寒鋼霸王龍",
       "id": "T-Rex Baja Es",
@@ -274,6 +289,7 @@ export const BASE_SKINS=[
   {
     "id": "10022",
     "names": {
+      "pl": "Królik niespodzianka",
       "zh-CN": "惊喜兔",
       "zh-TW": "驚喜兔",
       "id": "Kelinci Kejutan",
@@ -292,6 +308,7 @@ export const BASE_SKINS=[
   {
     "id": "15001",
     "names": {
+      "pl": "Sanktuarium dominacji",
       "zh-CN": "霸主圣域",
       "zh-TW": "霸主聖域",
       "id": "Kuil Kekuasaan",
@@ -310,6 +327,7 @@ export const BASE_SKINS=[
   {
     "id": "15003",
     "names": {
+      "pl": "Zamek zagłady",
       "zh-CN": "末日城堡",
       "zh-TW": "末日城堡",
       "id": "Kastel Hari Kiamat",
@@ -328,6 +346,7 @@ export const BASE_SKINS=[
   {
     "id": "15005",
     "names": {
+      "pl": "Pałac lodowcowy",
       "zh-CN": "冰川宫殿",
       "zh-TW": "冰川宮殿",
       "id": "Istana Gletser",
@@ -346,6 +365,7 @@ export const BASE_SKINS=[
   {
     "id": "15007",
     "names": {
+      "pl": "Świątynia Słońca",
       "zh-CN": "太阳神殿",
       "zh-TW": "太陽神殿",
       "id": "Kuil Matahari",
@@ -364,6 +384,7 @@ export const BASE_SKINS=[
   {
     "id": "15009",
     "names": {
+      "pl": "Pałac Tenryū",
       "zh-CN": "天龙宫",
       "zh-TW": "天龍宮",
       "id": "Istana Tenryū",
@@ -382,6 +403,7 @@ export const BASE_SKINS=[
   {
     "id": "15011",
     "names": {
+      "pl": "Król rocka",
       "zh-CN": "摇滚之王",
       "zh-TW": "搖滾之王",
       "id": "Raja Musik Rock",
@@ -400,6 +422,7 @@ export const BASE_SKINS=[
   {
     "id": "15012",
     "names": {
+      "pl": "Rezydencja magnata",
       "zh-CN": "大亨豪宅",
       "zh-TW": "大亨豪宅",
       "id": "Rumah Mewah Konglomerat",
@@ -418,6 +441,7 @@ export const BASE_SKINS=[
   {
     "id": "15014",
     "names": {
+      "pl": "Twierdza Przodków",
       "zh-CN": "先祖要塞",
       "zh-TW": "先祖要塞",
       "id": "Benteng Leluhur",
