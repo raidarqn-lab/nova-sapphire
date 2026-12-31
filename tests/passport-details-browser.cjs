@@ -11,7 +11,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   const files=[],errors=[],writes=[];
   let release,fail=width===1440;
   const pending=new Promise(resolve=>release=resolve);
-  let current={revision:7,updatedAt:new Date().toISOString(),profession:'Engineer',preferredLanguage:'en',
+  let current={revision:7,updatedAt:new Date().toISOString(),profession:'Engineer',preferredLanguage:width===390?'pl':null,
    totalHeroPower:130000000,coupons:85,winWinUnlocked:true,
    squads:['Tank','Aircraft','Missile'].map(type=>({type,power:11000000})),
    planning:{isMainAccount:true,hasAlts:false,alts:[],timezone:'Asia/Seoul',hours:[],hasGifts:'no'}};
@@ -64,6 +64,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   }
   await coupons.waitFor();
   if(width===390)assert.equal(await page.evaluate(()=>document.activeElement.id),'details-coupons');
+  const language=at('#preferred-language');
+  assert.equal(await language.evaluate(el=>el.readOnly),true);
+  assert.equal(await language.inputValue(),width===390?'Polski':'—');
   assert.equal(await coupons.inputValue(),'85');
   await coupons.fill('92');
   await home.click();
@@ -71,10 +74,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   if(width===390)await at('.brief-menu').click();
   await at('#language').selectOption('fr');
   assert.equal(await coupons.inputValue(),'92');
+  assert.equal(await language.inputValue(),width===390?'Polski':'—');
   assert.equal(await at('#buddy-name').textContent(),'Juniper');
   await at('#save').click();
   await page.waitForFunction(()=>document.querySelector('#cover-coupons').textContent==='92');
   assert.equal(writes.length,1);
+  assert(!Object.hasOwn(writes[0].data,'preferredLanguage'));
   assert.equal(writes[0].revision,7);
   assert.equal(writes[0].data.totalHeroPower,130000000);
   assert.equal(writes[0].data.planning.timezone,'Asia/Seoul');

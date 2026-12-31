@@ -33,8 +33,8 @@
     "./nova-shell.js?v=redesign-1":"./nova-shell.js?v=rail-1",
     "./passport-home.js?v=alliance-2":"./passport-home.js?v=deals-2",
     "./passport-summary.js?v=zh-1":"./passport-summary.js?v=loading-1",
-    "./intake-i18n.js?v=zh-1":"./intake-i18n.js?v=languages-1221",
-    "./intake-i18n.js?v=stacked-2":"./intake-i18n.js?v=languages-1221",
+    "./intake-i18n.js?v=zh-1":"./intake-i18n.js?v=game-language-1",
+    "./intake-i18n.js?v=stacked-2":"./intake-i18n.js?v=game-language-1",
     "./manual-auth-config.js":"./manual-auth-config.js?v=manual-20261023",
     "./night-express.mjs?v=leadership-1":"./night-express.mjs?v=times-1",
     "./passport-search.js":"./passport-search.js?v=zh-1",
@@ -43,7 +43,7 @@
     "./thp-copy.js":"./thp-copy.js?v=1",
     "./member-overview.js":"./member-overview.js?v=daily-1",
     "./performance-controls-copy.js":"./performance-controls-copy.js?v=redesign-1",
-    "./squad-history.js?v=id-1":"./squad-history.js?v=redesign-2",
+    "./squad-history.js?v=id-1":"./squad-history.js?v=game-language-1",
     "./member-weeks.js":"./member-weeks.js?v=weekly-2",
     "./passport-performance.js?v=loading-1":"./passport-performance.js?v=weekly-2",
     "./passport-briefing.js?v=dashboard-1":"./passport-briefing.js?v=times-1"
@@ -72,7 +72,7 @@
 <link rel="stylesheet" href="./intake.css?v=support-1"><link rel="stylesheet" href="./discord-contact.css?v=discord-panel-1"><script type="module">
   import {getMemberSession} from './member-session.js?v=manual-20261023';
   import {locale} from './passport-language.js?v=zh-1';
-  if(getMemberSession())import('./intake.js?v=member-support-1');
+  if(getMemberSession())import('./intake.js?v=game-language-1');
   else{
     const hash=/^#(details|weekly|events|trains|announcements|journey|alliance|rules-(general|train|pvp)(-\d+)?)$/.test(location.hash)?location.hash:'';
     location.replace('./login.html?lang='+locale()+hash);
