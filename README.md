@@ -4,6 +4,8 @@
 [Nova Sapphire](https://nova.join1616.com/) is the member site for the NvSP alliance on server 1616. The public entry is sign-in. Member information is available only after account verification.
 
 ## Player Passport
+**December 31, 2026** · Rules and Guidelines now uses matching text and background colours for the DS/CS schedule, train rotation and general rule summaries in both themes.
+
 
 **December 26, 2026** · Open Home → Hot Deals · Shop Calendar. Select a server date, expand an event for times and known rewards, or open Weekly view. The December 26 schedule covers published game events through January 3. Additional events use the member feed. The snapshot expires automatically and does not poll the game.
 

@@ -37,6 +37,40 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  });
  assert.match(page.url(),/intake.html\?lang=es#rules-pvp-6$/);
  assert.deepEqual(errors,[]);
+ // The guide used pale print colours behind Sapphire text. Check the rendered
+ // foreground against the nearest painted surface, including inherited text.
+ for(const theme of ['light','dark']){
+  if(theme==='dark')await page.locator('.md-theme').evaluate(button=>button.click());
+  for(const width of [390,1280]){
+   await page.setViewportSize({width,height:844});
+   for(const [topic,selectors] of [
+    ['pvp',['.guide-week h2','.guide-week dt','.guide-week>p:last-child']],
+    ['train',['.rotation-monday h3','.rotation-track li','.rotation-hold','.guide-schedule-jump']]
+   ]){
+    await page.locator('.guide-tab[href="#rules-'+topic+'"]').click();
+    await page.locator('#rules '+selectors[0]).first().waitFor();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+    for(const selector of selectors){
+     const ratio=await page.locator('#rules '+selector).first().evaluate(element=>{
+      function luminance(rgb){
+       const channels=rgb.match(/[\d.]+/g).slice(0,3).map(value=>{
+        const c=Number(value)/255;
+        return c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4;
+       });
+       return 0.2126*channels[0]+0.7152*channels[1]+0.0722*channels[2];
+      }
+      let surface=element;
+      while(getComputedStyle(surface).backgroundColor==='rgba(0, 0, 0, 0)')surface=surface.parentElement;
+      const fg=luminance(getComputedStyle(element).color),bg=luminance(getComputedStyle(surface).backgroundColor);
+      return (Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05);
+     });
+     assert.ok(ratio>=4.5,`${theme} ${width}px ${selector} has contrast ${ratio}`);
+    }
+   }
+  }
+ }
+ assert.deepEqual(errors,[]);
  console.log('PASS Passport keeps the rules section and language through sign-in');
  }finally{await browser.close();}
 })();

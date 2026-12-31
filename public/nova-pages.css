@@ -88,6 +88,11 @@
  #workspace #rules :is(.rule-copy p,.rule-copy li,.guide-body h2,.guide-week dd,.guide-metrics span){color:var(--md-ink)}
  #workspace #rules :is(.rule-section h3,.rule-section h3 a,.rule-section h3 a span){background:none;color:var(--md-accent);font-family:var(--nv-text)}
  #workspace #rules :is(.rule-callout,.guide-absence-link,th){background:var(--md-soft);color:var(--md-ink);border-color:var(--md-border)}
+ #workspace #rules :is(.guide-week h2,.guide-week dt,.guide-metrics>*>strong,.rotation-monday,.rotation-hold,.guide-week>p:last-child,.guide-schedule-jump){
+  background:var(--md-selected);color:var(--md-ink)
+ }
+ #workspace #rules .rotation-track li{background:var(--md-soft);color:var(--md-ink);border-color:var(--md-border)}
+ #workspace #rules .rule-copy li::marker{color:var(--md-accent)}
  #workspace #rules .rule-section h3 a{min-height:47px}
 }
 @media screen and (min-width:740px){
