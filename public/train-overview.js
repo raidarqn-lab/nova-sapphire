@@ -1,7 +1,8 @@
 import {posterLabels,leadershipLabel} from './night-express.mjs?v=leadership-1';
 // Short headings for the weekly plan. Eligibility and exclusions are supplied
 // by the same translated member guide as the policy text and search.
-const copy={
+const copy={pl:"Jak przyznaje się pociągi|Hover, stuknij lub skoncentruj komórkę na szczegółach.|Pociąg z nagrodami|Rotacja sojuszu|Wydajność VS|Najlepsze darowizny|Rolka kośćmi|Golden Hammer|Kolejka członków|Uznaje pomocne sugestie i wkład w morale sojuszu.|Czas serwera",
+
  en:'How trains are awarded|Hover, tap or focus a cell for details.|Awards train|Alliance rotation|VS performance|Top donations|Dice roll|Golden Hammer|Member queue|Recognizes helpful suggestions and contributions to alliance morale.|Server time',
  fr:'Attribution des trains|Survolez, touchez ou sélectionnez une case pour en savoir plus.|Train des récompenses|Rotation de l’alliance|Performance VS|Meilleurs dons|Lancer de dés|Marteau d’or|File des membres|Récompense les suggestions utiles et les efforts pour le moral de l’alliance.|Heure du serveur',
  es:'Cómo se asignan los trenes|Pasa el cursor, toca o selecciona una casilla para ver los detalles.|Tren de premios|Rotación de la alianza|Rendimiento en VS|Mayor donación|Tirada de dados|Martillo de Oro|Cola de miembros|Reconoce las sugerencias útiles y a quienes animan a la alianza.|Hora del servidor',
@@ -14,7 +15,8 @@ const copy={
  'zh-CN':'列车长分配方式|将鼠标悬停在单元格上，轻触或用键盘选中即可查看详情。|奖励列车|联盟轮值列车|VS 表现|捐献第一名|掷骰子|金锤奖|成员排队轮值|表彰提出实用建议或鼓舞联盟士气的成员。|服务器时间',
  'zh-TW':'列車長分配方式|將滑鼠移到儲存格上、輕觸或用鍵盤選取即可查看詳情。|獎勵列車|聯盟輪值列車|VS 表現|捐獻第一名|擲骰子|金錘獎|成員排隊輪值|表揚提出實用建議或鼓舞聯盟士氣的成員。|伺服器時間'
 };
-const examples={
+const examples={pl:"Przykłady obejmują najlepsze 100 Meteoryt wykończenie, silny Pustynia lub Canyon Storm wydajność, wyjątkowe darowizny, lub spełnienia każdego celu Save Tygodnia VS podczas konserwacji zasobów. Nikt nie gwarantuje pociągu.",
+
  en:'Examples include a top 100 Meteorite finish, a strong Desert or Canyon Storm performance, exceptional donations, or meeting every Save Week VS target while conserving resources. None guarantees a train.',
  fr:'Exemples possibles : finir dans le top 100 de Météorite, briller en Tempête du désert ou du canyon, faire des dons exceptionnels ou atteindre chaque objectif VS en économisant les ressources pendant la semaine d’économie. Aucun résultat ne garantit le train.',
  es:'Por ejemplo, quedar entre los 100 primeros de Meteorito, destacar en Tormenta del Desierto o del Cañón, hacer donaciones excepcionales o cumplir cada objetivo VS ahorrando recursos en la semana de ahorro. Nada de esto garantiza el tren.',

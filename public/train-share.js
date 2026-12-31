@@ -1,5 +1,6 @@
 // Share a clean URL. Recipients get their own saved or browser language.
-export const shareLabels={
+export const shareLabels={pl:["Podziel się zasadami dotyczącymi pociągów","Otwórz stronę publiczną","Link skopiowany","Język"],
+
  en:['Share train rules','Open public page','Link copied','Language'],
  fr:['Partager les règles des trains','Ouvrir la page publique','Lien copié','Langue'],
  de:['Zugregeln teilen','Öffentliche Seite öffnen','Link kopiert','Sprache'],

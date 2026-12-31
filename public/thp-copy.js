@@ -1,4 +1,5 @@
-export const thpCopy={
+export const thpCopy={pl:{label:"Całkowita moc bohatera (THP)",help:"Wpisz pełną liczbę. Możesz użyć przecinków, kropek lub spacji, np. 179,254,151 lub 179.254.151.",preview:"Do zapisania: {value} THP",invalid:"Podaj pełną wartość THP, np. 179254151 lub 179,254,151.",ranking:"W grze wybierz awatar → serwer lub Strefa Wojny → Ranking → Całkowita moc bohatera. Pomiń moc indywidualną i moc oddziału."},
+
 "zh-CN":{
   "label": "英雄总战力（THP）",
   "help": "请输入完整的数字。可以使用逗号、句点和空格：179,254,151 或 179.254.151。",
@@ -24,7 +25,8 @@ export const thpCopy={
  vi:{label:'Tổng sức mạnh anh hùng (THP)',help:'Nhập đầy đủ số. Chấp nhận dấu phẩy, dấu chấm và dấu cách: 179.254.151 hoặc 179,254,151.',preview:'Sẽ lưu: {value} THP',invalid:'Nhập đầy đủ số THP, ví dụ 179254151 hoặc 179.254.151.',ranking:'Trong game: ảnh đại diện → nút máy chủ/chiến khu → Xếp hạng → Tổng sức mạnh anh hùng. Dùng tổng sức mạnh anh hùng, không phải sức mạnh cá nhân hay đội hình.'},
  ar:{label:'إجمالي قوة الأبطال (THP)',help:'أدخل الرقم كاملًا. تُقبل الفواصل والنقاط والمسافات: 179,254,151 أو 179.254.151.',preview:'سيُحفظ: {value} THP',invalid:'أدخل رقم THP كاملًا، مثل 179254151 أو 179,254,151.',ranking:'داخل اللعبة: الصورة الشخصية ← زر الخادم/منطقة الحرب ← التصنيف ← إجمالي قوة الأبطال. استخدم إجمالي قوة الأبطال، وليس القوة الفردية أو قوة الفريق.'}
 };
-const warnings={
+const warnings={pl:"Skopiuj wartość z rankingu Całkowita moc bohatera (THP). Pomiń moc indywidualną i moc oddziału.",
+
 "zh-CN":"使用英雄总战力（THP），而非单个战力或小队战力。从英雄总战力排名中复制该数值。",
 "zh-TW":"使用英雄總戰力（THP），而非單個戰力或小隊戰力。從英雄總戰力排名中複製該數值。",
 

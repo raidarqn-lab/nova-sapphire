@@ -1,5 +1,6 @@
 // Same fixed UTC−2 as the leadership hub. IANA Etc/GMT signs are reversed.
-const labels={
+const labels={pl:["Czas serwera","Czas lokalny"],
+
  en:['Server time','Local time'],fr:['Heure serveur','Heure locale'],
  de:['Serverzeit','Ortszeit'],es:['Hora del servidor','Hora local'],
  pt:['Hora do servidor','Hora local'],vi:['Giờ máy chủ','Giờ địa phương'],

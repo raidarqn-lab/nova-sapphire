@@ -1,5 +1,6 @@
 // The existing Passport dictionary provides sign-in labels, messages and reset guidance.
-const controls = {
+const controls = {pl:["Potrzebujesz pomocy przy logowaniu?", "Pokaż hasło", "Ukryj hasło"],
+
  en:['Need help signing in?', 'Show password', 'Hide password'],
  ar:['هل تحتاج إلى مساعدة في تسجيل الدخول؟', 'إظهار كلمة المرور', 'إخفاء كلمة المرور'],
  fr:['Besoin d’aide pour vous connecter ?', 'Afficher le mot de passe', 'Masquer le mot de passe'],

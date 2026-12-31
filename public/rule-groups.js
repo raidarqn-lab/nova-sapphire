@@ -1,6 +1,7 @@
 import {searchCopy,searchEntries} from './passport-search.js';
 
-const labels={
+const labels={pl:["Cele tygodniowe","Bitwy i gotowość","Członkostwo i działalność","Standardy zespołu","Więcej zasad","Zasady sojuszu poszukiwań"],
+
  en:['Weekly goals','Battles & readiness','Membership & activity','Team standards','More rules','Search alliance rules'],
  fr:['Objectifs de la semaine','Combats et préparation','Adhésion et activité','Vie de l’équipe','Autres règles','Rechercher dans les règles'],
  de:['Wochenziele','Kämpfe und Vorbereitung','Mitgliedschaft und Aktivität','Miteinander','Weitere Regeln','Allianzregeln durchsuchen'],

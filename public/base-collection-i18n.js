@@ -1,5 +1,6 @@
 const keys=['title','help','spotlight','question','benefit','yes','no','unknown','browse','search','selected','none','other','otherHelp','empty','notReported','saved','source','unavailable'];
-const rows={
+const rows={pl:["Moja kolekcja baz", "Z których skórek baz możesz teraz korzystać?", "SEZON 5 · WYRÓŻNIONA BAZA", "Czy masz bazę z indykiem?", "Ta skórka zapewnia specjalne bonusy w sezonie 5. Sprawdź aktywne efekty we wzmocnieniach sezonowych w grze.", "Mam", "Jeszcze nie", "Nie wiem", "Pozostałe skórki baz", "Szukaj bazy według nazwy…", "Wybrano: {n}", "Nie mam innych skórek baz", "Inne lub niestandardowe skórki baz", "Brakuje skórki? Wpisz jej nazwę. Uwzględnij tylko skórki stałe i aktywne skórki tymczasowe.", "Nie znaleziono pasujących baz.", "Jeszcze nie zgłoszono", "Ostatnia aktualizacja {date}", "Grafiki i nazwy baz", "Kolekcja baz jest chwilowo niedostępna. Nadal możesz zapisać pozostałe dane paszportu."],
+
 "zh-CN":[
   "我的基础收藏",
   "现在可以使用哪些基础皮肤？",

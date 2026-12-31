@@ -7,7 +7,8 @@ import {avatarInitials} from './passport-summary.js?v=zh-1';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
 
-const words={
+const words={pl:"Przygotowania do sezonu 5|Ogłoszenia o sojuszu|Wszystkie wiadomości|Przypięte|Wszystkie etykiety|Kopiuj|Kopiowane|Starsze wiadomości|Pokaż mniej|Czytaj więcej|Nie ma tu jeszcze wiadomości.|Spróbuj ponownie|Zdjęcia niedostępne|Edytowany|Członek sojuszu",
+
  en:'Season 5 prep|Alliance announcements|All messages|Pinned|All labels|Copy|Copied|Older messages|Show less|Read more|No messages here yet|Try again|Photos unavailable|Edited|Alliance member',
  es:'Preparación T5|Anuncios de la alianza|Todos|Fijados|Todas las etiquetas|Copiar|Copiado|Mensajes anteriores|Ver menos|Leer más|Aún no hay mensajes|Reintentar|Fotos no disponibles|Editado|Miembro de la alianza',
  fr:'Préparation S5|Annonces de l’alliance|Tous|Épinglés|Toutes les étiquettes|Copier|Copié|Messages précédents|Réduire|Lire la suite|Aucun message|Réessayer|Photos indisponibles|Modifié|Membre de l’alliance',
@@ -20,13 +21,15 @@ const words={
  'zh-CN':'第5赛季备战|联盟公告|全部|置顶|所有标签|复制|已复制|更早的消息|收起|展开|暂无消息|重试|照片暂不可用|已编辑|联盟成员',
  'zh-TW':'第5賽季備戰|聯盟公告|全部|置頂|所有標籤|複製|已複製|更早的訊息|收起|展開|暫無訊息|重試|相片暫時無法使用|已編輯|聯盟成員'
 };
-const searchLabels={
+const searchLabels={pl:"Wyszukaj wiadomości wczytane",
+
  en:'Search loaded messages',fr:'Chercher dans les messages chargés',es:'Buscar en mensajes cargados',
  pt:'Buscar nas mensagens carregadas',de:'Geladene Nachrichten suchen',id:'Cari di pesan yang dimuat',
  vi:'Tìm trong tin nhắn đã tải',ar:'بحث في الرسائل المحمّلة',ko:'불러온 메시지 검색',
  'zh-CN':'搜索已加载的消息','zh-TW':'搜尋已載入的訊息'
 };
-const membership={
+const membership={pl:"Zaloguj się z aktywnym członkiem NvSP lub kontem kierownictwa, aby przeczytać ogłoszenia.",
+
  en:'Sign in with an active NvSP member or leadership account to read announcements.',
  es:'Inicia sesión con una cuenta activa de miembro o líder de NvSP para ver los anuncios.',
  fr:'Connectez-vous avec un compte actif de membre ou de responsable NvSP pour lire les annonces.',
@@ -48,7 +51,8 @@ function btn(text,run){
 }
 // A fixed Academy destination for one approved post. No member text, raw
 // reference or profile data is included in the link or the public guide.
-const factoryLabels={
+const factoryLabels={pl:"Fabryki kawy · Ulepszenie zamówienia",
+
  "en": "Coffee factories · Upgrade order",
  "de": "Kaffeefabriken · Ausbaureihenfolge",
  "ar": "مصانع القهوة · ترتيب الترقية",

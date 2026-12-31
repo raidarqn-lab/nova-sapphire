@@ -1,5 +1,6 @@
 // Off, on, coverage, verification, send instructions, activity visibility.
-export const digSettings={
+export const digSettings={pl:["Wył.", "Wł.", "Otrzymuj powiadomienia @dig o wykopaliskach zwykłych i dronowych.", "Wybierz Wł. i zweryfikuj konto Discord, aby dołączyć do grupy.", "Wpisz @dig, wybierz dig z listy i wyślij samą wzmiankę.", "Dowództwo Sapphire widzi liczbę Twoich powiadomień i ostatnie zgłoszenia."],
+
  en:['Off','On','Get @dig alerts for regular and drone digs.','Choose On and verify your Discord account to join the group.','Type @dig, select dig from the list and send just the mention.','Sapphire leaders can see your alert count and recent alerts.'],
  fr:['Non','Oui','Reçois les alertes @dig pour les fouilles classiques et par drone.','Choisis Oui et confirme ton compte Discord pour rejoindre le groupe.','Tape @dig, sélectionne dig dans la liste et envoie la mention seule.','Les responsables de Sapphire voient le nombre et le détail de tes dernières alertes.'],
  de:['Aus','Ein','Erhalte @dig für normale Grabungen und Drohnengrabungen.','Wähle „Ein“ und bestätige dein Discord-Konto, um beizutreten.','Tippe @dig ein, wähle dig aus der Liste und sende nur die Erwähnung.','Die Sapphire-Leitung sieht die Anzahl deiner Alarme und deine letzten Meldungen.'],

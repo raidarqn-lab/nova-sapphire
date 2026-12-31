@@ -12,14 +12,16 @@ export const sectionFor=kind=>Object.keys(sections).find(name=>sections[name].ki
 export const sectionRoute=hash=>Object.keys(sections).find(name=>sections[name].hash===hash);
 export const sectionNames=lang=>({weekly:copy(lang)[6],performance:copy(lang)[0],trains:categoryName('trains',lang)});
 
-export const absenceTab={
+export const absenceTab={pl:"Nieobecności",
+
  en:'Absences',fr:'Absences',es:'Ausencias',pt:'Ausências',de:'Abwesenheit',id:'Izin',vi:'Nghỉ phép',
  ko:'부재',ar:'الغياب','zh-CN':'休假','zh-TW':'休假'
 };
 
 // Alliance Hub glossary. Siege and Street Rush use the reviewed game terms
 // zombieRush_title_01 and activity_parkour_name. Indonesian uses local copy.
-const activities={
+const activities={pl:["Straż Marszałka","Oblężenie zombie","Uliczny pęd"],
+
  en:['Marshall’s Guard','Zombie Siege','Street Rush'],
  id:['Penjaga Marshall','Pengepungan Zombi','Street Rush'],
  'ar':["حارس مارشال", "حصار الزومبي", "سباق الشارع"],

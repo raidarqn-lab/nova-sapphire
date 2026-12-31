@@ -1,5 +1,6 @@
 const keys=['squads','coupons','bases','profession','alts','availability','discord','account','absence','temporary'];
-const rows={
+const rows={pl:"Oddziały|Kupony i prezenty premium|Skórki baz|Profesja i język|Konto główne i dodatkowe|Dostępność|Discord i powiadomienia|Dane konta|Zgłoś urlop lub nieobecność|Używasz hasła tymczasowego. Zmień je w sekcji Dane gracza → Dane konta.",
+
  en:'Squads|Coupons & Premium Gifts|Base Skins|Profession & Language|Main Account & Alts|Availability|Discord & Related Alerts|Account Details|Report Vacation/Absence|You are using a temporary password. Change it under Player Details → Account Details.',
  fr:'Escouades|Coupons et cadeaux premium|Apparences de base|Profession et langue|Compte principal et secondaires|Disponibilités|Discord et alertes associées|Détails du compte|Signaler des vacances / une absence|Vous utilisez un mot de passe temporaire. Modifiez-le dans Détails du joueur → Détails du compte.',
  de:'Trupps|Coupons und Premiumgeschenke|Basis-Skins|Beruf und Sprache|Hauptkonto und Zweitkonten|Verfügbarkeit|Discord und Benachrichtigungen|Kontodetails|Urlaub / Abwesenheit melden|Du verwendest ein temporäres Passwort. Ändere es unter Spielerdetails → Kontodetails.',

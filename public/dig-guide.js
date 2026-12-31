@@ -1,5 +1,6 @@
 // Join and leave, send a group alert, dismiss, open settings.
-export const guideCopy={
+export const guideCopy={pl:["Dołącz do Nova Family, włącz powiadomienia o wykopaliskach w sekcji Dane gracza i zweryfikuj konto Discord. Otrzymasz powiadomienia o wykopaliskach zwykłych i dronowych. Wyłącz je, aby opuścić grupę.", "Na kanale #dig-alerts wpisz @dig, wybierz aplikację dig i wyślij samą wzmiankę. Bot powiadomi grupę jeden raz w 11 językach.", "Rozumiem", "Ustawienia wykopalisk"],
+
  "en": [
   "Join Nova Family, then turn on Dig alerts in Player Details and verify Discord. You’ll get alerts for regular and drone digs. Turn it off to leave the group.",
   "Found a dig in the game? In #dig-alerts, type @dig, select the dig app and send just the mention. The bot alerts the group once in 11 languages.",

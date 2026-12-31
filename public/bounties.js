@@ -8,27 +8,27 @@ import {mountMemberBountyInput} from './member-bounty-input.js?v=receipt-2026092
 import {bountyConnection} from './nova-bounty-config.js';
 import {memberAuth} from './member-session.js?v=manual-20261023';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
-const langs=['en','fr','es','pt','vi','ko','de'];
+const langs=['en','fr','es','pt','vi','ko','de',"pl"];
 const labels={
- bounties:['Bounty Blitz','Bounty Blitz','Bounty Blitz','Bounty Blitz','Bounty Blitz','Bounty Blitz','Bounty Blitz'],
- intro:['Help Nova collect the full picture.','Aidez Nova à réunir toutes les informations.','Ayuda a Nova a reunir toda la información.','Ajude a Nova a reunir todas as informações.','Giúp Nova thu thập đầy đủ thông tin.','Nova가 전체 정보를 모을 수 있도록 도와주세요.','Hilf Nova, alle Informationen zu sammeln.'],
- demo:['Demo bounties · Submissions and points are simulated.','Primes démo · Envois et points simulés.','Recompensas de demo · Envíos y puntos simulados.','Recompensas de demonstração · Envios e pontos simulados.','Nhiệm vụ mẫu · Lượt gửi và điểm được mô phỏng.','데모 현상금 · 제출과 포인트는 모의입니다.','Demo-Aufträge · Einreichungen und Punkte sind simuliert.'],
- history:['My submissions','Mes envois','Mis envíos','Meus envios','Lượt gửi của tôi','내 제출 내역','Meine Einreichungen'],
- days:['View upcoming bounties by day','Voir les primes à venir par jour','Ver recompensas próximas por día','Ver próximas recompensas por dia','Xem nhiệm vụ sắp tới theo ngày','요일별 예정 현상금 보기','Kommende Aufträge nach Tag ansehen'],
- title:['Bounty','Prime','Recompensa','Recompensa','Nhiệm vụ','현상금','Auftrag'],
- opens:['Opens','Ouverture','Abre','Abre','Mở','시작','Beginn'],
- closes:['Closes','Clôture','Cierra','Fecha','Đóng','종료','Ende'],
- status:['Status','Statut','Estado','Status','Trạng thái','상태','Status'],
- submitted:['Submitted','Envoyé','Enviado','Enviado','Đã gửi','제출일','Eingereicht'],
- approved:['Approved','Approuvé','Aprobado','Aprovado','Đã duyệt','승인일','Genehmigt'],
- rejected:['Rejected','Rejeté','Rechazado','Rejeitado','Từ chối','거절일','Abgelehnt'],
- reason:['Reason','Motif','Motivo','Motivo','Lý do','사유','Grund'],
- reward:['Weekly reward: the alliance train','Récompense hebdomadaire : le train','Premio semanal: el tren de la alianza','Prêmio semanal: trem da aliança','Thưởng tuần: tàu liên minh','주간 보상: 연맹 열차','Wochenbelohnung: Allianzzug'],
- rule:['Highest bounty points accepted by leadership this week wins.','Le plus de points validés cette semaine gagne.','Gana quien tenga más puntos aprobados esta semana.','Vence quem tiver mais pontos aprovados nesta semana.','Người có nhiều điểm được lãnh đạo duyệt nhất tuần sẽ thắng.','이번 주 지도부 승인 현상금 포인트가 가장 높은 사람이 승리합니다.','Die meisten diese Woche genehmigten Auftragspunkte gewinnen.'],
- empty:['No submissions yet.','Aucun envoi.','Aún no hay envíos.','Nenhum envio ainda.','Chưa có lượt gửi.','아직 제출 내역이 없습니다.','Noch keine Einreichungen.'],
- sample:['Sample standings','Classement fictif','Clasificación de ejemplo','Classificação de exemplo','Xếp hạng mẫu','예시 순위','Beispielrangliste'],
- times:["Daily VS uploads open at the next reset for 24 hours. Server midnight is 7:00 p.m. Pacific. Donations: weekly totals, 35,000 minimum per player.", "Les dépôts VS ouvrent à la réinitialisation suivante pour 24 heures. Minuit serveur correspond à 19 h, heure du Pacifique. Dons : total hebdomadaire, minimum 35 000 par joueur.", "Los envíos VS abren en el siguiente reinicio durante 24 horas. Medianoche del servidor corresponde a las 19:00 del Pacífico. Donaciones: total semanal, mínimo 35.000 por jugador.", "Os envios VS abrem na próxima reinicialização por 24 horas. Meia-noite do servidor corresponde às 19h do Pacífico. Doações: total semanal, mínimo 35.000 por jogador.", "Nộp VS mở từ lần đặt lại tiếp theo trong 24 giờ. 00:00 máy chủ tương ứng 19:00 giờ Thái Bình Dương. Đóng góp: tổng tuần, tối thiểu 35.000 mỗi người.", "일일 VS 제출은 다음 초기화부터 24시간 동안 열립니다. 서버 자정은 태평양 시간 오후 7시입니다. 기부: 주간 합계, 플레이어당 최소 35,000점.", "Tägliche VS-Uploads öffnen beim nächsten Reset für 24 Stunden. Server-Mitternacht entspricht 19 Uhr Pazifikzeit. Spenden: Wochensumme, mindestens 35.000 pro Spieler."],
- noStandings:['Awaiting approved contributions for this week.','En attente des contributions validées cette semaine.','Esperando contribuciones aprobadas esta semana.','Aguardando contribuições aprovadas nesta semana.','Đang chờ đóng góp được duyệt tuần này.','이번 주 승인된 기여를 기다리는 중입니다.','Warte auf genehmigte Beiträge dieser Woche.']
+ bounties:['Bounty Blitz','Bounty Blitz','Bounty Blitz','Bounty Blitz','Bounty Blitz','Bounty Blitz','Bounty Blitz',"Szturm po nagrody"],
+ intro:['Help Nova collect the full picture.','Aidez Nova à réunir toutes les informations.','Ayuda a Nova a reunir toda la información.','Ajude a Nova a reunir todas as informações.','Giúp Nova thu thập đầy đủ thông tin.','Nova가 전체 정보를 모을 수 있도록 도와주세요.','Hilf Nova, alle Informationen zu sammeln.',"Pomoc Nova zebrać pełny obraz."],
+ demo:['Demo bounties · Submissions and points are simulated.','Primes démo · Envois et points simulés.','Recompensas de demo · Envíos y puntos simulados.','Recompensas de demonstração · Envios e pontos simulados.','Nhiệm vụ mẫu · Lượt gửi và điểm được mô phỏng.','데모 현상금 · 제출과 포인트는 모의입니다.','Demo-Aufträge · Einreichungen und Punkte sind simuliert.',"Demo bounties · Zgłoszenia i punkty są symulowane."],
+ history:['My submissions','Mes envois','Mis envíos','Meus envios','Lượt gửi của tôi','내 제출 내역','Meine Einreichungen',"Moje zgłoszenia"],
+ days:['View upcoming bounties by day','Voir les primes à venir par jour','Ver recompensas próximas por día','Ver próximas recompensas por dia','Xem nhiệm vụ sắp tới theo ngày','요일별 예정 현상금 보기','Kommende Aufträge nach Tag ansehen',"Zobacz nadchodzące bonusy w dzień"],
+ title:['Bounty','Prime','Recompensa','Recompensa','Nhiệm vụ','현상금','Auftrag',"Bounty"],
+ opens:['Opens','Ouverture','Abre','Abre','Mở','시작','Beginn',"Otwiera"],
+ closes:['Closes','Clôture','Cierra','Fecha','Đóng','종료','Ende',"Zamknięcia"],
+ status:['Status','Statut','Estado','Status','Trạng thái','상태','Status',"Status"],
+ submitted:['Submitted','Envoyé','Enviado','Enviado','Đã gửi','제출일','Eingereicht',"Przesłano"],
+ approved:['Approved','Approuvé','Aprobado','Aprovado','Đã duyệt','승인일','Genehmigt',"Zatwierdzono"],
+ rejected:['Rejected','Rejeté','Rechazado','Rejeitado','Từ chối','거절일','Abgelehnt',"Odrzucono"],
+ reason:['Reason','Motif','Motivo','Motivo','Lý do','사유','Grund',"Uzasadnienie"],
+ reward:['Weekly reward: the alliance train','Récompense hebdomadaire : le train','Premio semanal: el tren de la alianza','Prêmio semanal: trem da aliança','Thưởng tuần: tàu liên minh','주간 보상: 연맹 열차','Wochenbelohnung: Allianzzug',"Cotygodniowa nagroda: pociąg sojuszu"],
+ rule:['Highest bounty points accepted by leadership this week wins.','Le plus de points validés cette semaine gagne.','Gana quien tenga más puntos aprobados esta semana.','Vence quem tiver mais pontos aprovados nesta semana.','Người có nhiều điểm được lãnh đạo duyệt nhất tuần sẽ thắng.','이번 주 지도부 승인 현상금 포인트가 가장 높은 사람이 승리합니다.','Die meisten diese Woche genehmigten Auftragspunkte gewinnen.',"Najwyższe punkty nagród przyjęte przez przywództwo w tym tygodniu wygrywa."],
+ empty:['No submissions yet.','Aucun envoi.','Aún no hay envíos.','Nenhum envio ainda.','Chưa có lượt gửi.','아직 제출 내역이 없습니다.','Noch keine Einreichungen.',"Nie ma jeszcze żadnych uwag."],
+ sample:['Sample standings','Classement fictif','Clasificación de ejemplo','Classificação de exemplo','Xếp hạng mẫu','예시 순위','Beispielrangliste',"Podkłady próbek"],
+ times:["Daily VS uploads open at the next reset for 24 hours. Server midnight is 7:00 p.m. Pacific. Donations: weekly totals, 35,000 minimum per player.", "Les dépôts VS ouvrent à la réinitialisation suivante pour 24 heures. Minuit serveur correspond à 19 h, heure du Pacifique. Dons : total hebdomadaire, minimum 35 000 par joueur.", "Los envíos VS abren en el siguiente reinicio durante 24 horas. Medianoche del servidor corresponde a las 19:00 del Pacífico. Donaciones: total semanal, mínimo 35.000 por jugador.", "Os envios VS abrem na próxima reinicialização por 24 horas. Meia-noite do servidor corresponde às 19h do Pacífico. Doações: total semanal, mínimo 35.000 por jogador.", "Nộp VS mở từ lần đặt lại tiếp theo trong 24 giờ. 00:00 máy chủ tương ứng 19:00 giờ Thái Bình Dương. Đóng góp: tổng tuần, tối thiểu 35.000 mỗi người.", "일일 VS 제출은 다음 초기화부터 24시간 동안 열립니다. 서버 자정은 태평양 시간 오후 7시입니다. 기부: 주간 합계, 플레이어당 최소 35,000점.", "Tägliche VS-Uploads öffnen beim nächsten Reset für 24 Stunden. Server-Mitternacht entspricht 19 Uhr Pazifikzeit. Spenden: Wochensumme, mindestens 35.000 pro Spieler.","Daily VS uploads otwarty przy następnym resecie na 24 godziny. Server północ 7: 00 po południu Pacific. Darowizny: cotygodniowe sumy, 35,000 minimum na gracza."],
+ noStandings:['Awaiting approved contributions for this week.','En attente des contributions validées cette semaine.','Esperando contribuciones aprobadas esta semana.','Aguardando contribuições aprovadas nesta semana.','Đang chờ đóng góp được duyệt tuần này.','이번 주 승인된 기여를 기다리는 중입니다.','Warte auf genehmigte Beiträge dieser Woche.',"Oczekiwanie na zatwierdzone składki na ten tydzień."]
 };
 export const bountyLabel=lang=>labels.bounties[langs.indexOf(lang)]||labels.bounties[0];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

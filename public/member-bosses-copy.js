@@ -6,7 +6,8 @@ import {eventLabels} from './member-events-copy.js';
 // Match the Hub's Code Boss and Rampage Bosses labels. "Event" is a recorded
 // overall board, never the sum of the individual damage snapshots shown here.
 const keys = 'boss rampage damage target event history query source tool mail notice'.split(' ');
-const words = {
+const words = {pl:"Boss z kodem|Wściekły boss|Obrażenia|Boss|Ranking wydarzenia|Historia obrażeń|Szukaj według daty, miejsca lub obrażeń|Źródło|Ranking serwera|Poczta|Każdy pomiar pokazuje zapisane w danej chwili obrażenia. Nie sumujemy pomiarów.",
+
   en:'Code Boss|Rampage Bosses|Damage|Boss|Event ranking|Damage history|Search date, rank or damage|Source|Server ranking|Mail|Each reading shows your recorded damage at that time. Readings are not added together.',
   fr:'Boss de code|Boss Déchaînés|Dégâts|Boss|Classement de l’événement|Historique des dégâts|Date, rang ou dégâts|Source|Classement du serveur|Courrier|Chaque relevé indique vos dégâts à cet instant. Les relevés ne se cumulent pas.',
   de:'Code-Boss|Amok-Bosse|Schaden|Boss|Eventrangliste|Schadensverlauf|Datum, Rang oder Schaden suchen|Quelle|Serverrangliste|Post|Jede Messung zeigt deinen Schaden zu diesem Zeitpunkt. Die Messwerte werden nicht addiert.',

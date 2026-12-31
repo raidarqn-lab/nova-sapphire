@@ -16,7 +16,7 @@ function server({cooldown=14,rules=publication,guides=bundle,failed=[]}={}){retu
  return {ok:!failed.includes(key),json:async()=>key==='guides'?guides:key==='general'?rules:{cooldownDays:cooldown}};
  };}
 test('members read the current publication, never drafts or bundled copies',async()=>{
- const before=await loadPublishedRules(server());assert.deepEqual(before.general,{translations:general.translations});assert.ok(!JSON.stringify(before).includes('PRIVATE_DRAFT'));
+ const before=await loadPublishedRules(server());assert.deepEqual(before.general,{translations:{...general.translations,pl:general.translations.en}});assert.ok(!JSON.stringify(before).includes('PRIVATE_DRAFT'));
  const changed=structuredClone(publication);changed.published.translations.en.guidelines='## Newly published rule\n- Current guidance.';
  const after=await loadPublishedRules(server({rules:changed,cooldown:21}));
  assert.match(after.general.translations.en.guidelines,/Newly published/);
@@ -69,4 +69,16 @@ test('the public chart uses only published guides and settings and picks up chan
  changed.translations.en.train+='\n- Newly published train rule.';
  assert.match(await read(5,changed),/5 days[\s\S]*Newly published train rule/);
  assert.equal(requests.length,4);
+});
+
+test('Polish rules follow published changes independently of drafts',()=>{
+ const rules=structuredClone(publication);
+ const pl={introduction:'Witaj',guidelines:'## Zasady'};
+ rules.draft.translations.pl=pl;
+ assert.deepEqual(validateGeneral(rules).translations.pl,general.translations.en);
+ rules.published.translations.pl=pl;
+ assert.deepEqual(validateGeneral(rules).translations.pl,pl);
+ const guides=structuredClone(bundle);
+ guides.translations.pl={train:'## Pociągi\nPrzerwa wynosi {cooldownDays} dni.',pvp:'## Zapisy'};
+ assert.match(guideCopy(validateGuides(guides),{cooldownDays:21}).pl.train,/21 dni/);
 });

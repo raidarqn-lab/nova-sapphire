@@ -1,5 +1,10 @@
 // Passport plausibility warnings and the monthly update reminder. {value} = entered, {expected} = estimate.
-export const powerCheckCopy={
+export const powerCheckCopy={pl:{squadHigh:"Twoja najsilniejsza drużyna ({value}) jest znacznie powyżej szacunków około {expected}. Proszę sprawdzić, czy Twój wpis jest poprawny. Spodziewamy się niższej liczby.",
+ squadLow:"Twoja najsilniejsza drużyna ({value}) jest znacznie poniżej szacunków około {expected}. Proszę sprawdzić, czy Twój wpis jest poprawny. Spodziewamy się wyższej liczby.",
+ thpHigh:"Twoja całkowita moc bohatera ({value}) jest znacznie powyżej szacunków około {expected}. Proszę sprawdzić, czy Twój wpis jest poprawny. Spodziewamy się niższej liczby.",
+ thpLow:"Twoja całkowita moc bohatera ({value}) jest znacznie poniżej szacunków około {expected}. Proszę sprawdzić, czy Twój wpis jest poprawny. Spodziewamy się wyższej liczby.",
+ sure:"Jeśli jesteś pewien, że jest poprawny, nadal możesz zapisać.",saveCheck:"Proszę sprawdzić wartości zaznaczone na czerwono. Czy na pewno są poprawne? Jeśli tak, naciśnij Zapisz ponownie.",staleTitle:"Proszę zaktualizować swój paszport",staleText:"Twoje moce drużyny, Total Hero Power i kupony zostały ostatnio zapisane ponad 30 dni temu. Proszę wprowadzić swoje obecne wartości i zapisać, nawet jeśli nic się nie zmieniło.",staleAction:"Aktualizuj",later:"Później"},
+
 en:{squadHigh:'Your strongest squad ({value}) is far above the estimate of about {expected}. Please check that your entry is correct. We would expect a lower number.',
  squadLow:'Your strongest squad ({value}) is far below the estimate of about {expected}. Please check that your entry is correct. We would expect a higher number.',
  thpHigh:'Your Total Hero Power ({value}) is far above the estimate of about {expected}. Please check that your entry is correct. We would expect a lower number.',

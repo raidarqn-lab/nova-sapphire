@@ -3,7 +3,8 @@ import {overviewSearch} from './member-overview.js';
 import {briefCopy} from './passport-briefing.js?v=dashboard-1';
 import {el,button} from './member-ui.js';
 
-const labels={
+const labels={pl:["Podsumowanie dnia","Ulubione","Statystyki gracza"],
+
  en:['Daily brief','Favourites','Player stats'],
  fr:['Point du jour','Favoris','Statistiques du joueur'],
  es:['Resumen del día','Favoritos','Estadísticas del jugador'],

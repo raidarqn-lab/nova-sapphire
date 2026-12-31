@@ -6,7 +6,8 @@ import {trainLabels} from './member-trains-copy.js';
 import {memberPoster,posterText} from './night-express.mjs?v=swaps-1';
 import {trainPortrait,trainPhotoSource,setTrainPhoto} from './train-portrait.js?v=rail-1';
 
-const messages={
+const messages={pl:"Brak przydziału|Ten tydzień",
+
  en:'Not assigned|This week',fr:'Non attribué|Cette semaine',es:'Sin asignar|Esta semana',
  pt:'Não atribuído|Esta semana',de:'Nicht vergeben|Diese Woche',id:'Belum ditugaskan|Minggu ini',
  vi:'Chưa phân công|Tuần này',ko:'미배정|이번 주',ar:'غير معيّن|هذا الأسبوع',

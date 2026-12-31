@@ -20,7 +20,8 @@ export function mountPassportAvatar(root){
  }};
 }
 
-export const couponActionCopy={
+export const couponActionCopy={pl:"Aktualizacja salda",
+
 "zh-CN":"更新余额",
 "zh-TW":"更新餘額",
 id:'Perbarui saldo',en:'Update balance',fr:'Mettre à jour le solde',de:'Guthaben aktualisieren',es:'Actualizar saldo',pt:'Atualizar saldo',vi:'Cập nhật số dư',ko:'잔액 업데이트',ar:'تحديث الرصيد'};

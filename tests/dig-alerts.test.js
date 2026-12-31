@@ -10,14 +10,14 @@ const state='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const env={DISCORD_CLIENT_ID:'100000000000000003',DISCORD_CLIENT_SECRET:'example',DISCORD_BOT_TOKEN:'test-only',DISCORD_DIG_ROLE_ID:role,
  SUPABASE_URL:'https://example.test',SUPABASE_SERVICE_ROLE_KEY:'simulated'};
 const run=(handler,payload)=>handler(new Request('https://example.test/',{method:'POST',headers:{origin:'https://nova.join1616.com'},body:JSON.stringify(payload)}));
-test('all eleven locales distinguish Off and On and explain how to join and send',()=>{
+test('all locales distinguish Off and On and explain how to join and send',()=>{
  assert.deepEqual(Object.keys(digSettings).sort(),Object.keys(languages).sort());
  for(const [off,on,coverage,verify,send,privacy] of Object.values(digSettings)){
   assert(off&&on&&off!==on);
   assert(coverage.includes('@dig')&&verify.includes('Discord')&&send.includes('@dig')&&privacy);
  }
  const labels=Object.keys(languages).map(lang=>{setLocale(lang);return digLabel();});
- assert.equal(labels.length,11);assert.ok(labels.every(Boolean));
+ assert.equal(labels.length,12);assert.ok(labels.every(Boolean));
  setLocale('en');
 });
 test('account linking uses the OAuth profile and checks Nova Family membership',async()=>{

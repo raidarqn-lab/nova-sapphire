@@ -4,7 +4,8 @@ import {helpText} from './passport-help-copy.js?v=zh-1';
 import {posterLabels} from './night-express.mjs?v=swaps-1';
 import {stormLabels} from './passport-storms.js?v=lineups-1';
 
-const copy={
+const copy={pl:"Pary Win Win|Szukaj jednego z graczy|Brak aktywnych par",
+
  en:'Win Win matches|Search either player|No active matches yet',
  fr:'Binômes Win Win|Rechercher un des deux joueurs|Aucun binôme actif',
  de:'Win Win-Teams|Nach einem der beiden Spieler suchen|Noch keine aktiven Teams',

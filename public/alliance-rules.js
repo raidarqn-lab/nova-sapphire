@@ -32,7 +32,8 @@ const heading=text=>text.replace(/^\d+\.\s*/,'');
 const sectionId=(topic,i)=>'rules-'+topic+'-'+(i+1);
 
 // Only explanatory captions live here. Thresholds come from the published guide.
-const levelNotes={
+const levelNotes={pl:["Minimalny poziom dla twojej kwatery głównej.","Dotyczy inżynierów i przywódców wojennych."],
+
  en:['Minimum level for your headquarters.','Applies to Engineers and War Leaders.'],
  fr:['Niveau minimum du quartier général.','Pour les ingénieurs et les chefs de guerre.'],
  de:['Mindeststufe für dein Hauptquartier.','Gilt für Ingenieure und Kriegsführer.'],
@@ -85,7 +86,8 @@ export function stormPlan(sections){
  return {index,days,notes:lines.filter(l=>!l.startsWith('|'))};
 }
 
-const absenceActions={
+const absenceActions={pl:"Zgłoś brak",
+
  en:'Report an absence',fr:'Signaler une absence',de:'Abwesenheit melden',
  es:'Avisar de una ausencia',pt:'Informar ausência',id:'Laporkan ketidakhadiran',
  vi:'Báo vắng mặt',ar:'الإبلاغ عن غياب',ko:'부재 신고',

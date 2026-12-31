@@ -1,5 +1,6 @@
 // Role badges use only the seat recorded for this particular team.
-const copy={
+const copy={pl:"Składy na ten tydzień|Burza w kanionie|Pustynna burza|Drużyna|Czas serwera|Gracze|Zakończono|Czekamy na kolejne wydarzenie|Godzina do ustalenia|Szukaj w składach|Brak wyników|Czekamy na skład",
+
  en:'This week’s lineups|Canyon Storm|Desert Storm|Team|Server time|Players|Completed|Next event pending|Time pending|Search lineups|No matches|Lineup pending',
  fr:'Équipes de la semaine|Tempête du canyon|Tempête du Désert|Équipe|Heure du serveur|Joueurs|Terminé|Prochain événement à confirmer|Heure à confirmer|Rechercher un joueur|Aucun résultat|Composition à venir',
  es:'Alineaciones de la semana|Tormenta del Cañón|Tormenta del Desierto|Equipo|Hora del servidor|Jugadores|Finalizado|Próximo evento por confirmar|Hora por confirmar|Buscar jugador|Sin resultados|Alineación pendiente',
@@ -19,7 +20,8 @@ const node=(tag,cls,text)=>{
  if(text)n.textContent=text;
  return n;
 };
-const seats={
+const seats={pl:"Wszyscy|Skład podstawowy|Rezerwa|Wstępny przydział",
+
  en:'All|Starter|Sub|Provisional',
  fr:'Tous|Titulaire|Remplaçant|Provisoire',
  es:'Todos|Titular|Suplente|Provisional',

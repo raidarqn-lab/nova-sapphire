@@ -2,7 +2,8 @@ import {posterLabels} from './night-express.mjs?v=leadership-1';
 import {homeCopy} from './passport-home-copy.js?v=1';
 import {stormLabels} from './passport-storms.js?v=lineups-1';
 
-const copy={
+const copy={pl:"Gracze|Sojusze|Serwer|Ty|Szukaj gracza, sojuszu lub serwera|Brak rankingów z wysyłania|Twoje wyniki",
+
  en:'Players|Alliances|Server|You|Search player, alliance or server|Ranks missing from the upload|Your results',
  fr:'Joueurs|Alliances|Serveur|Vous|Rechercher un joueur, une alliance ou un serveur|Rangs absents de l’import|Vos résultats',
  es:'Jugadores|Alianzas|Servidor|Tú|Buscar jugador, alianza o servidor|Puestos que faltan en la carga|Tus resultados',
