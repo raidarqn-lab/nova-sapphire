@@ -1,6 +1,6 @@
 import {mountTheme} from './member-theme.js';
 import {loginMember} from './member-session.js?v=manual-20261023';
-import {t,locale,mountLanguage,errorText} from './intake-i18n.js?v=languages-1221';
+import {t,locale,mountLanguage,errorText} from './intake-i18n.js?v=game-language-1';
 import {loginControls} from './login-copy.js?v=station-2';
 
 mountTheme();

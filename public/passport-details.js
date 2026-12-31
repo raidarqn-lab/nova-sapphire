@@ -5,7 +5,7 @@ import {helpText} from './passport-help-copy.js?v=zh-1';
 import {mountBaseCollection} from './base-collection.js?v=zh-1';
 import {mountTotalHeroPower} from './thp-field.js?v=details-1';
 import {mountPlanning} from './member-planning.js?v=details-1';
-import {t,locale,translate,languages,errorText} from './intake-i18n.js?v=stacked-2';
+import {t,locale,translate,playerLanguageName,errorText} from './intake-i18n.js?v=stacked-2';
 import {readLabels} from './brief-status.js';
 import {denied} from './passport-reads.js';
 import {mountPlayerDetails} from './player-details.js?v=3';
@@ -35,7 +35,6 @@ for(const [id,key] of [['details-squads','squads'],['details-coupons','coupons']
 }
 $('base-collection').open=false;
 if(!profile().current)for(const name of ['totalHeroPower','coupons','profession'])form.elements[name].closest('details').open=true;
-for(const [code,name] of Object.entries(languages)){const option=document.createElement('option');option.value=code;option.textContent=name;option.lang=code;$('preferred-language').append(option);}
 for(let i=1;i<=4;i++){const row=document.createElement('div');row.className='squad-row';row.id='squad-'+i;row.innerHTML=`<div class="squad-number"><bdi data-squad-label="${i}"></bdi></div><label><span data-i18n="type"></span><select name="type${i}" required><option value="" data-i18n="chooseType"></option>${['Tank','Aircraft','Missile','Mixed'].map(v=>`<option value="${v}" data-i18n="${v}"></option>`).join('')}</select></label><label><span data-i18n="power"></span><input name="power${i}" type="number" max="999999.999999" required></label>`;$('squads').append(row);
  configureSquadPower(form.elements['power'+i]);
  const power=form.elements['power'+i];power.addEventListener('input',()=>{power.dataset.edited='1';});
@@ -51,7 +50,7 @@ function fill(current){
  const record=profile();$('shared-player-stats').hidden=!record?.sharedStatsSupported;for(const key of ['professionLevel','kills','hqLevel']){const value=current?.[key]??record?.prefill?.[key];form.elements[key].value=key==='kills'&&Number.isSafeInteger(value)?formatWhole(value,locale()):value??'';form.elements[key].disabled=!record?.sharedStatsSupported;}baseCollection.fill(current?.baseCollection,record?.baseCollectionSupported);planning.fill(current?.planning,record?.altMatches);for(let i=1;i<=4;i++){const s=current?.squads?.[i-1];form.elements['type'+i].value=s?.type||'';const power=form.elements['power'+i];
  power.value=s?s.power/1e6:'';
  alignSquadPower(power);
-}form.elements.profession.value=current?.profession||'';form.elements.preferredLanguage.value=current?.preferredLanguage||record?.preferredLanguage||locale();thpField.fill(current?.totalHeroPower??record?.prefill?.totalHeroPower);form.elements.winWinUnlocked.value=current?String(!!current.winWinUnlocked):'';profession();const coupons=current?.coupons??record?.prefill?.coupons;form.elements.coupons.value=Number.isSafeInteger(coupons)?formatWhole(coupons,locale()):'';for(let i=1;i<=4;i++)delete form.elements['power'+i].dataset.edited;$('fourth').checked=!!current?.squads?.[3];fourth();check();}
+}form.elements.profession.value=current?.profession||'';$('preferred-language').value=playerLanguageName(current?.preferredLanguage||record?.preferredLanguage);thpField.fill(current?.totalHeroPower??record?.prefill?.totalHeroPower);form.elements.winWinUnlocked.value=current?String(!!current.winWinUnlocked):'';profession();const coupons=current?.coupons??record?.prefill?.coupons;form.elements.coupons.value=Number.isSafeInteger(coupons)?formatWhole(coupons,locale()):'';for(let i=1;i<=4;i++)delete form.elements['power'+i].dataset.edited;$('fourth').checked=!!current?.squads?.[3];fourth();check();}
 const squadCheck=document.createElement('p'),thpCheck=document.createElement('p'),stale=document.createElement('div');
 for(const node of [squadCheck,thpCheck]){node.className='power-check-warning';node.setAttribute('role','status');node.hidden=true;}
 squadCheck.id='squad-check';thpCheck.id='thp-check';form.elements.totalHeroPower.before(thpCheck);
@@ -161,7 +160,7 @@ form.onsubmit=async e=>{e.preventDefault();const record=profile();if(busy||!reco
  saveCheck.hidden=true;
  const submitted=edits;
  busy=true;$('save').disabled=true;$('dirty').classList.remove('error');$('dirty').textContent=t('saving');
- const data={squads:Array.from({length:4},(_,i)=>i===3&&!$('fourth').checked?null:{type:form.elements['type'+(i+1)].value,power:Math.round(Number(form.elements['power'+(i+1)].value)*1e6)}),profession:form.elements.profession.value,preferredLanguage:form.elements.preferredLanguage.value,totalHeroPower,winWinUnlocked:form.elements.profession.value==='Engineer'&&form.elements.winWinUnlocked.value==='true',coupons,planning:planning.read()};
+ const data={squads:Array.from({length:4},(_,i)=>i===3&&!$('fourth').checked?null:{type:form.elements['type'+(i+1)].value,power:Math.round(Number(form.elements['power'+(i+1)].value)*1e6)}),profession:form.elements.profession.value,totalHeroPower,winWinUnlocked:form.elements.profession.value==='Engineer'&&form.elements.winWinUnlocked.value==='true',coupons,planning:planning.read()};
  if(record.sharedStatsSupported)for(const key of ['professionLevel','hqLevel'])data[key]=form.elements[key].value===''?null:Number(form.elements[key].value);
  if(record.sharedStatsSupported)data.kills=kills;
  const bases=baseCollection.read();if(bases!==undefined)data.baseCollection=bases;

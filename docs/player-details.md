@@ -5,7 +5,7 @@
 1. Check the name and last update at the top. The two amount buttons show the last recorded values. A dash means no value is available. Zero is a recorded balance.
 2. Choose each squad’s type and enter power in millions. For example, enter **52.75** for 52,750,000. Check **I have a fourth squad** only if you use one.
 3. Select the **Total Hero Power** amount to enter the full number from the game ranking. Select **Coupon Store Balance** to update your coupons or premium gifts. You can also search for a field in the member menu.
-4. Open **Base Skins**, **Profession & Language**, **Main Account & Alts** or **Availability** to make other changes. Use your local time zone for availability. The page language and your saved language preference are separate.
+4. Open **Base Skins**, **Profession & Language**, **Main Account & Alts** or **Availability** to make other changes. Use your local time zone for availability. Your preferred language updates automatically from the game. Changing the page language leaves it unchanged.
 5. Choose **Update My Passport**. Review any warning before saving again. Wait for confirmation before leaving. Switching sections keeps your draft in this tab. Reloading or signing out can discard it.
 
 Open **Growth** for previous updates. Save your Passport changes before choosing a Win Win partner, linking Discord for dig alerts or changing sign-in details. Those actions have their own controls.

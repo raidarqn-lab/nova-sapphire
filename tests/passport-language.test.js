@@ -86,3 +86,12 @@ test('sign-in and both Passport imports load the same version of the translation
  const {imports}=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
  for(const version of ['zh-1','stacked-2'])assert.equal(imports['./intake-i18n.js?v='+version],modulePath);
 });
+
+test('Game language includes Polish without adding an unsupported page locale',async()=>{
+ const {playerLanguageName,languages}=await import('../public/intake-i18n.js');
+ for(const code of ['ru','ja','nl','it','tr'])assert.notEqual(playerLanguageName(code),'—');
+ assert.equal(playerLanguageName('pl'),'Polski');
+ assert.equal(Object.hasOwn(languages,'pl'),false);
+ for(const [code,name] of Object.entries(languages))assert.equal(playerLanguageName(code),name);
+ for(const code of [null,'','unknown','constructor'])assert.equal(playerLanguageName(code),'—');
+});
