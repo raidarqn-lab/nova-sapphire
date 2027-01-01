@@ -71,11 +71,14 @@ async function check(browser,width,lang,theme){
   assert.match(await columns.first().locator('.wp-outcome').innerText(),/↑/);
   assert.match(await columns.nth(1).locator('.wp-outcome').innerText(),/↓/);
   assert.match(await columns.nth(3).locator('.wp-outcome').innerText(),/✓/);
-  assert.equal(await at('.wp-warning,.wp-penalty').count(),0,'No eligibility decision is inferred by the chart');
-  assert.equal(await at('.wp-score-alert').count(),2);
+  assert.equal(await at('.wp-penalty').count(),0,'No eligibility decision is inferred by the chart');
+  assert.equal(await at('.wp-warning').count(),2);
+  assert.equal(await at('.wp-warning .wp-signal svg').count(),2);
+  for(const edge of ['::before','::after'])
+   assert.match(await at('.wp-warning').first().evaluate((node,pseudo)=>getComputedStyle(node,pseudo).backgroundImage,edge),/repeating-linear-gradient/);
   if(lang==='en'){
-   assert.match(await at('.wp-score-alert').first().innerText(),/Dec 21.*Save[\s\S]*15,600,000.*15,000,000.*600,000 above maximum/);
-   assert.match(await at('.wp-score-alert').last().innerText(),/Dec 22.*Save[\s\S]*6,800,000.*7,200,000.*400,000 below minimum/);
+   assert.match(await at('.wp-warning').first().innerText(),/Dec 21.*Save[\s\S]*600,000 above maximum[\s\S]*15,600,000.*15,000,000/);
+   assert.match(await at('.wp-warning').last().innerText(),/Dec 22.*Save[\s\S]*400,000 below minimum[\s\S]*6,800,000.*7,200,000/);
   }
   const positions=await columns.evaluateAll(cols=>cols.slice(0,2).map(col=>['.wp-bar','.wp-floor','.wp-cap'].map(sel=>{
    const style=col.querySelector(sel).style;
