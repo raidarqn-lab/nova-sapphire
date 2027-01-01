@@ -22,6 +22,7 @@ await add('b',{},80);await add('c',{claims:[{}]});await add('d',{digTraces:[trac
 await add('e',{label:'Drone dig',senderUid:undefined,sharedBy:'Wrong',digTraces:[{shares:[{atMs:now}]}]});
 const handler=createHandler({DISCORD_CLIENT_ID:'1581889073814044714',DISCORD_DIG_ROLE_ID:role,DISCORD_CLIENT_SECRET:'mock',DISCORD_BOT_TOKEN:'mock',SUPABASE_URL:'https://mock'},async(url,opts)=>{
  if(url.endsWith('/sapphire_dig_alert'))return Response.json({ok:true});
+ if(url.endsWith('/sapphire_scout_live')){const {op,args}=JSON.parse(opts.body);return Response.json((await db.query('select public.sapphire_scout_live($1,$2) result',[op,args])).rows[0].result);}
  if(url.endsWith('/sapphire_scout_wake')){const {op,args}=JSON.parse(opts.body);return Response.json((await db.query('select public.sapphire_scout_wake($1,$2) result',[op,args])).rows[0].result);}
  if(url.endsWith('/sapphire_scout_post')){const {op,args}=JSON.parse(opts.body);return Response.json(await rpc(op,args));}
  if(url.endsWith('/messages?limit=30'))return Response.json([]);
@@ -47,4 +48,23 @@ assert.equal(messages.length,1);
 const wake=()=>handler(new Request('https://mock',{method:'POST',body:JSON.stringify(messages[0].body)}));
 assert.equal((await wake()).status,200);assert.equal(posts.length,4);
 assert.equal((await wake()).status,400);assert.equal(posts.length,4);
+await db.exec(`create table nova_scout_private.devices(id int,enabled boolean,fingerprint text);
+create table nova_scout_private.stats_publishers(device_id int,enabled boolean);
+create table nova_scout_private.leader_sessions(actor text,challenge text,approved_at timestamptz,ended_at timestamptz,expires_at timestamptz);
+create table nova_evidence_private.hub_staff(email text,status text,role text,alliances jsonb);
+insert into nova_evidence_private.hub_staff values('test','active','master','[]');
+insert into nova_scout_private.stats_publishers values(1,true);`);
+await db.exec(await readFile(new URL('../supabase/migrations/20270101222500_scout_live.sql',import.meta.url),'utf8'));
+const {createHash}=await import('node:crypto');
+const hash=v=>createHash('sha256').update(v).digest('hex');
+await db.query('insert into nova_scout_private.devices values(1,true,$1)',[hash('1'.repeat(64))]);
+await db.query("insert into nova_scout_private.leader_sessions values('test',$1,now(),null,now()+interval '1 hour')",[hash('2'.repeat(64))]);
+const direct=(key,age=31000,auth='1')=>handler(new Request('https://mock',{method:'POST',
+ headers:{authorization:'Bearer '+auth.repeat(64)+'.'+'2'.repeat(64)},
+ body:JSON.stringify({live:{ref:key.repeat(64),owner:'Scout Owner',kind:'drone',seen:now,created:now-age}})}));
+assert.equal((await direct('1',31000,'0')).status,400);
+await direct('2',46000);await direct('c');await direct('d');await direct('f');
+assert.equal(posts.length,4);
+assert.equal((await direct('1')).status,200);await direct('1');await add('1');await poll();
+assert.equal(posts.length,5);assert.match(posts.at(-1).content,/Drone dig.*Scout Owner/);
 await db.close();console.log('Scout alerts passed');

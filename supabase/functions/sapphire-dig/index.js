@@ -61,9 +61,9 @@ export function createHandler(env,http=fetch){
   return true;
  }
  const activity=(op,args)=>rpc(op,args,'sapphire_dig_alert');
- async function automatic(){
+ async function automatic(job){
   const jobs=(op,args)=>rpc(op,args,'sapphire_scout_post');
-  const {lease,ref,label,owner,observed}=await jobs('next',{});
+  const {lease,ref,label,owner,observed}=job??await jobs('next',{});
   if(!uuid(lease)||!/^[a-f0-9]{64}$/.test(ref)||!['Regular dig','Drone dig'].includes(label)||
      !Number.isSafeInteger(observed)||Math.abs(Date.now()-observed*1000)>36000)return;
   const who=typeof owner==='string'?owner.replace(/[\p{Cc}\p{Cf}@<>*\x60~_|\\#\[\]]/gu,' ').trim().slice(0,64):'';
@@ -72,7 +72,7 @@ export function createHandler(env,http=fetch){
   const result=await discord('/channels/'+channel+'/messages',{method:'POST',
    headers:{...bot,'Content-Type':'application/json'},body:JSON.stringify({content,
     allowed_mentions:{parse:[],roles:[digRole]},nonce:'d'+ref.slice(0,24),enforce_nonce:true})});
-  if(!result.ok)return;
+  if(!result.ok)return false;
   const message=await result.json();
   if(message.channel_id===channel&&snowflake(message.id))await jobs('sent',{lease,ref,posted:message.id});
  }
@@ -111,6 +111,19 @@ export function createHandler(env,http=fetch){
   if(request.method!=='POST'||!snowflake(client)||!snowflake(role)||!secret||!token)return reply(false);
   try{
    const body=await request.json();
+   if(body.live){
+    const match=/^Bearer ([a-f0-9]{64})\.([a-f0-9]{64})$/.exec(request.headers.get('authorization')||'');
+    const live=body.live;
+    if(!match||client!==app||role!==digRole||Object.keys(live).sort().join()!=='created,kind,owner,ref,seen'||
+       typeof live.ref!=='string'||!/^[a-f0-9]{64}$/.test(live.ref)||!['dig','drone'].includes(live.kind)||
+       !Number.isSafeInteger(live.seen)||!Number.isSafeInteger(live.created)||typeof live.owner!=='string'||
+       live.owner.length>192)return reply(false);
+    const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',
+      new TextEncoder().encode(value))),v=>v.toString(16).padStart(2,'0')).join('');
+    const job=await rpc('live',{device:await digest(match[1]),leader:await digest(match[2]),live},'sapphire_scout_live');
+    if(job.denied)return reply(false);
+    return reply(!job.lease||await automatic(job)!==false);
+   }
    if(body.wake){
     if(!uuid(body.wake)||client!==app||role!==digRole||
        !(await rpc('wake',{ticket:body.wake},'sapphire_scout_wake')).ok)return reply(false);
@@ -125,4 +138,3 @@ export function createHandler(env,http=fetch){
  };
 }
 if(typeof Deno!=='undefined')Deno.serve(createHandler(Deno.env.toObject()));
-
