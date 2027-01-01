@@ -1,10 +1,32 @@
 import {memberRead,denied,scoreDate} from './passport-reads.js';
-import {getMemberToken} from './member-session.js?v=manual-20261023';
+import {getMemberToken,getMemberSession} from './member-session.js?v=manual-20261023';
 import {readLabels} from './brief-status.js';
 import {button,el,icon} from './member-ui.js';
 import {stormLabels} from './passport-storms.js?v=dashboard-1';
-import {eligibilityCopy,evidenceCopy,alertCopy} from './eligibility-copy.js';
+import {eligibilityCopy,evidenceCopy,alertCopy,warningCopy} from './eligibility-copy.js?v=warning-detail-1';
 import {restrictions} from './eligibility-model.js';
+
+function explainWarning(text,row,lang,date,serverDay){
+ const w=warningCopy(lang),t=evidenceCopy(lang),item=row.evidence?.[0];
+ if(!item){
+  text.append(el('p','',eligibilityCopy(lang)[row.reasonIndex]),el('small','',getMemberSession()?.master?w[11]:w[6]),el('small','',w[8]));
+  return;
+ }
+ const {week,reason,score,limit,strategy}=item,over=reason==='vs-over',donation=reason==='donations-under';
+ const when=donation?date(week)+' – '+date(item.date):date(item.date);
+ const message=w[donation?2:over?0:1].replace('{date}',when).replace('{strategy}',t[{hold:0,conserve:1,win:2}[strategy]]);
+ const block=el('div','eligibility-evidence'),line=el('p'),num=new Intl.NumberFormat(lang);
+ for(const [label,value] of [[w[donation?4:3],score],[t[over?5:6],limit],[t[over?7:8],Math.abs(score-limit)]]){
+  const metric=el('bdi');
+  metric.append(el('span','',label),el('strong','',num.format(value)));
+  line.append(metric);
+ }
+ block.append(line);
+ const days=(Date.parse(serverDay)-Date.parse(week))/86400000;
+ const deadline=new Date(Date.parse(week)+13*86400000).toISOString().slice(0,10);
+ const next=days<7?w[5]:days<14?w[9].replace('{date}',date(deadline)):w[10];
+ text.append(el('p','',message),block,el('p','',w[8]),el('p','warning-next',next),el('small','',w[7]));
+}
 
 export function mountEligibility(host,{call,locale,token}){
  const root=el('section','eligibility'),body=el('div','eligibility-body');
@@ -19,7 +41,7 @@ export function mountEligibility(host,{call,locale,token}){
  status.setAttribute('role','status');
  summary.append(icon('totalHeroPower'),title,status);root.append(summary,body);host.append(root);
  const active=()=>!document.hidden&&!host.closest('[hidden]')&&token&&token===getMemberToken();
- let rows=null,loading=false,sending=false,problem=false,uncertain=false,updated=0,day,language;
+ let serverDay,rows=null,loading=false,sending=false,problem=false,uncertain=false,updated=0,day,language;
  let draft=null,serial=0;
  const copy=()=>eligibilityCopy(locale());
  function heading(){
@@ -45,16 +67,18 @@ export function mountEligibility(host,{call,locale,token}){
    const {id,category,reviewStatus}=row;
    const entry=el('article'),text=el('div'),rotation=category==='rotation',warning=category==='warning';
    const activity=category==='awards'&&!row.topVS?c[33]:names[category]+(row.topVS?' · Top VS':'');
-   text.append(el('h3','',activity),
-    el('p','',warning?c[row.reasonIndex]:(row.upcoming?c[32]+' ·':rotation?(row.position?c[25]:''):c[24])+' '+c[row.reasonIndex]));
-   if(warning)text.append(el('small','',a[1]));
+   text.append(el('h3','',activity));
+   if(warning){
+    entry.className='eligibility-warning';
+    explainWarning(text,row,lang,date,serverDay);
+   }else text.append(el('p','',(row.upcoming?c[32]+' ·':rotation?(row.position?c[25]:''):c[24])+' '+c[row.reasonIndex]));
    if(row.reviewRequired)text.append(el('strong','eligibility-review',a[3]));
    const t=evidenceCopy(lang);
    if(row.incidentOn){
     const {team,role}=row.storm||{};
     text.append(el('small','',[c[26],date(row.incidentOn),team&&t[9]+' '+team,role&&t[role==='start'?10:11]].filter(Boolean).join(' · ')));
    }
-   if(row.evidence){
+   if(!warning&&row.evidence){
     const block=el('div','eligibility-evidence'),num=new Intl.NumberFormat(lang);
     if(row.evidence.length>4){block.tabIndex=0;block.setAttribute('role','region');block.setAttribute('aria-label',activity)}
     for(const item of row.evidence){
@@ -67,7 +91,7 @@ export function mountEligibility(host,{call,locale,token}){
     text.append(block);
     if(rotation)text.append(el('small','',t[12]));
    }
-   if(!reviewStatus&&!draft)text.append(el('small','',t[13]));
+   if(!warning&&!reviewStatus&&!draft)text.append(el('small','',t[13]));
    const next=el('div','eligibility-date');
    if(rotation)next.append(el('strong','',row.position?c[6]+' · '+row.position:c[7]));
    if(row.upcoming)next.append(el('span','',c[29]),el('bdi','',date(row.startsOn)));
@@ -115,7 +139,7 @@ export function mountEligibility(host,{call,locale,token}){
   ++serial;rows=draft=null;loading=sending=uncertain=false;problem=true;updated=0;paint();
  }
  function accept(result){
-  rows=restrictions(result);
+  rows=restrictions(result);serverDay=result.today;
   if(!rows.some(r=>r.id===draft?.id&&r.version===draft.version&&!r.reviewStatus))draft=null;
   updated=Date.now();day=scoreDate();problem=uncertain=false;
  }

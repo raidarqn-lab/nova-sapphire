@@ -23,7 +23,7 @@ test('project only supported member fields and fail closed on malformed or stale
   {eligibleOn:'2026-12-31'},{eligibleOn:'2027-02-30'},{reviewStatus:'revoked'},{incidentOn:'2027-01-02'}
  ].map(patch=>list({...row,...patch}))])assert.throws(()=>restrictions(invalid));
 });
-test('repeat rotations and all-award blocks show only broad member reasons',()=>{
+test('rotation and award records preserve public reason labels without exposing raw codes',()=>{
  for(const [reason,index] of [['vs-over',19],['vs-under',19],['vs-strategy',19],['donations-under',30],['donations',30],['performance',31]]){
   const [all]=restrictions(list({...row,award:'all',reason}));
   assert.equal(all.topVS,false);assert.equal(all.reasonIndex,index);
@@ -192,4 +192,72 @@ test('warnings are separate from suspensions and open the correct train and Stor
  const labels=host.querySelectorAll('.eligibility-review').map(e=>e.textContent);
  assert.deepEqual(labels,['Leadership review required','Warning upheld']);
  assert.throws(()=>restrictions(list({...warning,award:'all'})));
+});
+
+test('a member can read a dated warning, verify the numbers and request a review in Passport',async t=>{
+ const {warningCopy,evidenceCopy}=await import('../public/eligibility-copy.js');
+ const initial={document:global.document,window:global.window,sessionStorage:global.sessionStorage};
+ t.after(()=>Object.assign(global,initial));
+ global.document=Object.assign(new EventTarget(),{createElement:tag=>new NodeStub(tag),body:new NodeStub('body')});
+ global.window=new EventTarget();
+ const token='own-warning';
+ global.sessionStorage={getItem:()=>JSON.stringify({token})};
+ const host=new NodeStub('div'),writes=[];
+ let lang='en',incident=ev[0],reads=0,older=false;
+ const call=async(action,args)=>{
+  if(action==='member-eligibility-list')reads++;
+  else writes.push({action,...args});
+  const result=list({...row,category:'warning',award:null,eligibleOn:'2027-01-25',
+   reason:incident?.strategy===null?'donations-under':'vs-strategy',
+   evidence:incident?[incident]:undefined,reviewStatus:writes.length?'pending':null});
+  return {...result,today:older?'2027-01-11':incident?.strategy===null?'2027-01-04':'2026-12-31'};
+ };
+ const activate=mountEligibility(host,{call,locale:()=>lang,token});
+ const settle=()=>new Promise(resolve=>setImmediate(resolve));
+ const refresh=()=>host.querySelector('.eligibility-refresh').onclick();
+ const content=()=>host.querySelector('article').querySelectorAll('*').map(n=>n.textContent).filter(Boolean).join(' ');
+ activate();await settle();
+ host.querySelector('.eligibility-toggle').onclick();
+ const messages=new Set();
+ for(const [index,item] of [...ev,null].entries()){
+  incident=item;
+  if(index)await refresh();
+  for(lang of ['en','pl','de','fr','es','pt','ko','vi','id','ar','zh-CN','zh-TW']){
+   activate();await settle();
+   const text=content(),w=warningCopy(lang),labels=evidenceCopy(lang);
+   assert.doesNotMatch(text,/PRIVATE NOTE|undefined|NaN|Invalid Date|\{date\}|\{strategy\}/);
+   assert.ok(host.querySelector('[data-key="review-'+row.id+'"]'));
+   if(!item){
+    assert.ok(text.includes(w[6])&&text.includes(w[8]),lang);
+    assert.equal(host.querySelector('.eligibility-evidence'),undefined);
+    continue;
+   }
+   const date=value=>new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
+   const when=item.strategy?date(item.date):date(item.week)+' – '+date(item.date);
+   const sentence=w[index].replace('{date}',when).replace('{strategy}',labels[0]);
+   assert.ok(text.includes(sentence),lang+' '+sentence+' in '+text);
+   for(const n of [item.score,item.limit,Math.abs(item.score-item.limit)])assert.ok(text.includes(n.toLocaleString(lang)),lang+' '+n);
+   for(const value of [w[item.strategy?3:4],w[8],labels[index===0?5:6],labels[index===0?7:8]])assert.ok(text.includes(value),lang+' '+value);
+   if(!index)messages.add(sentence);
+   const consequence=index===2?w[9].replace('{date}',date('2027-01-10')):w[5];
+   for(const value of [consequence,w[7]])assert.ok(text.includes(value),lang+' '+value);
+  }
+ }
+ global.sessionStorage={getItem:()=>JSON.stringify({token,master:true})};
+ await refresh();
+ assert.ok(content().includes(warningCopy(lang)[11]));
+ assert.ok(!content().includes(warningCopy(lang)[6]));
+ global.sessionStorage={getItem:()=>JSON.stringify({token})};
+ older=true;incident=ev[0];await refresh();
+ assert.ok(content().includes(warningCopy(lang)[10]));
+ assert.ok(!content().includes(warningCopy(lang)[5]));
+ assert.equal(messages.size,12);
+ assert.equal(reads,6);
+ lang='en';activate();await settle();
+ host.querySelector('[data-key="review-'+row.id+'"]').onclick();
+ const input=host.querySelector('textarea');
+ input.value='Please verify the date';input.oninput();
+ host.querySelector('form').onsubmit({preventDefault(){}});await settle();
+ assert.deepEqual(writes,[{action:'member-eligibility-review',id:row.id,version:4,message:'Please verify the date'}]);
+ assert.equal(host.querySelector('.eligibility-review').textContent,'Review requested');
 });
