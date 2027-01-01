@@ -59,12 +59,21 @@ const {createHash}=await import('node:crypto');
 const hash=v=>createHash('sha256').update(v).digest('hex');
 await db.query('insert into nova_scout_private.devices values(1,true,$1)',[hash('1'.repeat(64))]);
 await db.query("insert into nova_scout_private.leader_sessions values('test',$1,now(),null,now()+interval '1 hour')",[hash('2'.repeat(64))]);
-const direct=(key,age=31000,auth='1')=>handler(new Request('https://mock',{method:'POST',
+await db.exec(await readFile(new URL('../supabase/migrations/20270101224500_scout_open_rewards.sql',import.meta.url),'utf8'));
+const direct=(key,age=31000,auth='1',extra={})=>handler(new Request('https://mock',{method:'POST',
  headers:{authorization:'Bearer '+auth.repeat(64)+'.'+'2'.repeat(64)},
- body:JSON.stringify({live:{ref:key.repeat(64),owner:'Scout Owner',kind:'drone',seen:now,created:now-age}})}));
+ body:JSON.stringify({live:{ref:key.repeat(64),owner:'Scout Owner',kind:'drone',seen:now,created:now-age,...extra}})}));
 assert.equal((await direct('1',31000,'0')).status,400);
-await direct('2',46000);await direct('c');await direct('d');await direct('f');
+await direct('2',46000,'1',{activeUntil:now-1000});await direct('c');await direct('d');await direct('f');
 assert.equal(posts.length,4);
 assert.equal((await direct('1')).status,200);await direct('1');await add('1');await poll();
 assert.equal(posts.length,5);assert.match(posts.at(-1).content,/Drone dig.*Scout Owner/);
+await direct('3',112100,'1',{tile:448493,activeUntil:now+23000});
+assert.match(posts.at(-1).content,/X492 Y448/);
+await direct('4',360000,'1',{tile:448493,claimed:20,activeUntil:now+60000});assert.equal(posts.length,6);
+await direct('c',360000,'1',{tile:448493,claimed:1,activeUntil:now+60000});assert.equal(posts.length,7);
+assert.match(posts.at(-1).content,/unclaimed/);
+await add('5',{claims:[{}]});
+await db.query('insert into nova_evidence_private.dig_rechecks(ref,tile,claimed) values($1,448493,1)',['5'.repeat(64)]);
+await poll();await poll();assert.equal(posts.length,8);
 await db.close();console.log('Scout alerts passed');

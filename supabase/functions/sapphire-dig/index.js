@@ -63,12 +63,15 @@ export function createHandler(env,http=fetch){
  const activity=(op,args)=>rpc(op,args,'sapphire_dig_alert');
  async function automatic(job){
   const jobs=(op,args)=>rpc(op,args,'sapphire_scout_post');
-  const {lease,ref,label,owner,observed}=job??await jobs('next',{});
+  const {lease,ref,label,owner,observed,tile,claimed}=job??await jobs('next',{});
   if(!uuid(lease)||!/^[a-f0-9]{64}$/.test(ref)||!['Regular dig','Drone dig'].includes(label)||
      !Number.isSafeInteger(observed)||Math.abs(Date.now()-observed*1000)>36000)return;
   const who=typeof owner==='string'?owner.replace(/[\p{Cc}\p{Cf}@<>*\x60~_|\\#\[\]]/gu,' ').trim().slice(0,64):'';
   const title=label==='Drone dig'?'🚁 Drone dig':'⛏️ Dig';
-  const content='<@&'+digRole+'> **'+title+'**'+(who?' · '+who:'')+'\n'+alertText;
+  const location=Number.isInteger(tile)&&tile>=1&&tile<=1000000?
+   ' · #1616 X'+((tile-1)%1000)+' Y'+Math.floor((tile-1)/1000):'';
+  const phase=Number.isInteger(claimed)?' · Check for unclaimed rewards':'';
+  const content='<@&'+digRole+'> **'+title+'**'+(who?' · '+who:'')+location+phase+'\n'+alertText;
   const result=await discord('/channels/'+channel+'/messages',{method:'POST',
    headers:{...bot,'Content-Type':'application/json'},body:JSON.stringify({content,
     allowed_mentions:{parse:[],roles:[digRole]},nonce:'d'+ref.slice(0,24),enforce_nonce:true})});
@@ -114,7 +117,8 @@ export function createHandler(env,http=fetch){
    if(body.live){
     const match=/^Bearer ([a-f0-9]{64})\.([a-f0-9]{64})$/.exec(request.headers.get('authorization')||'');
     const live=body.live;
-    if(!match||client!==app||role!==digRole||Object.keys(live).sort().join()!=='created,kind,owner,ref,seen'||
+    if(!match||client!==app||role!==digRole||Object.keys(live).some(k=>!['created','kind','owner','ref','seen','tile','claimed','activeUntil'].includes(k))||
+       ['tile','claimed','activeUntil'].some(k=>k in live&&!Number.isSafeInteger(live[k]))||
        typeof live.ref!=='string'||!/^[a-f0-9]{64}$/.test(live.ref)||!['dig','drone'].includes(live.kind)||
        !Number.isSafeInteger(live.seen)||!Number.isSafeInteger(live.created)||typeof live.owner!=='string'||
        live.owner.length>192)return reply(false);
@@ -138,3 +142,4 @@ export function createHandler(env,http=fetch){
  };
 }
 if(typeof Deno!=='undefined')Deno.serve(createHandler(Deno.env.toObject()));
+
