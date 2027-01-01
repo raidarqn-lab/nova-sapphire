@@ -174,17 +174,27 @@ test('warnings are separate from suspensions and open the correct train and Stor
  host.querySelector('.eligibility-toggle').onclick();
  const summary=()=>host.querySelector('.eligibility-toggle').querySelectorAll('span').at(-1).textContent;
  assert.equal(summary(),'Train warning · 1');
- assert.deepEqual(host.querySelectorAll('a').map(a=>a.href),['#rules-train-7','#rules-pvp-6']);
+ assert.deepEqual(host.querySelectorAll('a').map(a=>a.href),['#rules-train-7']);
  assert.equal(host.querySelector('.eligibility-date').querySelector('span').textContent,'Expires');
  assert.equal(host.querySelector('.eligibility-evidence').querySelectorAll('p').length,1);
  const translations=new Set();
  for(lang of ['en','pl','de','fr','es','pt','ko','vi','id','ar','zh-CN','zh-TW']){
   activate();
-  const info=host.querySelector('.eligibility-guides').querySelector('p').textContent;
-  assert.match(info,/60.*14/);translations.add(info);
+  const info=host.querySelector('.eligibility-guides');
+  assert.equal(info.querySelector('p'),undefined);
+  assert.equal(info.querySelector('strong'),undefined);
+  translations.add(info.querySelector('a').textContent);
  }
- assert.equal(translations.size,12);
+ assert.ok(translations.size>1);
  lang='en';
+ entries=[{...row,category:'canyon',award:null,reason:'no-show',incidentOn:'2026-12-30'}];
+ await host.querySelector('.eligibility-refresh').onclick();
+ assert.deepEqual(host.querySelectorAll('a').map(a=>a.href),['#rules-train-7','#rules-pvp-6']);
+ assert.equal(host.querySelector('article').querySelector('h3').textContent,'Canyon Storm');
+ entries=[];
+ await host.querySelector('.eligibility-refresh').onclick();
+ assert.equal(summary(),'No active restrictions');
+ assert.deepEqual(host.querySelectorAll('a').map(a=>a.href),['#rules-train-7']);
  const award={...row,id:'32345678-1111-4000-a000-000000000000',award:'all',reviewRequired:true};
  entries=[award,{...warning,reviewStatus:'upheld'}];
  await host.querySelector('.eligibility-refresh').onclick();

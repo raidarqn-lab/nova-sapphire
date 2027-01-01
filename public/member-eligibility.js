@@ -123,7 +123,8 @@ export function mountEligibility(host,{call,locale,token}){
   const info=el('div','eligibility-guides'),train=el('a','',a[4]),events=el('a','',a[6]);
   train.href='#rules-train-7';events.href='#rules-pvp-6';
   train.dataset.key='train-policy';events.dataset.key='storm-policy';
-  info.append(el('strong','',storm[1]+' · '+storm[2]),el('p','',a[5]),train,events);
+  info.append(train);
+  if(rows?.some(row=>row.category==='canyon'||row.category==='desert'))info.append(events);
   children.push(info);
   const refresh=button(c[problem?15:23],()=>read(true),'eligibility-refresh');
   refresh.dataset.key='refresh';refresh.disabled=loading||sending;children.push(refresh);
