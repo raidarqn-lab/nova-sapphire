@@ -174,3 +174,62 @@ test('the panel is localized in every supported dashboard language',()=>{
   }
  }
 });
+
+const vsMonday='2026-12-28';
+const privateWeek=(mode,days)=>pulseWeeks({
+ today:'2027-01-02',progress:{hold:{week:vsMonday,mode,days:days.map((d,i)=>({
+  day:new Date(Date.parse(vsMonday)+86400000*i).toISOString().slice(0,10),...d
+ }))}}
+}).running.hold;
+
+test('daily VS compares against the exact recorded plan, including both boundaries and uncapped days',()=>{
+ for(const [mode,max] of [['hold',15000000],['conserve',30000000]]){
+  const min=7200000;
+  const days=privateWeek(mode,[min-1,min,max,max+1,120000000,0].map((score,i)=>({
+   score,min,max:i<4?max:null,complete:true
+  })));
+  assert.deepEqual(days.map(d=>d.status),['low','good','good','high','good','low']);
+  assert.deepEqual(days.map(d=>d.max),[max,max,max,max,null,null]);
+  assert.equal(days[5].score,0);
+  assert.equal(days[5].min,7200000);
+ }
+ const push=privateWeek('win',[{min:7200000,max:null,score:80500000,complete:true}]);
+ assert.equal(push[0].status,'good');
+ assert.equal(push[0].max,null);
+});
+
+test('daily VS distinguishes an open day from a missed minimum, absent readings and unverified limits',()=>{
+ const base={min:7200000,max:15000000,complete:false};
+ const days=privateWeek('hold',[
+  {...base,score:0},{...base,score:15000001},{...base,score:null,complete:true},
+  {score:7500000,complete:true},{score:9000000,max:null,complete:true},
+  {...base,score:0,max:null,complete:true}
+ ]);
+ assert.deepEqual(days.map(d=>d.status),['live','high','missing','unknown','unknown','low']);
+ assert.equal(days[0].complete,false);
+ assert.equal(days[2].score,null);
+ assert.equal(days[5].complete,true);
+});
+
+test('a changed or unconfirmed daily plan never inherits the week’s ceiling',()=>{
+ const base={min:7200000,score:20000000,complete:true};
+ const days=privateWeek('hold',[
+  {...base,mode:'hold',max:15000000},{...base,mode:'conserve',max:30000000},
+  {...base,mode:'win',max:null},{...base,mode:null,max:15000000},
+  {...base,mode:'hold',max:5000000}
+ ]);
+ assert.deepEqual(days.map(d=>d.status),['high','good','good','unknown','unknown','missing']);
+ for(const d of days.slice(3,5))assert.deepEqual([d.min,d.max,d.warning],[null,null,null]);
+});
+
+test('all twelve dashboard locales label the daily target and status key',()=>{
+ assert.equal(dashboardLanguages.length,12);
+ for(const lang of dashboardLanguages){
+  const copy=pulseCopy(lang);
+  for(const field of ['good','above','below','live','unverified','missingDay','uncapped','minimum','limit']){
+   assert.ok(copy[field]?.trim(),lang+' '+field);
+  }
+  assert.match(copy.minimum,/\{n\}/);
+  assert.equal(new Set([copy.good,copy.above,copy.below,copy.live,copy.unverified]).size,5);
+ }
+});

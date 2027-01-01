@@ -1,5 +1,5 @@
 import {pulseCopy} from './weekly-pulse-copy.js';
-import {pulseWeeks,pulseSelection,holdRange,pulseIndex,pulsePosition} from './weekly-pulse-model.js';
+import {pulseWeeks,pulseSelection,pulseIndex,pulsePosition} from './weekly-pulse-model.js';
 import {button,el,format,icon} from './member-ui.js';
 import {curvePath} from './performance-series.js';
 import {posterRange} from './night-express.mjs?v=swaps-1';
@@ -126,63 +126,69 @@ function daily(container,days,ctx,live=false){
  if(!days)return;
  const weekday=new Intl.DateTimeFormat(lang,{timeZone:'UTC',weekday:'short'});
  const labels=days.map(d=>weekday.format(new Date(d.day)));
- const common=holdRange(days),limit=n=>c.limit.replace('{n}',n);
+ const limit=n=>c.limit.replace('{n}',n);
  const amount=n=>{
   const rounded=compact(n);
   // Keep an exact limit if compact notation would move the threshold.
   const unit=n>=1e9?1e9:n>=1e6?1e6:n>=1e3?1e3:1;
   return n*100%unit===0?rounded:format(n,lang);
  };
- const note=el('span','wp-limit',c.maximum);
- note.hidden=!days.some(d=>d.max!==null);
- if(common){
-  const {first,last,max}=common;
-  note.textContent=limit(amount(max))+' · '+labels[first]+(first===last?'':'–'+labels[last]);
- }
+ const modes=[...new Set(days.map(d=>d.mode).filter(Boolean))];
+ const note=el('span','wp-plan',modes.map(mode=>c[mode]).join(' / '));
  const key=live?'liveDays':'days';
  const body=disclosure(container,state.id+'-'+key,c.daily,note,state[key],show=>state[key]=show);
- const weekdayName=new Intl.DateTimeFormat(lang,{timeZone:'UTC',weekday:'long'});
- for(const {day,warning,score,min,max} of days){
-  if(!warning)continue;
-  const high=warning==='high',threshold=high?max:min;
-  const row=el('div','wp-warning is-'+warning);
-  row.dataset.day=day;
-  const signal=el('div','wp-signal');
-  signal.innerHTML='<svg aria-hidden="true" viewBox="0 0 40 40" fill="currentColor"><path d="M20 4 38 35H2Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M18 14h4l-1 11h-2z"/><circle cx="20" cy="30" r="2"/></svg>';
-  signal.append(c.warning);
-  const detail=el('div','wp-detail');
-  detail.append(el('span','wp-day',weekdayName.format(new Date(day))),
-   el('strong','wp-delta',c[warning].replace('{n}',amount(Math.abs(score-threshold)))),
-   amount(score)+' VS · '+(high?c.limit:c.minimum).replace('{n}',amount(threshold)));
-  row.append(signal,detail);
-  container.append(row);
+ const targets=el('div','wp-targets');
+ // Group only consecutive days sharing a confirmed limit, preserving exceptions.
+ for(const field of ['min','max']){
+  for(let i=0;i<days.length;i++){
+   const d=days[i],value=d[field],first=i;
+   if(field==='min'?value===null:!d.known)continue;
+   while(i+1<days.length&&days[i+1][field]===value&&(field==='min'||days[i+1].known))i++;
+   const range=i-first===days.length-1?'':' · '+labels[first]+(i===first?'':'–'+labels[i]);
+   const label=field==='min'?c.minimum.replace('{n}',amount(value)):value===null?c.uncapped:limit(amount(value));
+   targets.append(el('span',value===null?'wp-open-key':'wp-'+field+'-key',label+range));
+  }
  }
- if(days.some(d=>d.warning))container.append(el('div','wp-penalty',c.penalty));
+ const symbols={good:'✓',high:'↑',low:'↓',live:'…',missing:'—',unknown:'?'};
+ const meaning={good:c.good,high:c.above,low:c.below,live:c.live,missing:c.missingDay,unknown:c.unverified};
+ const legend=el('div','wp-status-key');
+ for(const status of ['good','high','low','live','unknown']){
+  if(days.some(d=>d.status===status))legend.append(el('span','is-'+status,symbols[status]+' '+meaning[status]));
+ }
+ const fullDate=new Intl.DateTimeFormat(lang,{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'});
  const grid=el('div','wp-days'),readout=el('div','wp-reading');
  readout.hidden=true;readout.setAttribute('role','status');
- body.append(grid,readout);
- const scale=Math.max(1,...days.flatMap(d=>[d.score,d.max]))*1.1;
- for(const [i,{score,max}] of days.entries()){
-  const caption=[labels[i],format(score,lang)+' '+c.vs,days[i].min!==null?c.minimum.replace('{n}',format(days[i].min,lang)):'',days[i].known?(max===null?c.uncapped:limit(format(max,lang))):''].filter(Boolean).join(' · ');
+ body.append(targets,grid,legend,readout);
+ const scale=Math.max(1,...days.flatMap(d=>[d.score,d.min,d.max]))*1.1;
+ const pct=n=>100*n/scale+'%';
+ for(const [i,{score,min,max,known,status,mode,day}] of days.entries()){
+  const delta=status==='high'?score-max:status==='low'?min-score:null;
+  const result=delta!==null?c[status].replace('{n}',format(delta,lang)):meaning[status];
+  const caption=[fullDate.format(new Date(day)),mode&&c[mode],format(score,lang)+' '+c.vs,
+   min!==null&&c.minimum.replace('{n}',format(min,lang)),known&&(max===null?c.uncapped:limit(format(max,lang))),result].filter(Boolean).join(' · ');
   const col=button(null,()=>{
    const close=col.getAttribute('aria-pressed')==='true';
    state[key+'Date']=close?null:days[i].day;
    for(const peer of grid.children)peer.setAttribute('aria-pressed',String(!close&&peer===col));
    readout.hidden=close;readout.textContent=close?'':caption;
-  },'wp-col');
+  },'wp-col is-'+status);
   const chosen=state[key+'Date']===days[i].day;
   col.setAttribute('aria-label',caption);col.setAttribute('aria-pressed',String(chosen));col.title=caption;
   col.dataset.day=days[i].day;
   if(chosen){readout.hidden=false;readout.textContent=caption}
   const plot=el('span','wp-plot');
+  if(known&&min!==null){
+   const zone=el('i','wp-zone');zone.style.bottom=pct(min);zone.style.height=pct((max??scale)-min);plot.append(zone);
+  }
   if(score!==null){
-   const bar=el('i','wp-bar');bar.style.height=100*score/scale+'%';plot.append(bar);
+   const bar=el('i','wp-bar');bar.style.height=pct(score);plot.append(bar);
   }
-  if(max!==null){
-   const cap=el('i','wp-cap');cap.style.bottom=100*max/scale+'%';plot.append(cap);
+  for(const [value,name] of [[min,'wp-floor'],[max,'wp-cap']]){
+   if(value===null)continue;
+   const mark=el('i',name);mark.style.bottom=pct(value);plot.append(mark);
   }
-  col.append(plot,el('b','',score===null?'—':compact(score)),el('span','',labels[i]));
-  if(!common&&days[i].known)col.append(el('small','',max===null?c.uncapped:limit(amount(max))));
+  const outcome=symbols[status]+(delta!==null?compact(delta):'');
+  col.append(plot,el('b','',score===null?'—':compact(score)),el('span','',labels[i]),el('small','wp-outcome',outcome));
   grid.append(col);
  }
  reveal(state,grid,'hold');
@@ -261,7 +267,7 @@ function comparison(card,calendar,ctx,openWeek){
   next.setAttribute('aria-disabled',String(!w.next));
   mine.textContent=format(v.score,lang);median.textContent=format(v.median,lang);
   median.parentNode.hidden=w.current||!peers;
-  phase.textContent=w.current?(w.hold&&kind==='vs'?c.partial+' · '+c[running.mode]:c.partial):'';
+  phase.textContent=w.current?(c.partial):'';
   empty.hidden=v.score!==null;
   status.hidden=!w.current&&(v.score!==null||peers);
   count.hidden=w.current||!peers;

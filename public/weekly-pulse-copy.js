@@ -39,21 +39,36 @@ export function pulseCopy(lang){
  const text=(messages[lang]||messages.en).split('|'),p=copy(lang);
  const labels=Object.fromEntries(keys.map((key,i)=>[key,text[i]]));
  const [previous,next,partial,empty,history]=(navigation[lang]||navigation.en).split('|');
- const [hold,conserve,win,warning,high,low,minimum,penalty]=(notices[lang]||notices.en).split("|");
- return {...labels,hold,conserve,win,warning,high,low,minimum,penalty,you:p[13],donations:p[1],previous,next,partial,empty,history};
+ const [hold,conserve,win,warning,high,low,minimum]=(notices[lang]||notices.en).split("|");
+ const [good,above,below,live,unverified,missingDay]=(dailyLabels[lang]||dailyLabels.en).split('|');
+ return {...labels,hold,conserve,win,warning,high,low,minimum,good,above,below,live,unverified,missingDay,you:p[13],donations:p[1],previous,next,partial,empty,history};
 }
 
-const notices={pl:"Oszczędzanie|Wygrana (oszczędzanie)|Wygrana (pełna mobilizacja)|UWAGA|O {n} powyżej limitu|O {n} poniżej minimum|{n} min|Przekroczenie dziennego limitu VS przez dwa dni lub nieosiągnięcie minimum przez dwa dni w tym samym tygodniu skutkuje karą dotyczącą kolejki pociągu, rangi członka lub obu.",
+const notices={pl:"Oszczędzanie|Wygrana (oszczędzanie)|Wygrana (pełna mobilizacja)|UWAGA|O {n} powyżej limitu|O {n} poniżej minimum|{n} min",
 
- en:'Save|Win (conserve)|Win (push)|WARNING|{n} above maximum|{n} below minimum|{n} min|Two days above the daily VS maximum or two days below the daily VS minimum in the same week will result in penalties to your train rotation, member rank, or both.',
- fr:'Économie|Victoire (économie)|Victoire (effort maximal)|ATTENTION|{n} au-dessus du plafond|{n} sous le minimum|Min. {n}|Dans une même semaine, dépasser le plafond VS deux jours ou manquer le minimum VS deux jours entraînera des sanctions sur votre tour de train, votre grade ou les deux.',
- es:'Ahorro|Victoria (ahorro)|Victoria (a fondo)|AVISO|{n} sobre el máximo|{n} bajo el mínimo|Mín. {n}|Superar el máximo diario de VS dos días o quedar por debajo del mínimo dos días en la misma semana conllevará penalizaciones en tu turno de tren, tu rango o ambos.',
- pt:'Poupar|Vitória (poupar)|Vitória (força total)|ATENÇÃO|{n} acima do máximo|{n} abaixo do mínimo|Mín. {n}|Na mesma semana, superar o máximo diário de VS em dois dias ou ficar abaixo do mínimo em dois dias resultará em penalidades na sua vez no trem, no seu cargo ou em ambos.',
- de:'Sparen|Sieg (sparsam)|Sieg (Vollgas)|WARNUNG|{n} über dem Maximum|{n} unter dem Minimum|Min. {n}|Wer in derselben Woche an zwei Tagen das VS-Maximum überschreitet oder an zwei Tagen das VS-Minimum verfehlt, erhält Abzüge bei der Zugrotation, beim Mitgliedsrang oder bei beidem.',
- id:'Hemat|Menang (hemat)|Menang (maksimal)|PERINGATAN|{n} di atas maksimum|{n} di bawah minimum|Min. {n}|Dalam satu minggu, dua hari di atas batas maksimum VS atau dua hari di bawah batas minimum VS akan dikenai penalti pada giliran kereta, pangkat anggota, atau keduanya.',
- vi:'Tích trữ|Thắng (tiết kiệm)|Thắng (hết sức)|CẢNH BÁO|Vượt mức tối đa {n}|Thiếu {n} so với mức tối thiểu|Tối thiểu {n}|Trong cùng một tuần, hai ngày vượt mức VS tối đa hoặc hai ngày dưới mức VS tối thiểu sẽ bị phạt về lượt tàu, cấp bậc thành viên hoặc cả hai.',
- ko:'절약|승리 (절약)|승리 (총력)|경고|상한 초과 {n}|최소 기준 미달 {n}|최소 {n}|같은 주에 일일 VS 상한을 이틀 초과하거나 최소 기준에 이틀 미달하면 열차 순번이나 회원 등급 또는 둘 다에 불이익을 받습니다.',
- ar:'توفير|فوز (توفير)|فوز (بكامل القوة)|تحذير|فوق الحد الأقصى بمقدار {n}|دون الحد الأدنى بمقدار {n}|الحد الأدنى {n}|تجاوز الحد الأقصى اليومي لنقاط VS في يومين أو عدم بلوغ الحد الأدنى في يومين خلال الأسبوع نفسه سيؤدي إلى عقوبات على دورك في القطار أو رتبتك أو كليهما.',
- 'zh-CN':'储备|争胜（节省）|争胜（全力）|警告|超过上限 {n}|低于下限 {n}|下限 {n}|同一周内有两天超过 VS 每日上限，或有两天低于每日下限，将受到列车轮值、成员等级或两者的处罚。',
- 'zh-TW':'儲備|爭勝（節省）|爭勝（全力）|警告|超過上限 {n}|低於下限 {n}|下限 {n}|同一週內有兩天超過 VS 每日上限，或有兩天低於每日下限，將受到列車輪值、成員等級或兩者的處罰。'
+ en:'Save|Win (conserve)|Win (push)|WARNING|{n} above maximum|{n} below minimum|{n} min',
+ fr:'Économie|Victoire (économie)|Victoire (effort maximal)|ATTENTION|{n} au-dessus du plafond|{n} sous le minimum|Min. {n}',
+ es:'Ahorro|Victoria (ahorro)|Victoria (a fondo)|AVISO|{n} sobre el máximo|{n} bajo el mínimo|Mín. {n}',
+ pt:'Poupar|Vitória (poupar)|Vitória (força total)|ATENÇÃO|{n} acima do máximo|{n} abaixo do mínimo|Mín. {n}',
+ de:'Sparen|Sieg (sparsam)|Sieg (Vollgas)|WARNUNG|{n} über dem Maximum|{n} unter dem Minimum|Min. {n}',
+ id:'Hemat|Menang (hemat)|Menang (maksimal)|PERINGATAN|{n} di atas maksimum|{n} di bawah minimum|Min. {n}',
+ vi:'Tích trữ|Thắng (tiết kiệm)|Thắng (hết sức)|CẢNH BÁO|Vượt mức tối đa {n}|Thiếu {n} so với mức tối thiểu|Tối thiểu {n}',
+ ko:'절약|승리 (절약)|승리 (총력)|경고|상한 초과 {n}|최소 기준 미달 {n}|최소 {n}',
+ ar:'توفير|فوز (توفير)|فوز (بكامل القوة)|تحذير|فوق الحد الأقصى بمقدار {n}|دون الحد الأدنى بمقدار {n}|الحد الأدنى {n}',
+ 'zh-CN':'储备|争胜（节省）|争胜（全力）|警告|超过上限 {n}|低于下限 {n}|下限 {n}',
+ 'zh-TW':'儲備|爭勝（節省）|爭勝（全力）|警告|超過上限 {n}|低於下限 {n}|下限 {n}'
+};
+const dailyLabels={
+ en:'In range|Over|Under|In progress|Limits unavailable|No score recorded',
+ de:'Im Zielbereich|Darüber|Darunter|Läuft|Grenzen unbekannt|Kein Wert erfasst',
+ fr:'Dans la cible|Au-dessus|En dessous|En cours|Limites inconnues|Aucun score enregistré',
+ es:'En rango|Por encima|Por debajo|En curso|Límites desconocidos|Sin puntuación registrada',
+ pt:'Na meta|Acima|Abaixo|Em andamento|Limites indisponíveis|Sem pontuação registrada',
+ pl:'W normie|Powyżej|Poniżej|W toku|Brak limitów|Brak wyniku',
+ vi:'Đạt mục tiêu|Vượt|Thiếu|Đang diễn ra|Chưa rõ giới hạn|Chưa ghi nhận điểm',
+ id:'Sesuai target|Lebih|Kurang|Berlangsung|Batas belum diketahui|Skor belum tercatat',
+ ko:'목표 충족|초과|미달|진행 중|기준 미확인|기록된 점수 없음',
+ ar:'ضمن النطاق|أعلى|أقل|جارٍ|الحدود غير متاحة|لا توجد نقاط مسجلة',
+ 'zh-CN':'达标|超出|不足|进行中|限制未知|暂无积分记录',
+ 'zh-TW':'達標|超出|不足|進行中|限制未知|暫無積分紀錄'
 };
