@@ -61,8 +61,24 @@ export function createHandler(env,http=fetch){
   return true;
  }
  const activity=(op,args)=>rpc(op,args,'sapphire_dig_alert');
+ async function automatic(){
+  const jobs=(op,args)=>rpc(op,args,'sapphire_scout_post');
+  const {lease,ref,label,owner,observed}=await jobs('next',{});
+  if(!uuid(lease)||!/^[a-f0-9]{64}$/.test(ref)||!['Regular dig','Drone dig'].includes(label)||
+     !Number.isSafeInteger(observed)||Math.abs(Date.now()-observed*1000)>36000)return;
+  const who=typeof owner==='string'?owner.replace(/[\p{Cc}\p{Cf}@<>*\x60~_|\\#\[\]]/gu,' ').trim().slice(0,64):'';
+  const title=label==='Drone dig'?'🚁 Drone dig':'⛏️ Dig';
+  const content='<@&'+digRole+'> **'+title+'**'+(who?' · '+who:'')+'\n'+alertText;
+  const result=await discord('/channels/'+channel+'/messages',{method:'POST',
+   headers:{...bot,'Content-Type':'application/json'},body:JSON.stringify({content,
+    allowed_mentions:{parse:[],roles:[digRole]},nonce:'d'+ref.slice(0,24),enforce_nonce:true})});
+  if(!result.ok)return;
+  const message=await result.json();
+  if(message.channel_id===channel&&snowflake(message.id))await jobs('sent',{lease,ref,posted:message.id});
+ }
  async function checkAlerts(ticket){
   if(!uuid(ticket)||client!==app||role!==digRole||!(await activity('poll',{ticket})).ok)return false;
+  try{await automatic();}catch{console.error('Scout dig delivery unavailable');}
   const response=await discord('/channels/'+channel+'/messages?limit=30');
   if(!response.ok)return false;
   // Accept only a standalone, sent mention of this bot. Never replay old chat,
@@ -95,6 +111,12 @@ export function createHandler(env,http=fetch){
   if(request.method!=='POST'||!snowflake(client)||!snowflake(role)||!secret||!token)return reply(false);
   try{
    const body=await request.json();
+   if(body.wake){
+    if(!uuid(body.wake)||client!==app||role!==digRole||
+       !(await rpc('wake',{ticket:body.wake},'sapphire_scout_wake')).ok)return reply(false);
+    await automatic();
+    return reply(true);
+   }
    if(body.poll)return reply(await checkAlerts(body.poll));
    if(body.ticket)return reply(await sync(body.ticket));
    if(request.headers.get('origin')!=='https://nova.join1616.com')return reply(false);
@@ -103,3 +125,4 @@ export function createHandler(env,http=fetch){
  };
 }
 if(typeof Deno!=='undefined')Deno.serve(createHandler(Deno.env.toObject()));
+

@@ -1,6 +1,8 @@
 # Nova Sapphire dig alerts
 
-The Passport switch controls the single `@dig` role in Nova Family, server `1459979477693239328`. After opting in, open the private #dig-alerts channel. Type `@dig`, select the app named dig and send just that mention. The bot posts one alert in 11 languages and mentions the dig role. Discord notification preferences still apply. The bot does not detect events in Last War.
+The Passport switch controls the single `@dig` role in Nova Family, server `1459979477693239328`. After opting in, open the private #dig-alerts channel. Type `@dig`, select the app named dig and send just that mention. The bot posts one alert in 11 languages and mentions the dig role. Discord notification preferences still apply. Scout also alerts automatically when a fresh NvSP dig or drone dig reaches the shared reward feed. The owner appears when Scout identifies them. A person sharing a card is not necessarily the owner. Local-only notices cannot trigger a Discord post. Manual mentions remain independent and can create an extra ping.
+
+A new trace wakes the bot on commit. The existing ten-second poll handles recovery. The worker skips completed events and observations older than 35 seconds and reserves each event across devices. To roll back, disable scout_dig_ready on nova_scout_private.reward_lists and restore sapphire-dig v9. Keep delivery history for deduplication.
 
 The service checks the newest 30 messages in #dig-alerts every ten seconds while there are active subscriptions. It handles only standalone bot mentions sent within the last minute by verified current members with the dig role. It does not store message text. The Discord tab in the leadership portal shows the number of alerts sent and the last five timestamps with links. Administrators can see private channels but still need an active subscription and the dig role to trigger an alert.
 
@@ -20,3 +22,4 @@ The OAuth state expires after five minutes and is checked against the initiating
 A separate ten-second job checks the private channel and records successful posts. The minute job prioritizes removals and handles at most five actions per run. A failed write remains pending and a lease expires after two minutes. Active subscriptions are checked again every six hours. A missing Discord member is unlinked. The worker rejects a renamed, managed or permission-bearing role. A missing bot permission, expired credential or Discord outage can delay changes. Monitor pending rows and function errors without logging member identities or OAuth codes.
 
 Setting the application ID to NULL pauses synchronization as well as new requests. To retire the role entirely, clear its memberships in Discord and remove the role before retiring the integration.
+
