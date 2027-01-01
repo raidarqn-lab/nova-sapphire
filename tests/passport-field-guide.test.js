@@ -12,7 +12,7 @@ Object.assign(general.translations,JSON.parse(await readFile(new URL('general-zh
 general.translations.id=JSON.parse(await readFile(new URL('general-id.fixture.json',import.meta.url),'utf8'));
 test('all guide sections and navigation are available in all Passport languages',()=>{
  assert.deepEqual(Object.keys(guides).sort(),langs);
- for(const lang of langs){assert.equal(guideUI[lang].length,16,lang);assert.equal(searchCopy[lang].length,8,lang);for(const topic of ['train','pvp']){const sections=splitRuleSections(guides[lang][topic]);assert.equal(sections.length,6,lang+topic);assert.ok(sections.every(s=>s.title&&s.lines.length));if(lang!=='en')assert.notEqual(guides[lang][topic],guides.en[topic]);}assert.equal((guides[lang].train.match(/^\|/gm)||[]).length,7);assert.equal((guides[lang].pvp.match(/^\|/gm)||[]).length,3);}
+ for(const lang of langs){assert.equal(guideUI[lang].length,16,lang);assert.equal(searchCopy[lang].length,8,lang);for(const topic of ['train','pvp']){const sections=splitRuleSections(guides[lang][topic]);assert.equal(sections.length,topic==='train'?7:6,lang+topic);assert.ok(sections.every(s=>s.title&&s.lines.length));if(lang!=='en')assert.notEqual(guides[lang][topic],guides.en[topic]);}assert.equal((guides[lang].train.match(/^\|/gm)||[]).length,7);assert.equal((guides[lang].pvp.match(/^\|/gm)||[]).length,3);}
 });
 test('general rule anchors and cross-language destinations remain stable',()=>{
  const expected=ruleSearchEntries(general,'en',guides).map(e=>e.target);
@@ -28,7 +28,7 @@ test('search finds translated rule text and ranks title matches first',()=>{
  assert.deepEqual(searchEntries([{title:'Train',text:'Rules'}],'train missing'),[]);
 });
 test('policy essentials remain explicit in the revised English guide',()=>{
- for(const text of ['{cooldownDays} days','one weekday award per week','7.2M daily Monday–Saturday','VIP','does not restart','Golden Hammer Award','Tuesday–Sunday','one Awards Train from Monday through Sunday','two full weeks starting the following Monday','You never owe extra turns','never start or block'])assert.ok(guides.en.train.includes(text),text);
+ for(const text of ['{cooldownDays} days','one weekday award per week','7.2M daily Monday–Saturday','VIP','does not restart','Golden Hammer Award','Tuesday–Sunday','one Awards Train from Monday through Sunday','at most once per week','R1–R5','21 days','7 days','14 days','Approved exemptions override penalties','never start or block'])assert.ok(guides.en.train.includes(text),text);
  for(const text of ['Seated','30 places: 20 starters and 10 substitutes','first-squad power','last 4 weeks','60 days','14-day ban','not a guaranteed place'])assert.ok(guides.en.pvp.includes(text),text);
  assert.ok(!guides.en.pvp.includes('Seeded'));
 });
