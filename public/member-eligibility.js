@@ -3,7 +3,7 @@ import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {readLabels} from './brief-status.js';
 import {button,el,icon} from './member-ui.js';
 import {stormLabels} from './passport-storms.js?v=dashboard-1';
-import {eligibilityCopy} from './eligibility-copy.js';
+import {eligibilityCopy,evidenceCopy} from './eligibility-copy.js';
 import {restrictions} from './eligibility-model.js';
 
 export function mountEligibility(host,{call,locale,token}){
@@ -43,7 +43,24 @@ export function mountEligibility(host,{call,locale,token}){
    const activity=category==='awards'&&!row.topVS?c[33]:names[category]+(row.topVS?' · Top VS':'');
    text.append(el('h3','',activity),
     el('p','',(row.upcoming?c[32]+' ·':rotation?(row.position?c[25]:''):c[24])+' '+c[row.reasonIndex]));
-   if(row.incidentOn)text.append(el('small','',c[26]+' · '+date(row.incidentOn)));
+   const t=evidenceCopy(lang);
+   if(row.incidentOn){
+    const {team,role}=row.storm||{};
+    text.append(el('small','',[c[26],date(row.incidentOn),team&&t[9]+' '+team,role&&t[role==='start'?10:11]].filter(Boolean).join(' · ')));
+   }
+   if(row.evidence){
+    const block=el('div','eligibility-evidence'),num=new Intl.NumberFormat(lang);
+    for(const item of row.evidence){
+     const {score,limit,reason,strategy,week}=item,over=reason==='vs-over';
+     const line=el('p'),when=strategy?date(item.date):date(week)+' – '+date(item.date);
+     line.append(el('strong','',when),el('span','',strategy?'VS · '+t[{hold:0,conserve:1,win:2}[strategy]]:t[3]),
+      el('bdi','',[t[4]+' '+num.format(score),t[over?5:6]+' '+num.format(limit),t[over?7:8]+' '+num.format(Math.abs(score-limit))].join(' · ')));
+     block.append(line);
+    }
+    text.append(block);
+    if(rotation)text.append(el('small','',t[12]));
+   }
+   if(!reviewStatus&&!draft)text.append(el('small','',t[13]));
    const next=el('div','eligibility-date');
    if(rotation)next.append(el('strong','',row.position?c[6]+' · '+row.position:c[7]));
    if(row.upcoming)next.append(el('span','',c[29]),el('bdi','',date(row.startsOn)));
