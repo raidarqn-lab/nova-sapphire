@@ -88,6 +88,14 @@ async function refreshPair(){
  pairBusy=false;paintPair();
 }
 let dig=null,details=null,openingDetails=null,leaving=false;
+function limitMasterForm(){
+ if(!session.master)return;
+ const form=$('details-form');
+ form.inert=!record.canEdit;
+ $('save').hidden=!record.canEdit;
+ // Planning is required only when the player edits their own Passport.
+ for(const field of form.querySelectorAll('.planning-folio :is(input,select,textarea)'))field.disabled=true;
+}
 function onPairSaved(result){
  ++pairRequest;pairBusy=false;
  pairData=result;
@@ -124,6 +132,7 @@ function openDetails(){
   editor.fill(record.current);
   editor.paint();
   editor.paintPair(pairData,pairFailed);
+  limitMasterForm();
   contact.mount(host);
   if(record.dig&&record.discord)dig=mountDig(host,{profile:()=>record,call,hasEdits:()=>contact.dirty||details?.dirty||absences.dirty||support?.dirty});
   $('password').hidden=false;
@@ -134,7 +143,7 @@ function openDetails(){
    $('details-discord').append(discord);
    $('dc-title').lastChild.textContent=detailsText(locale(),'discord');
   }
-  support=mountSupport($('details-account'),call);
+  if(!session.master)support=mountSupport($('details-account'),call);
   paintDetailsCopy(host,locale());
   details=editor;
   return editor;
@@ -186,11 +195,11 @@ async function showDestination(result){
 $('rules').addEventListener('rules-ready',()=>search.refresh());
 function message(key,error=false){statusKey=key;statusError=error;status.textContent=key?t(key):'';status.classList.toggle('error',error);}
 function showError(error){statusKey=null;statusError=true;status.textContent=errorText(error);status.classList.add('error');}
-const login=(hash='')=>location.replace('./login.html?lang='+locale()+hash);
+const login=(hash='')=>session?.master?logoutMember():location.replace('./login.html?lang='+locale()+hash);
 // Never leave the previous account on screen after expiry, including
 // a return from the back/forward cache. Do not sign out a replacement session.
 function expire(){
- if(leaving)return;
+ if(leaving||session?.master&&!getMemberSession())return;
  leaving=true;
  $('workspace').hidden=true;
  document.body.hidden=true;
@@ -294,6 +303,7 @@ async function load(initial=false){
  }
  record=fresh;
  if(!details?.hasDraft)details?.fill(record.current);
+ if(details)limitMasterForm();
  $('workspace').hidden=false;
  rules.restore();restoreAbsences();if(initial&&linkedSection())view(linkedSection(),false);
  if(!$('workspace').dataset.view)view('home',false);
@@ -359,11 +369,14 @@ async function remindStale(){
  dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();update.focus();
  return true;
 }
+if(session?.master){
+ for(const anchor of document.querySelectorAll('a.brand,a.nv-brand'))anchor.href=location.pathname+location.search;
+}
 if(!session)login(ruleRoute(location.hash)||linkedSection()?location.hash:'');
 else{
  const retry=$('entry-retry'),label=$('nova-entry').querySelector('[role=status]');
  // A Discord callback is single use. Only repeat the profile read.
- const link=finishDigLink();
+ const link=session.master?Promise.resolve(null):finishDigLink();
  function start(){
   retry.hidden=true;
   label.textContent=helpText(locale(),21);
@@ -382,7 +395,7 @@ else{
    .then(async()=>{
     // Do not interrupt Discord callbacks, a deep link or a member already editing.
     if($('workspace').hidden||location.hash||$('workspace').dataset.view!=='home')return;
-    if(await remindStale())return;
+    if(session.master||await remindStale())return;
     if(!record?.discord)return;
     const id=session.accountId||session.playerRef||record.playerName;
     const guide=record.dig&&id?createDigGuide(id,locale(),digLabel()):null;

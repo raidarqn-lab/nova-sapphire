@@ -4,7 +4,7 @@ import {updateNotice} from './brief-status.js';
 import {searchCopy} from './passport-search.js';
 import {announcementLabels} from './passport-announcements.js?v=board-1';
 import {avatarInitials} from './passport-summary.js?v=zh-1';
-import {getMemberToken} from './member-session.js?v=manual-20261023';
+import {getMemberToken,memberFetch} from './member-session.js?v=manual-20261023';
 import {bountyConnection} from './nova-bounty-config.js';
 
 const words={pl:"Przygotowania do sezonu 5|Ogłoszenia o sojuszu|Wszystkie wiadomości|Przypięte|Wszystkie etykiety|Kopiuj|Kopiowane|Starsze wiadomości|Pokaż mniej|Czytaj więcej|Nie ma tu jeszcze wiadomości.|Spróbuj ponownie|Zdjęcia niedostępne|Edytowany|Członek sojuszu",
@@ -311,7 +311,7 @@ export function mountAllianceChat(brief,token,active,onPosts=()=>{}){
    let data,before=rows.at(-1)?.ref;
    do{
     data=await memberRead(token,async()=>{
-     const res=await fetch(bountyConnection.endpoint,{method:'POST',redirect:'error',cache:'no-store',credentials:'omit',
+     const res=await memberFetch(bountyConnection.endpoint,{method:'POST',redirect:'error',cache:'no-store',credentials:'omit',
      headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},
      body:JSON.stringify({action:'member-content',kind:'nvsp-announcements',...query,before}),signal:AbortSignal.timeout(15000)});
      return checked(res).json();

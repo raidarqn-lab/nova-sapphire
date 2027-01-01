@@ -1,3 +1,4 @@
+import {memberFetch} from './member-session.js?v=manual-20261023';
 import {memberRead,checked} from './passport-reads.js';
 import {bountyConnection} from './nova-bounty-config.js';
 import {el,button} from './member-ui.js';
@@ -66,7 +67,7 @@ export async function readTrainPhotos(item,token,current){
  if(old?.token===token&&old.expires>Date.now())return old.promise;
  const entry={token,expires:Date.now()+12*60000};
  entry.promise=memberRead(token,async()=>{
-  const response=await fetch(bountyConnection.endpoint,{method:'POST',cache:'no-store',
+  const response=await memberFetch(bountyConnection.endpoint,{method:'POST',cache:'no-store',
    headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},
    body:JSON.stringify({action:'member-trains',portraitWeek:item.week}),signal:AbortSignal.timeout(12000)});
   const data=await checked(response).json();
