@@ -65,6 +65,7 @@ export function mountEligibility(host,{call,locale,token}){
   if(!rows&&!problem)children.push(el('p','',readLabels(lang)[1]));
   for(const row of rows||[]){
    const {id,category,reviewStatus}=row;
+   const preview=getMemberSession()?.master===true;
    const entry=el('article'),text=el('div'),rotation=category==='rotation',warning=category==='warning';
    const activity=category==='awards'&&!row.topVS?c[33]:names[category]+(row.topVS?' · Top VS':'');
    text.append(el('h3','',activity));
@@ -101,7 +102,7 @@ export function mountEligibility(host,{call,locale,token}){
    if(reviewStatus){
     const state=el('strong','eligibility-review',reviewStatus==='pending'?c[12]:warning?a[7]:c[13]);
     state.tabIndex=-1;state.dataset.key='review-'+id;entry.append(state);
-   }else if(draft?.id===id){
+   }else if(!preview&&draft?.id===id){
     const form=el('form'),label=el('label','',c[9]),field=el('textarea');
     field.maxLength=500;field.rows=2;field.value=draft.message;field.dataset.key='draft-'+id;
     field.oninput=()=>{draft.message=field.value};
@@ -112,11 +113,11 @@ export function mountEligibility(host,{call,locale,token}){
     form.onsubmit=e=>{e.preventDefault();request(row)};
     entry.append(form);
    }else{
-    const review=button(c[8],()=>{
+    const review=button(c[8],preview?null:()=>{
      draft={id,version:row.version,message:''};paint();focusKey('draft-'+id,true);
     });
     review.setAttribute('aria-label',c[8]+' · '+activity);
-    review.dataset.key='review-'+id;review.disabled=!!draft||sending;entry.append(review);
+    review.dataset.key='review-'+id;review.disabled=preview||!!draft||sending;entry.append(review);
    }
    children.push(entry);
   }
@@ -162,7 +163,7 @@ export function mountEligibility(host,{call,locale,token}){
   }
  }
  async function request({id,version}){
-  if(!active()||sending||draft?.id!==id||draft.version!==version)return;
+  if(getMemberSession()?.master||!active()||sending||draft?.id!==id||draft.version!==version)return;
   const ticket=++serial;
   loading=false;sending=true;
   for(const item of body.querySelectorAll('textarea,button'))item.disabled=true;

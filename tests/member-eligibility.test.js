@@ -255,6 +255,12 @@ test('a member can read a dated warning, verify the numbers and request a review
  }
  global.sessionStorage={getItem:()=>JSON.stringify({token,master:true})};
  await refresh();
+ const previewButton=host.querySelector('[data-key="review-'+row.id+'"]');
+ assert.equal(previewButton.textContent,eligibilityCopy(lang)[8]);
+ assert.equal(previewButton.disabled,true);
+ assert.equal(previewButton.onclick,null);
+ assert.equal(host.querySelector('textarea'),undefined);
+ assert.equal(writes.length,0);
  assert.ok(content().includes(warningCopy(lang)[11]));
  assert.ok(!content().includes(warningCopy(lang)[6]));
  global.sessionStorage={getItem:()=>JSON.stringify({token})};
@@ -264,6 +270,7 @@ test('a member can read a dated warning, verify the numbers and request a review
  assert.equal(messages.size,12);
  assert.equal(reads,6);
  lang='en';activate();await settle();
+ assert.equal(host.querySelector('[data-key="review-'+row.id+'"]').disabled,false);
  host.querySelector('[data-key="review-'+row.id+'"]').onclick();
  const input=host.querySelector('textarea');
  input.value='Please verify the date';input.oninput();
