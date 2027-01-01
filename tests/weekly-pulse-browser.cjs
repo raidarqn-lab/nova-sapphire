@@ -72,6 +72,11 @@ async function check(browser,width,lang,theme){
   assert.match(await columns.nth(1).locator('.wp-outcome').innerText(),/↓/);
   assert.match(await columns.nth(3).locator('.wp-outcome').innerText(),/✓/);
   assert.equal(await at('.wp-warning,.wp-penalty').count(),0,'No eligibility decision is inferred by the chart');
+  assert.equal(await at('.wp-score-alert').count(),2);
+  if(lang==='en'){
+   assert.match(await at('.wp-score-alert').first().innerText(),/Dec 21.*Save[\s\S]*15,600,000.*15,000,000.*600,000 above maximum/);
+   assert.match(await at('.wp-score-alert').last().innerText(),/Dec 22.*Save[\s\S]*6,800,000.*7,200,000.*400,000 below minimum/);
+  }
   const positions=await columns.evaluateAll(cols=>cols.slice(0,2).map(col=>['.wp-bar','.wp-floor','.wp-cap'].map(sel=>{
    const style=col.querySelector(sel).style;
    return parseFloat(sel==='.wp-bar'?style.height:style.bottom);
@@ -97,12 +102,13 @@ async function check(browser,width,lang,theme){
   assert.equal(await at('.wp-col.is-high,.wp-col.is-low').count(),2);
   await page.evaluate(data=>draw(data),fixture);
   assert.equal(await at('.wp-col.is-high,.wp-col.is-low').count(),0);
+  assert.equal(await at('.wp-score-alerts').count(),0);
   const trace=await at('.wp-line').elementHandle();
   await go(prev);
   assert.equal(await mine.innerText(),number(62000000));
   assert.equal(await at('.wp-median').innerText(),number(55000000));
   assert.equal(await at('.wp-days [data-day="'+last+'"] .wp-cap').count(),1);
-  assert.equal(await at(".wp-warning,.wp-penalty").count(),0,"Keep waived weeks free of penalty notices");
+  assert.equal(await at(".wp-warning,.wp-penalty,.wp-score-alerts").count(),0,"Keep waived weeks free of penalty notices");
   assert(await trace.evaluate(n=>n.isConnected),'Changing week must retain the chart');
   await go(at('[data-kind=donations]'));
   assert.equal(await mine.innerText(),number(15300));
