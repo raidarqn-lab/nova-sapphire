@@ -18,7 +18,7 @@
     "./member-session.js?v=manual-20261023":"./member-session.js?v=reads-1",
     "./member-trains-model.js":"./member-trains-model.js?v=times-1",
     "./passport-trains.js?v=loading-1":"./passport-trains.js?v=times-1",
-    "./alliance-rules.js?v=loading-1":"./alliance-rules.js?v=flow-2",
+    "./alliance-rules.js?v=loading-1":"./alliance-rules.js?v=eligibility-1",
     "./weekly-pulse.js":"./weekly-pulse.js?v=hazard-1",
     "./weekly-pulse-model.js":"./weekly-pulse-model.js?v=hazard-2",
     "./weekly-pulse-copy.js":"./weekly-pulse-copy.js?v=hazard-1",
@@ -72,7 +72,7 @@
 <link rel="stylesheet" href="./intake.css?v=support-1"><link rel="stylesheet" href="./discord-contact.css?v=discord-panel-1"><script type="module">
   import {getMemberSession} from './member-session.js?v=manual-20261023';
   import {locale} from './passport-language.js?v=zh-1';
-  if(getMemberSession())import('./intake.js?v=game-language-1');
+  if(getMemberSession())import('./intake.js?v=eligibility-1');
   else{
     const hash=/^#(details|weekly|events|trains|announcements|journey|alliance|rules-(general|train|pvp)(-\d+)?)$/.test(location.hash)?location.hash:'';
     location.replace('./login.html?lang='+locale()+hash);
@@ -86,7 +86,7 @@
 <link rel="stylesheet" href="./brief-events.css?v=daily-1">
 <link rel="stylesheet" href="./train-portrait.css?v=rail-1">
 <link rel="stylesheet" href="./train-grid.css?v=times-1">
-<link rel="stylesheet" href="./player-details.css?v=3"></head>
+<link rel="stylesheet" href="./player-details.css?v=3"><link rel="stylesheet" href="./member-eligibility.css"></head>
 <body class="passport-page" data-passport-view="home">
   <div id="nova-entry">
     <img src="./assets/nova-blue.png" width="128" height="128" alt="Nova" fetchpriority="high">

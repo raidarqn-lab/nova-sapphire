@@ -1,0 +1,143 @@
+import {memberRead,denied,scoreDate} from './passport-reads.js';
+import {getMemberToken} from './member-session.js?v=manual-20261023';
+import {readLabels} from './brief-status.js';
+import {button,el,icon} from './member-ui.js';
+import {stormLabels} from './passport-storms.js?v=dashboard-1';
+import {eligibilityCopy} from './eligibility-copy.js';
+import {restrictions} from './eligibility-model.js';
+
+export function mountEligibility(host,{call,locale,token}){
+ const root=el('section','eligibility'),body=el('div','eligibility-body');
+ const summary=button(null,()=>{
+  body.hidden=!body.hidden;
+  summary.setAttribute('aria-expanded',String(!body.hidden));
+  if(!body.hidden)activate();
+ },'eligibility-toggle');
+ body.id='eligibility-body';body.hidden=true;
+ summary.setAttribute('aria-expanded','false');summary.setAttribute('aria-controls',body.id);
+ const title=el('strong'),status=el('span');
+ status.setAttribute('role','status');
+ summary.append(icon('totalHeroPower'),title,status);root.append(summary,body);host.append(root);
+ const active=()=>!document.hidden&&!host.closest('[hidden]')&&token&&token===getMemberToken();
+ let rows=null,loading=false,sending=false,problem=false,uncertain=false,updated=0,day,language;
+ let draft=null,serial=0;
+ const copy=()=>eligibilityCopy(locale());
+ function heading(){
+  const c=copy();
+  title.textContent=c[0];
+  status.textContent=problem?c[14]:!rows?readLabels(locale())[1]:rows.length?c[rows.some(row=>row.upcoming)?28:2]+' · '+rows.length:c[1];
+  root.classList.toggle('restricted',!!rows?.length);
+ }
+ function paint(){
+  heading();
+  const lang=language=locale(),c=copy(),storm=stormLabels(lang);
+  const names={canyon:storm[1],desert:storm[2],rotation:c[3],awards:c[4]};
+  const date=value=>new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
+  const focused=body.contains(document.activeElement)?document.activeElement.dataset.key:null;
+  const children=[];
+  if(uncertain)children.push(el('p','',c[22]));
+  if(!rows&&!problem)children.push(el('p','',readLabels(lang)[1]));
+  for(const row of rows||[]){
+   const {id,category,reviewStatus}=row;
+   const entry=el('article'),text=el('div'),rotation=category==='rotation';
+   const activity=category==='awards'&&!row.topVS?c[33]:names[category]+(row.topVS?' · Top VS':'');
+   text.append(el('h3','',activity),
+    el('p','',(row.upcoming?c[32]+' ·':rotation?(row.position?c[25]:''):c[24])+' '+c[row.reasonIndex]));
+   if(row.incidentOn)text.append(el('small','',c[26]+' · '+date(row.incidentOn)));
+   const next=el('div','eligibility-date');
+   if(rotation)next.append(el('strong','',row.position?c[6]+' · '+row.position:c[7]));
+   if(row.upcoming)next.append(el('span','',c[29]),el('bdi','',date(row.startsOn)));
+   if(row.eligibleOn)next.append(el('span','',c[5]),el('bdi','',date(row.eligibleOn)));
+
+   entry.append(text,next);
+   if(reviewStatus){
+    const state=el('strong','eligibility-review',c[reviewStatus==='pending'?12:13]);
+    state.tabIndex=-1;state.dataset.key='review-'+id;entry.append(state);
+   }else if(draft?.id===id){
+    const form=el('form'),label=el('label','',c[9]),field=el('textarea');
+    field.maxLength=500;field.rows=2;field.value=draft.message;field.dataset.key='draft-'+id;
+    field.oninput=()=>{draft.message=field.value};
+    const submit=el('button','',c[10]);submit.type='submit';
+    const cancel=button(c[11],()=>{draft=null;paint();focusKey('review-'+id)});
+    field.disabled=submit.disabled=cancel.disabled=sending;
+    label.append(field);form.append(label,submit,cancel);
+    form.onsubmit=e=>{e.preventDefault();request(row)};
+    entry.append(form);
+   }else{
+    const review=button(c[8],()=>{
+     draft={id,version:row.version,message:''};paint();focusKey('draft-'+id,true);
+    });
+    review.setAttribute('aria-label',c[8]+' · '+activity);
+    review.dataset.key='review-'+id;review.disabled=!!draft||sending;entry.append(review);
+   }
+   children.push(entry);
+  }
+  const refresh=button(c[problem?15:23],()=>read(true),'eligibility-refresh');
+  refresh.dataset.key='refresh';refresh.disabled=loading||sending;children.push(refresh);
+  body.replaceChildren(...children);
+  if(focused)focusKey(focused);
+ }
+ function focusKey(key,scroll=false){
+  if(body.hidden||!active())return;
+  const node=body.querySelector('[data-key="'+key+'"]');
+  (node&&!node.disabled?node:summary).focus({preventScroll:!scroll});
+ }
+ function clear(){
+  ++serial;rows=draft=null;loading=sending=uncertain=false;problem=true;updated=0;paint();
+ }
+ function accept(result){
+  rows=restrictions(result);
+  if(!rows.some(r=>r.id===draft?.id&&r.version===draft.version&&!r.reviewStatus))draft=null;
+  updated=Date.now();day=scoreDate();problem=uncertain=false;
+ }
+ async function read(force){
+  if(!active()||loading||sending||!force&&(problem||updated&&day===scoreDate()&&Date.now()-updated<60000))return;
+  const ticket=++serial;
+  loading=true;
+  const refresh=body.querySelector('.eligibility-refresh');
+  if(refresh)refresh.disabled=true;
+  try{
+   const result=await memberRead(token,()=>call('member-eligibility-list'),{priority:-1,current:active});
+   if(ticket===serial)accept(result);
+  }catch(error){
+   if(ticket!==serial||error.name==='AbortError')return;
+   if(denied(error))return clear();
+   rows=null;problem=true;
+  }finally{
+   if(ticket===serial){loading=false;paint()}
+  }
+ }
+ async function request({id,version}){
+  if(!active()||sending||draft?.id!==id||draft.version!==version)return;
+  const ticket=++serial;
+  loading=false;sending=true;
+  for(const item of body.querySelectorAll('textarea,button'))item.disabled=true;
+  try{
+   const result=await call('member-eligibility-review',{id,version,message:draft.message.trim()});
+   if(ticket!==serial)return;
+   if(token!==getMemberToken())return clear();
+   accept(result);
+   if(!rows.some(r=>r.id===id&&r.reviewStatus))throw Error('Unconfirmed');
+  }catch(error){
+   if(ticket!==serial)return;
+   if(denied(error)||token!==getMemberToken())return clear();
+   // A lost reply may have committed. Require a fresh read before another attempt.
+   rows=null;problem=uncertain=true;
+  }finally{
+   if(ticket===serial){
+    sending=false;paint();
+    if(root.contains(document.activeElement)||document.activeElement===document.body)focusKey(problem?'refresh':'review-'+id);
+   }
+  }
+ }
+ function activate(){
+  if(!active())return;
+  if(language!==locale())paint();
+  read(false);
+ }
+ document.addEventListener('passport-expired',clear);
+ const resume=()=>{if(language)activate()};
+ document.addEventListener('visibilitychange',resume);
+ window.addEventListener('pageshow',resume);
+ return activate;
+}

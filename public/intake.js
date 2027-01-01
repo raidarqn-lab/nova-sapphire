@@ -1,3 +1,4 @@
+import {mountEligibility} from './member-eligibility.js';
 import {mountSupport} from './member-support.js';
 let support;
 import {arrive,settlePage,revealPage,turnPage} from './content-flow.js?v=1';
@@ -54,6 +55,7 @@ const paintHome=mountHome($('home'),{locale,performancePanel,profile:()=>record,
  window.scrollTo(0,0);
 }});
 const paintShell=mountShell(performancePanel);
+const eligibility=mountEligibility($('home').querySelector('.md-profile'),{call,locale,token:session?.token});
 const rules=mountAllianceRules($('rules'),locale,{mountPassportTrains,defer:true,
  // These published guides have no member credentials. A denial here
  // belongs to Rules and says nothing about the signed-in account.
@@ -223,6 +225,7 @@ function view(name,draw=true){
  else if(section)history.replaceState(null,'',location.pathname+location.search+section.hash);
  else if(location.hash==='#details'||sectionRoute(location.hash)||extraRoute(location.hash))history.replaceState(null,'',location.pathname+location.search);
  if(draw)paintHome();
+ if(name==='home'&&record)eligibility();
  if(previous&&previous!==name&&draw)turnPage(name,$(panel==='home'?'dashboard-weekly':panel));
  performancePanel.paint();
  if(name==='journal')arrive('growth',$('growth'));
@@ -266,6 +269,7 @@ function paint(){
  translate();
  const discordHeading=$('dc-title');if(discordHeading)discordHeading.lastChild.textContent=detailsText(locale(),'discord');
  paintClocks();paintShell(locale());paintPages(locale());
+ if(record)eligibility();
  const homeReady=paintHome();performancePanel.paint();
  rules.paint();
  details?.paint();

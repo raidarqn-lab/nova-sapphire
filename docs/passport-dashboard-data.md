@@ -2,6 +2,14 @@
 
 The Passport continues to call the session-protected `member-leaderboards` action. Home uses `passport-home`. The archive uses `passport-events`. The leader handoff also supports an expanded home response. No request needs a player key or game ID. The helpers use the linked account or verified personal leadership identity resolved inside the existing SQL handler. They have no direct client execution grants.
 
+## My eligibility
+
+On Home, expand **My eligibility** below your profile. Each active restriction shows the activity, reason and date you can participate again. Each unexcused day outside the VS limits or week below the donation minimum moves you to the back of the queue immediately. If already last, you stay last. Existing bookings stand. Upcoming Awards restrictions show both the start and return dates. From the week of December 28, 2026, a violation blocks all Awards Trains for two full weeks starting the following Monday. A later violation week restarts the two weeks. **Top VS** applies only to that award. **All Awards Trains** covers every award category. The reason can identify VS strategy, weekly donations or both without revealing daily scores or flags. Choose **Request a review** on the affected entry, add an optional message and select **Send request**. Sapphire leadership receives the request. Use **Refresh** to check its status. Lifted and expired restrictions leave the list.
+
+The private read uses `member-eligibility-list` with the signed-in session. Only the decision ID, version and optional message accompany `member-eligibility-review`. The server resolves the player and checks ownership. The view accepts only known reason codes and discards internal notes, daily VS figures and train-related incident dates. Nothing is stored in the browser between visits. If submission is uncertain, refresh before submitting again. The client never automatically retries a write.
+
+Build the Pages output with `node scripts/build-pages.js`. Run `node --test tests/member-eligibility.test.js` and `node tests/member-eligibility-browser.cjs` with a local Playwright browser. The browser fixture intercepts all requests and checks the member flow in both themes on desktop and phone.
+
 ## Member navigation and privacy
 
 The public sign-in screen contains no member results. A signed-in member can open the following sections directly. The matching fragment survives sign-in.
