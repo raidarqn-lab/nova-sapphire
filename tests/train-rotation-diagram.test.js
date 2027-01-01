@@ -17,8 +17,12 @@ function verify(sections,lang){
  assert.deepEqual(diagram.monday,queue.slice(0,2));
  assert.equal(diagram.separate,queue.at(-4));
  assert.equal(diagram.attendance,queue.at(-2));
- assert.deepEqual(diagram.penalties,queue.slice(4,-4));
- for(const row of overview.rows.slice(1))assert.deepEqual(row.rotationRules,[queue[2],queue.at(-4),...queue.slice(4,-4),bullets(3)[2]]);
+ const eligibility=bullets(3);
+ const penalties=queue.slice(4,-4);
+ if(eligibility.length===5)penalties.push(eligibility[2]);
+ assert.deepEqual(diagram.penalties,penalties);
+ for(const row of overview.rows)assert.ok(row.awardRules.includes(eligibility[2])||eligibility.length===3);
+ for(const row of overview.rows.slice(1))assert.deepEqual(row.rotationRules,[queue[2],queue.at(-4),...queue.slice(4,-4),eligibility.at(-1)]);
 }
 test('all published VS and queue rules survive in each language',()=>{
  for(const [lang,guide] of Object.entries(source.translations))verify(splitRuleSections(guide.train),lang);

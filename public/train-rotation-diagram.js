@@ -18,8 +18,12 @@ export function rotationDiagramPlan(sections,lang='en'){
  const lines=sections[4]?.lines.filter(line=>line.startsWith('- '));
  if(!lines||![8,9,11,12].includes(lines.length))return null;
  const rules=lines.map(clean);
+ const eligibility=sections[3]?.lines.filter(line=>line.startsWith('- ')).map(clean)||[];
+ const penalties=rules.slice(4,-4);
+ // Current guides give the Awards restriction its own row after the cooldown.
+ if(eligibility.length===5)penalties.push(eligibility[2]);
  return {labels:labels[lang]||labels.en,regular:[rules[2],rules.at(-1),rules.at(-3),rules[3]],
-  monday:rules.slice(0,2),separate:rules.at(-4),attendance:rules.at(-2),penalties:rules.slice(4,-4)};
+  monday:rules.slice(0,2),separate:rules.at(-4),attendance:rules.at(-2),penalties};
 }
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;};
 export function showRotationDiagram(sections,lang){
