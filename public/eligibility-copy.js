@@ -14,3 +14,19 @@ const labels={
  'zh-TW':'我的參與資格|目前無限制|目前限制|聯盟列車輪班|獎勵列車|恢復資格日期|排隊位置|位置待定|申請覆核|給 Sapphire 管理團隊留言（選填）|送出申請|取消|已申請覆核|已覆核，維持限制|暫時無法使用|重試|報名後缺席|退出過晚|錯過報名|未達 VS 策略要求|未達出席要求|管理團隊決定|無法確認送出結果。請重新整理查看申請狀態。|重新整理|很抱歉，你目前無法參與。|你的順序已後移。|發生日期|多次退出|目前及即將生效的限制|開始日期|未達每週捐獻要求|未達 VS 策略和每週捐獻要求|即將生效的限制|所有獎勵列車'
 };
 export const eligibilityCopy=lang=>(labels[lang]||labels.en).split('|');
+
+const detailLabels={
+ en:'Hold|Win (conserve)|Win|Weekly donations|Score|Maximum|Minimum|Over by|Short by|Team|Starter|Substitute|Your existing bookings stay in place.|If this looks wrong, request a review.',
+ de:'Sparen|Sieg (sparen)|Sieg|Wochenspenden|Punkte|Maximum|Minimum|Darüber|Fehlend|Team|Stammspieler|Ersatzspieler|Deine Buchungen bleiben bestehen.|Bei Fehlern kannst du eine Prüfung beantragen.',
+ fr:'Économie|Victoire (économie)|Victoire|Dons de la semaine|Score|Plafond|Minimum|Dépassement|Manque|Équipe|Titulaire|Remplaçant|Tes réservations sont maintenues.|En cas d’erreur, demande un réexamen.',
+ pt:'Poupar|Vitória (poupar)|Vitória|Doações semanais|Pontos|Máximo|Mínimo|Excesso|Faltaram|Equipe|Titular|Reserva|Suas reservas continuam válidas.|Se houver um erro, solicite uma revisão.',
+ vi:'Tích trữ|Thắng (tiết kiệm)|Thắng|Quyên góp tuần|Điểm|Tối đa|Tối thiểu|Vượt|Thiếu|Đội|Chính thức|Dự bị|Các lượt đã đặt vẫn giữ nguyên.|Nếu có sai sót, hãy yêu cầu xem xét lại.',
+ ko:'비축|승리(절약)|승리|주간 기부|점수|상한|최소|초과|부족|팀|선발|후보|기존 예약은 유지됩니다.|오류가 있다면 검토를 요청하세요.',
+ id:'Hemat|Menang (hemat)|Menang|Donasi mingguan|Skor|Maksimum|Minimum|Kelebihan|Kekurangan|Tim|Pemain inti|Cadangan|Jadwal yang sudah dipesan tetap berlaku.|Jika ada kesalahan, minta peninjauan.',
+ pl:'Oszczędzanie|Wygrana (oszczędzanie)|Wygrana|Darowizny tygodniowe|Wynik|Maksimum|Minimum|Powyżej limitu|Brakuje|Drużyna|Skład podstawowy|Rezerwa|Twoje rezerwacje pozostają ważne.|Jeśli widzisz błąd, poproś o weryfikację.',
+ es:'Ahorro|Victoria (ahorro)|Victoria|Donaciones semanales|Puntos|Máximo|Mínimo|Exceso|Faltaron|Equipo|Titular|Suplente|Tus reservas se mantienen.|Si hay un error, solicita una revisión.',
+ ar:'ادخار|فوز (توفير)|فوز|التبرعات الأسبوعية|النقاط|الحد الأقصى|الحد الأدنى|الزيادة|النقص|الفريق|أساسي|احتياطي|تبقى حجوزاتك السابقة سارية.|إذا وجدت خطأً، فاطلب مراجعة.',
+ 'zh-CN':'囤资源|获胜（节省）|获胜|每周捐献|积分|上限|最低要求|超出|差额|队伍|首发|替补|已有预约不变。|如有错误，请申请复核。',
+ 'zh-TW':'囤資源|獲勝（節省）|獲勝|每週捐獻|積分|上限|最低要求|超出|差額|隊伍|先發|替補|現有預約維持不變。|如有錯誤，請申請複核。'
+};
+export const evidenceCopy=lang=>(detailLabels[lang]||detailLabels.en).split('|');

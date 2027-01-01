@@ -8,7 +8,7 @@ const date=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(
 export function restrictions(result){
  if(result?.allowed!==true||!date(result.today)||!Array.isArray(result.entries))throw Error('Unavailable');
  const seen=new Set();
- return result.entries.map(({id,version,category,reason,award,incidentOn,eligibleOn,position,startsOn=null,reviewStatus})=>{
+ return result.entries.map(raw=>{const {id,version,category,reason,award,incidentOn,eligibleOn,position,startsOn=null,reviewStatus}=raw;
   const openRotation=category==='rotation'&&eligibleOn===null;
   if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)||seen.has(id)||
      !Number.isSafeInteger(version)||version<1||!categories.includes(category)||!reasons.has(reason)||
@@ -21,6 +21,30 @@ export function restrictions(result){
   seen.add(id);
   return {id,version,category,reasonIndex:reasons.get(reason),topVS:category==='awards'&&award==='top-vs',
    incidentOn:['no-show','late-withdrawal','missed-signup','attendance','repeated-withdrawal'].includes(reason)
-    &&['desert','canyon'].includes(category)?incidentOn:null,eligibleOn,position,startsOn,upcoming:startsOn!=null&&startsOn>result.today,reviewStatus};
+    &&['desert','canyon'].includes(category)?incidentOn:null,eligibleOn,position,startsOn,upcoming:startsOn!=null&&startsOn>result.today,reviewStatus,...details(raw,result.today,category,incidentOn)};
  });
+}
+
+function details(raw,today,category,incidentOn){
+ const out={};
+ if(['rotation','awards'].includes(category)&&Array.isArray(raw.evidence)){
+  const seen=new Set(),items=[];
+  for(const item of raw.evidence.slice(0,42)){
+   const {date:d,week,reason,strategy,score,limit}=item||{};
+   const donation=reason==='donations-under',over=reason==='vs-over';
+   if(!date(d)||!date(week)||d>=today||new Date(week).getUTCDay()!==1||
+      !Number.isSafeInteger(score)||score<0||!Number.isSafeInteger(limit)||limit<0||
+      (over?score<=limit:score>=limit))continue;
+   const day=(Date.parse(d)-Date.parse(week))/86400000;
+   if(donation?day!==6||strategy!=null:
+     (!over&&reason!=='vs-under')||day<0||day>(over?3:5)||!['hold','conserve','win'].includes(strategy)||over&&strategy==='win')continue;
+   if(seen.has(d))continue;
+   seen.add(d);items.push({date:d,week,reason,strategy:donation?null:strategy,score,limit});
+  }
+  if(items.length)out.evidence=items.sort((a,b)=>a.date.localeCompare(b.date));
+ }
+ const s=raw.storm;
+ if(incidentOn&&['canyon','desert'].includes(category)&&s?.mode===category)
+  out.storm={team:['A','B'].includes(s.team)?s.team:null,role:['start','sub'].includes(s.role)?s.role:null};
+ return out;
 }

@@ -102,3 +102,60 @@ test('shared activation, double click, lost reply, pending review, refusal and s
  mode='slow';const result=refresh();token='two';release();await result;
  assert.equal(host.querySelector('article'),undefined);
 });
+
+const week='2026-12-28';
+const ev=[
+ {week,date:week,reason:'vs-over',strategy:'hold',score:18400000,limit:15000000,secret:'PRIVATE NOTE'},
+ {week,date:'2026-12-29',reason:'vs-under',strategy:'hold',score:0,limit:7200000},
+ {week,date:'2027-01-03',reason:'donations-under',strategy:null,score:25000,limit:35000}
+];
+const evidenceRow=()=>({...row,award:'all',reason:'performance',evidence:ev,private:'PRIVATE NOTE',daily:[987654321]});
+test('render verified evidence in twelve languages without another read, deduplicate reviews and clear on denial',async t=>{
+ const initial={document:global.document,window:global.window,sessionStorage:global.sessionStorage};
+ t.after(()=>Object.assign(global,initial));
+ global.document=Object.assign(new EventTarget(),{createElement:tag=>new NodeStub(tag),body:new NodeStub('body')});
+ global.window=new EventTarget();
+ let token='one',reads=0,writes=[],mode='ready',lang='en';
+ global.sessionStorage={getItem:()=>JSON.stringify({token})};
+ const host=new NodeStub('div');
+ const call=async(action,args)=>{
+  if(action==='member-eligibility-list'){
+   reads++;
+   if(mode==='deny')throw Object.assign(Error(),{status:403});
+   return {...list(evidenceRow()),today:'2027-01-04'};
+  }
+  writes.push({action,...args});
+  return {...list({...evidenceRow(),version:5,reviewStatus:'pending'}),today:'2027-01-04'};
+ };
+ const activate=mountEligibility(host,{call,locale:()=> lang,token});
+ const settle=()=>new Promise(resolve=>setImmediate(resolve));
+ activate();activate();await settle();assert.equal(reads,1);
+ host.querySelector('.eligibility-toggle').onclick();
+ const translations=new Set();
+ for(lang of ['en','pl','de','fr','es','pt','ko','vi','id','ar','zh-CN','zh-TW']){
+  activate();await settle();
+  const rendered=host.querySelectorAll('*').map(el=>el.textContent).filter(x=>x!=null).join(' ');
+  assert.doesNotMatch(rendered,/PRIVATE NOTE|987654321|undefined|NaN|Invalid Date/);
+  for(const n of [18400000,15000000,7200000,25000,35000,3400000,10000])assert.ok(rendered.includes(n.toLocaleString(lang)),String(n));
+  translations.add(rendered.replace(/[\d\s.,]/gu,''));
+ }
+ assert.equal(translations.size,12);
+ assert.equal(reads,1);
+ host.querySelector('[data-key="review-'+row.id+'"]').onclick();
+ const field=host.querySelector('textarea');
+ field.value='Check my assignment';field.oninput();
+ const form=host.querySelector('form');
+ form.onsubmit({preventDefault(){}});form.onsubmit({preventDefault(){}});await settle();
+ assert.deepEqual(writes,[{action:'member-eligibility-review',id:row.id,version:4,message:'Check my assignment'}]);
+ mode='deny';await host.querySelector('.eligibility-refresh').onclick();
+ assert.equal(host.querySelector('article'),undefined);
+});
+test('remove unexpected fields, mismatched event details and invalid score evidence',()=>{
+ const proj=(evidence=ev,extra={})=>restrictions({...list({...evidenceRow(),evidence,...extra}),today:'2027-01-04'})[0];
+ const st=proj(ev,{category:'desert',reason:'no-show',award:null,storm:{team:'B',role:'sub',mode:'desert',note:'PRIVATE NOTE'}});
+ assert.equal(st.evidence,undefined);assert.deepEqual(st.storm,{team:'B',role:'sub'});
+ assert.equal(proj(ev,{category:'canyon',reason:'no-show',award:null,storm:{team:'B',role:'sub',mode:'desert'}}).storm,undefined);
+ const bad=proj([null,false,{},...ev,...ev]);assert.equal(bad.evidence.length,3);
+ assert.doesNotMatch(JSON.stringify(bad),/PRIVATE NOTE|987654321/);
+ for(const patch of [{date:'2026-12-32'},{week:'2026-12-29'},{score:-1},{score:'20000000'},{score:1},{strategy:'win'},{date:'2027-01-02'},{reason:'bad'}])assert.equal(proj([{...ev[0],...patch}]).evidence,undefined);
+});
