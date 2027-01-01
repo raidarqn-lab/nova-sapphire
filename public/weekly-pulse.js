@@ -158,6 +158,7 @@ function daily(container,days,ctx,live=false){
  const fullDate=new Intl.DateTimeFormat(lang,{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'});
  const grid=el('div','wp-days'),readout=el('div','wp-reading');
  readout.hidden=true;readout.setAttribute('role','status');
+ const warnings=el('div','wp-score-alerts');
  body.append(targets,grid,legend,readout);
  const scale=Math.max(1,...days.flatMap(d=>[d.score,d.min,d.max]))*1.1;
  const pct=n=>100*n/scale+'%';
@@ -166,6 +167,14 @@ function daily(container,days,ctx,live=false){
   const result=delta!==null?c[status].replace('{n}',format(delta,lang)):meaning[status];
   const caption=[fullDate.format(new Date(day)),mode&&c[mode],format(score,lang)+' '+c.vs,
    min!==null&&c.minimum.replace('{n}',format(min,lang)),known&&(max===null?c.uncapped:limit(format(max,lang))),result].filter(Boolean).join(' · ');
+  // A score warning describes the daily limit only. Eligibility handles exemptions.
+  if(days[i].warning){
+   if(!warnings.childElementCount)warnings.append(el('strong','',c.warning+' · VS'));
+   const line=el('div','wp-score-alert');
+   line.append(el('b','',fullDate.format(new Date(day))+(mode?' · '+c[mode]:'')),
+    el('span','',[format(score,lang)+' '+c.vs,status==='high'?limit(format(max,lang)):c.minimum.replace('{n}',format(min,lang)),result].join(' · ')));
+   warnings.append(line);
+  }
   const col=button(null,()=>{
    const close=col.getAttribute('aria-pressed')==='true';
    state[key+'Date']=close?null:days[i].day;
@@ -191,6 +200,7 @@ function daily(container,days,ctx,live=false){
   col.append(plot,el('b','',score===null?'—':compact(score)),el('span','',labels[i]),el('small','wp-outcome',outcome));
   grid.append(col);
  }
+ if(warnings.childElementCount)body.append(warnings);
  reveal(state,grid,'hold');
 }
 

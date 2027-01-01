@@ -218,3 +218,8 @@
 @keyframes wp-rise{from{transform:translateX(-50%) scaleY(0)}to{transform:translateX(-50%) scaleY(1)}}
 @keyframes wp-trace{from{clip-path:inset(-10px 101% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
 :is(#home,.weekly-pulse) .wp-card .wp-weeks small{overflow-wrap:anywhere;text-wrap:balance}
+
+.wp-hold .wp-score-alerts{padding:10px 12px;margin:6px 0 12px;border-inline-start:3px solid var(--short);border-radius:6px;background:color-mix(in srgb,var(--short) 7%,var(--paper));color:var(--ink);font-size:14px;line-height:1.4}
+.wp-hold .wp-score-alerts>strong{color:var(--short);font-size:13px;letter-spacing:.04em}
+.wp-hold .wp-score-alert{display:grid;gap:2px;margin-top:4px;overflow-wrap:anywhere}
+.wp-hold .wp-score-alert+.wp-score-alert{border-top:1px solid var(--hair);padding-top:6px;margin-top:6px}
