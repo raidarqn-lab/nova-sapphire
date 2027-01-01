@@ -1,3 +1,4 @@
+import {memberFetch} from './member-session.js?v=manual-20261023';
 import {trainDate} from './train-calendar.js';
 import {memberRead,checked} from './passport-reads.js';
 import {getMemberToken} from './member-session.js?v=manual-20261023';
@@ -23,7 +24,7 @@ export async function readMemberTrains(token,force=false){
  }
  const entry=schedule={token,week,pending:true};
  entry.promise=memberRead(token,async()=>{
-   const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify({action:'member-trains'}),signal:AbortSignal.timeout(18000),cache:'no-store'});
+   const response=await memberFetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify({action:'member-trains'}),signal:AbortSignal.timeout(18000),cache:'no-store'});
    checked(response);
    const rows=await response.json();
    if(token!==getMemberToken()||week!==serverMonday()||!Array.isArray(rows))throw Error();

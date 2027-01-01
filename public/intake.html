@@ -15,23 +15,23 @@
   <script type="importmap">
   {"imports":{
     "./content-flow.js?v=1":"./content-flow.js?v=2",
-    "./member-session.js?v=manual-20261023":"./member-session.js?v=reads-1",
+    "./member-session.js?v=manual-20261023":"./member-session.js?v=master-1",
     "./member-trains-model.js":"./member-trains-model.js?v=times-1",
-    "./passport-trains.js?v=loading-1":"./passport-trains.js?v=times-1",
+    "./passport-trains.js?v=loading-1":"./passport-trains.js?v=master-1",
     "./alliance-rules.js?v=loading-1":"./alliance-rules.js?v=eligibility-1",
     "./weekly-pulse.js":"./weekly-pulse.js?v=hazard-1",
     "./weekly-pulse-model.js":"./weekly-pulse-model.js?v=hazard-2",
     "./weekly-pulse-copy.js":"./weekly-pulse-copy.js?v=hazard-1",
-    "./alliance-chat.js?v=weekly-1":"./alliance-chat.js?v=conversation-1",
+    "./alliance-chat.js?v=weekly-1":"./alliance-chat.js?v=master-1",
     "./passport-insights-copy.js":"./passport-insights-copy.js?v=conversation-1",
     "./passport-win-win.js?v=entry-1":"./passport-win-win.js?v=reads-1",
     "./member-week-model.js":"./member-week-model.js?v=weekly-1",
-    "./train-grid.js?v=rail-1":"./train-grid.js?v=times-1",
+    "./train-grid.js?v=rail-1":"./train-grid.js?v=master-1",
     "./night-express.mjs?v=swaps-1":"./night-express.mjs?v=times-1",
     "./performance-model.js?v=week-comparison-1":"./performance-model.js?v=weekly-2",
     "./passport-announcements.js?v=board-1":"./passport-announcements.js?v=conversation-1",
     "./nova-shell.js?v=redesign-1":"./nova-shell.js?v=rail-1",
-    "./passport-home.js?v=alliance-2":"./passport-home.js?v=deals-2",
+    "./passport-home.js?v=alliance-2":"./passport-home.js?v=master-1",
     "./passport-summary.js?v=zh-1":"./passport-summary.js?v=loading-1",
     "./intake-i18n.js?v=zh-1":"./intake-i18n.js?v=game-language-1",
     "./intake-i18n.js?v=stacked-2":"./intake-i18n.js?v=game-language-1",
@@ -45,7 +45,7 @@
     "./performance-controls-copy.js":"./performance-controls-copy.js?v=redesign-1",
     "./squad-history.js?v=id-1":"./squad-history.js?v=game-language-1",
     "./member-weeks.js":"./member-weeks.js?v=weekly-2",
-    "./passport-performance.js?v=loading-1":"./passport-performance.js?v=weekly-2",
+    "./passport-performance.js?v=loading-1":"./passport-performance.js?v=master-1",
     "./passport-briefing.js?v=dashboard-1":"./passport-briefing.js?v=times-1"
   }}
   </script>
@@ -72,8 +72,8 @@
 <link rel="stylesheet" href="./intake.css?v=support-1"><link rel="stylesheet" href="./discord-contact.css?v=discord-panel-1"><script type="module">
   import {getMemberSession} from './member-session.js?v=manual-20261023';
   import {locale} from './passport-language.js?v=zh-1';
-  if(getMemberSession())import('./intake.js?v=eligibility-1');
-  else{
+  if(getMemberSession())import('./intake.js?v=master-1');
+  else if(!new URLSearchParams(location.search).has('master')){
     const hash=/^#(details|weekly|events|trains|announcements|journey|alliance|rules-(general|train|pvp)(-\d+)?)$/.test(location.hash)?location.hash:'';
     location.replace('./login.html?lang='+locale()+hash);
   }
@@ -86,7 +86,7 @@
 <link rel="stylesheet" href="./brief-events.css?v=daily-1">
 <link rel="stylesheet" href="./train-portrait.css?v=rail-1">
 <link rel="stylesheet" href="./train-grid.css?v=times-1">
-<link rel="stylesheet" href="./player-details.css?v=3"><link rel="stylesheet" href="./member-eligibility.css"></head>
+<link rel="stylesheet" href="./player-details.css?v=3"><link rel="stylesheet" href="./member-eligibility.css"><link rel="stylesheet" href="./master-passport.css?v=1" media="not all" id="master-styles"></head>
 <body class="passport-page" data-passport-view="home">
   <div id="nova-entry">
     <img src="./assets/nova-blue.png" width="128" height="128" alt="Nova" fetchpriority="high">

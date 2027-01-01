@@ -1,0 +1,23 @@
+#master-passport,.master-end{
+ position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:12px;
+ padding:6px var(--nv-pad,16px);background:var(--md-selected);color:var(--md-ink);
+ border-bottom:1px solid var(--md-border);font:600 16px/1.25 var(--nv-text)
+}
+#master-passport span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#master-passport bdi{font-weight:800;color:var(--md-accent)}
+#master-passport button{
+ width:auto;min-height:40px;border-radius:9px;padding:6px 12px;border:1px solid var(--md-accent);
+ font:700 15px/1.2 var(--nv-text);background:var(--md-surface);color:var(--md-accent);cursor:pointer
+}
+#master-passport button:last-child{background:var(--md-action);color:var(--md-contrast)}
+#master-passport button:is(:hover,:focus-visible){outline:2px solid var(--md-accent);outline-offset:2px}
+html[data-master]{scroll-padding-top:60px}
+html[data-master] :is(#signout,#details-discord,#details-account,.planning-folio,#base-collection,#pair-choice,
+ .absence-card>section:first-child,.absence-actions,button[data-key^="review-"]){display:none!important}
+html[data-master] .absence-card>section:last-child{grid-column:1/-1}
+@media(max-width:580px){
+ #master-passport{gap:6px;padding:4px 10px;flex-wrap:wrap;font-size:15px}
+ #master-passport span{flex-basis:100%}
+ #master-passport button{min-height:44px;flex:1 0 auto}
+ html[data-master]{scroll-padding-top:86px}
+}

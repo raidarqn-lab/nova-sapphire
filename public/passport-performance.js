@@ -1,3 +1,4 @@
+import {memberFetch} from './member-session.js?v=manual-20261023';
 import {arrive,settlePage,selectContent} from './content-flow.js?v=1';
 import {checked,memberRead,transient,scoreAccess,scoreDate,denied} from './passport-reads.js';
 import {readLabels,updateNotice} from './brief-status.js';
@@ -306,7 +307,7 @@ export function mountPerformance({host,locale,id,navigate,openSchedule,profile,o
   status(panel);
   try{
    const json=await memberRead(token,async()=>{
-    const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},
+    const response=await memberFetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},
     body:JSON.stringify({action:'member-leaderboards',view:'passport-events'}),signal:AbortSignal.timeout(20000),cache:'no-store'});
     return checked(response).json();
    },{priority:3,current:()=>version===revision});

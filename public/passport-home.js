@@ -1,3 +1,4 @@
+import {memberFetch} from './member-session.js?v=manual-20261023';
 import {trainDate as serverDate} from './train-calendar.js';
 import {arrive,settlePage} from './content-flow.js?v=1';
 import {checked,memberRead,transient,scoreAccess,scoreDate,denied} from './passport-reads.js';
@@ -245,7 +246,7 @@ export function mountHome(host,{locale,edit,profile,performancePanel}){
  }
  function read(action,priority,current){
   return memberRead(token,async()=>{
-  const response=await fetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify(action==='member-leaderboards'?{action,view:'passport-home'}:{action}),cache:'no-store',signal:AbortSignal.timeout(18000)});
+  const response=await memberFetch(bountyConnection.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:bountyConnection.anonKey,'X-Nova-Session':'Bearer '+token},body:JSON.stringify(action==='member-leaderboards'?{action,view:'passport-home'}:{action}),cache:'no-store',signal:AbortSignal.timeout(18000)});
   return checked(response).json();
   },{priority,current});
  }
