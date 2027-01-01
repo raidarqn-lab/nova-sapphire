@@ -46,7 +46,7 @@ async function check(browser,width,lang,theme){
   assert.equal(await at('.wp-days [data-day="'+today+'"] .wp-cap').count(),1);
   assert.equal(await next.getAttribute('aria-disabled'),'true');
   assert.equal(await at('.wp-weeks [aria-pressed=true]').count(),0);
-  assert.equal(await at('.wp-warning').count(),0,'Legacy readings without a confirmed minimum');
+  assert.equal(await at('.wp-col.is-high,.wp-col.is-low').count(),0,'Legacy readings without a confirmed minimum');
   const data=structuredClone(fixture);
   data.today='2026-12-26';
   data.weeks[0].vs.score=86600000;
@@ -55,21 +55,48 @@ async function check(browser,width,lang,theme){
   }));
   data.progress.hold={week:today,mode:'hold',days};
   await page.evaluate(data=>draw(data),data);
-  assert.equal(await at('.wp-warning').count(),2,'Skip missing, at cap, uncapped high and unfinished low');
-  assert(await at('.wp-warning.is-high[data-day="2026-12-21"]').isVisible());
-  assert(await at('.wp-warning.is-low[data-day="2026-12-22"]').isVisible());
-  assert(await at('.wp-penalty').isVisible());
+  const columns=at('.wp-days .wp-col');
+  assert.equal(await columns.count(),6);
+  for(const [i,status] of ['high','low','missing','good','good','live'].entries()){
+   const col=columns.nth(i);
+   assert.equal(await col.getAttribute('data-day'),days[i].day);
+   assert(await col.evaluate((n,s)=>n.classList.contains('is-'+s),status),lang+' day '+i+' '+status);
+   assert.equal(await col.locator('.wp-floor').count(),1);
+   assert.equal(await col.locator('.wp-cap').count(),i<4?1:0);
+   assert.equal(await col.locator('.wp-bar').count(),i===2?0:1);
+   assert.ok((await col.locator('.wp-outcome').textContent()).trim());
+  }
+  for(const key of ['min','max','open'])assert(await at('.wp-targets .wp-'+key+'-key').isVisible());
+  for(const key of ['good','high','low','live'])assert(await at('.wp-status-key .is-'+key).isVisible());
+  assert.match(await columns.first().locator('.wp-outcome').innerText(),/↑/);
+  assert.match(await columns.nth(1).locator('.wp-outcome').innerText(),/↓/);
+  assert.match(await columns.nth(3).locator('.wp-outcome').innerText(),/✓/);
+  assert.equal(await at('.wp-warning,.wp-penalty').count(),0,'No eligibility decision is inferred by the chart');
+  const positions=await columns.evaluateAll(cols=>cols.slice(0,2).map(col=>['.wp-bar','.wp-floor','.wp-cap'].map(sel=>{
+   const style=col.querySelector(sel).style;
+   return parseFloat(sel==='.wp-bar'?style.height:style.bottom);
+  })));
+  const [[above,floor,cap],[below]]=positions;
+  assert.ok(above>cap&&cap>floor&&floor>below);
+  assert.ok(Math.abs(floor/cap-7200000/15000000)<0.001);
+  await go(columns.first());
+  const reading=at('.wp-reading');
+  for(const n of [15600000,7200000,15000000])assert.ok((await reading.innerText()).includes(number(n)),lang+' '+n);
+  await go(columns.nth(1));
+  assert.equal(await columns.first().getAttribute('aria-pressed'),'false');
+  assert.ok((await reading.innerText()).includes(number(6800000)));
+  await go(columns.nth(1));
+  assert.equal(await reading.isVisible(),false);
   if(lang==='en'){
-   assert.match(await at('.wp-penalty').innerText(),/train.*rank/is);
    if(process.env.VS_OUT)await at('.nv-pulse-host').screenshot({path:process.env.VS_OUT+'/member-'+width+'-'+theme+'.png',animations:'disabled'});
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await go(at('[data-kind=donations]'));
-  assert.equal(await at('.wp-warning:visible').count(),0);
+  assert.equal(await columns.count(),0);
   await go(at('[data-kind=vs]'));
-  assert.equal(await at('.wp-warning:visible').count(),2);
+  assert.equal(await at('.wp-col.is-high,.wp-col.is-low').count(),2);
   await page.evaluate(data=>draw(data),fixture);
-  assert.equal(await at('.wp-warning').count(),0);
+  assert.equal(await at('.wp-col.is-high,.wp-col.is-low').count(),0);
   const trace=await at('.wp-line').elementHandle();
   await go(prev);
   assert.equal(await mine.innerText(),number(62000000));
@@ -105,6 +132,6 @@ async function check(browser,width,lang,theme){
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
-  for(const args of [[1100,'en','light'],[1100,'en','dark'],[390,'en','light'],[390,'en','dark'],[390,'ar','dark'],[320,'de','light']])await check(browser,...args);
+  for(const args of [[1100,'en','light'],[1100,'en','dark'],[390,'en','light'],[390,'en','dark'],[390,'ar','dark'],[320,'de','light'],...['pl','fr','es','pt','id','vi','ko','zh-CN','zh-TW'].map(lang=>[390,lang,'light'])])await check(browser,...args);
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

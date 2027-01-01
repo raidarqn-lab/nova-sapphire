@@ -25,16 +25,22 @@ function holdDays(week,plan,mode=plan?.mode){
  const days=Array.from({length:6},(_,i)=>{
   const dayKey=iso(Date.parse(week)+i*day),row=rows.get(dayKey);
   const value=score(row?.score),min=score(row?.min),max=score(row?.max);
-  const known=row?.max===null||max!==null;
+  const dailyMode=row&&Object.hasOwn(row,'mode')?row.mode:mode;
+  const confirmed=dailyMode===undefined||planModes.includes(dailyMode);
+  const known=confirmed&&(row?.max===null||max!==null)&&(min===null||max===null||min<=max);
+  const complete=row?.complete===true;
   // A partial score can cross a ceiling. Only a closed day can miss a minimum.
   let warning=null;
   if(week>='2026-12-21'&&value!==null&&known&&min!==null&&(max===null||min<=max)){
    if(max!==null&&value>max)warning='high';
    else if(row.complete===true&&value<min)warning='low';
   }
-  return {day:dayKey,score:value,max,min,known,warning};
+  const status=value===null?'missing':!known||min===null?'unknown':
+   max!==null&&value>max?'high':!complete?'live':value<min?'low':'good';
+  return {day:dayKey,score:value,max:known?max:null,min:confirmed&&(max===null||known)?min:null,
+   mode:planModes.includes(dailyMode)?dailyMode:null,known,warning,status,complete};
  });
- return days.some(d=>d.max!==null||d.score!==null)?days:null;
+ return days.some(d=>d.min!==null||d.max!==null||d.score!==null)?days:null;
 }
 function reading(report,own){
  const count=Number.isSafeInteger(report?.count)&&report.count>0?report.count:null;
@@ -66,7 +72,7 @@ export function pulseWeeks(performance){
   const vs=score(row?.vs?.score),donations=score(row?.donations?.score);
   const hold=live?.week===current?holdDays(current,live):null;
   // A new server week is a valid selection before its first recorded total.
-  if(serverWeek||vs!==null||donations!==null||hold)running={week:current,vs,donations,hold,...(hold?{mode:live.mode??'hold'}:{})};
+  if(serverWeek||vs!==null||donations!==null||hold)running={week:current,vs,donations,hold,...(hold?{mode:live.mode===undefined?'hold':live.mode}:{})};
  }
  // Keep calendar gaps between observations but don't spend four of six
  // positions on the empty Mondays before the first publication.
@@ -76,7 +82,7 @@ export function pulseWeeks(performance){
   const week=iso(end-i*7*day),w=published.get(week),own=personal.get(week);
   const vs=reading(w?.vs,own?.vs),donations=reading(w?.donations,own?.donations);
   const hold=holdDays(week,w?.hold,w?.mode);
-  const mode=planModes.includes(w?.mode)?w.mode:hold?w.hold.mode??'hold':null;
+  const mode=planModes.includes(w?.mode)?w.mode:hold&&w.hold.mode===undefined?'hold':null;
   completed.push({week,vs,donations,hold,mode});
  }
  const measured=w=>metrics.some(key=>w[key].score!==null||w[key].median!==null)||w.hold?.some(d=>d.score!==null);
