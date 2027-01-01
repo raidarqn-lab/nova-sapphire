@@ -1,3 +1,4 @@
+import {drawWeeklyDays} from './weekly-pulse.js';
 import {dashboardCopy} from './member-copy-dashboard.js';
 import {copy} from './performance-copy.js';
 import {controlsCopy} from './performance-controls-copy.js';
@@ -67,9 +68,13 @@ export function drawMemberWeeks(host,data,lang,state,{title,labels,openChart,sta
  tools.append(players,search,jump,reset);
  const scroll=el('div','nv-week-scroll'),table=el('table'),empty=el('p','perf-note');
  empty.setAttribute('role','status');
- list.append(tools,scroll);root.append(summary,list);
+ const days=el('section','weekly-pulse nv-week-days');
+ days.hidden=true;
+ list.append(tools,scroll);root.append(summary,days,list);
  const active=host.contains(document.activeElement)?document.activeElement:null;
- const focus=active?.matches('.nv-sort')?'.nv-sort[data-kind="'+active.dataset.kind+'"]':
+ const onDaily=active?.closest('.nv-week-days');
+ const focus=onDaily?(active.dataset.day?'.wp-col[data-day="'+active.dataset.day+'"]':'.wp-toggle'):
+  active?.matches('.nv-sort')?'.nv-sort[data-kind="'+active.dataset.kind+'"]':
   ['nv-query','nv-period','nv-earlier','nv-later','nv-week-scroll','nv-clear','nv-jump','mine','nv-your-week']
    .find(key=>active?.classList.contains(key));
  host.replaceChildren(top,root);
@@ -133,6 +138,7 @@ export function drawMemberWeeks(host,data,lang,state,{title,labels,openChart,sta
   const mine=rows.find(r=>r.mine);
   const reading=pulseSelection(calendar,state.week);
   const available=reading?.week===state.week;
+  drawWeeklyDays(days,available?reading:null,lang,state.dailyView??={});
   chart.hidden=!openChart||!available||!['vs','donations'].some(key=>
    reading[key].score!==null||reading[key].count>=3);
   for(const [key,field] of [['vs',vs],['donations',donations]]){
@@ -186,7 +192,8 @@ export function drawMemberWeeks(host,data,lang,state,{title,labels,openChart,sta
  state.fromChart=state.retryFocus=false;
  if(focus){
   const next=host.querySelector(focus.startsWith('.')?focus:'.'+focus);
-  if(next&&!next.hidden&&!next.disabled){
+  if(onDaily&&(!next||next.closest('[hidden]')))period.focus({preventScroll:true});
+  else if(next&&!next.hidden&&!next.disabled){
    next.focus({preventScroll:true});
    if(next===query)query.setSelectionRange(active.selectionStart,active.selectionEnd);
   }

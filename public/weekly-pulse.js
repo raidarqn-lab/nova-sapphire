@@ -300,6 +300,26 @@ function comparison(card,calendar,ctx,openWeek){
  paint();
 }
 
+function compactScores(lang){
+ // Short unit symbols leave enough room for six columns on phones.
+ const numeric=new Intl.NumberFormat(lang,{maximumFractionDigits:2}).format;
+ const compact=n=>n>=1e9?numeric(n/1e9)+'B':n>=1e6?numeric(n/1e6)+'M':n>=1e3?numeric(n/1e3)+'k':numeric(n);
+ return compact;
+}
+
+// Reuse only the verified player's chart, independent of the alliance table.
+export function drawWeeklyDays(host,reading,lang,state){
+ host.replaceChildren();
+ host.hidden=!reading?.hold;
+ if(host.hidden)return;
+ const card=el('div','wp-card'),hold=el('div','wp-hold');
+ card.append(hold);host.append(card);
+ state.id??='weekly-days-'+(++serial);
+ state.shown??=new Set(['hold']);
+ state.days??=true;
+ daily(hold,reading.hold,{state,c:pulseCopy(lang),lang,compact:compactScores(lang)});
+}
+
 export function renderWeeklyPulse(container,{performance,lang='en',selected,openWeek,loading}){
  const {completed,running}=pulseWeeks(performance);
  const state=instances.get(container)||{id:'weekly-pulse-'+(++serial),kind:'vs',days:true,liveDays:true,shown:new Set()};
@@ -333,9 +353,7 @@ export function renderWeeklyPulse(container,{performance,lang='en',selected,open
   }
  });
  const c=pulseCopy(lang);
- // Short unit symbols leave enough room for six columns on phones.
- const numeric=new Intl.NumberFormat(lang,{maximumFractionDigits:2}).format;
- const compact=n=>n>=1e9?numeric(n/1e9)+'B':n>=1e6?numeric(n/1e6)+'M':n>=1e3?numeric(n/1e3)+'k':numeric(n);
+ const compact=compactScores(lang);
  const ctx={state,c,compact,lang},card=el('div','wp-card');
  card.setAttribute('role','region');card.setAttribute('aria-label',c.title);
  card.append(header(state.id,c));container.append(card);

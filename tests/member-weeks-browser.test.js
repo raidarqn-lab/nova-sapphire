@@ -22,6 +22,7 @@ function fixture(){
  const report=(day,vs)=>({kind:'contributions',scope:'week',day,
   rows:[...rows,{name:'Pine',mine:true,vs,donations:null,rank:91,target:987654,notes:'private note'}]});
  return {today:'2026-12-17',trains:[],storms:[],weeks:[week(start,100),week(prior,500)],
+  progress:{weeks:[],hold:{week:start,mode:'hold',days:[{day:start,score:100,min:90,max:95,complete:true}]}},
   reports:[report(start,100),report(prior,500),report(old,0),
    {kind:'vs',scope:'day',day:start,rows:[{name:'DayOnly',score:123,mine:true}]}]};
 }
@@ -82,9 +83,14 @@ test('Weekly entry, chart round trip, publication gaps, refresh and revocation',
  assert.equal(await at('.nv-total-donations bdi').innerText(),'0');
  assert.deepEqual(await mine.locator('td').allTextContents(),['100','—']);
  assert.doesNotMatch(await at('#performance').innerHTML(),/DayOnly|private note|987654|rank/i);
+ const daily=at('#performance .nv-week-days');
+ await daily.locator('.is-high[data-day]').tap();
+ assert.match(await daily.locator('.wp-reading').innerText(),/5 above maximum/);
  const previous=at('.nv-earlier'),height=async()=>Math.round((await query.boundingBox()).y);
- const first=await height();
+
  await previous.tap();assert.equal(await period.inputValue(),prior);
+ assert.equal(await daily.isVisible(),false);
+ const first=await height();
  await previous.tap();assert.equal(await period.inputValue(),old);
  assert.equal(await at('.nv-your-week').isVisible(),false);
  assert.equal(await height(),first);
