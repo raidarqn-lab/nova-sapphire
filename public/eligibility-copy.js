@@ -16,18 +16,18 @@ const labels={
 export const eligibilityCopy=lang=>(labels[lang]||labels.en).split('|');
 
 const detailLabels={
- en:'Hold|Win (conserve)|Win|Weekly donations|Score|Maximum|Minimum|Over by|Short by|Team|Starter|Substitute|Your existing bookings stay in place.|If this looks wrong, request a review.',
- de:'Sparen|Sieg (sparen)|Sieg|Wochenspenden|Punkte|Maximum|Minimum|Darüber|Fehlend|Team|Stammspieler|Ersatzspieler|Deine Buchungen bleiben bestehen.|Bei Fehlern kannst du eine Prüfung beantragen.',
- fr:'Économie|Victoire (économie)|Victoire|Dons de la semaine|Score|Plafond|Minimum|Dépassement|Manque|Équipe|Titulaire|Remplaçant|Tes réservations sont maintenues.|En cas d’erreur, demande un réexamen.',
- pt:'Poupar|Vitória (poupar)|Vitória|Doações semanais|Pontos|Máximo|Mínimo|Excesso|Faltaram|Equipe|Titular|Reserva|Suas reservas continuam válidas.|Se houver um erro, solicite uma revisão.',
- vi:'Tích trữ|Thắng (tiết kiệm)|Thắng|Quyên góp tuần|Điểm|Tối đa|Tối thiểu|Vượt|Thiếu|Đội|Chính thức|Dự bị|Các lượt đã đặt vẫn giữ nguyên.|Nếu có sai sót, hãy yêu cầu xem xét lại.',
- ko:'비축|승리(절약)|승리|주간 기부|점수|상한|최소|초과|부족|팀|선발|후보|기존 예약은 유지됩니다.|오류가 있다면 검토를 요청하세요.',
- id:'Hemat|Menang (hemat)|Menang|Donasi mingguan|Skor|Maksimum|Minimum|Kelebihan|Kekurangan|Tim|Pemain inti|Cadangan|Jadwal yang sudah dipesan tetap berlaku.|Jika ada kesalahan, minta peninjauan.',
- pl:'Oszczędzanie|Wygrana (oszczędzanie)|Wygrana|Darowizny tygodniowe|Wynik|Maksimum|Minimum|Powyżej limitu|Brakuje|Drużyna|Skład podstawowy|Rezerwa|Twoje rezerwacje pozostają ważne.|Jeśli widzisz błąd, poproś o weryfikację.',
- es:'Ahorro|Victoria (ahorro)|Victoria|Donaciones semanales|Puntos|Máximo|Mínimo|Exceso|Faltaron|Equipo|Titular|Suplente|Tus reservas se mantienen.|Si hay un error, solicita una revisión.',
- ar:'ادخار|فوز (توفير)|فوز|التبرعات الأسبوعية|النقاط|الحد الأقصى|الحد الأدنى|الزيادة|النقص|الفريق|أساسي|احتياطي|تبقى حجوزاتك السابقة سارية.|إذا وجدت خطأً، فاطلب مراجعة.',
- 'zh-CN':'囤资源|获胜（节省）|获胜|每周捐献|积分|上限|最低要求|超出|差额|队伍|首发|替补|已有预约不变。|如有错误，请申请复核。',
- 'zh-TW':'囤資源|獲勝（節省）|獲勝|每週捐獻|積分|上限|最低要求|超出|差額|隊伍|先發|替補|現有預約維持不變。|如有錯誤，請申請複核。'
+ en:'Hold|Win (conserve)|Win (push)|Weekly donations|Score|Maximum|Minimum|Over by|Short by|Team|Starter|Substitute|Your existing bookings stay in place.|If this looks wrong, request a review.',
+ de:'Sparen|Sieg (sparen)|Sieg (Vollgas)|Wochenspenden|Punkte|Maximum|Minimum|Darüber|Fehlend|Team|Stammspieler|Ersatzspieler|Deine Buchungen bleiben bestehen.|Bei Fehlern kannst du eine Prüfung beantragen.',
+ fr:'Économie|Victoire (économie)|Victoire (à fond)|Dons de la semaine|Score|Plafond|Minimum|Dépassement|Manque|Équipe|Titulaire|Remplaçant|Tes réservations sont maintenues.|En cas d’erreur, demande un réexamen.',
+ pt:'Poupar|Vitória (poupar)|Vitória (força total)|Doações semanais|Pontos|Máximo|Mínimo|Excesso|Faltaram|Equipe|Titular|Reserva|Suas reservas continuam válidas.|Se houver um erro, solicite uma revisão.',
+ vi:'Tích trữ|Thắng (tiết kiệm)|Thắng (hết sức)|Quyên góp tuần|Điểm|Tối đa|Tối thiểu|Vượt|Thiếu|Đội|Chính thức|Dự bị|Các lượt đã đặt vẫn giữ nguyên.|Nếu có sai sót, hãy yêu cầu xem xét lại.',
+ ko:'비축|승리(절약)|승리 (총력전)|주간 기부|점수|상한|최소|초과|부족|팀|선발|후보|기존 예약은 유지됩니다.|오류가 있다면 검토를 요청하세요.',
+ id:'Hemat|Menang (hemat)|Menang (penuh)|Donasi mingguan|Skor|Maksimum|Minimum|Kelebihan|Kekurangan|Tim|Pemain inti|Cadangan|Jadwal yang sudah dipesan tetap berlaku.|Jika ada kesalahan, minta peninjauan.',
+ pl:'Oszczędzanie|Wygrana (oszczędzanie)|Pełna mobilizacja (Win push)|Darowizny tygodniowe|Wynik|Maksimum|Minimum|Powyżej limitu|Brakuje|Drużyna|Skład podstawowy|Rezerwa|Twoje rezerwacje pozostają ważne.|Jeśli widzisz błąd, poproś o weryfikację.',
+ es:'Ahorro|Victoria (ahorro)|Victoria (a tope)|Donaciones semanales|Puntos|Máximo|Mínimo|Exceso|Faltaron|Equipo|Titular|Suplente|Tus reservas se mantienen.|Si hay un error, solicita una revisión.',
+ ar:'ادخار|فوز (توفير)|فوز (بكامل القوة)|التبرعات الأسبوعية|النقاط|الحد الأقصى|الحد الأدنى|الزيادة|النقص|الفريق|أساسي|احتياطي|تبقى حجوزاتك السابقة سارية.|إذا وجدت خطأً، فاطلب مراجعة.',
+ 'zh-CN':'囤资源|获胜（节省）|求胜（全力）|每周捐献|积分|上限|最低要求|超出|差额|队伍|首发|替补|已有预约不变。|如有错误，请申请复核。',
+ 'zh-TW':'囤資源|獲勝（節省）|求勝（全力）|每週捐獻|積分|上限|最低要求|超出|差額|隊伍|先發|替補|現有預約維持不變。|如有錯誤，請申請複核。'
 };
 export const evidenceCopy=lang=>(detailLabels[lang]||detailLabels.en).split('|');
 
