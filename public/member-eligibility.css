@@ -74,3 +74,8 @@ html[data-theme] #home .eligibility .eligibility-toggle:hover{background-color:v
  #home .eligibility .eligibility-date bdi{text-align:start}
  #home .eligibility .eligibility-date bdi+span{margin-block-start:5px}
 }
+#home .eligibility-guides{padding-block:12px 0;font:500 14px/1.4 var(--nv-text);color:var(--md-ink)}
+#home .eligibility-guides p{font-size:13px;color:var(--md-muted);max-width:85ch}
+#home .eligibility-guides a{display:inline-flex;align-items:center;min-height:44px;color:var(--md-accent);font-weight:700;margin-inline-end:16px;text-underline-offset:3px}
+#home .eligibility-guides a:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
+#home .eligibility-evidence:has(p:nth-child(5)){max-height:19rem;overflow:auto;overscroll-behavior:contain}

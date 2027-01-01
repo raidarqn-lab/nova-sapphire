@@ -159,3 +159,37 @@ test('remove unexpected fields, mismatched event details and invalid score evide
  assert.doesNotMatch(JSON.stringify(bad),/PRIVATE NOTE|987654321/);
  for(const patch of [{date:'2026-12-32'},{week:'2026-12-29'},{score:-1},{score:'20000000'},{score:1},{strategy:'win'},{date:'2027-01-02'},{reason:'bad'}])assert.equal(proj([{...ev[0],...patch}]).evidence,undefined);
 });
+
+test('warnings are separate from suspensions and open the correct train and Storm chapters',async t=>{
+ const initial={document:global.document,window:global.window,sessionStorage:global.sessionStorage};
+ t.after(()=>Object.assign(global,initial));
+ global.document=Object.assign(new EventTarget(),{createElement:tag=>new NodeStub(tag),body:new NodeStub('body')});
+ global.window=new EventTarget();
+ global.sessionStorage={getItem:()=>JSON.stringify({token:'member'})};
+ const host=new NodeStub('div'),warning={...row,category:'warning',award:null,eligibleOn:'2027-01-25',evidence:[ev[0]]};
+ let entries=[warning],lang='en';
+ const call=async()=>({...list(...entries),today:'2027-01-04'});
+ const activate=mountEligibility(host,{call,locale:()=>lang,token:'member'});
+ activate();await new Promise(resolve=>setImmediate(resolve));
+ host.querySelector('.eligibility-toggle').onclick();
+ const summary=()=>host.querySelector('.eligibility-toggle').querySelectorAll('span').at(-1).textContent;
+ assert.equal(summary(),'Train warning · 1');
+ assert.deepEqual(host.querySelectorAll('a').map(a=>a.href),['#rules-train-7','#rules-pvp-6']);
+ assert.equal(host.querySelector('.eligibility-date').querySelector('span').textContent,'Expires');
+ assert.equal(host.querySelector('.eligibility-evidence').querySelectorAll('p').length,1);
+ const translations=new Set();
+ for(lang of ['en','pl','de','fr','es','pt','ko','vi','id','ar','zh-CN','zh-TW']){
+  activate();
+  const info=host.querySelector('.eligibility-guides').querySelector('p').textContent;
+  assert.match(info,/60.*14/);translations.add(info);
+ }
+ assert.equal(translations.size,12);
+ lang='en';
+ const award={...row,id:'32345678-1111-4000-a000-000000000000',award:'all',reviewRequired:true};
+ entries=[award,{...warning,reviewStatus:'upheld'}];
+ await host.querySelector('.eligibility-refresh').onclick();
+ assert.equal(summary(),'Active restrictions · 1 / Train warning · 1');
+ const labels=host.querySelectorAll('.eligibility-review').map(e=>e.textContent);
+ assert.deepEqual(labels,['Leadership review required','Warning upheld']);
+ assert.throws(()=>restrictions(list({...warning,award:'all'})));
+});

@@ -3,7 +3,7 @@ import {getMemberToken} from './member-session.js?v=manual-20261023';
 import {readLabels} from './brief-status.js';
 import {button,el,icon} from './member-ui.js';
 import {stormLabels} from './passport-storms.js?v=dashboard-1';
-import {eligibilityCopy,evidenceCopy} from './eligibility-copy.js';
+import {eligibilityCopy,evidenceCopy,alertCopy} from './eligibility-copy.js';
 import {restrictions} from './eligibility-model.js';
 
 export function mountEligibility(host,{call,locale,token}){
@@ -25,13 +25,17 @@ export function mountEligibility(host,{call,locale,token}){
  function heading(){
   const c=copy();
   title.textContent=c[0];
-  status.textContent=problem?c[14]:!rows?readLabels(locale())[1]:rows.length?c[rows.some(row=>row.upcoming)?28:2]+' · '+rows.length:c[1];
+  const restrictions=rows?.filter(row=>row.category!=='warning')||[],warnings=(rows?.length||0)-restrictions.length;
+  const counts=[];
+  if(restrictions.length)counts.push(c[restrictions.some(row=>row.upcoming)?28:2]+' · '+restrictions.length);
+  if(warnings)counts.push(alertCopy(locale())[0]+' · '+warnings);
+  status.textContent=problem?c[14]:!rows?readLabels(locale())[1]:counts.join(' / ')||c[1];
   root.classList.toggle('restricted',!!rows?.length);
  }
  function paint(){
   heading();
-  const lang=language=locale(),c=copy(),storm=stormLabels(lang);
-  const names={canyon:storm[1],desert:storm[2],rotation:c[3],awards:c[4]};
+  const lang=language=locale(),c=copy(),storm=stormLabels(lang),a=alertCopy(lang);
+  const names={warning:a[0],canyon:storm[1],desert:storm[2],rotation:c[3],awards:c[4]};
   const date=value=>new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
   const focused=body.contains(document.activeElement)?document.activeElement.dataset.key:null;
   const children=[];
@@ -39,10 +43,12 @@ export function mountEligibility(host,{call,locale,token}){
   if(!rows&&!problem)children.push(el('p','',readLabels(lang)[1]));
   for(const row of rows||[]){
    const {id,category,reviewStatus}=row;
-   const entry=el('article'),text=el('div'),rotation=category==='rotation';
+   const entry=el('article'),text=el('div'),rotation=category==='rotation',warning=category==='warning';
    const activity=category==='awards'&&!row.topVS?c[33]:names[category]+(row.topVS?' · Top VS':'');
    text.append(el('h3','',activity),
-    el('p','',(row.upcoming?c[32]+' ·':rotation?(row.position?c[25]:''):c[24])+' '+c[row.reasonIndex]));
+    el('p','',warning?c[row.reasonIndex]:(row.upcoming?c[32]+' ·':rotation?(row.position?c[25]:''):c[24])+' '+c[row.reasonIndex]));
+   if(warning)text.append(el('small','',a[1]));
+   if(row.reviewRequired)text.append(el('strong','eligibility-review',a[3]));
    const t=evidenceCopy(lang);
    if(row.incidentOn){
     const {team,role}=row.storm||{};
@@ -50,6 +56,7 @@ export function mountEligibility(host,{call,locale,token}){
    }
    if(row.evidence){
     const block=el('div','eligibility-evidence'),num=new Intl.NumberFormat(lang);
+    if(row.evidence.length>4){block.tabIndex=0;block.setAttribute('role','region');block.setAttribute('aria-label',activity)}
     for(const item of row.evidence){
      const {score,limit,reason,strategy,week}=item,over=reason==='vs-over';
      const line=el('p'),when=strategy?date(item.date):date(week)+' – '+date(item.date);
@@ -64,11 +71,11 @@ export function mountEligibility(host,{call,locale,token}){
    const next=el('div','eligibility-date');
    if(rotation)next.append(el('strong','',row.position?c[6]+' · '+row.position:c[7]));
    if(row.upcoming)next.append(el('span','',c[29]),el('bdi','',date(row.startsOn)));
-   if(row.eligibleOn)next.append(el('span','',c[5]),el('bdi','',date(row.eligibleOn)));
+   if(row.eligibleOn)next.append(el('span','',warning?a[2]:c[5]),el('bdi','',date(row.eligibleOn)));
 
    entry.append(text,next);
    if(reviewStatus){
-    const state=el('strong','eligibility-review',c[reviewStatus==='pending'?12:13]);
+    const state=el('strong','eligibility-review',reviewStatus==='pending'?c[12]:warning?a[7]:c[13]);
     state.tabIndex=-1;state.dataset.key='review-'+id;entry.append(state);
    }else if(draft?.id===id){
     const form=el('form'),label=el('label','',c[9]),field=el('textarea');
@@ -89,6 +96,11 @@ export function mountEligibility(host,{call,locale,token}){
    }
    children.push(entry);
   }
+  const info=el('div','eligibility-guides'),train=el('a','',a[4]),events=el('a','',a[6]);
+  train.href='#rules-train-7';events.href='#rules-pvp-6';
+  train.dataset.key='train-policy';events.dataset.key='storm-policy';
+  info.append(el('strong','',storm[1]+' · '+storm[2]),el('p','',a[5]),train,events);
+  children.push(info);
   const refresh=button(c[problem?15:23],()=>read(true),'eligibility-refresh');
   refresh.dataset.key='refresh';refresh.disabled=loading||sending;children.push(refresh);
   body.replaceChildren(...children);
